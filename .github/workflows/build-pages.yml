@@ -1,0 +1,65 @@
+# Rebuilds the pages that come from the app's own listings (what's on this week and the rest,
+# see scripts/build-pages.mjs) and publishes the whole site.
+#
+# It runs twice a day, whenever main changes, and by hand from the Actions tab.
+# For it to publish, the repo's Settings > Pages > Source must be "GitHub Actions".
+#
+# If Supabase can't be read, the build step fails, nothing is published, and the
+# site stays as it was (GitHub emails the repo owner about the failed run).
+name: Build and publish the site
+
+on:
+  schedule:
+    # GitHub's clock is UTC. Noosa is UTC+10 all year.
+    - cron: '10 18 * * *' # 4:10am in Noosa
+    - cron: '5 2 * * *' # 12:05pm in Noosa
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # saves the rebuilt pages back to main
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the pages from the app's listings
+        run: node scripts/build-pages.mjs
+      - name: Save what changed
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Rebuild what's on pages"
+            git push
+          fi
+      - name: Gather the site
+        run: |
+          mkdir _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'scripts' ./ _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
