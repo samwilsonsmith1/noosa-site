@@ -13,6 +13,8 @@
 //   new-years-eve/         what's on that night, late hours and getting home
 //   christmas-day/         what's open on Christmas Day and Boxing Day
 //   how-we-check/          who makes the guide and how the facts are checked
+//   things-to-do/, where-to-eat/, beaches/, walks/, places/ and a page a place
+//                          (all in scripts/answer-pages.mjs, called from here)
 // and the "On in Noosa" strip between two marker comments on the home page, plus each
 // page's line in sitemap.xml. The workflow .github/workflows/build-pages.yml runs it
 // twice a day and publishes the site. Nothing else on the hand-written pages (home,
@@ -38,6 +40,7 @@
 // - If Supabase can't be read, or comes back nearly empty, nothing is written and the
 //   run fails: the last good pages stay up, with their dates on them.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { answerPages } from './answer-pages.mjs';
 
 // The public address and key the app itself ships with (read-only, published rows only).
 const BASE = process.env.SUPABASE_URL || 'https://umktkwggbjhwotnvafjo.supabase.co';
@@ -330,14 +333,17 @@ const VENUE_SHOWS = new Set(['outside', 'room', 'view', 'music', 'activity']);
  * - a gig (not a DJ night) prefers a photo of music there, then the place itself (its front, its room, the
  *   view) ahead of a plate of food, else the place's first photo, which is its best.
  */
+/** Whether one of a place's `owned_photos` may go on the website at all (the rules above). */
+function photoFits(p) {
+  if (typeof p?.url !== 'string' || !p.url.startsWith(PHOTOS) || p.url.includes('/copies/')) return false;
+  if (!Array.isArray(p.sizes) || !p.sizes.includes(200) || !p.sizes.includes(300)) return false;
+  if (/unsplash/i.test(p.credit ?? '')) return false;
+  if (/tourism and events queensland/i.test(p.credit ?? '') && p.thumbnails !== true) return false;
+  return true;
+}
+
 function photoFor(place, event) {
-  const fits = (place.owned_photos ?? []).filter((p) => {
-    if (typeof p?.url !== 'string' || !p.url.startsWith(PHOTOS) || p.url.includes('/copies/')) return false;
-    if (!Array.isArray(p.sizes) || !p.sizes.includes(200) || !p.sizes.includes(300)) return false;
-    if (/unsplash/i.test(p.credit ?? '')) return false;
-    if (/tourism and events queensland/i.test(p.credit ?? '') && p.thumbnails !== true) return false;
-    return true;
-  });
+  const fits = (place.owned_photos ?? []).filter(photoFits);
   if (fits.length === 0) return undefined;
   // Our music photos are of bands and soloists, so a DJ night keeps the place itself.
   const live = event?.kind === 'live-music' && !/\b(djs?|disco|vinyl)\b/i.test(event.title ?? '');
@@ -589,7 +595,7 @@ const TODAY_SCRIPT = `<script>
  * A whole page. `path` is its address ("/whats-on/"), `crumbs` the pages above it as [name, path],
  * `modified` the date its facts were last checked or changed, `main` what goes inside <main>.
  */
-function frame({ path, title, description, ogTitle, ogDescription, type = 'WebPage', name, crumbs = [], modified, main, script = '', built }) {
+function frame({ path, title, description, ogTitle, ogDescription, type = 'WebPage', name, crumbs = [], modified, main, script = '', css = '', built }) {
   const url = `${SITE}${path}`;
   const trail = [['Noosa App', '/'], ...crumbs, [name, path]];
   const ld = {
@@ -640,7 +646,7 @@ function frame({ path, title, description, ogTitle, ogDescription, type = 'WebPa
 <script type="application/ld+json">
 ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
 </script>
-<style>${CSS}</style>
+<style>${CSS}${css}</style>
 </head>
 <body>
 <!-- Built by scripts/build-pages.mjs from the Noosa App's own listings. Don't edit by hand: the next build replaces it. -->
@@ -670,6 +676,8 @@ ${main}
     </div>
     <nav aria-label="Footer">
       <a href="/whats-on/">What's on this week</a>
+      <a href="/things-to-do/">Things to do</a>
+      <a href="/where-to-eat/">Where to eat</a>
       <a href="/how-we-check/">How we check</a>
       <a href="/business/">For businesses</a>
       <a href="/privacy/">Privacy policy</a>
@@ -1384,6 +1392,13 @@ save('/new-years-eve/', nyePage(ctx), today);
 save('/christmas-day/', christmasPage(ctx), today);
 save('/how-we-check/', howPage(ctx), today);
 
+// Things to do, where to eat, beaches, walks and a page a place (scripts/answer-pages.mjs).
+const answers = answerPages(ctx, {
+  SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, appCard, esc, safeUrl, list, upFirst, venueLink, ticketWords,
+  photoFor, photoFits, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
+  addDays, dayAndDate, dateSpan,
+});
+
 // The home page: only what sits between the two marker lines.
 const homeFile = new URL('index.html', ROOT);
 const home = readFileSync(homeFile, 'utf8');
@@ -1402,5 +1417,9 @@ if (from < 0 || to < from) {
 
 console.log(`${today}: ${week.total} listings over ${DAYS_SHOWN} days. ${changed.length ? `Written: ${changed.join(' ')}` : 'Nothing changed.'}`);
 for (const d of week.days) console.log(`  ${d.date} ${DAY_NAMES[weekday(d.date)].slice(0, 3)}: ${d.rows.length}`);
+console.log(`  places with a page: ${answers.places}${answers.removed.length ? `, taken away: ${answers.removed.join(' ')}` : ''}`);
 const dropped = eventRows.length - data.events.length;
 if (dropped) console.log(`  left out as drink deals: ${dropped}`);
+
+// For the workflow: the pages that changed, so it can tell search engines once they're published.
+if (process.env.CHANGED_FILE) writeFileSync(process.env.CHANGED_FILE, changed.join('\n'));

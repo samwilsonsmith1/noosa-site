@@ -29,13 +29,20 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.build.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Build the pages from the app's listings
-        run: node scripts/build-pages.mjs
+        id: build
+        env:
+          CHANGED_FILE: ${{ runner.temp }}/changed.txt
+        run: |
+          node scripts/build-pages.mjs
+          echo "changed=$(tr '\n' ' ' < "$CHANGED_FILE")" >> "$GITHUB_OUTPUT"
       - name: Save what changed
         run: |
           if [ -n "$(git status --porcelain)" ]; then
@@ -63,3 +70,19 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      # IndexNow (indexnow.org) is how Bing, and the AI assistants that search through Bing,
+      # hear that a page changed without waiting to crawl it. Free, no account: the key is
+      # the text file of the same name at the top of the site. A failed ping never fails the run.
+      - name: Tell the IndexNow search engines which pages changed
+        if: needs.build.outputs.changed != ''
+        continue-on-error: true
+        env:
+          CHANGED: ${{ needs.build.outputs.changed }}
+          KEY: a596be6f684fe515fbcfaa1f84a3b1a6
+        run: |
+          jq -n --arg paths "$CHANGED" --arg key "$KEY" \
+            '{host: "noosaapp.com.au", key: $key, keyLocation: ("https://noosaapp.com.au/" + $key + ".txt"), urlList: ($paths | split(" ") | map(select(length > 0) | "https://noosaapp.com.au" + .))}' \
+            > "$RUNNER_TEMP/indexnow.json"
+          curl -sS -o /dev/null -w 'IndexNow answered %{http_code}\n' -X POST 'https://api.indexnow.org/indexnow' \
+            -H 'Content-Type: application/json; charset=utf-8' --data @"$RUNNER_TEMP/indexnow.json"
+

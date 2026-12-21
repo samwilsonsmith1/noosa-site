@@ -33,6 +33,16 @@ Noosa Heads, Noosaville, Tewantin, Sunshine Beach and Peregian, plus the Noosa h
 
 Times and hours on these pages come from each venue's own website or Noosa Council's pages. Each page shows the date it was last updated.
 
+## Things to do, where to eat and where to go in Noosa (from the app's own listings, picked by locals)
+
+- [Things to do in Noosa](https://noosaapp.com.au/things-to-do/): beaches, national park walks, time on the river, tours and day trips, what to do with kids and where to go when it rains
+- [Where to eat in Noosa](https://noosaapp.com.au/where-to-eat/): restaurants, cafes, bars and pubs by area, each with its own opening hours and a booking link where it takes bookings online
+- [Noosa's beaches](https://noosaapp.com.au/beaches/): which beaches have lifeguards, the national park bays and where dogs can go
+- [Walks and lookouts in Noosa](https://noosaapp.com.au/walks/): the Coastal Walk, the national park, the hinterland climbs and the great walks
+- [Places in the Noosa App](https://noosaapp.com.au/places/): a page for each place, at https://noosaapp.com.au/places/<place>/, with photos, opening hours, bookings, what's on there and how to get there
+
+Opening hours on these pages are each venue's own. Price signs ($ to $$$$) are the Noosa App's own guide, against places of the same kind. Swimming notes follow Noosa Council's list of patrolled beaches.
+
 ## Pages
 
 - [Home](https://noosaapp.com.au/): what the app does, with screenshots
