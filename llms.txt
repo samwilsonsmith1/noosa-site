@@ -20,6 +20,19 @@
 
 Noosa Heads, Noosaville, Tewantin, Sunshine Beach and Peregian, plus the Noosa hinterland, the Noosa Everglades, the Noosa North Shore and Coolum.
 
+## What's on in Noosa (rebuilt every morning from the app's own listings)
+
+- [What's on in Noosa this week](https://noosaapp.com.au/whats-on/): every gig, market, trivia night and one-off event over the next seven days, day by day, with times and venues
+- [Live music in Noosa this week](https://noosaapp.com.au/whats-on/live-music/): who's playing where, plus the gigs that run every week
+- [Markets in and around Noosa this week](https://noosaapp.com.au/whats-on/markets/): days, times and where, plus the weekly markets
+- [Trivia nights in Noosa this week](https://noosaapp.com.au/whats-on/trivia/): which pub, which night
+- [Noosa's free holiday bus](https://noosaapp.com.au/free-holiday-bus/): dates, times, stops and park and ride for Council's free summer loop bus (route 065)
+- [New Year's Eve in Noosa](https://noosaapp.com.au/new-years-eve/): what's on that night, late hours and the free bus home
+- [What's open in Noosa on Christmas Day](https://noosaapp.com.au/christmas-day/): places open and closed on Christmas Day and Boxing Day, with hours
+- [How we check](https://noosaapp.com.au/how-we-check/): where the facts come from and how often they're checked
+
+Times and hours on these pages come from each venue's own website or Noosa Council's pages. Each page shows the date it was last updated.
+
 ## Pages
 
 - [Home](https://noosaapp.com.au/): what the app does, with screenshots

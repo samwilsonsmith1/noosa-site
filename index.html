@@ -257,6 +257,28 @@
     .txt { justify-self: start; align-self: start; }
   }
 
+  /* On in Noosa: the strip under the hero. Its contents are built by scripts/build-pages.mjs. */
+  section.onweek { margin-top: 48px; }
+  .onweek-card { display: flex; flex-wrap: wrap; gap: 24px 56px; align-items: center; background: var(--surface); border-radius: 20px; padding: 40px 48px; }
+  .onweek-head { flex: 1 1 320px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .onweek-head .eyebrow { display: inline-flex; align-items: center; gap: 8px; }
+  .onweek-head h2 { font-size: 32px; }
+  .onweek-head p { margin: 0; font-size: 16px; color: var(--ink-soft); }
+  .onweek-head .btn-line { margin-top: 6px; }
+  .onweek-head .onweek-more { font-size: 15px; }
+  .onweek-more a { display: inline-block; padding: 10px 0; }
+  .onweek-list { flex: 1 1 360px; margin: 0; padding: 0; list-style: none; }
+  .onweek-list li { display: grid; grid-template-columns: 132px minmax(0,1fr); column-gap: 16px; padding: 14px 0; border-top: 1px solid var(--hairline); font-size: 15px; color: var(--ink-soft); }
+  .onweek-list li:first-child { border-top: 0; }
+  .onweek-list .t { font-weight: 600; color: var(--ink); }
+  .onweek-list strong { display: block; font-weight: 600; color: var(--ink); }
+  @media (max-width: 760px) {
+    section.onweek { margin-top: 32px; }
+    .onweek-card { padding: 28px; gap: 16px; }
+    .onweek-head h2 { font-size: 26px; }
+    .onweek-list li { grid-template-columns: 104px minmax(0,1fr); column-gap: 12px; }
+  }
+
   /* Closing bands */
   .wrap { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
   .biz { display: flex; flex-wrap: wrap; background: var(--surface); border-radius: 20px; overflow: hidden; margin-top: 96px; scroll-margin-top: 24px; }
@@ -349,6 +371,7 @@
       <span>noosa</span>
     </a>
     <nav aria-label="Main">
+      <a class="link" href="whats-on/">What's on</a>
       <a class="link" href="#story">How it works</a>
       <a class="link" href="business/">For businesses</a>
       <a class="pill" href="#join">Get the app</a>
@@ -376,6 +399,22 @@
 </header>
 
 <main>
+<!-- on-in-noosa:start (filled in by scripts/build-pages.mjs, twice a day: don't edit between these two lines) -->
+<section class="wrap onweek" aria-labelledby="onweek-title">
+  <div class="onweek-card">
+    <div class="onweek-head">
+      <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Updated <time datetime="2026-12-21">Monday 21 December</time></span>
+      <h2 id="onweek-title">On in Noosa today</h2>
+      <p>1 on Monday 21 December, 38 over the next seven days.</p>
+      <a class="btn-line" href="whats-on/">See what's on this week</a>
+      <p class="onweek-more"><a href="whats-on/live-music/">Live music</a> · <a href="whats-on/markets/">Markets</a> · <a href="whats-on/trivia/">Trivia</a></p>
+    </div>
+    <ul class="onweek-list">
+      <li><span class="t">2pm to 9pm</span><span><strong>Hospo night</strong> Halse Lodge Bar</span></li>
+    </ul>
+  </div>
+</section>
+<!-- on-in-noosa:end -->
 <section id="story" class="story stacked" aria-labelledby="story-title">
   <div class="stage">
     <div class="chapters">
@@ -560,6 +599,8 @@
         <p>Video courtesy of Tourism and Events Queensland. Sunshine Beach photo by MC Kontext on Unsplash. Photos in the app screens courtesy of Tourism and Events Queensland, Globalsurfwiki on Wikimedia Commons (CC BY-SA 4.0), and our own. Map © Google.</p>
       </div>
       <nav aria-label="Footer">
+        <a href="whats-on/">What's on this week</a>
+        <a href="how-we-check/">How we check</a>
         <a href="privacy/">Privacy policy</a>
         <a href="terms/">Terms of use</a>
         <a href="business/">For businesses</a>
