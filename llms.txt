@@ -11,7 +11,7 @@
 
 - Today: live tide, sunset, water temperature and surf for Noosa, with ideas that suit the conditions right now.
 - What's on: live music, markets and trivia this week, and Noosa's big festivals through the year, checked with the venues every week.
-- Explore and Map: about 150 beaches, national park walks, cafes, restaurants, bars, tours and day trips, picked by locals, with what suits this time of day first.
+- Explore and Map: about 200 beaches, national park walks, cafes, restaurants, bars, tours and day trips, picked by locals, with what suits this time of day first.
 - Borrow a local's day: ready-made days timed to the tide and the sunset, added to your plan in one tap.
 - Plan: a plan for each day of your trip, with a small map and an optional reminder before each stop. Your plan stays on your phone.
 - Works without signal: it keeps a saved copy of the weather and the places.
@@ -42,6 +42,13 @@ Times and hours on these pages come from each venue's own website or Noosa Counc
 - [Places in the Noosa App](https://noosaapp.com.au/places/): a page for each place, at https://noosaapp.com.au/places/<place>/, with photos, opening hours, bookings, what's on there and how to get there
 
 Opening hours on these pages are each venue's own. Price signs ($ to $$$$) are the Noosa App's own guide, against places of the same kind. Swimming notes follow Noosa Council's list of patrolled beaches.
+
+## Ideas for a day in Noosa (the app's ready-made days, stop by stop)
+
+- [Ideas for a day in Noosa](https://noosaapp.com.au/ideas/): ready-made days planned by locals, each with times, places and a note on what to do at each stop
+- One page per day at https://noosaapp.com.au/ideas/<name>/, for example [River and sunset](https://noosaapp.com.au/ideas/river-and-sunset/), [The perfect beach day](https://noosaapp.com.au/ideas/perfect-beach-day/), [A rainy day](https://noosaapp.com.au/ideas/rainy-day/), [A day with the kids](https://noosaapp.com.au/ideas/family-day/) and [The hinterland loop](https://noosaapp.com.au/ideas/hinterland-loop/)
+
+Times in these days are a guide. Stops timed for sunrise or sunset move with the season.
 
 ## Pages
 
