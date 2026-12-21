@@ -29,7 +29,10 @@
 //   kind is left out, and so is anything whose words read like a drinks deal.
 // - A finish time we guessed (`ends_estimated`) is never shown: "from 8pm".
 // - Opening hours are only ever the venue's own (`hours`, `special_hours`), never Google's.
-// - No photos here, so no Google photo can ever reach the website.
+// - Photos are only ever our own: a place's `owned_photos`, which live in our own Storage
+//   bucket (ours, a business's own with its OK, or Tourism and Events Queensland's). Never
+//   Google's, which the app shows live and never stores, so none can reach the website.
+//   A credited photo is credited beside its listing every time. See `photoFor`.
 // - A page is only rewritten when something on it changed, so its "Updated" date and its
 //   date in the sitemap are honest.
 // - If Supabase can't be read, or comes back nearly empty, nothing is written and the
@@ -64,7 +67,7 @@ const BUS = {
 };
 
 // When the "How we check" page's words last changed.
-const HOW_UPDATED = '2026-12-20';
+const HOW_UPDATED = '2026-12-21';
 
 // ---------------------------------------------------------------- dates (Noosa is UTC+10, no daylight saving)
 
@@ -309,6 +312,57 @@ function placeName(place, campaign) {
 const DRINK_DEAL = /happy hour|bottomless|free-flowing|2[- ]for[- ]1 drink|two[- ]for[- ]one drink|\$\d+ (beers?|wines?|cocktails?|drinks?|pints?|schooners?|spritz)/i;
 const listable = (event) => event.kind !== 'happy-hour' && !DRINK_DEAL.test(`${event.title} ${event.blurb ?? ''}`);
 
+// ---------------------------------------------------------------- photos (our own only)
+
+// Where our own photos live. Anything that isn't under here is never shown.
+const PHOTOS = `${BASE}/storage/v1/object/public/place-photos/`;
+// What a listing's small photo should show first, by how well it says "this is the venue".
+const VENUE_SHOWS = new Set(['outside', 'room', 'view', 'music', 'activity']);
+
+/**
+ * The small photo for a listing at a place, or undefined when we have none of our own:
+ * { small, sharp, alt, credit, position }. Rules:
+ * - only `owned_photos` in our own bucket that have the small copies (`sizes` 200 and 300,
+ *   made by the app repo's scripts/photo-sizes.py), so a list never loads a 2 MB original;
+ * - never an Unsplash photo (those are credited in a footer only, and these pages have no
+ *   such credit), and a Tourism and Events Queensland photo only when it's marked for small
+ *   use (`thumbnails`), as in the app's own lists;
+ * - a gig (not a DJ night) prefers a photo of music there, then the place itself (its front, its room, the
+ *   view) ahead of a plate of food, else the place's first photo, which is its best.
+ */
+function photoFor(place, event) {
+  const fits = (place.owned_photos ?? []).filter((p) => {
+    if (typeof p?.url !== 'string' || !p.url.startsWith(PHOTOS) || p.url.includes('/copies/')) return false;
+    if (!Array.isArray(p.sizes) || !p.sizes.includes(200) || !p.sizes.includes(300)) return false;
+    if (/unsplash/i.test(p.credit ?? '')) return false;
+    if (/tourism and events queensland/i.test(p.credit ?? '') && p.thumbnails !== true) return false;
+    return true;
+  });
+  if (fits.length === 0) return undefined;
+  // Our music photos are of bands and soloists, so a DJ night keeps the place itself.
+  const live = event?.kind === 'live-music' && !/\b(djs?|disco|vinyl)\b/i.test(event.title ?? '');
+  const rank = (p) => {
+    const shows = Array.isArray(p.shows) ? p.shows : [];
+    if (live && shows.includes('music')) return 0;
+    if (shows.length === 0 || shows.some((s) => VENUE_SHOWS.has(s))) return 1;
+    return 2;
+  };
+  const best = Math.min(...fits.map(rank));
+  const photo = fits.find((p) => rank(p) === best);
+  const copy = (size) => photo.url.replace(PHOTOS, `${PHOTOS}copies/${size}/`);
+  const pct = (n) => `${Math.round(Math.min(1, Math.max(0, Number(n))) * 100)}%`;
+  const focus = photo.focus && Number.isFinite(Number(photo.focus.x)) && Number.isFinite(Number(photo.focus.y)) ? photo.focus : undefined;
+  const credit = String(photo.credit ?? '').trim();
+  return {
+    small: copy(200),
+    sharp: copy(300),
+    alt: String(photo.caption ?? '').trim() || place.name,
+    // "Photo courtesy of Tourism and Events Queensland", "Photo: Matso's".
+    credit: !credit ? undefined : /^courtesy of /i.test(credit) ? `Photo c${credit.slice(1)}` : /^photo/i.test(credit) ? credit : `Photo: ${credit}`,
+    position: focus ? `${pct(focus.x)} ${pct(focus.y)}` : undefined,
+  };
+}
+
 // ---------------------------------------------------------------- read Supabase
 
 async function table(name) {
@@ -465,6 +519,9 @@ const CSS = `
   .kind { color: var(--muted); }
   .blurb { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
   .tix { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
+  .ev.pic { grid-template-columns: 148px minmax(0, 1fr) 104px; }
+  .thumb { display: block; width: 104px; height: 104px; border-radius: 14px; object-fit: cover; background: var(--tint); color: transparent; font-size: 0; }
+  .credit { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
   .none { margin: 14px 0 0; padding: 18px 20px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .plain { margin: 12px 0 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: var(--ink-soft); }
   .text { margin: 10px 0 0; font-size: 15px; color: var(--ink-soft); }
@@ -495,6 +552,10 @@ const CSS = `
     .card, .facts { padding: 4px 16px; }
     .ev, .facts div { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
     .ev { padding: 16px 0; }
+    .ev.pic { grid-template-columns: minmax(0, 1fr) 80px; column-gap: 14px; }
+    .ev.pic .when { grid-column: 1; grid-row: 1; }
+    .ev.pic .what { grid-column: 1; grid-row: 2; }
+    .ev.pic .thumb { grid-column: 2; grid-row: 1 / span 2; width: 80px; height: 80px; border-radius: 12px; }
     .when { color: var(--laguna); }
     .app { padding: 24px; }
   }
@@ -641,12 +702,17 @@ function eventRow({ event, place, date, ranges, where }, { source = false, campa
     tickets ? `<a href="${esc(tickets)}" rel="noopener">${esc(ticketWords(tickets))}</a>` : '',
     from ? `<a href="${esc(from)}" rel="noopener">Source: the venue's own page</a>` : '',
   ].filter(Boolean);
-  return `      <li class="ev" id="${esc(`${date}-${place.id}-${ranges[0][0]}`)}">
+  const photo = photoFor(place, event);
+  return `      <li class="ev${photo ? ' pic' : ''}" id="${esc(`${date}-${place.id}-${ranges[0][0]}`)}">
         <p class="when"><time datetime="${stamp(date, ranges[0][0])}">${esc(upFirst(timesWords(event, ranges)))}</time></p>
-        <div>
+        <div class="what">
           <h3>${esc(event.title)}</h3>
-          <p class="where">${placeName(place, campaign)}, ${esc(where)} <span class="kind">· ${esc(kind.label)}</span></p>${event.blurb ? `\n          <p class="blurb">${esc(event.blurb)}</p>` : ''}${links.length ? `\n          <p class="tix">${links.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}
-        </div>
+          <p class="where">${placeName(place, campaign)}, ${esc(where)} <span class="kind">· ${esc(kind.label)}</span></p>${event.blurb ? `\n          <p class="blurb">${esc(event.blurb)}</p>` : ''}${links.length ? `\n          <p class="tix">${links.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${photo?.credit ? `\n          <p class="credit">${esc(photo.credit)}</p>` : ''}
+        </div>${
+          photo
+            ? `\n        <img class="thumb" src="${esc(photo.small)}" srcset="${esc(photo.small)} 1x, ${esc(photo.sharp)} 2x" alt="${esc(photo.alt)}" width="104" height="104" loading="lazy" decoding="async"${photo.position ? ` style="object-position: ${esc(photo.position)}"` : ''}>`
+            : ''
+        }
       </li>`;
 }
 
@@ -1178,6 +1244,7 @@ function howPage({ built }) {
       <li><strong>Opening hours and holiday hours</strong> on this website come from each place's own website.</li>
       <li><strong>Buses, dog areas and patrolled beaches</strong> come from Noosa Council's pages. <strong>National park walks</strong> come from Queensland Parks' pages. <strong>Ferry times</strong> come from the Noosa Ferry's own timetable.</li>
       <li><strong>Descriptions</strong> keep to what a place says about itself.</li>
+      <li><strong>Photos</strong> are our own, a business's own shared with its OK, or from Tourism and Events Queensland. Any photo that isn't ours is credited beside its listing. We don't use photos from Google.</li>
     </ul>
   </section>
 

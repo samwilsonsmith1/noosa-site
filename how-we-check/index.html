@@ -32,7 +32,7 @@
       "name": "How we check",
       "description": "Who makes the Noosa App, where its gigs, opening hours and holiday hours come from, how often they're checked, and how to send a correction.",
       "inLanguage": "en-AU",
-      "dateModified": "2026-12-20",
+      "dateModified": "2026-12-21",
       "isPartOf": {
         "@id": "https://noosaapp.com.au/#site"
       },
@@ -115,6 +115,9 @@
   .kind { color: var(--muted); }
   .blurb { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
   .tix { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
+  .ev.pic { grid-template-columns: 148px minmax(0, 1fr) 104px; }
+  .thumb { display: block; width: 104px; height: 104px; border-radius: 14px; object-fit: cover; background: var(--tint); color: transparent; font-size: 0; }
+  .credit { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
   .none { margin: 14px 0 0; padding: 18px 20px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .plain { margin: 12px 0 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: var(--ink-soft); }
   .text { margin: 10px 0 0; font-size: 15px; color: var(--ink-soft); }
@@ -145,6 +148,10 @@
     .card, .facts { padding: 4px 16px; }
     .ev, .facts div { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
     .ev { padding: 16px 0; }
+    .ev.pic { grid-template-columns: minmax(0, 1fr) 80px; column-gap: 14px; }
+    .ev.pic .when { grid-column: 1; grid-row: 1; }
+    .ev.pic .what { grid-column: 1; grid-row: 2; }
+    .ev.pic .thumb { grid-column: 2; grid-row: 1 / span 2; width: 80px; height: 80px; border-radius: 12px; }
     .when { color: var(--laguna); }
     .app { padding: 24px; }
   }
@@ -152,7 +159,7 @@
 </head>
 <body>
 <!-- Built by scripts/build-pages.mjs from the Noosa App's own listings. Don't edit by hand: the next build replaces it. -->
-<!-- built 2026-12-20 -->
+<!-- built 2026-12-21 -->
 <header class="wrap">
   <a class="brand" href="/" aria-label="the Noosa App, home">
     <img src="/img/icon.png" alt="" width="36" height="36">
@@ -167,7 +174,7 @@
 </header>
 
 <main>
-  <p class="updated"><span class="dot" aria-hidden="true"></span>Updated <time datetime="2026-12-20">Sunday 20 December 2026</time></p>
+  <p class="updated"><span class="dot" aria-hidden="true"></span>Updated <time datetime="2026-12-21">Monday 21 December 2026</time></p>
   <h1>How we check</h1>
   <p class="lead">The Noosa App is a free local guide to Noosa, Queensland, made by Sam Wilson-Smith and Jasmin Haidenthaler, who live here. This page says where the facts in the app and on this website come from, and how often we look at them again.</p>
 
@@ -178,6 +185,7 @@
       <li><strong>Opening hours and holiday hours</strong> on this website come from each place's own website.</li>
       <li><strong>Buses, dog areas and patrolled beaches</strong> come from Noosa Council's pages. <strong>National park walks</strong> come from Queensland Parks' pages. <strong>Ferry times</strong> come from the Noosa Ferry's own timetable.</li>
       <li><strong>Descriptions</strong> keep to what a place says about itself.</li>
+      <li><strong>Photos</strong> are our own, a business's own shared with its OK, or from Tourism and Events Queensland. Any photo that isn't ours is credited beside its listing. We don't use photos from Google.</li>
     </ul>
   </section>
 
