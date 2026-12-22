@@ -114,6 +114,12 @@ const yearOf = (date) => utc(date).getUTCFullYear();
 const dayAndDate = (date) => `${DAY_NAMES[weekday(date)]} ${utc(date).getUTCDate()} ${MONTHS[utc(date).getUTCMonth()]}`;
 /** "Sunday 20 December 2026" */
 const fullDate = (date) => `${dayAndDate(date)} ${yearOf(date)}`;
+/** "22 to 28 December", or "29 December to 4 January": a week, said short. */
+function weekSpan(from, to) {
+  const a = utc(from);
+  const b = utc(to);
+  return `${a.getUTCDate()}${a.getUTCMonth() === b.getUTCMonth() ? '' : ` ${MONTHS[a.getUTCMonth()]}`} to ${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]}`;
+}
 /** "20 December 2026", or "20 to 21 February 2027", or "26 February to 7 March 2027" */
 function dateSpan(from, to) {
   const a = utc(from);
@@ -267,9 +273,7 @@ const KINDS = {
   active: { label: 'Active' },
   event: { label: 'Event' },
 };
-const OTHER = { one: 'other event', many: 'other events' };
 const THING = { one: 'listing', many: 'listings' };
-const kindOf = (event) => KINDS[event.kind] ?? KINDS.event;
 
 // Areas that are a region, not a town: the place's own locality says where it is.
 const REGIONS = new Set(['hinterland', 'everglades', 'north-shore', 'coolum']);
@@ -389,6 +393,15 @@ const PLACE_PAGES = true;
 /** A place's own page on this website, when it has one. */
 const placeHref = (place) => (PLACE_PAGES && place && place.published !== false && /^[a-z0-9-]+$/.test(place.id) && photoFor(place) ? `/places/${place.id}/` : undefined);
 
+/** A venue's place in a few words for a listing: "Noosa Junction", "Main Beach", else its town ("Tewantin"), never its street. */
+const STREET = /\b(st|rd|ave|dr|ln|tce|pde|cres|ct|esp|hwy|way|street|road|avenue|drive|lane|terrace|parade)\.?$/i;
+function townOf(place, areas) {
+  const area = areas.get(place.area)?.name ?? '';
+  const spot = (place.locality ?? '').split(',').at(-1).trim();
+  if (!spot || STREET.test(spot)) return area || spot;
+  return spot;
+}
+
 // ---------------------------------------------------------------- read Supabase
 
 async function table(name) {
@@ -410,7 +423,7 @@ function dayOf(data, date, keep = () => true) {
     if (!place) continue; // its venue isn't published
     const ranges = listedOn(event, place, date);
     if (ranges.length === 0) continue;
-    rows.push({ event, place, date, ranges, where: whereOf(place, data.areas) });
+    rows.push({ event, place, date, ranges, where: townOf(place, data.areas) });
   }
   rows.sort((a, b) => a.ranges[0][0] - b.ranges[0][0] || a.place.name.localeCompare(b.place.name));
   return { date, rows };
@@ -792,6 +805,10 @@ const CSS = `
   .sh { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 16px; }
   h2 { margin: 0 0 14px; font-size: 26px; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
   .sh h2 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  h2.day { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 16px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+  .foot a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .foot a:hover { color: var(--laguna); text-decoration-color: currentColor; }
   .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
   .count { margin: 0; font-size: 14px; color: var(--muted); white-space: nowrap; }
   .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
@@ -805,6 +822,8 @@ const CSS = `
   .ev:first-child { border-top: 0; }
   .when { margin: 2px 0 0; font-size: 15px; line-height: 1.45; font-weight: 600; }
   h3 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
+  .ev h3 a { color: inherit; text-decoration: none; }
+  .ev h3 a:hover { color: var(--laguna); }
   h3 a { color: inherit; text-decoration: none; }
   h3 a:hover { color: var(--laguna); }
   .where { margin: 3px 0 0; font-size: 15px; color: var(--ink-soft); }
@@ -1293,7 +1312,6 @@ function thumbOf(photo, iconName, size = 96) {
 
 /** One listing. `source` adds a link to the page the facts came from. */
 function eventRow({ event, place, date, ranges, where }, { source = false, campaign } = {}) {
-  const kind = kindOf(event);
   const tickets = safeUrl(event.tickets_url);
   const from = source ? safeUrl(event.source_url) : undefined;
   const links = [
@@ -1301,11 +1319,14 @@ function eventRow({ event, place, date, ranges, where }, { source = false, campa
     from ? `<a href="${esc(from)}" rel="noopener">Source: the venue's own page</a>` : '',
   ].filter(Boolean);
   const photo = photoFor(place, event);
+  // Said once: a market that is its own venue is just its name, and a town already in the venue's name isn't repeated.
+  const same = event.title.trim().toLowerCase() === place.name.trim().toLowerCase();
+  const town = where && !place.name.toLowerCase().includes(where.toLowerCase()) ? esc(where) : '';
+  const whereLine = same ? town : `${placeName(place, campaign)}${town ? ` <span class="kind" aria-hidden="true">·</span> ${town}` : ''}`;
   return `        <li class="ev" id="${esc(`${date}-${place.id}-${ranges[0][0]}`)}">
           <p class="when"><time datetime="${stamp(date, ranges[0][0])}">${esc(upFirst(timesWords(event, ranges)))}</time></p>
           <div class="what">
-            <h3>${esc(event.title)}</h3>
-            <p class="where">${placeName(place, campaign)}, ${esc(where)} <span class="kind">· ${esc(kind.label)}</span></p>${event.blurb ? `\n            <p class="blurb">${esc(event.blurb)}</p>` : ''}${links.length ? `\n            <p class="tix">${links.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
+            <h3>${same ? placeName(place, campaign) : esc(event.title)}</h3>${whereLine ? `\n            <p class="where">${whereLine}</p>` : ''}${event.blurb ? `\n            <p class="blurb">${esc(event.blurb)}</p>` : ''}${links.length ? `\n            <p class="tix">${links.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
           </div>
           ${thumbOf(photo, KIND_ICON[event.kind] ?? 'calendar')}
         </li>`;
@@ -1366,7 +1387,7 @@ function guidesOf(rows, data, index) {
   return guides;
 }
 
-function guideCard(g, data) {
+function guideCard(g, data, brief = false) {
   const p = g.photo;
   const meta = [`${g.stops.length} stops`, g.time_span, data.areas.get(g.area)?.name].filter(Boolean).join(' · ');
   const credit = p && creditWords(p.credit);
@@ -1375,15 +1396,14 @@ function guideCard(g, data) {
           <div class="g-p">${p ? `<img ${shot(p, CARD_WIDTHS, CARD_SIZES).attrs} alt="${esc(String(p.caption ?? '').trim() || g.title)}" loading="lazy" decoding="async"${pos ? ` style="object-position: ${pos}"` : ''}>` : icon('pin')}</div>
           <div class="g-b">${g.good_when ? `\n            <div class="g-o">${esc(g.good_when)}</div>` : ''}
             <h3 class="g-t">${esc(g.title)}</h3>
-            <div class="g-s">${esc(g.summary ?? '')}</div>
-            <div class="g-m">${esc(meta)}</div>${credit ? `\n            <div class="g-c">${esc(credit)}</div>` : ''}
+${brief ? '' : `            <div class="g-s">${esc(g.summary ?? '')}</div>\n`}            <div class="g-m">${esc(meta)}</div>${credit ? `\n            <div class="g-c">${esc(credit)}</div>` : ''}
           </div>
         </a></li>`;
 }
-const guideGrid = (guides, data, three = false) => `      <ul class="guides${three ? ' three' : ''}">\n${guides.map((g) => guideCard(g, data)).join('\n')}\n      </ul>`;
+const guideGrid = (guides, data, three = false, brief = false) => `      <ul class="guides${three ? ' three' : ''}">\n${guides.map((g) => guideCard(g, data, brief)).join('\n')}\n      </ul>`;
 
 /** Three guides under a heading. `from` is where in the list to start, so pages don't all show the same three. */
-function ideasStrip(guides, data, from, heading = 'Ideas for a day', total = guides.length) {
+function ideasStrip(guides, data, from, heading = 'Ideas for a day', total = guides.length, brief = false) {
   if (guides.length < 3) return '';
   const three = [0, 1, 2].map((i) => guides[(from + i) % guides.length]);
   return `    <section id="ideas" aria-labelledby="h-ideas">
@@ -1391,7 +1411,7 @@ function ideasStrip(guides, data, from, heading = 'Ideas for a day', total = gui
         <h2 id="h-ideas">${heading}</h2>
         <a class="more" href="/ideas/">All ${total} ideas${icon('arrow')}</a>
       </div>
-${guideGrid(three, data, true)}
+${guideGrid(three, data, true, brief)}
     </section>`;
 }
 const dayNumber = (date) => Math.floor(utc(date).getTime() / 864e5);
@@ -1555,7 +1575,9 @@ const VIEWS = [
     title: "Live music in Noosa this week: who's playing, where and when",
     description:
       'Bands, soloists, DJs and piano bars across Noosa over the next seven days, day by day with times and venues, plus the gigs that run every week. Rebuilt every morning from the Noosa App.',
-    regulars: 'Live music every week in Noosa',
+    h1: 'Live music in Noosa',
+    lead: 'Bands, soloists, DJs and piano bars, day by day.',
+    regulars: 'Every week',
     none: 'No live music is listed for the next seven days yet.',
   },
   {
@@ -1567,7 +1589,9 @@ const VIEWS = [
     title: 'Noosa markets this week: days, times and where',
     description:
       'Which markets are on in and around Noosa over the next seven days, from the farmers market to Eumundi, with days, times and where they are. Rebuilt every morning from the Noosa App.',
-    regulars: 'The weekly markets',
+    h1: 'Markets around Noosa',
+    lead: 'From the farmers market to Eumundi, day by day.',
+    regulars: 'Every week',
     none: 'No markets are listed for the next seven days yet.',
   },
   {
@@ -1579,7 +1603,9 @@ const VIEWS = [
     title: 'Trivia nights in Noosa this week: which pub, which night',
     description:
       'Every pub and brewery trivia night we know of in Noosa over the next seven days, with the night, the start time and the venue. Rebuilt every morning from the Noosa App.',
-    regulars: 'Trivia every week in Noosa',
+    h1: 'Trivia nights in Noosa',
+    lead: 'Which pub, which night.',
+    regulars: 'Every week',
     none: 'No trivia nights are listed for the next seven days yet.',
   },
 ];
@@ -1631,21 +1657,20 @@ ${season.map(([label, href, short]) => `          <li><a href="${href}">${short 
 function daySection(d, thing) {
   const n = d.rows.length;
   return `    <section id="${d.date}" data-day="${d.date}" aria-labelledby="h-${d.date}">
-      <div class="sh">
-        <h2 id="h-${d.date}"><time datetime="${d.date}">${dayAndDate(d.date)}</time></h2>
-        <p class="count">${n === 0 ? `No ${thing.many}` : count(n, thing)}<span class="vh"> around Noosa on ${fullDate(d.date)}</span></p>
-      </div>
-${n === 0 ? `      <p class="none">${isChristmasDay(d.date) ? 'Nothing listed. Most of Noosa shuts for the day: see <a href="/christmas-day/">what\'s open on Christmas Day</a>.' : 'Nothing listed for this day yet.'}</p>` : eventCard(d.rows)}
+      <h2 class="day" id="h-${d.date}"><time datetime="${d.date}">${dayAndDate(d.date)}</time><span class="vh">: ${n === 0 ? `no ${thing.many}` : count(n, thing)}</span></h2>
+${n === 0 ? `      <p class="none">${isChristmasDay(d.date) ? 'A quiet one. See <a href="/christmas-day/">what\'s open on Christmas Day</a>.' : 'Nothing listed yet.'}</p>` : eventCard(d.rows)}
     </section>`;
 }
 
-const HOW_MADE = block(
-  'how',
-  'How this list is made',
-  '',
-  `      <p class="text">The Noosa App is a free local guide made by two people who live in Noosa. Each week we read the venues' own gig guides and what's on pages, and this page is rebuilt from those listings every morning. Times are the venue's own. Where a venue gives no finish time, we show only the start.</p>
-      <p class="text">Plans change, so check with the venue before a long drive. Listings are free. Run a venue, or spotted something wrong? <a href="/business/">Tell us here</a>. More on <a href="/how-we-check/">how we check</a>.</p>`,
-);
+/** The few words at the foot about where the list comes from, with the day it was last rebuilt. */
+const howMade = (today) =>
+  block(
+    'how',
+    'How we check',
+    '',
+    `      <p class="text">We read each venue's own gig guide every week, and rebuild this page every morning. Plans change, so check with the venue before a long drive.</p>
+      <p class="foot"><span>Updated <time datetime="${today}">${fullDate(today)}</time></span><a href="/how-we-check/">More on how we check</a><a href="/business/">Add or fix a listing</a></p>`,
+  );
 
 /** A festival as a row: its dates, its name, where, and a photo of its own or its venue's. */
 function festRow(e, data) {
@@ -1668,30 +1693,18 @@ function weekPage({ today, data, built, guides }) {
   const lastDay = days.at(-1).date;
   const fest = festivals(data.bigEvents, today, lastDay);
   const all = days.flatMap((d) => d.rows);
-  const venues = new Set(all.map((r) => r.place.id)).size;
-  const main3 = ['live-music', 'market', 'trivia'];
-  const counts = main3.map((id) => [KINDS[id], all.filter((r) => r.event.kind === id).length]);
-  counts.push([OTHER, all.filter((r) => !main3.includes(r.event.kind)).length]);
-  const kindCounts = counts.filter(([, n]) => n > 0).map(([kind, n]) => count(n, kind));
-  const first = days[0].rows;
-  const firstLine =
-    first.length === 0
-      ? `Nothing is listed for ${dayAndDate(today)}.`
-      : first.length === 1
-        ? `On ${dayAndDate(today)} there is one thing on: ${esc(first[0].event.title)} at ${esc(first[0].place.name)}, ${esc(timesWords(first[0].event, first[0].ranges))}.`
-        : `On ${dayAndDate(today)} there are ${first.length} things on, from ${esc(first[0].event.title)} at ${esc(first[0].place.name)} (${clock(first[0].ranges[0][0])}) through to ${esc(first.at(-1).event.title)} at ${esc(first.at(-1).place.name)} (${clock(first.at(-1).ranges[0][0])}).`;
   const festBlock = (id, heading, rows) => (rows.length ? block(id, heading, '', `      <ul class="card">\n${rows.map((e) => festRow(e, data)).join('\n')}\n      </ul>`) : '');
 
   const content = [
     days.map((d) => daySection(d, THING)).join('\n\n'),
     festBlock('festivals-on', 'Festivals on this week', fest.on),
-    festBlock('festivals', 'Big events coming up in Noosa', fest.next),
-    ideasStrip(guides, data, dayNumber(today) % Math.max(1, guides.length)),
-    HOW_MADE,
+    festBlock('festivals', 'Coming up', fest.next),
+    ideasStrip(guides, data, dayNumber(today) % Math.max(1, guides.length), 'Ideas for a day', guides.length, true),
+    howMade(today),
     appCard(
       'The same list, in your pocket',
-      `The Noosa App shows what's on now beside today's tide, surf and sunset, with about ${Math.round(data.places.size / 10) * 10} places worth your time and a plan for each day of your trip. Free, no account.`,
-      'iPhone and iPad only for now. On Android, this page has the full list.',
+      "With today's tide, surf and sunset beside it. Free, no account.",
+      'iPhone and iPad for now.',
       'events',
     ),
   ]
@@ -1712,12 +1725,10 @@ function weekPage({ today, data, built, guides }) {
       modified: today,
       hero: {
         photo: data.heroes.get('/whats-on/'),
-        pills: [glassPill(updatedPill(today))],
-        h1: "What's on in Noosa this week",
-        sub: `${dayAndDate(today)} to ${fullDate(lastDay)}`,
+        h1: "What's on in Noosa",
+        sub: `This week <span aria-hidden="true">·</span> <time datetime="${today}">${weekSpan(today, lastDay)}</time>`,
       },
-      intro: `    <p class="lead">${count(all.length, THING)} at ${venues} venues across Noosa Heads, Noosaville, Tewantin, Sunshine Beach, Peregian and the hinterland over the next seven days: ${list(kindCounts)}.</p>
-    <p class="lead">${firstLine}</p>`,
+      intro: `    <p class="lead">${all.length === 0 ? 'Nothing is listed for the next seven days yet.' : 'Live music, markets and trivia, from Noosa Heads to the hinterland.'}</p>`,
       rail: whatsOnRail('all', days, seasonLinks(today)),
       content,
       script: TODAY_SCRIPT,
@@ -1732,8 +1743,6 @@ function viewPage(view, { today, data, built }) {
   const lastDay = days.at(-1).date;
   const on = days.filter((d) => d.rows.length > 0);
   const all = on.flatMap((d) => d.rows);
-  const venues = new Set(all.map((r) => r.place.id)).size;
-  const next = all[0];
 
   // The ones that run every week, with a word when this week is different.
   const regulars = data.events
@@ -1744,23 +1753,20 @@ function viewPage(view, { today, data, built }) {
     const week = parseSchedule(event.schedule);
     const off = days.filter((d) => week[weekday(d.date)].length > 0 && listedOn(event, place, d.date).length === 0).map((d) => dayAndDate(d.date));
     const same = event.title.trim().toLowerCase() === place.name.trim().toLowerCase();
-    const where = esc(whereOf(place, data.areas));
+    const where = esc(townOf(place, data.areas));
     return `        <li>${same ? `<strong>${placeName(place)}</strong><span class="at">, ${where}</span>` : `<strong>${esc(event.title)}</strong> <span class="at">at ${placeName(place)}, ${where}</span>`}<span class="s">${esc(everyWeekWords(event))}.${off.length ? ` Not on ${esc(list(off))}.` : ''}</span></li>`;
   };
 
-  const lead =
-    all.length === 0
-      ? view.none
-      : `${upFirst(count(all.length, view.kind))} at ${venues === 1 ? 'one venue' : `${venues} venues`} in and around Noosa over the next seven days. Next: ${esc(next.event.title)} at ${esc(next.place.name)}, ${dayAndDate(next.date)}, ${esc(timesWords(next.event, next.ranges))}.`;
+  const lead = all.length === 0 ? view.none : view.lead;
 
   const content = [
     on.map((d) => daySection(d, view.kind)).join('\n\n'),
-    regulars.length ? block('regulars', view.regulars, 'These run most weeks, at these times. A week off is marked.', rowsCard(regulars.map(regularLine))) : '',
-    HOW_MADE,
+    regulars.length ? block('regulars', view.regulars, '', rowsCard(regulars.map(regularLine))) : '',
+    howMade(today),
     appCard(
       'The same list, in your pocket',
-      "The Noosa App shows what's on now beside today's tide, surf and sunset, and a plan for each day of your trip. Free, no account.",
-      'iPhone and iPad only for now. On Android, this page has the full list.',
+      "With today's tide, surf and sunset beside it. Free, no account.",
+      'iPhone and iPad for now.',
       'events',
     ),
   ]
@@ -1777,9 +1783,9 @@ function viewPage(view, { today, data, built }) {
     modified: today,
     hero: {
       photo: data.heroes.get(view.path),
-      pills: [glassPill(updatedPill(today))],
-      h1: view.name,
-      sub: `${dayAndDate(today)} to ${fullDate(lastDay)}`,
+      pills: [backPill("What's on", '/whats-on/')],
+      h1: view.h1,
+      sub: `This week <span aria-hidden="true">·</span> <time datetime="${today}">${weekSpan(today, lastDay)}</time>`,
     },
     intro: `    <p class="lead">${lead}</p>`,
     rail: whatsOnRail(view.id, on),
