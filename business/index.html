@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap">
+<script>document.documentElement.className = 'js';</script>
 <style>
   :root {
     --bg: #F3F5F5; --surface: #FFFFFF; --ink: #1F2D35; --muted: #5D6A71; --link: #3F6E82;
@@ -28,14 +29,21 @@
   main { max-width: 640px; margin: 0 auto; padding: 88px 16px 64px; scroll-margin-top: 0; }
 
   /* The intro above the form, as on the home page */
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-  header.wrap { padding-top: 20px; padding-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+  .top { position: relative; z-index: 6; }
+  .top .wrap { position: relative; display: flex; align-items: center; gap: 8px; min-height: 76px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; text-decoration: none; color: var(--ink); }
   .brand img { width: 36px; height: 36px; border-radius: 9px; }
   .brand span { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
-  nav.main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-  nav.main a { padding: 12px 14px; font-size: 15px; font-weight: 500; color: #3B4950; text-decoration: none; }
-  nav.main a.pill { padding: 12px 20px; font-weight: 600; color: #fff; background: var(--ink); border-radius: 999px; }
+  .nav { display: flex; align-items: center; gap: 2px; }
+  .nav a, .pill { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: #3B4950; text-decoration: none; }
+  .nav a:hover { color: var(--ink); }
+  .nav a[aria-current] { color: var(--ink); font-weight: 600; }
+  .pill { margin-left: 6px; padding: 0 20px; font-weight: 600; white-space: nowrap; color: #fff; background: var(--ink); }
+  .pill:hover { color: #fff; background: #2B3C46; }
+  .menu { display: none; width: 44px; height: 44px; margin-left: 4px; padding: 0; border: 0; border-radius: 999px; background: rgba(31,45,53,0.06); color: var(--ink); cursor: pointer; align-items: center; justify-content: center; }
+  .menu svg { width: 22px; height: 22px; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
   .hero { position: relative; height: 440px; border-radius: 32px; overflow: hidden; display: flex; align-items: flex-end; background: #6E8F9B url(../img/main-beach-dawn.jpg) center 55% / cover; }
   .hero::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 320px; background: linear-gradient(to top, rgba(20,32,38,0.72), rgba(20,32,38,0)); }
   .hero-text { position: relative; padding: 48px; max-width: 720px; display: flex; flex-direction: column; gap: 16px; color: #fff; }
@@ -53,15 +61,22 @@
   .panels { display: flex; flex-wrap: wrap; gap: 16px; }
   .panels .panel { flex: 1 1 420px; padding: 36px; }
   a.outline { align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #CFD8DB; color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; }
-  footer.wrap { padding-top: 32px; padding-bottom: 48px; }
-  .foot { border-top: 1px solid #D5DDE0; padding-top: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px; }
-  .foot p { margin: 0; font-size: 13px; color: var(--muted); max-width: 460px; }
-  .foot .name { font-size: 20px; font-weight: 600; letter-spacing: -0.03em; display: block; margin-bottom: 10px; }
-  .foot nav { display: flex; flex-wrap: wrap; gap: 0 24px; align-content: flex-start; }
-  .foot nav a { font-size: 14px; padding: 10px 0; }
+  footer.wrap { padding-top: 32px; }
+  .foot { padding-bottom: 56px; }
+  .foot-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding-top: 36px; border-top: 1px solid #D5DDE0; }
+  .foot-b { grid-column: 1 / -1; }
+  .foot .name { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+  .foot-b p { margin: 8px 0 0; max-width: 34em; font-size: 13px; color: var(--muted); }
+  .fl p { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
+  .fl a { display: block; padding: 11px 0; font-size: 14px; line-height: 22px; color: #3B4950; text-decoration: none; }
+  .fl a:hover { color: var(--link); }
+  @media (min-width: 700px) {
+    .foot-in { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 32px; padding-top: 40px; }
+    .foot-b { grid-column: auto; }
+    .fl a { padding: 6px 0; }
+  }
   @media (max-width: 700px) {
-    .wrap { padding: 0 16px; }
-    nav.main a:not(.pill) { display: none; }
+    .wrap { padding: 0 20px; }
     .hero { height: 400px; border-radius: 24px; }
     .hero-text { padding: 24px 24px 48px; }
     .hero h1 { font-size: 34px; }
@@ -70,6 +85,17 @@
     .block h2.big { font-size: 28px; }
     .panels .panel { padding: 28px; }
     main { padding-top: 64px; }
+  }
+  @media (max-width: 800px) {
+    .top .wrap { min-height: 64px; }
+    .pill { padding: 0 16px; }
+    .js .menu { display: inline-flex; }
+    .js .nav { display: none; position: absolute; right: 20px; top: 60px; z-index: 8; min-width: 232px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; background: var(--surface); border-radius: 20px; box-shadow: 0 6px 24px rgba(31,45,53,0.08); }
+    .js .open .nav { display: flex; }
+    .js .nav a { min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; color: var(--ink); }
+    .js .nav a[aria-current] { background: var(--bg); }
+    html:not(.js) .top .wrap { flex-wrap: wrap; padding-top: 10px; }
+    html:not(.js) .nav { order: 3; flex-wrap: wrap; width: 100%; }
   }
   h1 { font-weight: 500; letter-spacing: -0.02em; margin: 0 0 8px; font-size: 30px; line-height: 1.2; }
   h2 { font-weight: 500; letter-spacing: -0.01em; font-size: 19px; margin: 0 0 4px; }
@@ -105,15 +131,21 @@
 </style>
 </head>
 <body>
-<header class="wrap">
-  <a class="brand" href="../">
-    <img src="../img/icon.png" alt="">
-    <span>noosa</span>
-  </a>
-  <nav class="main" aria-label="Main">
-    <a href="../">The app</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="the Noosa App, home">
+      <img src="../img/icon.png" alt="" width="36" height="36">
+      <span>noosa</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="../whats-on/">What's on</a>
+      <a href="../ideas/">Ideas for a day</a>
+      <a href="../">The app</a>
+      <a href="./" aria-current="page">For businesses</a>
+    </nav>
     <a class="pill" href="#form-title">Add your business</a>
-  </nav>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg></button>
+  </div>
 </header>
 
 <section class="wrap" aria-label="Intro">
@@ -236,21 +268,49 @@
   </div>
 </main>
 
-<footer class="wrap">
-  <div class="foot">
-    <div>
+<footer class="wrap foot">
+  <div class="foot-in">
+    <div class="foot-b">
       <span class="name">noosa</span>
+      <p>A free local guide to Noosa, made by two people who live here.</p>
       <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>
       <p>Main Beach photo by Bailey Rytenskild on Unsplash.</p>
     </div>
-    <nav aria-label="Footer">
+    <nav class="fl" aria-label="What's on">
+      <p>What's on</p>
+      <a href="../whats-on/">This week</a>
+      <a href="../whats-on/live-music/">Live music</a>
+      <a href="../whats-on/markets/">Markets</a>
+      <a href="../whats-on/trivia/">Trivia</a>
+    </nav>
+    <nav class="fl" aria-label="Plan a day">
+      <p>Plan a day</p>
+      <a href="../ideas/">Ideas for a day</a>
+      <a href="../free-holiday-bus/">Free holiday bus</a>
+      <a href="../how-we-check/">How we check</a>
+    </nav>
+    <nav class="fl" aria-label="The app">
+      <p>The app</p>
+      <a href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">Get the app</a>
+      <a href="./">For businesses</a>
       <a href="../privacy/">Privacy policy</a>
       <a href="../terms/">Terms of use</a>
-      <a href="../">The app</a>
       <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>
     </nav>
   </div>
 </footer>
+
+<script>
+// The menu on small screens.
+(function () {
+  var d = document, top = d.querySelector('.top'), b = d.querySelector('.menu');
+  if (!top || !b) return;
+  function shut() { top.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
+  b.addEventListener('click', function () { var o = top.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+  d.addEventListener('click', function (e) { if (top.classList.contains('open') && !top.contains(e.target)) shut(); });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && top.classList.contains('open')) { shut(); b.focus(); } });
+})();
+</script>
 
 <script>
   const ENDPOINT = 'https://umktkwggbjhwotnvafjo.supabase.co/functions/v1/submit-business';

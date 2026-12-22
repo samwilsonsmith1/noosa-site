@@ -36,9 +36,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # The big photos get web-sized copies in img/p/. The resizer is installed outside the repo,
+      # so "Save what changed" never commits it. If it can't be installed the build still runs:
+      # copies already saved are used, and a new photo shows its original until the next run.
+      - name: Get the photo resizer
+        continue-on-error: true
+        run: npm install --prefix "$RUNNER_TEMP/photo-tools" --no-audit --no-fund sharp@0.35.6
       - name: Build the pages from the app's listings
         id: build
         env:
+          SHARP_FROM: ${{ runner.temp }}/photo-tools
           CHANGED_FILE: ${{ runner.temp }}/changed.txt
         run: |
           node scripts/build-pages.mjs

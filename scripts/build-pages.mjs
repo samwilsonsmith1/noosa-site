@@ -3,22 +3,30 @@
 //
 //   node scripts/build-pages.mjs                         (today, Noosa time)
 //   BUILD_DATE=2026-12-20 node scripts/build-pages.mjs   (any day, for checking)
+//   SHARP_FROM=/some/folder node scripts/build-pages.mjs (a folder with the `sharp` package
+//                                                         in its node_modules: see makePhotos)
 //
 // It writes:
 //   whats-on/              the next seven days, day by day
 //   whats-on/live-music/   the same list, music only, plus the weekly regulars
 //   whats-on/markets/      markets only
 //   whats-on/trivia/       trivia only
+//   ideas/                 the app's guides ("Ideas for a day"), and ideas/<guide id>/ for each
 //   free-holiday-bus/      Council's free summer loop bus (facts in BUS below)
 //   new-years-eve/         what's on that night, late hours and getting home
 //   christmas-day/         what's open on Christmas Day and Boxing Day
 //   how-we-check/          who makes the guide and how the facts are checked
 //   things-to-do/, where-to-eat/, beaches/, walks/, places/ and a page a place
 //                          (all in scripts/answer-pages.mjs, called from here)
-// and the "On in Noosa" strip between two marker comments on the home page, plus each
-// page's line in sitemap.xml. The workflow .github/workflows/build-pages.yml runs it
-// twice a day and publishes the site. Nothing else on the hand-written pages (home,
-// business, privacy, terms) is touched.
+//   img/p/                 web-sized copies of the big photos those pages lead with
+// and the "On in Noosa" and "Ideas for a day" strips between their marker comments on the
+// home page, plus each page's line in sitemap.xml. The workflow
+// .github/workflows/build-pages.yml runs it twice a day and publishes the site. Nothing else
+// on the hand-written pages (home, business, privacy, terms) is touched.
+//
+// How the pages look (the app's own look: misty grey, white cards, ink text, Manrope, photos
+// doing the talking) is all in CSS and `frame` below. The home and business pages are written
+// by hand with the same header, colours and footer links: change those there too.
 //
 // Rules these pages keep (the same ones the app keeps):
 // - Every fact is written into the HTML. Nothing is fetched in the browser, so search
@@ -33,13 +41,19 @@
 // - Opening hours are only ever the venue's own (`hours`, `special_hours`), never Google's.
 // - Photos are only ever our own: a place's `owned_photos`, which live in our own Storage
 //   bucket (ours, a business's own with its OK, or Tourism and Events Queensland's). Never
-//   Google's, which the app shows live and never stores, so none can reach the website.
-//   A credited photo is credited beside its listing every time. See `photoFor`.
+//   Google's, which the app shows live and never stores, so none can reach the website, and
+//   never Unsplash's. A credited photo is credited beside it every time. See `photoFor`
+//   (small photos) and `usable` (big ones).
+// - The photo across the top of a page is of Noosa itself, never one venue (HERO below).
+// - No weather, and no yellow: the frangipani dot is the app's "on right now", which a page
+//   built twice a day can't promise.
 // - A page is only rewritten when something on it changed, so its "Updated" date and its
 //   date in the sitemap are honest.
 // - If Supabase can't be read, or comes back nearly empty, nothing is written and the
 //   run fails: the last good pages stay up, with their dates on them.
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { answerPages } from './answer-pages.mjs';
 
 // The public address and key the app itself ships with (read-only, published rows only).
@@ -100,6 +114,12 @@ const yearOf = (date) => utc(date).getUTCFullYear();
 const dayAndDate = (date) => `${DAY_NAMES[weekday(date)]} ${utc(date).getUTCDate()} ${MONTHS[utc(date).getUTCMonth()]}`;
 /** "Sunday 20 December 2026" */
 const fullDate = (date) => `${dayAndDate(date)} ${yearOf(date)}`;
+/** "22 to 28 December", or "29 December to 4 January": a week, said short. */
+function weekSpan(from, to) {
+  const a = utc(from);
+  const b = utc(to);
+  return `${a.getUTCDate()}${a.getUTCMonth() === b.getUTCMonth() ? '' : ` ${MONTHS[a.getUTCMonth()]}`} to ${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]}`;
+}
 /** "20 December 2026", or "20 to 21 February 2027", or "26 February to 7 March 2027" */
 function dateSpan(from, to) {
   const a = utc(from);
@@ -253,9 +273,7 @@ const KINDS = {
   active: { label: 'Active' },
   event: { label: 'Event' },
 };
-const OTHER = { one: 'other event', many: 'other events' };
 const THING = { one: 'listing', many: 'listings' };
-const kindOf = (event) => KINDS[event.kind] ?? KINDS.event;
 
 // Areas that are a region, not a town: the place's own locality says where it is.
 const REGIONS = new Set(['hinterland', 'everglades', 'north-shore', 'coolum']);
@@ -369,6 +387,21 @@ function photoFor(place, event) {
   };
 }
 
+// Pages for single places (/places/<id>/) are built by scripts/answer-pages.mjs, for every
+// published place with a photo of our own. Keep this rule the same as its `pages` there.
+const PLACE_PAGES = true;
+/** A place's own page on this website, when it has one. */
+const placeHref = (place) => (PLACE_PAGES && place && place.published !== false && /^[a-z0-9-]+$/.test(place.id) && photoFor(place) ? `/places/${place.id}/` : undefined);
+
+/** A venue's place in a few words for a listing: "Noosa Junction", "Main Beach", else its town ("Tewantin"), never its street. */
+const STREET = /\b(st|rd|ave|dr|ln|tce|pde|cres|ct|esp|hwy|way|street|road|avenue|drive|lane|terrace|parade)\.?$/i;
+function townOf(place, areas) {
+  const area = areas.get(place.area)?.name ?? '';
+  const spot = (place.locality ?? '').split(',').at(-1).trim();
+  if (!spot || STREET.test(spot)) return area || spot;
+  return spot;
+}
+
 // ---------------------------------------------------------------- read Supabase
 
 async function table(name) {
@@ -390,7 +423,7 @@ function dayOf(data, date, keep = () => true) {
     if (!place) continue; // its venue isn't published
     const ranges = listedOn(event, place, date);
     if (ranges.length === 0) continue;
-    rows.push({ event, place, date, ranges, where: whereOf(place, data.areas) });
+    rows.push({ event, place, date, ranges, where: townOf(place, data.areas) });
   }
   rows.sort((a, b) => a.ranges[0][0] - b.ranges[0][0] || a.place.name.localeCompare(b.place.name));
   return { date, rows };
@@ -472,103 +505,537 @@ function holidayHours(data, date, keep = () => true) {
   return { open: open.sort((a, b) => byName(a.place, b.place)), shut: shut.sort(byName) };
 }
 
+// ---------------------------------------------------------------- big photos: heroes and covers
+
+// The photo across the top of each page: one of our own, of Noosa itself, never a venue (the
+// app's own "Noosa first" rule). Paths are inside our Storage bucket. A page whose photo has
+// gone from the app's listings just gets the plain heading.
+const HERO = {
+  '/whats-on/': 'teq/full/teq-160489.jpg', // the river at sunset
+  '/whats-on/live-music/': 'own/dad-main-beach-1.jpg', // Main Beach at dusk
+  '/whats-on/markets/': 'teq/full/teq-157865.jpg', // Eumundi Markets
+  '/whats-on/trivia/': 'teq/full/teq-160480.jpg', // the river after sunset
+  '/free-holiday-bus/': 'teq/full/teq-159111.jpg', // Main Beach and Hastings Street from above
+  '/new-years-eve/': 'teq/full/teq-140038.jpg', // Little Cove at dusk
+  '/christmas-day/': 'own/jasmin-christmas-on-hastings-1.jpg', // the lights on Hastings Street
+  '/ideas/': 'teq/full/teq-138689.jpg', // the national park headland from above
+};
+// A guide's cover where the app's own choice is one this website can't show (a bundled photo),
+// and the wide photo for a guide whose cover is tall. Both must be one of its stops' own photos.
+// A wide photo can also be cut from a tall one: { cut: file, y: how far down its middle sits, 0 to 1 }.
+const GUIDE_COVER = {
+  'rainy-day': 'own/jasmin-mount-tinbeerwah-2.jpg', // cloud over the hinterland from Mount Tinbeerwah
+  'self-care-day': 'teq/full/teq-154898.jpg', // the boardwalk along Main Beach
+  'hinterland-loop': 'teq/full/teq-132966.jpg', // Kondalilla Falls, without the sign across it
+};
+const GUIDE_WIDE = {
+  'rainy-day': { cut: 'own/jasmin-mount-tinbeerwah-2.jpg', y: 0.5 },
+};
+// Where a big photo's subject sits when the listing doesn't say (0 to 1 across and down), so a
+// tall screen's crop of a wide photo keeps it in view.
+const FOCUS = {
+  'teq/full/teq-154898.jpg': { x: 0.82, y: 0.5 },
+};
+// The shape a wide photo is cut to from a tall one.
+const CUT_SHAPE = 16 / 9;
+
+const PIC_DIR = 'img/p/';
+const HERO_WIDTHS = [800, 1400, 2000];
+// A tall photo only ever fills a phone's screen.
+const TALL_WIDTHS = [600, 900, 1200];
+const heroWidths = (photo) => (isWide(photo) ? HERO_WIDTHS : TALL_WIDTHS);
+const CARD_WIDTHS = [520, 900];
+const HERO_SIZES = '(max-width: 700px) 240vw, 100vw';
+const CARD_SIZES = '(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px';
+
+/** A photo of ours that may be shown large: in our bucket, sized, and not one credited only in a footer. */
+const usable = (p) =>
+  typeof p?.url === 'string' && p.url.startsWith(PHOTOS) && !p.url.includes('/copies/') && !/unsplash/i.test(p.credit ?? '') && Number(p.w) > 0 && Number(p.h) > 0;
+const isWide = (p) => Number(p.w) >= Number(p.h);
+
+/** Every such photo by its address, from the places and the big events. */
+function photoIndex(data) {
+  const index = new Map();
+  const add = (photos, owner) => {
+    for (const p of photos ?? []) if (usable(p) && !index.has(p.url)) index.set(p.url, { ...p, focus: p.focus ?? FOCUS[p.url.slice(PHOTOS.length)], owner });
+  };
+  for (const place of data.places.values()) add(place.owned_photos, place.name);
+  for (const e of data.bigEvents) add(e.owned_photos, e.name);
+  return index;
+}
+
+/** "Photo courtesy of Tourism and Events Queensland", "Photo: Matso's", or nothing for our own. */
+function creditWords(credit) {
+  const c = String(credit ?? '').trim();
+  return !c ? undefined : /^courtesy of /i.test(c) ? `Photo c${c.slice(1)}` : /^photo/i.test(c) ? c : `Photo: ${c}`;
+}
+function focusOf(photo) {
+  const f = photo?.focus;
+  if (!f || !Number.isFinite(Number(f.x)) || !Number.isFinite(Number(f.y))) return undefined;
+  const pct = (n) => `${Math.round(Math.min(1, Math.max(0, Number(n))) * 100)}%`;
+  return `${pct(f.x)} ${pct(f.y)}`;
+}
+
+// The copies this build needs (address -> the photo and its widths), and the ones that exist.
+const wanted = new Map();
+const made = new Map();
+const widthsFor = (photo, widths) => [...new Set(widths.map((w) => Math.min(w, Number(photo.w))))].sort((a, b) => a - b);
+const slugOf = (url) =>
+  url
+    .slice(PHOTOS.length)
+    .replace(/\.[a-z0-9]+$/i, '')
+    .replace(/[^a-z0-9]+/gi, '-')
+    .toLowerCase();
+/** A photo and its wide cut are two different sets of copies. */
+const keyOf = (photo) => (photo.cut === undefined ? photo.url : `${photo.url}#cut`);
+const nameOf = (photo, w) => `${slugOf(photo.url)}${photo.cut === undefined ? '' : '-cut'}-${w}.jpg`;
+/** The wide band of a tall photo, its middle `y` of the way down. Its copies are cut, the original never is. */
+const cutOf = (photo, y = 0.5) => ({ ...photo, cut: Math.min(1, Math.max(0, Number(y) || 0)), h: Math.round(Number(photo.w) / CUT_SHAPE), focus: undefined });
+function want(photo, widths) {
+  if (!photo) return;
+  const entry = wanted.get(keyOf(photo)) ?? { photo, widths: new Set() };
+  for (const w of widthsFor(photo, widths)) entry.widths.add(w);
+  wanted.set(keyOf(photo), entry);
+}
+
+/**
+ * Makes the web-sized copies of the big photos in img/p/ (the originals are up to 2 MB each).
+ * It needs the `sharp` package, which the workflow installs outside the repo and names in
+ * SHARP_FROM. Without it, or when a photo can't be fetched, copies already in img/p/ are still
+ * used and anything missing falls back to the original in Storage: slower, never broken.
+ * Copies no page uses any more are deleted.
+ */
+async function makePhotos() {
+  const dir = new URL(PIC_DIR, ROOT);
+  mkdirSync(dir, { recursive: true });
+  let sharp;
+  if (process.env.SHARP_FROM) {
+    try {
+      sharp = createRequire(`${process.env.SHARP_FROM.replace(/\/+$/, '')}/`)('sharp');
+    } catch (e) {
+      console.log(`photos: sharp didn't load (${e.message})`);
+    }
+  }
+  const keep = new Set();
+  let fresh = 0;
+  for (const [key, { photo, widths }] of wanted) {
+    let upright;
+    for (const w of widths) {
+      const name = nameOf(photo, w);
+      const file = new URL(name, dir);
+      if (!existsSync(file) && sharp) {
+        try {
+          if (!upright) {
+            const res = await fetch(photo.url);
+            if (!res.ok) throw new Error(`fetch ${res.status}`);
+            // .rotate() turns a phone photo upright; sharp drops all metadata (location included) by default.
+            upright = await sharp(Buffer.from(await res.arrayBuffer())).rotate().toBuffer();
+            if (photo.cut !== undefined) {
+              const { width, height } = await sharp(upright).metadata();
+              const band = Math.min(height, Math.round(width / CUT_SHAPE));
+              const top = Math.min(height - band, Math.max(0, Math.round(photo.cut * height - band / 2)));
+              upright = await sharp(upright).extract({ left: 0, top, width, height: band }).toBuffer();
+            }
+          }
+          await sharp(upright).resize({ width: w, withoutEnlargement: true }).jpeg({ quality: 76, mozjpeg: true }).toFile(fileURLToPath(file));
+          fresh += 1;
+        } catch (e) {
+          console.log(`photos: ${name} not made (${e.message})`);
+        }
+      }
+      if (existsSync(file)) {
+        keep.add(name);
+        made.set(`${key} ${w}`, `/${PIC_DIR}${name}`);
+      }
+    }
+  }
+  let gone = 0;
+  for (const name of readdirSync(dir)) {
+    if (/-\d+\.jpg$/.test(name) && !keep.has(name)) {
+      unlinkSync(new URL(name, dir));
+      gone += 1;
+    }
+  }
+  return { fresh, gone, kept: keep.size };
+}
+
+/** What goes in an <img> for a big photo: its copies when they exist, else the original. */
+function shot(photo, widths, sizes) {
+  const ws = widthsFor(photo, widths).filter((w) => made.has(`${keyOf(photo)} ${w}`));
+  if (ws.length === 0) return { attrs: `src="${esc(photo.url)}"`, src: photo.url, local: false };
+  const at = (w) => made.get(`${keyOf(photo)} ${w}`);
+  const src = at(ws[Math.min(1, ws.length - 1)]);
+  return { attrs: `src="${src}" srcset="${ws.map((w) => `${at(w)} ${w}w`).join(', ')}" sizes="${sizes}"`, set: ws.map((w) => `${at(w)} ${w}w`).join(', '), src, local: true };
+}
+
 // ---------------------------------------------------------------- the pages' shared frame
 
+// Line icons, drawn like the app's (24 box, round caps, stroke 1.7).
+const ICONS = {
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  basket:
+    '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>',
+  question: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  active: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  menu: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
+  back: '<path d="m15 18-6-6 6-6"/>',
+  arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+};
+const icon = (name) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+const KIND_ICON = { 'live-music': 'music', market: 'basket', trivia: 'question', workshop: 'book', active: 'active' };
+
 const CSS = `
-  :root { --bg: #F3F5F5; --surface: #FFFFFF; --ink: #1F2D35; --ink-soft: #3B4950; --muted: #5D6A71; --hairline: #E1E6E8; --border: #D5DDE0; --laguna: #3F6E82; --gold: #F1CF6E; --tint: #E6EFF2; }
+  :root { --bg: #F3F5F5; --surface: #FFFFFF; --ink: #1F2D35; --ink-soft: #3B4950; --muted: #5D6A71; --hairline: #E1E6E8; --border: #D5DDE0; --line: #CFD8DB; --knob: #8FA0A6; --laguna: #3F6E82; --ph: #E9EEF0; --tint: #E6EFF2; --gut: 48px; }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 Manrope, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
-  a { color: var(--laguna); }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  a { color: var(--laguna); text-underline-offset: 3px; text-decoration-thickness: 1px; }
   a:hover { color: #2F5566; }
-  :focus-visible { outline: 2px solid var(--laguna); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--laguna); outline-offset: 3px; border-radius: 6px; }
   [hidden] { display: none !important; }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-  header.wrap { padding-top: 20px; padding-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  svg { display: block; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--gut); }
+
+  .top { position: relative; z-index: 6; }
+  .top.over { position: absolute; left: 0; right: 0; top: 0; }
+  .top .wrap { position: relative; display: flex; align-items: center; gap: 8px; min-height: 76px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; text-decoration: none; color: var(--ink); }
+  .brand:hover { color: var(--ink); }
   .brand img { width: 36px; height: 36px; border-radius: 9px; }
   .brand span { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
-  nav.main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-  nav.main a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; font-size: 15px; font-weight: 500; color: var(--ink-soft); text-decoration: none; }
-  nav.main a[aria-current] { color: var(--ink); font-weight: 600; }
-  nav.main a.pill { padding: 0 20px; font-weight: 600; color: #fff; background: var(--ink); border-radius: 999px; }
-  main { max-width: 760px; margin: 0 auto; padding: 40px 24px 72px; }
-  .back { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 4px; font-size: 14px; font-weight: 600; text-decoration: none; }
-  .updated { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--laguna); }
-  .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--gold); flex: none; }
-  h1 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em; }
-  .range { margin: 10px 0 0; font-size: 20px; color: var(--ink-soft); }
-  .lead { margin: 20px 0 0; font-size: 17px; color: var(--ink-soft); }
-  .lead + .lead { margin-top: 10px; }
-  .views { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 26px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--border); }
-  .views a { min-height: 44px; display: inline-flex; align-items: center; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--ink-soft); font-size: 15px; font-weight: 500; text-decoration: none; }
-  .views a:hover { color: var(--ink); }
-  .views a[aria-current] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
-  .days { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
-  .days a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; border: 1px solid var(--border); color: var(--ink-soft); font-size: 15px; font-weight: 500; text-decoration: none; }
-  .days a:hover { border-color: var(--ink); color: var(--ink); }
-  .days a.now { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .season { margin: 20px 0 0; font-size: 15px; color: var(--ink-soft); }
-  .season a { font-weight: 600; }
-  section { margin-top: 48px; scroll-margin-top: 16px; }
-  h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.02em; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--tint); color: var(--laguna); font-size: 13px; font-weight: 600; letter-spacing: 0; }
-  .count { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
-  .card { margin: 0; padding: 4px 20px; list-style: none; background: var(--surface); border-radius: 20px; }
-  h2 + .card, h2 + .facts { margin-top: 14px; }
-  .ev { display: grid; grid-template-columns: 148px minmax(0, 1fr); column-gap: 16px; padding: 18px 0; border-top: 1px solid var(--hairline); }
+  .nav { display: flex; align-items: center; gap: 2px; }
+  .nav a, .pill { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: var(--ink-soft); text-decoration: none; }
+  .nav a:hover { color: var(--ink); }
+  .nav a[aria-current] { color: var(--ink); font-weight: 600; }
+  .pill { margin-left: 6px; padding: 0 20px; font-weight: 600; white-space: nowrap; color: #fff; background: var(--ink); }
+  .pill:hover { color: #fff; background: #2B3C46; }
+  .menu { display: none; width: 44px; height: 44px; margin-left: 4px; padding: 0; border: 0; border-radius: 999px; background: rgba(31,45,53,0.06); color: var(--ink); cursor: pointer; align-items: center; justify-content: center; }
+  .menu svg { width: 22px; height: 22px; }
+  .over .brand, .over .brand:hover, .over .nav a, .over .menu { color: #fff; }
+  .over .nav a { opacity: 0.9; }
+  .over .nav a:hover, .over .nav a[aria-current] { opacity: 1; }
+  .over .pill, .over .menu { background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .over .pill:hover { background: rgba(255,255,255,0.28); }
+
+  .hero { position: relative; height: clamp(460px, 64vh, 640px); overflow: hidden; border-radius: 0 0 32px 32px; background: #22323A; color: #fff; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero::before, .hero::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
+  .hero::before { top: 0; height: 180px; background: linear-gradient(rgba(18,28,34,0.5), rgba(18,28,34,0)); }
+  .hero::after { bottom: 0; height: 78%; background: linear-gradient(rgba(18,28,34,0), rgba(18,28,34,0.22) 38%, rgba(18,28,34,0.74)); }
+  .hero.dim::before { height: 220px; background: linear-gradient(rgba(18,28,34,0.72), rgba(18,28,34,0)); }
+  .hero.dim::after { height: 100%; background: linear-gradient(rgba(18,28,34,0.12), rgba(18,28,34,0.5) 42%, rgba(18,28,34,0.86)); }
+  .hero .wrap { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding-bottom: 52px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .glass { display: inline-flex; align-items: center; gap: 0; min-height: 36px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
+  a.glass { gap: 6px; min-height: 44px; padding: 0 16px 0 10px; }
+  a.glass:hover { color: #fff; background: rgba(255,255,255,0.28); }
+  .glass svg { width: 18px; height: 18px; }
+  h1 { margin: 0; font-weight: 300; letter-spacing: -0.035em; line-height: 1.04; }
+  .hero h1 { margin-top: 20px; max-width: 15em; font-size: clamp(40px, 5.4vw, 68px); text-wrap: balance; }
+  .hero .sub { margin: 16px 0 0; max-width: 36em; font-size: 20px; line-height: 1.45; color: rgba(255,255,255,0.94); }
+  .cap { position: absolute; z-index: 2; right: var(--gut); bottom: 18px; margin: 0; font-size: 12px; color: rgba(255,255,255,0.82); text-align: right; }
+  .cap.tall { display: none; }
+  .head { padding-top: 36px; }
+  .head .eyebrow { margin: 0; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .head h1 { margin-top: 12px; font-size: clamp(40px, 5.4vw, 64px); }
+  .head .sub { margin: 16px 0 0; max-width: 36em; font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
+
+  .page { padding-top: 56px; padding-bottom: 96px; display: flex; flex-direction: column; }
+  .intro { order: 1; margin-bottom: 36px; }
+  .intro:empty { display: none; }
+  .lead { margin: 0; max-width: 42em; font-size: 19px; line-height: 1.6; color: var(--ink-soft); }
+  .lead + .lead { margin-top: 12px; }
+  .rail, .rail-in { display: contents; }
+  .content { order: 9; min-width: 0; }
+  .content:not(.flow) > * + * { margin-top: 56px; }
+  section { scroll-margin-top: 92px; }
+  .rl { display: none; }
+  .rg ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .rg a { display: flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: 999px; font-size: 15px; font-weight: 500; color: var(--ink-soft); text-decoration: none; }
+  .rg a:hover { border-color: var(--ink); color: var(--ink); }
+  .rg.kinds { order: 2; margin-bottom: 6px; }
+  .rg.kinds ul { flex-wrap: nowrap; gap: 0; max-width: 460px; padding: 4px; background: var(--surface); border-radius: 999px; }
+  .rg.kinds li { flex: 1 1 auto; }
+  .rg.kinds a { justify-content: center; padding: 0 8px; border: 0; font-size: 14px; white-space: nowrap; }
+  .rg.kinds a[aria-current] { background: var(--ink); color: #fff; font-weight: 600; }
+  .rg.season { order: 3; margin-bottom: 6px; }
+  .rg.season ul { gap: 0 20px; padding: 0 4px; }
+  .rg.season a { padding: 0; border: 0; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .rg .lg { display: none; }
+  .rg.week { order: 4; position: sticky; top: 0; z-index: 4; margin: 0 calc(-1 * var(--gut)) 24px; padding: 8px var(--gut); background: rgba(243,245,245,0.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .rg.week ul { flex-wrap: nowrap; gap: 4px; }
+  .rg.week li { flex: 1 1 0; min-width: 0; }
+  .rg.week a { flex-direction: column; justify-content: center; min-height: 54px; padding: 0; border: 0; border-radius: 14px; }
+  .rg.week .d { font-size: 12px; line-height: 1.3; color: var(--muted); }
+  .rg.week .n { font-size: 17px; line-height: 1.3; font-weight: 600; color: var(--ink); }
+  .rg.week .c { display: none; }
+  .rg.week a.on { background: var(--ink); }
+  .rg.week a.on .d, .rg.week a.on .n { color: #fff; }
+  .rg.toc { display: none; }
+  .rg.facts { order: 2; margin-bottom: 36px; }
+  .rg.facts dl { margin: 0; padding: 4px 20px; background: var(--surface); border-radius: 20px; }
+  .rg.facts dl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; padding: 13px 0; border-top: 1px solid var(--hairline); font-size: 15px; }
+  .rg.facts dl > div:first-child { border-top: 0; }
+  .rg.facts dt { color: var(--muted); }
+  .rg.facts dd { margin: 0; font-weight: 600; }
+
+  /* Pages that bring their own <main> (scripts/answer-pages.mjs): one plain column, no photo on top. */
+  .flow { width: 100%; max-width: 820px; margin: 0 auto; }
+  .flow > section, .flow > .app { margin-top: 56px; }
+  .flow > h1 { font-size: clamp(40px, 5.4vw, 60px); }
+  .flow .back { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 6px; font-size: 14px; font-weight: 600; text-decoration: none; }
+  .updated { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .range { margin: 14px 0 0; font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
+  .flow .lead { margin-top: 20px; font-size: 18px; }
+  .flow .lead + .lead { margin-top: 10px; }
+  .flow h2 + .count { margin: -8px 0 14px; white-space: normal; }
+  .pl .thumb { width: 104px; height: 104px; }
+  .flow .tag { display: inline-flex; padding: 3px 10px; background: var(--tint); color: var(--laguna); font-size: 13px; }
+  .plain { margin: 0; padding: 4px 24px; list-style: none; background: var(--surface); border-radius: 20px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+  .plain > li { padding: 14px 0; border-top: 1px solid var(--hairline); }
+  .plain > li:first-child { border-top: 0; }
+  .plain strong { font-weight: 600; color: var(--ink); }
+  .flow .more { margin: 10px 0 0; }
+  .sh { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 16px; }
+  h2 { margin: 0 0 14px; font-size: 26px; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
+  .sh h2 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  h2.day { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 16px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+  .foot a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .foot a:hover { color: var(--laguna); text-decoration-color: currentColor; }
+  .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
+  .count { margin: 0; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .more svg { width: 18px; height: 18px; }
+  .text { margin: 0 0 14px; max-width: 44em; font-size: 16px; line-height: 1.65; color: var(--ink-soft); }
+  .text:last-child { margin-bottom: 0; }
+  .card + .text, .rows + .text, .facts + .text { margin-top: 14px; }
+
+  .card, .rows, .facts { margin: 0; padding: 4px 24px; list-style: none; background: var(--surface); border-radius: 20px; }
+  .ev { display: grid; grid-template-columns: 128px minmax(0, 1fr) 96px; column-gap: 20px; align-items: start; padding: 20px 0; border-top: 1px solid var(--hairline); scroll-margin-top: 92px; }
   .ev:first-child { border-top: 0; }
-  .when { margin: 0; font-size: 15px; font-weight: 600; }
-  h3 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
-  .where { margin: 2px 0 0; font-size: 15px; color: var(--ink-soft); }
+  .when { margin: 2px 0 0; font-size: 15px; line-height: 1.45; font-weight: 600; }
+  h3 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
+  .ev h3 a { color: inherit; text-decoration: none; }
+  .ev h3 a:hover { color: var(--laguna); }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a:hover { color: var(--laguna); }
+  .where { margin: 3px 0 0; font-size: 15px; color: var(--ink-soft); }
+  .where a, .at a, .rows strong a { color: inherit; text-decoration-color: var(--line); }
+  .where a:hover, .at a:hover, .rows strong a:hover { color: var(--laguna); text-decoration-color: currentColor; }
   .kind { color: var(--muted); }
-  .blurb { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
-  .tix { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
-  .ev.pic { grid-template-columns: 148px minmax(0, 1fr) 104px; }
-  .thumb { display: block; width: 104px; height: 104px; border-radius: 14px; object-fit: cover; background: var(--tint); color: transparent; font-size: 0; }
+  .blurb { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+  .tix { margin: 10px 0 0; font-size: 14px; font-weight: 600; }
   .credit { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
-  .none { margin: 14px 0 0; padding: 18px 20px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
-  .plain { margin: 12px 0 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: var(--ink-soft); }
-  .text { margin: 10px 0 0; font-size: 15px; color: var(--ink-soft); }
-  .facts { margin: 0; padding: 4px 20px; background: var(--surface); border-radius: 20px; }
-  .facts div { display: grid; grid-template-columns: 148px minmax(0, 1fr); column-gap: 16px; padding: 14px 0; border-top: 1px solid var(--hairline); }
-  .facts div:first-child { border-top: 0; }
+  .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
+  .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
+  .thumb.ph svg { width: 26px; height: 26px; }
+  .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
+  .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+  .rows > li:first-child { border-top: 0; }
+  .rows strong { font-weight: 600; color: var(--ink); }
+  .rows .s { display: block; font-size: 14px; color: var(--muted); }
+  .rows.split > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: baseline; }
+  .rows .v { max-width: 22em; font-weight: 600; color: var(--ink); text-align: right; }
+  .facts > div { display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 20px; padding: 16px 0; border-top: 1px solid var(--hairline); }
+  .facts > div:first-child { border-top: 0; }
   .facts dt { font-size: 15px; font-weight: 600; }
   .facts dd { margin: 0; font-size: 15px; color: var(--ink-soft); }
-  .app { margin-top: 56px; padding: 32px; background: var(--surface); border-radius: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-  .app h2 { margin: 0; font-size: 24px; }
-  .app p { margin: 0; font-size: 15px; color: var(--ink-soft); }
-  .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
+
+  .guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .guides > li:nth-child(3n+1) { grid-column: 1 / -1; }
+  .g { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--surface); border-radius: 20px; color: inherit; text-decoration: none; }
+  .g:hover { color: inherit; }
+  .g-p { aspect-ratio: 1 / 1; overflow: hidden; background: var(--ph); color: var(--knob); display: flex; align-items: center; justify-content: center; }
+  .guides > li:nth-child(3n+1) .g-p { aspect-ratio: 16 / 10; }
+  .g-p img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .g-p svg { width: 28px; height: 28px; }
+  .g:hover .g-p img { transform: scale(1.035); }
+  .g-b { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
+  .g-o { font-size: 12px; font-weight: 600; color: var(--laguna); }
+  .g-t { font-size: 16px; line-height: 1.3; }
+  .g-s { display: none; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+  .g-m { margin-top: auto; padding-top: 6px; font-size: 12px; color: var(--muted); }
+  .g-c { font-size: 11px; color: var(--muted); }
+  .guides > li:nth-child(3n+1) .g-b { gap: 6px; padding: 16px 18px 18px; }
+  .guides > li:nth-child(3n+1) .g-o { font-size: 13px; }
+  .guides > li:nth-child(3n+1) .g-t { font-size: 20px; letter-spacing: -0.015em; }
+  .guides > li:nth-child(3n+1) .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
+
+  .stops { margin: 0; padding: 0; list-style: none; }
+  .stop { display: grid; grid-template-columns: 22px minmax(0, 1fr); }
+  .st-t { grid-column: 2; grid-row: 1; margin: 0 0 6px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--laguna); }
+  .st-t small { margin-left: 6px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .st-l { grid-column: 1; grid-row: 1 / span 2; position: relative; }
+  .st-l::before { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 1.5px; background: var(--line); }
+  .stop:first-child .st-l::before { top: 8px; }
+  .stop:last-child .st-l::before { bottom: auto; height: 8px; }
+  .st-l::after { content: ""; position: absolute; left: 0; top: 5px; width: 9px; height: 9px; border-radius: 999px; background: var(--knob); outline: 4px solid var(--bg); }
+  .st-c { grid-column: 2; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; align-items: start; margin: 0 0 22px; padding: 16px 18px; background: var(--surface); border-radius: 18px; }
+  .stop:last-child .st-c { margin-bottom: 0; }
+  .st-c .thumb { width: 76px; height: 76px; border-radius: 12px; }
+  .st-n { margin: 4px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
+  .st-m { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  .st-m a { font-weight: 600; text-decoration: none; }
+
+  .app { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 28px 24px 0; background: var(--surface); border-radius: 24px; }
+  .app-t { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .app-i { width: 52px; height: 52px; border-radius: 13px; }
+  .app h2 { margin: 4px 0 0; font-size: 26px; }
+  .app p { margin: 0; max-width: 30em; font-size: 16px; color: var(--ink-soft); }
+  .app .small { font-size: 13px; color: var(--muted); }
+  .btn { display: inline-flex; align-items: center; min-height: 50px; margin-top: 4px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; }
   .btn:hover { background: #2B3C46; color: #fff; }
-  .small { font-size: 13px; color: var(--muted); }
-  footer.wrap { padding-top: 32px; padding-bottom: 48px; }
-  .foot { border-top: 1px solid var(--border); padding-top: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px; }
-  .foot p { margin: 0; font-size: 13px; color: var(--muted); max-width: 460px; }
-  .foot .name { font-size: 20px; font-weight: 600; letter-spacing: -0.03em; display: block; margin-bottom: 10px; }
-  .foot nav { display: flex; flex-wrap: wrap; gap: 0 24px; align-content: flex-start; max-width: 520px; }
-  .foot nav a { font-size: 14px; padding: 10px 0; }
-  @media (max-width: 700px) {
-    .wrap { padding: 0 16px; }
-    nav.main a:not(.pill) { display: none; }
-    main { padding: 24px 16px 56px; }
-    h1 { font-size: 30px; letter-spacing: -0.025em; }
-    .range { font-size: 17px; }
-    .lead { font-size: 16px; }
-    .card, .facts { padding: 4px 16px; }
-    .ev, .facts div { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
-    .ev { padding: 16px 0; }
-    .ev.pic { grid-template-columns: minmax(0, 1fr) 80px; column-gap: 14px; }
-    .ev.pic .when { grid-column: 1; grid-row: 1; }
-    .ev.pic .what { grid-column: 1; grid-row: 2; }
-    .ev.pic .thumb { grid-column: 2; grid-row: 1 / span 2; width: 80px; height: 80px; border-radius: 12px; }
-    .when { color: var(--laguna); }
-    .app { padding: 24px; }
+  .app-s { align-self: center; width: 216px; height: 236px; margin-top: 28px; overflow: hidden; border: 6px solid var(--ink); border-bottom: 0; border-radius: 34px 34px 0 0; background: var(--bg); }
+  .app-s img { display: block; width: 100%; height: auto; }
+
+  .foot { padding-bottom: 56px; }
+  .foot-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding-top: 36px; border-top: 1px solid var(--border); }
+  .foot-b { grid-column: 1 / -1; }
+  .foot .name { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+  .foot-b p { margin: 8px 0 0; max-width: 34em; font-size: 13px; color: var(--muted); }
+  .fl p { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
+  .fl a { display: block; padding: 11px 0; font-size: 14px; line-height: 22px; color: var(--ink-soft); text-decoration: none; }
+  .fl a:hover { color: var(--laguna); }
+
+  @media (max-width: 800px) {
+    :root { --gut: 20px; }
+    .top .wrap { min-height: 64px; }
+    .js .menu { display: inline-flex; }
+    .js .nav { display: none; position: absolute; right: var(--gut); top: 60px; z-index: 8; min-width: 232px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; background: var(--surface); border-radius: 20px; box-shadow: 0 6px 24px rgba(31,45,53,0.08); }
+    .js .open .nav { display: flex; }
+    .js .nav a, .js .over .nav a { min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; color: var(--ink); opacity: 1; }
+    .js .nav a[aria-current] { background: var(--bg); }
+    html:not(.js) .top .wrap { flex-wrap: wrap; padding-top: 10px; }
+    html:not(.js) .nav { order: 3; flex-wrap: wrap; width: 100%; }
+    .hero { height: clamp(420px, 68vh, 560px); border-radius: 0 0 28px 28px; }
+    .hero .wrap { padding-bottom: 62px; }
+    .hero h1, .head h1 { font-size: clamp(34px, 9.6vw, 46px); letter-spacing: -0.03em; }
+    .hero .sub, .head .sub { margin-top: 12px; font-size: 17px; }
+    .cap { left: var(--gut); right: var(--gut); bottom: 14px; font-size: 11px; line-height: 1.4; text-align: left; }
+    .page { padding-top: 32px; padding-bottom: 72px; }
+    .intro { margin-bottom: 28px; }
+    .lead { font-size: 17px; }
+    .content:not(.flow) > * + * { margin-top: 48px; }
+    .flow > section, .flow > .app { margin-top: 48px; }
+    h2 { font-size: 23px; }
+    .card, .rows, .facts { padding: 2px 18px; }
+    .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
+    .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
+    .ev .what { grid-column: 1; grid-row: 2; }
+    .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
+    .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+    .rows .v { max-width: none; text-align: left; }
+    .cap.wide { display: none; }
+    .cap.tall { display: block; }
+  }
+  @media (min-width: 700px) {
+    .rows.cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+    .rows.cols > li:nth-child(2) { border-top: 0; }
+    .guides { gap: 20px; }
+    .guides > li:nth-child(3n+1) { grid-column: auto; }
+    .g-p, .guides > li:nth-child(3n+1) .g-p { aspect-ratio: 5 / 4; }
+    .g-b, .guides > li:nth-child(3n+1) .g-b { gap: 6px; padding: 18px 20px 20px; }
+    .g-o, .guides > li:nth-child(3n+1) .g-o { font-size: 13px; }
+    .g-t, .guides > li:nth-child(3n+1) .g-t { font-size: 20px; letter-spacing: -0.015em; }
+    .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .g-m, .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
+    .g-c { font-size: 11.5px; }
+    .guides.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stop { grid-template-columns: 92px 30px minmax(0, 1fr); }
+    .st-t { grid-column: 1; grid-row: 1; margin: 0; padding-top: 19px; text-align: right; font-size: 15px; color: var(--ink); }
+    .st-t small { display: block; margin: 2px 0 0; font-size: 12px; }
+    .st-l { grid-column: 2; grid-row: 1; }
+    .st-l::before { left: 50%; margin-left: -0.75px; }
+    .stop:first-child .st-l::before { top: 26px; }
+    .stop:last-child .st-l::before { height: 26px; }
+    .st-l::after { left: 50%; top: 24px; margin-left: -4.5px; }
+    .st-c { grid-column: 3; grid-row: 1; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 18px; margin-bottom: 12px; padding: 18px 20px; }
+    .st-c .thumb { width: 104px; height: 104px; border-radius: 14px; }
+    .app { display: grid; grid-template-columns: minmax(0, 1fr) 232px; column-gap: 40px; align-items: center; padding: 44px 48px 0; }
+    .app-t { padding-bottom: 44px; }
+    .app h2 { font-size: 28px; }
+    .app-s { align-self: end; width: 232px; height: 292px; margin-top: 0; }
+    .foot-in { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 32px; padding-top: 40px; }
+    .foot-b { grid-column: auto; }
+    .fl a { padding: 6px 0; }
+  }
+  @media (min-width: 700px) and (max-width: 999px) {
+    .guides.three { gap: 12px; }
+    .guides.three .g-s { display: none; }
+    .guides.three .g-b, .guides.three > li:nth-child(3n+1) .g-b { padding: 14px 16px 16px; }
+    .guides.three .g-t, .guides.three > li:nth-child(3n+1) .g-t { font-size: 17px; }
+  }
+  @media (min-width: 1000px) {
+    .guides { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .page { display: block; }
+    .page.railed { display: grid; grid-template-columns: 232px minmax(0, 1fr); column-gap: 72px; align-items: start; }
+    .railed > .intro { grid-column: 2; grid-row: 1; }
+    .railed > .rail { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: stretch; }
+    .railed > .content { grid-column: 2; grid-row: 2; }
+    .rail-in { display: flex; flex-direction: column; gap: 28px; position: sticky; top: 28px; }
+    section, .ev { scroll-margin-top: 28px; }
+    .rl { display: block; margin: 0 0 6px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .rg, .rg.kinds, .rg.season, .rg.week, .rg.facts { position: static; margin: 0; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .rg.toc { display: block; }
+    .rg.week { order: 3; }
+    .rg.season { order: 4; }
+    .rg .lg { display: inline; }
+    .rg .sm { display: none; }
+    .rg ul, .rg.week ul, .rg.kinds ul, .rg.season ul { flex-direction: column; flex-wrap: nowrap; gap: 2px; max-width: none; padding: 0; background: none; border-radius: 0; }
+    .rg a, .rg.week a, .rg.kinds a, .rg.season a { flex-direction: row; justify-content: flex-start; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--ink-soft); }
+    .rg a:hover { background: rgba(31,45,53,0.04); }
+    .rg a.on, .rg.kinds a[aria-current], .rg.week a.on { background: var(--surface); color: var(--ink); font-weight: 600; }
+    .rg.week .d, .rg.week .n, .rg.week a.on .d, .rg.week a.on .n { font-size: 15px; line-height: 1.6; font-weight: inherit; color: inherit; }
+    .rg.week a.today .n { display: none; }
+    .rg.week .c { display: block; margin-left: auto; font-size: 13px; font-weight: 500; color: var(--muted); }
+    .rg.facts dl { padding: 0 12px; background: none; }
+    .rg.facts dl > div { grid-template-columns: minmax(0, 1fr); row-gap: 0; padding: 12px 0; }
+    .rg.facts dt { font-size: 13px; }
   }
 `;
 
-// The page is complete without this. It only marks today (Noosa time) for someone reading it,
-// and tucks away days that have gone if the page is read before the next morning's build.
+// The menu on small screens, and the rail's "you are here". The page is complete without it.
+const SITE_SCRIPT = `<script>
+(function () {
+  var d = document, top = d.querySelector('.top'), b = d.querySelector('.menu');
+  function shut() { top.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
+  if (top && b) {
+    b.addEventListener('click', function () { var o = top.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+    d.addEventListener('click', function (e) { if (top.classList.contains('open') && !top.contains(e.target)) shut(); });
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && top.classList.contains('open')) { shut(); b.focus(); } });
+  }
+  var links = [].slice.call(d.querySelectorAll('.rg a[href^="#"]'));
+  if (!links.length) return;
+  var secs = links.map(function (a) { return d.getElementById(a.getAttribute('href').slice(1)); });
+  var busy = false;
+  function mark() {
+    busy = false;
+    var at = -1, first = -1;
+    for (var i = 0; i < links.length; i++) {
+      if (!secs[i] || secs[i].hidden) continue;
+      if (first < 0) first = i;
+      if (secs[i].getBoundingClientRect().top <= 160) at = i;
+    }
+    if (at < 0) at = first;
+    links.forEach(function (a, i) { a.classList.toggle('on', i === at); });
+  }
+  window.addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
+  window.addEventListener('resize', mark);
+  mark();
+})();
+</script>
+`;
+
+// It only marks today (Noosa time) for someone reading the page, and tucks away days that
+// have gone if the page is read before the next morning's build.
 const TODAY_SCRIPT = `<script>
 (function () {
   var now = new Date(Date.now() + 10 * 3600 * 1000).toISOString().slice(0, 10);
@@ -582,20 +1049,100 @@ const TODAY_SCRIPT = `<script>
       s.querySelector('h2').appendChild(tag);
     }
   });
-  document.querySelectorAll('.days a[data-day]').forEach(function (a) {
+  document.querySelectorAll('.week a[data-day]').forEach(function (a) {
     var day = a.getAttribute('data-day');
     if (day < now) { a.parentNode.hidden = true; return; }
-    if (day === now) { a.textContent = 'Today'; a.className = 'now'; }
+    if (day === now) { a.querySelector('.d').textContent = 'Today'; a.classList.add('today'); }
   });
+  window.dispatchEvent(new Event('resize'));
 })();
 </script>
 `;
 
+// A guide's sunrise and sunset stops move with the season, as they do in the app. The page
+// carries a usual time; this sets today's from the sun's position (NOAA's formula, Noosa Heads).
+const SUN_SCRIPT = `<script>
+(function () {
+  var els = document.querySelectorAll('[data-sun]');
+  if (!els.length) return;
+  var rad = Math.PI / 180, lat = -26.39, lng = 153.09, tz = 10;
+  var local = new Date(Date.now() + tz * 3600 * 1000);
+  var n = Math.floor((Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) - Date.UTC(local.getUTCFullYear(), 0, 0)) / 864e5);
+  var g = 2 * Math.PI / 365 * (n - 0.5);
+  var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  var dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  var ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(dec)) - Math.tan(lat * rad) * Math.tan(dec)) / rad;
+  var noon = 720 - 4 * lng - eq + tz * 60;
+  var sun = { sunrise: noon - 4 * ha, sunset: noon + 4 * ha };
+  if (!isFinite(sun.sunrise) || !isFinite(sun.sunset)) return;
+  function words(m) {
+    m = Math.round(m / 5) * 5;
+    var h = Math.floor(m / 60) % 24, min = m % 60;
+    return (h % 12 === 0 ? 12 : h % 12) + (min ? ':' + (min < 10 ? '0' : '') + min : '') + (h < 12 ? 'am' : 'pm');
+  }
+  els.forEach(function (e) { e.textContent = words(sun[e.getAttribute('data-sun')] + Number(e.getAttribute('data-offset') || 0)); });
+})();
+</script>
+`;
+
+/** The photo across the top, with the page's name on it. `wide` is for a `photo` that is tall. */
+function heroBlock({ photo, wide, pills = [], h1, sub, dim }) {
+  const pillRow = pills.length ? `    <div class="pills">${pills.join('')}</div>\n` : '';
+  const words = `${pillRow}    <h1>${h1}</h1>${sub ? `\n    <p class="sub">${sub}</p>` : ''}`;
+  if (!photo) {
+    return `<div class="head wrap">
+${pills.length ? `    <p class="eyebrow">${pills.join(' ')}</p>\n` : ''}    <h1>${h1}</h1>${sub ? `\n    <p class="sub">${sub}</p>` : ''}
+</div>`;
+  }
+  const two = wide && keyOf(wide) !== keyOf(photo);
+  const main = shot(photo, heroWidths(photo), two || !isWide(photo) ? '100vw' : HERO_SIZES);
+  const style = (p) => (focusOf(p) ? ` style="object-position: ${focusOf(p)}"` : '');
+  const alt = (p) => esc(String(p.caption ?? '').trim() || p.owner || 'Noosa');
+  const capWords = (p) => [String(p.caption ?? '').trim(), creditWords(p.credit)].filter(Boolean).map(esc).join(' · ');
+  let picture;
+  let caps;
+  if (two) {
+    const big = shot(wide, heroWidths(wide), '100vw');
+    picture = `  <picture>
+    <source media="(min-width: 701px)" ${big.local ? `srcset="${big.set}" sizes="100vw"` : `srcset="${esc(big.src)}"`}>
+    <img ${main.attrs} alt="${alt(photo)}" fetchpriority="high" decoding="async"${style(photo)}>
+  </picture>`;
+    caps = `${capWords(wide) ? `\n  <p class="cap wide">${capWords(wide)}</p>` : ''}${capWords(photo) ? `\n  <p class="cap tall">${capWords(photo)}</p>` : ''}`;
+  } else {
+    picture = `  <img ${main.attrs} alt="${alt(photo)}" fetchpriority="high" decoding="async"${style(photo)}>`;
+    caps = capWords(photo) ? `\n  <p class="cap">${capWords(photo)}</p>` : '';
+  }
+  return `<div class="hero${dim ? ' dim' : ''}">
+${picture}
+  <div class="wrap">
+${words}
+  </div>${caps}
+</div>`;
+}
+
+const glassPill = (html) => `<span class="glass"><span>${html}</span></span>`;
+const backPill = (label, href) => `<a class="glass" href="${href}">${icon('back')}${label}</a>`;
+const updatedPill = (date, word = 'Updated') => `${word} <time datetime="${date}">${fullDate(date)}</time>`;
+
+/** The "On this page" list for a page of words, from its section headings. */
+function tocOf(content) {
+  const items = [...content.matchAll(/<section id="([^"]+)"[^>]*>\s*(?:<div class="sh">\s*)?<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, label]) => [id, label.replace(/<[^>]+>/g, '').trim()]);
+  if (items.length < 3) return '';
+  return `<nav class="rg toc" aria-label="On this page">
+        <p class="rl">On this page</p>
+        <ul>
+${items.map(([id, label]) => `          <li><a href="#${id}">${label}</a></li>`).join('\n')}
+        </ul>
+      </nav>`;
+}
+
 /**
  * A whole page. `path` is its address ("/whats-on/"), `crumbs` the pages above it as [name, path],
- * `modified` the date its facts were last checked or changed, `main` what goes inside <main>.
+ * `modified` the date its facts were last checked or changed. `hero` is what `heroBlock` takes;
+ * `intro` sits under it, `content` is the page's sections, and `rail` is the list down the left
+ * on a wide screen ('toc' builds it from the section headings).
  */
-function frame({ path, title, description, ogTitle, ogDescription, type = 'WebPage', name, crumbs = [], modified, main, script = '', css = '', built }) {
+function frame({ path, title, description, ogTitle, ogDescription, type = 'WebPage', name, crumbs = [], modified, hero, intro = '', rail = '', content, main, script = '', css = '', built, graph = [] }) {
   const url = `${SITE}${path}`;
   const trail = [['Noosa App', '/'], ...crumbs, [name, path]];
   const ld = {
@@ -617,9 +1164,41 @@ function frame({ path, title, description, ogTitle, ogDescription, type = 'WebPa
         '@type': 'BreadcrumbList',
         itemListElement: trail.map(([crumb, to], i) => ({ '@type': 'ListItem', position: i + 1, name: crumb, item: `${SITE}${to}` })),
       },
+      ...graph,
     ],
   };
-  const inWhatsOn = path.startsWith('/whats-on/');
+  const here = (start) => (path.startsWith(start) ? ' aria-current="page"' : '');
+  const railHtml = rail === 'toc' ? tocOf(content ?? '') : rail;
+  // A page that brings its own <main> whole (scripts/answer-pages.mjs) gets a plain column;
+  // the pages in this file give a hero, an intro, a rail and their sections.
+  const body =
+    main !== undefined
+      ? `<main class="wrap page">
+  <div class="content flow">
+${main}
+  </div>
+</main>`
+      : `${heroBlock(hero)}
+
+<main class="wrap page${railHtml ? ' railed' : ''}">
+  <div class="intro">${intro ? `\n${intro}\n  ` : ''}</div>${
+    railHtml
+      ? `
+  <aside class="rail">
+    <div class="rail-in">
+      ${railHtml}
+    </div>
+  </aside>`
+      : ''
+  }
+  <div class="content">
+${content}
+  </div>
+</main>`;
+  // The picture a shared link shows: the page's own photo when we hold a copy of it.
+  const card = hero?.photo ? shot(hero.wide ?? hero.photo, [1400], '') : undefined;
+  const ogImage = card?.local ? `${SITE}${card.src}` : `${SITE}/img/main-beach.jpg`;
+  const ogAlt = card?.local ? String((hero.wide ?? hero.photo).caption ?? '').trim() || name : 'Main Beach, Noosa Heads';
   return `<!doctype html>
 <html lang="en-AU">
 <head>
@@ -634,15 +1213,17 @@ function frame({ path, title, description, ogTitle, ogDescription, type = 'WebPa
 <meta property="og:locale" content="en_AU">
 <meta property="og:title" content="${esc(ogTitle ?? name)}">
 <meta property="og:description" content="${esc(ogDescription ?? description)}">
-<meta property="og:image" content="${SITE}/img/main-beach.jpg">
-<meta property="og:image:alt" content="Main Beach, Noosa Heads">
+<meta property="og:image" content="${ogImage}">
+<meta property="og:image:alt" content="${esc(ogAlt)}">
 <meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F3F5F5">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap">
+<script>document.documentElement.className = 'js';</script>
 <script type="application/ld+json">
 ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
 </script>
@@ -651,34 +1232,49 @@ ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
 <body>
 <!-- Built by scripts/build-pages.mjs from the Noosa App's own listings. Don't edit by hand: the next build replaces it. -->
 <!-- built ${built} -->
-<header class="wrap">
-  <a class="brand" href="/" aria-label="the Noosa App, home">
-    <img src="/img/icon.png" alt="" width="36" height="36">
-    <span>noosa</span>
-  </a>
-  <nav class="main" aria-label="Main">
-    <a href="/whats-on/"${inWhatsOn ? ' aria-current="page"' : ''}>What's on</a>
-    <a href="/">The app</a>
-    <a href="/business/">For businesses</a>
+<header class="top${hero?.photo ? ' over' : ''}">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="the Noosa App, home">
+      <img src="/img/icon.png" alt="" width="36" height="36">
+      <span>noosa</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/whats-on/"${here('/whats-on/')}>What's on</a>
+      <a href="/ideas/"${here('/ideas/')}>Ideas for a day</a>
+      <a href="/">The app</a>
+      <a href="/business/">For businesses</a>
+    </nav>
     <a class="pill" href="${APP_STORE}">Get the app</a>
-  </nav>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">${icon('menu')}</button>
+  </div>
 </header>
+${body}
 
-<main>
-${main}
-</main>
-
-<footer class="wrap">
-  <div class="foot">
-    <div>
+<footer class="wrap foot">
+  <div class="foot-in">
+    <div class="foot-b">
       <span class="name">noosa</span>
+      <p>A free local guide to Noosa, made by two people who live here.</p>
       <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>
     </div>
-    <nav aria-label="Footer">
-      <a href="/whats-on/">What's on this week</a>
+    <nav class="fl" aria-label="What's on">
+      <p>What's on</p>
+      <a href="/whats-on/">This week</a>
+      <a href="/whats-on/live-music/">Live music</a>
+      <a href="/whats-on/markets/">Markets</a>
+      <a href="/whats-on/trivia/">Trivia</a>
+    </nav>
+    <nav class="fl" aria-label="Plan a day">
+      <p>Plan a day</p>
+      <a href="/ideas/">Ideas for a day</a>
       <a href="/things-to-do/">Things to do</a>
       <a href="/where-to-eat/">Where to eat</a>
+      <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/how-we-check/">How we check</a>
+    </nav>
+    <nav class="fl" aria-label="The app">
+      <p>The app</p>
+      <a href="${APP_STORE}">Get the app</a>
       <a href="/business/">For businesses</a>
       <a href="/privacy/">Privacy policy</a>
       <a href="/terms/">Terms of use</a>
@@ -686,24 +1282,36 @@ ${main}
     </nav>
   </div>
 </footer>
-${script}</body>
+${SITE_SCRIPT}${script}</body>
 </html>
 `;
 }
 
-const updatedLine = (date, word = 'Updated') =>
-  `  <p class="updated"><span class="dot" aria-hidden="true"></span>${word} <time datetime="${date}">${fullDate(date)}</time></p>`;
+/** The "Updated Monday 21 December 2026" line at the top of a page without a photo. */
+const updatedLine = (date, word = 'Updated') => `  <p class="updated">${word} <time datetime="${date}">${fullDate(date)}</time></p>`;
 
-const appCard = (heading, words, small) => `  <div class="app">
-    <h2>${heading}</h2>
-    <p>${words}</p>
-    <a class="btn" href="${APP_STORE}">Get the Noosa App</a>
-    <p class="small">${small}</p>
-  </div>`;
+const SCREENS = { today: 'screen-today.jpg', events: 'screen-events.jpg', guide: 'screen-guide.jpg', plan: 'screen-plan.jpg', explore: 'screen-explore.jpg' };
+/** The card at the foot of a page, with the app's own screen peeking up beside it. */
+const appCard = (heading, words, small, screen = 'today') => `    <div class="app">
+      <div class="app-t">
+        <img class="app-i" src="/img/icon.png" alt="" width="52" height="52">
+        <h2>${heading}</h2>
+        <p>${words}</p>
+        <a class="btn" href="${APP_STORE}">Get the Noosa App</a>
+        <p class="small">${small}</p>
+      </div>
+      <div class="app-s" aria-hidden="true"><img src="/img/${SCREENS[screen]}" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
+    </div>`;
+
+/** A listing's small photo, or a quiet tile with a line icon where we have none of our own. */
+function thumbOf(photo, iconName, size = 96) {
+  return photo
+    ? `<img class="thumb" src="${esc(photo.small)}" srcset="${esc(photo.small)} 1x, ${esc(photo.sharp)} 2x" alt="${esc(photo.alt)}" width="${size}" height="${size}" loading="lazy" decoding="async"${photo.position ? ` style="object-position: ${esc(photo.position)}"` : ''}>`
+    : `<span class="thumb ph" aria-hidden="true">${icon(iconName)}</span>`;
+}
 
 /** One listing. `source` adds a link to the page the facts came from. */
 function eventRow({ event, place, date, ranges, where }, { source = false, campaign } = {}) {
-  const kind = kindOf(event);
   const tickets = safeUrl(event.tickets_url);
   const from = source ? safeUrl(event.source_url) : undefined;
   const links = [
@@ -711,20 +1319,248 @@ function eventRow({ event, place, date, ranges, where }, { source = false, campa
     from ? `<a href="${esc(from)}" rel="noopener">Source: the venue's own page</a>` : '',
   ].filter(Boolean);
   const photo = photoFor(place, event);
-  return `      <li class="ev${photo ? ' pic' : ''}" id="${esc(`${date}-${place.id}-${ranges[0][0]}`)}">
-        <p class="when"><time datetime="${stamp(date, ranges[0][0])}">${esc(upFirst(timesWords(event, ranges)))}</time></p>
-        <div class="what">
-          <h3>${esc(event.title)}</h3>
-          <p class="where">${placeName(place, campaign)}, ${esc(where)} <span class="kind">· ${esc(kind.label)}</span></p>${event.blurb ? `\n          <p class="blurb">${esc(event.blurb)}</p>` : ''}${links.length ? `\n          <p class="tix">${links.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${photo?.credit ? `\n          <p class="credit">${esc(photo.credit)}</p>` : ''}
-        </div>${
-          photo
-            ? `\n        <img class="thumb" src="${esc(photo.small)}" srcset="${esc(photo.small)} 1x, ${esc(photo.sharp)} 2x" alt="${esc(photo.alt)}" width="104" height="104" loading="lazy" decoding="async"${photo.position ? ` style="object-position: ${esc(photo.position)}"` : ''}>`
-            : ''
-        }
-      </li>`;
+  // Said once: a market that is its own venue is just its name, and a town already in the venue's name isn't repeated.
+  const same = event.title.trim().toLowerCase() === place.name.trim().toLowerCase();
+  const town = where && !place.name.toLowerCase().includes(where.toLowerCase()) ? esc(where) : '';
+  const whereLine = same ? town : `${placeName(place, campaign)}${town ? ` <span class="kind" aria-hidden="true">·</span> ${town}` : ''}`;
+  return `        <li class="ev" id="${esc(`${date}-${place.id}-${ranges[0][0]}`)}">
+          <p class="when"><time datetime="${stamp(date, ranges[0][0])}">${esc(upFirst(timesWords(event, ranges)))}</time></p>
+          <div class="what">
+            <h3>${same ? placeName(place, campaign) : esc(event.title)}</h3>${whereLine ? `\n            <p class="where">${whereLine}</p>` : ''}${event.blurb ? `\n            <p class="blurb">${esc(event.blurb)}</p>` : ''}${links.length ? `\n            <p class="tix">${links.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
+          </div>
+          ${thumbOf(photo, KIND_ICON[event.kind] ?? 'calendar')}
+        </li>`;
 }
 
-const eventCard = (rows, options) => `    <ul class="card">\n${rows.map((r) => eventRow(r, options)).join('\n')}\n    </ul>`;
+const eventCard = (rows, options) => `      <ul class="card">\n${rows.map((r) => eventRow(r, options)).join('\n')}\n      </ul>`;
+/** A white card of plain rows. `kind` is 'split' (name left, hours right) or 'cols' (two columns). */
+const rowsCard = (lines, kind = '') => `      <ul class="rows${kind ? ` ${kind}` : ''}">\n${lines.join('\n')}\n      </ul>`;
+/** A section with its heading, a line or two of words, then its body. */
+const block = (id, heading, intro, body) => `    <section id="${id}" aria-labelledby="h-${id}">
+      <h2 id="h-${id}">${heading}</h2>${intro ? `\n      <p class="text">${intro}</p>` : ''}
+${body}
+    </section>`;
+
+// ---------------------------------------------------------------- ideas for a day (the app's guides)
+
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const numberWord = (n) => NUMBER_WORDS[n] ?? String(n);
+const CATEGORY_WORD = { cafes: 'Cafe', restaurants: 'Restaurant', bars: 'Bar', beaches: 'Beach', walks: 'Walk', 'things-to-do': 'Thing to do', stays: 'Stay', 'whats-on': "What's on" };
+/** 80 -> "1 hr 20 min" */
+const spanWords = (mins) => [mins >= 60 ? `${Math.floor(mins / 60)} hr` : '', mins % 60 ? `${mins % 60} min` : ''].filter(Boolean).join(' ');
+const hostOf = (url) => new URL(url).hostname.replace(/^www\./, '');
+
+/**
+ * The app's published guides, each with its stops' places and its photos:
+ * `photo` is the cover (the app's own choice: `cover_photo`, else the first photo of
+ * `cover_place`, else a stop's photo no other guide leads with), and `wide` a landscape one
+ * for the top of its page on a wide screen when the cover is tall. Only ever our own photos.
+ */
+function guidesOf(rows, data, index) {
+  const guides = rows
+    .filter((g) => g.published !== false && Array.isArray(g.stops))
+    .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0))
+    .map((g) => ({ ...g, stops: g.stops.map((s) => ({ ...s, place: data.places.get(s.placeId) })).filter((s) => s.place) }))
+    .filter((g) => g.stops.length >= 2);
+  const photosOf = (g) => g.stops.flatMap((s) => (s.place.owned_photos ?? []).filter(usable).map((p) => index.get(p.url) ?? p));
+  const firstOf = (placeId) => (data.places.get(placeId)?.owned_photos ?? []).filter(usable).map((p) => index.get(p.url) ?? p)[0];
+  const taken = new Set();
+  for (const g of guides) {
+    g.photo = (GUIDE_COVER[g.id] && index.get(PHOTOS + GUIDE_COVER[g.id])) || (g.cover_photo && index.get(g.cover_photo)) || (g.cover_place && firstOf(g.cover_place)) || undefined;
+    if (g.photo) taken.add(g.photo.url);
+  }
+  for (const g of guides) {
+    if (g.photo) continue;
+    const free = photosOf(g).filter((p) => !taken.has(p.url));
+    g.photo = free.find(isWide) ?? free[0];
+    if (g.photo) taken.add(g.photo.url);
+  }
+  for (const g of guides) {
+    g.wide = g.photo;
+    if (!g.photo || isWide(g.photo)) continue;
+    const free = photosOf(g).filter((p) => isWide(p) && !taken.has(p.url));
+    const pick = GUIDE_WIDE[g.id];
+    const cut = pick?.cut && index.get(PHOTOS + pick.cut);
+    g.wide = (cut && cutOf(cut, pick.y)) || (typeof pick === 'string' && index.get(PHOTOS + pick)) || free.find((p) => p.owner === g.photo.owner) || free[0] || g.photo;
+    taken.add(g.wide.url);
+  }
+  return guides;
+}
+
+function guideCard(g, data, brief = false) {
+  const p = g.photo;
+  const meta = [`${g.stops.length} stops`, g.time_span, data.areas.get(g.area)?.name].filter(Boolean).join(' · ');
+  const credit = p && creditWords(p.credit);
+  const pos = p && focusOf(p);
+  return `        <li><a class="g" href="/ideas/${esc(g.id)}/">
+          <div class="g-p">${p ? `<img ${shot(p, CARD_WIDTHS, CARD_SIZES).attrs} alt="${esc(String(p.caption ?? '').trim() || g.title)}" loading="lazy" decoding="async"${pos ? ` style="object-position: ${pos}"` : ''}>` : icon('pin')}</div>
+          <div class="g-b">${g.good_when ? `\n            <div class="g-o">${esc(g.good_when)}</div>` : ''}
+            <h3 class="g-t">${esc(g.title)}</h3>
+${brief ? '' : `            <div class="g-s">${esc(g.summary ?? '')}</div>\n`}            <div class="g-m">${esc(meta)}</div>${credit ? `\n            <div class="g-c">${esc(credit)}</div>` : ''}
+          </div>
+        </a></li>`;
+}
+const guideGrid = (guides, data, three = false, brief = false) => `      <ul class="guides${three ? ' three' : ''}">\n${guides.map((g) => guideCard(g, data, brief)).join('\n')}\n      </ul>`;
+
+/** Three guides under a heading. `from` is where in the list to start, so pages don't all show the same three. */
+function ideasStrip(guides, data, from, heading = 'Ideas for a day', total = guides.length, brief = false) {
+  if (guides.length < 3) return '';
+  const three = [0, 1, 2].map((i) => guides[(from + i) % guides.length]);
+  return `    <section id="ideas" aria-labelledby="h-ideas">
+      <div class="sh">
+        <h2 id="h-ideas">${heading}</h2>
+        <a class="more" href="/ideas/">All ${total} ideas${icon('arrow')}</a>
+      </div>
+${guideGrid(three, data, true, brief)}
+    </section>`;
+}
+const dayNumber = (date) => Math.floor(utc(date).getTime() / 864e5);
+
+function ideasPage(guides, { data, built }) {
+  const modified = guides.map((g) => String(g.updated_at ?? '').slice(0, 10)).filter(Boolean).sort().at(-1) ?? built;
+  const content = `    <section id="all" aria-labelledby="h-all">
+      <h2 class="vh" id="h-all">All ${guides.length} ideas for a day</h2>
+${guideGrid(guides, data)}
+    </section>
+
+${block(
+  'how',
+  'How these days are made',
+  '',
+  `      <p class="text">These are the same days as Ideas for a day in the Noosa App, put together by the two of us who live here. Each is a full day, stop by stop, with a note on what to do at each place.</p>
+      <p class="text">Times are a guide: keep what you like and skip the rest. Opening hours change, so check with each place before you set out. More on <a href="/how-we-check/">how we check</a>, and <a href="/whats-on/">what's on in Noosa this week</a>.</p>`,
+)}
+
+${appCard(
+  'Borrow a day, in one tap',
+  'In the Noosa App, the idea that suits today comes up first, and one tap adds a whole day to your plan. Free, no account.',
+  'iPhone and iPad only for now. On Android, these pages have every stop.',
+  'guide',
+)}`;
+  return frame({
+    path: '/ideas/',
+    title: 'Ideas for a day in Noosa: ready-made days, stop by stop',
+    description: `${numberWord(guides.length)} ready-made days in Noosa from the Noosa App: ${list(guides.slice(0, 4).map((g) => g.title.toLowerCase()))} and more, each stop by stop with times.`,
+    ogDescription: 'Ready-made days in Noosa, stop by stop, planned by people who live here.',
+    type: 'CollectionPage',
+    name: 'Ideas for a day in Noosa',
+    modified,
+    hero: { photo: data.heroes.get('/ideas/'), pills: [glassPill("Borrow a local's day")], h1: 'Ideas for a day in Noosa', sub: 'Ready-made days, stop by stop, planned by people who live here.' },
+    intro: `    <p class="lead">${numberWord(guides.length)} days we'd plan for a friend, each with times, places and a note on what to do there. Pick one that suits the weather, keep what you like and skip the rest.</p>`,
+    content,
+    built,
+    graph: [
+      {
+        '@type': 'ItemList',
+        itemListElement: guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title, url: `${SITE}/ideas/${g.id}/` })),
+      },
+    ],
+  });
+}
+
+function guidePage(g, guides, { data, built }) {
+  const area = data.areas.get(g.area)?.name;
+  const n = g.stops.length;
+  const hasSun = g.stops.some((s) => s.sun === 'sunrise' || s.sun === 'sunset');
+  const stop = (s) => {
+    const place = s.place;
+    const photo = photoFor(place);
+    const mins = minutesOf(String(s.time ?? ''));
+    const time = mins === undefined ? '' : clock(mins);
+    const sun = s.sun === 'sunrise' || s.sun === 'sunset' ? s.sun : undefined;
+    const offset = Number(s.offset) || 0;
+    const sunWords = !sun ? '' : offset === 0 ? `at ${sun}` : `${spanWords(Math.abs(offset))} ${offset < 0 ? 'before' : 'after'} ${sun}`;
+    const title = String(s.title ?? '').trim() || place.name;
+    const page = placeHref(place);
+    const site = safeUrl(place.website);
+    const kind = String(place.kind ?? '').trim() || CATEGORY_WORD[place.category] || '';
+    const meta = [title === place.name ? '' : place.name, kind, whereOf(place, data.areas)].filter(Boolean).map(esc);
+    if (!page && site) meta.push(`<a href="${esc(venueLink(site, place.id, 'ideas_web'))}" rel="noopener">${esc(hostOf(site))}</a>`);
+    return `        <li class="stop">
+          <p class="st-t">${sun ? `<span data-sun="${sun}" data-offset="${offset}">${time}</span><small>${sunWords}</small>` : time}</p>
+          <div class="st-l" aria-hidden="true"></div>
+          <div class="st-c">
+            <div>
+              <h3>${page ? `<a href="${page}">${esc(title)}</a>` : esc(title)}</h3>${s.note ? `\n              <p class="st-n">${esc(s.note)}</p>` : ''}
+              <p class="st-m">${meta.join(' · ')}</p>${photo?.credit ? `\n              <p class="credit">${esc(photo.credit)}</p>` : ''}
+            </div>
+            ${thumbOf(photo, 'pin', 104)}
+          </div>
+        </li>`;
+  };
+  const facts = [
+    ['When', g.time_span],
+    ['Where', area],
+    ['Stops', String(n)],
+    ['Good when', g.good_when],
+  ].filter(([, v]) => v);
+  const rail = `<div class="rg facts">
+        <p class="rl">The day</p>
+        <dl>
+${facts.map(([k, v]) => `          <div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('\n')}
+        </dl>
+      </div>`;
+  const at = guides.indexOf(g);
+  const others = guides.filter((o) => o !== g);
+  const content = `    <section id="day" aria-labelledby="h-day">
+      <div class="sh">
+        <h2 id="h-day">The day, stop by stop</h2>
+        <p class="count">${n} stops</p>
+      </div>
+      <ol class="stops">
+${g.stops.map(stop).join('\n')}
+      </ol>
+    </section>
+
+${block(
+  'before',
+  'Before you go',
+  '',
+  rowsCard([
+    `        <li><strong>Times are a guide.</strong> Keep what you like and skip the rest.${hasSun ? ' Stops timed for sunrise or sunset move with the season, so those times are for today.' : ''}</li>`,
+    '        <li><strong>Check on the day.</strong> Opening hours change, so check with each place before you set out. After heavy rain, check park alerts before a bush track.</li>',
+    '        <li><strong>At the beach.</strong> Only swim at a patrolled beach, between the flags.</li>',
+  ]),
+)}
+
+${ideasStrip(others, data, at % Math.max(1, others.length), 'More ideas for a day', others.length + 1)}
+
+${appCard(
+  'Add this day to your plan',
+  `In the Noosa App, one tap adds ${n === 1 ? 'this stop' : `all ${n} stops`} to your plan for the day you pick, beside today's tide, surf and sunset. Free, no account.`,
+  'iPhone and iPad only for now. On Android, this page has every stop.',
+  'guide',
+)}`;
+  const modified = String(g.updated_at ?? '').slice(0, 10) || built;
+  return frame({
+    path: `/ideas/${g.id}/`,
+    title: `${g.title}: an idea for a day in Noosa`,
+    description: `${g.summary ?? ''} ${n} stops, ${g.time_span ?? 'a day'}, from the Noosa App.`.trim(),
+    ogDescription: g.summary,
+    name: g.title,
+    crumbs: [['Ideas for a day', '/ideas/']],
+    modified,
+    hero: {
+      photo: g.photo,
+      wide: g.wide,
+      pills: [backPill('Ideas for a day', '/ideas/')],
+      h1: esc(g.title),
+      sub: esc([`${n} stops`, g.time_span, area].filter(Boolean).join(' · ')),
+    },
+    intro: g.summary ? `    <p class="lead">${esc(g.summary)}</p>` : '',
+    rail,
+    content,
+    script: hasSun ? SUN_SCRIPT : '',
+    built,
+    graph: [
+      {
+        '@type': 'ItemList',
+        name: `${g.title}: the stops`,
+        itemListElement: g.stops.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: String(s.title ?? '').trim() || s.place.name })),
+      },
+    ],
+  });
+}
 
 // ---------------------------------------------------------------- what's on: the week and its three views
 
@@ -739,7 +1575,9 @@ const VIEWS = [
     title: "Live music in Noosa this week: who's playing, where and when",
     description:
       'Bands, soloists, DJs and piano bars across Noosa over the next seven days, day by day with times and venues, plus the gigs that run every week. Rebuilt every morning from the Noosa App.',
-    regulars: 'Live music every week in Noosa',
+    h1: 'Live music in Noosa',
+    lead: 'Bands, soloists, DJs and piano bars, day by day.',
+    regulars: 'Every week',
     none: 'No live music is listed for the next seven days yet.',
   },
   {
@@ -751,7 +1589,9 @@ const VIEWS = [
     title: 'Noosa markets this week: days, times and where',
     description:
       'Which markets are on in and around Noosa over the next seven days, from the farmers market to Eumundi, with days, times and where they are. Rebuilt every morning from the Noosa App.',
-    regulars: 'The weekly markets',
+    h1: 'Markets around Noosa',
+    lead: 'From the farmers market to Eumundi, day by day.',
+    regulars: 'Every week',
     none: 'No markets are listed for the next seven days yet.',
   },
   {
@@ -763,95 +1603,113 @@ const VIEWS = [
     title: 'Trivia nights in Noosa this week: which pub, which night',
     description:
       'Every pub and brewery trivia night we know of in Noosa over the next seven days, with the night, the start time and the venue. Rebuilt every morning from the Noosa App.',
-    regulars: 'Trivia every week in Noosa',
+    h1: 'Trivia nights in Noosa',
+    lead: 'Which pub, which night.',
+    regulars: 'Every week',
     none: 'No trivia nights are listed for the next seven days yet.',
   },
 ];
 
-const viewTabs = (current) => `  <ul class="views" aria-label="Kinds of event">
-${VIEWS.map((v) => `    <li><a href="${v.path}"${v.id === current ? ' aria-current="page"' : ''}>${v.tab}</a></li>`).join('\n')}
-  </ul>`;
-
-const dayChips = (days) => `  <ul class="days" aria-label="Jump to a day">
-${days.map((d) => `    <li><a href="#${d.date}" data-day="${d.date}">${DAY_NAMES[weekday(d.date)].slice(0, 3)} ${utc(d.date).getUTCDate()}</a></li>`).join('\n')}
-  </ul>`;
-
-function daySection(d, thing) {
-  const n = d.rows.length;
-  return `  <section id="${d.date}" data-day="${d.date}" aria-labelledby="h-${d.date}">
-    <h2 id="h-${d.date}"><time datetime="${d.date}">${dayAndDate(d.date)}</time></h2>
-    <p class="count">${n === 0 ? `No ${thing.many}` : count(n, thing)} around Noosa on ${fullDate(d.date)}</p>
-${n === 0 ? `    <p class="none">${isChristmasDay(d.date) ? 'Nothing listed. Most of Noosa shuts for the day: see <a href="/christmas-day/">what\'s open on Christmas Day</a>.' : 'Nothing listed for this day yet.'}</p>` : eventCard(d.rows)}
-  </section>`;
-}
-
 /** Links to the summer pages, each only while it's useful. */
 function seasonLinks(today) {
   const links = [];
-  if (today >= addDays(BUS.from, -14) && today <= BUS.to) links.push('<a href="/free-holiday-bus/">The free holiday bus</a>');
-  if (today.slice(5) >= '12-01' && today.slice(5) <= '12-26') links.push('<a href="/christmas-day/">Open on Christmas Day</a>');
-  if (today.slice(5) >= '12-01') links.push('<a href="/new-years-eve/">New Year\'s Eve</a>');
-  return links.length ? `  <p class="season">This summer: ${links.join(' · ')}</p>\n` : '';
+  if (today >= addDays(BUS.from, -14) && today <= BUS.to) links.push(['The free holiday bus', '/free-holiday-bus/', 'Free bus']);
+  if (today.slice(5) >= '12-01' && today.slice(5) <= '12-26') links.push(['Open on Christmas Day', '/christmas-day/', 'Christmas Day']);
+  if (today.slice(5) >= '12-01') links.push(["New Year's Eve", '/new-years-eve/']);
+  return links;
 }
 
-const HOW_MADE = `  <section aria-labelledby="h-how">
-    <h2 id="h-how">How this list is made</h2>
-    <p class="text">The Noosa App is a free local guide made by two people who live in Noosa. Each week we read the venues' own gig guides and what's on pages, and this page is rebuilt from those listings every morning. Times are the venue's own. Where a venue gives no finish time, we show only the start.</p>
-    <p class="text">Plans change, so check with the venue before a long drive. Listings are free. Run a venue, or spotted something wrong? <a href="/business/">Tell us here</a>. More on <a href="/how-we-check/">how we check</a>.</p>
-  </section>`;
+/** Down the left on a wide screen; on a phone, pills and a strip of days that stays at the top. */
+function whatsOnRail(current, days, season = []) {
+  const kinds = `<nav class="rg kinds" aria-label="Kinds of event">
+        <p class="rl">Show</p>
+        <ul>
+${VIEWS.map((v) => `          <li><a href="${v.path}"${v.id === current ? ' aria-current="page"' : ''}>${v.tab}</a></li>`).join('\n')}
+        </ul>
+      </nav>`;
+  const week =
+    days.length > 1
+      ? `
+      <nav class="rg week" aria-label="Jump to a day">
+        <p class="rl">This week</p>
+        <ul>
+${days
+  .map(
+    (d) =>
+      `          <li><a href="#${d.date}" data-day="${d.date}"><span class="d">${DAY_NAMES[weekday(d.date)].slice(0, 3)}</span><span class="n">${utc(d.date).getUTCDate()}</span><span class="c">${d.rows.length}<span class="vh"> listed</span></span></a></li>`,
+  )
+  .join('\n')}
+        </ul>
+      </nav>`
+      : '';
+  const summer = season.length
+    ? `
+      <nav class="rg season" aria-label="This summer">
+        <p class="rl">This summer</p>
+        <ul>
+${season.map(([label, href, short]) => `          <li><a href="${href}">${short ? `<span class="lg">${label}</span><span class="sm">${short}</span>` : label}</a></li>`).join('\n')}
+        </ul>
+      </nav>`
+    : '';
+  return `${kinds}${week}${summer}`;
+}
 
-function weekPage({ today, data, built }) {
+function daySection(d, thing) {
+  const n = d.rows.length;
+  return `    <section id="${d.date}" data-day="${d.date}" aria-labelledby="h-${d.date}">
+      <h2 class="day" id="h-${d.date}"><time datetime="${d.date}">${dayAndDate(d.date)}</time><span class="vh">: ${n === 0 ? `no ${thing.many}` : count(n, thing)}</span></h2>
+${n === 0 ? `      <p class="none">${isChristmasDay(d.date) ? 'A quiet one. See <a href="/christmas-day/">what\'s open on Christmas Day</a>.' : 'Nothing listed yet.'}</p>` : eventCard(d.rows)}
+    </section>`;
+}
+
+/** The few words at the foot about where the list comes from, with the day it was last rebuilt. */
+const howMade = (today) =>
+  block(
+    'how',
+    'How we check',
+    '',
+    `      <p class="text">We read each venue's own gig guide every week, and rebuild this page every morning. Plans change, so check with the venue before a long drive.</p>
+      <p class="foot"><span>Updated <time datetime="${today}">${fullDate(today)}</time></span><a href="/how-we-check/">More on how we check</a><a href="/business/">Add or fix a listing</a></p>`,
+  );
+
+/** A festival as a row: its dates, its name, where, and a photo of its own or its venue's. */
+function festRow(e, data) {
+  const site = safeUrl(e.website);
+  const venue = e.place_id ? data.places.get(e.place_id) : undefined;
+  const own = photoFor({ name: e.name, owned_photos: e.owned_photos });
+  const cover = e.cover_photo && venue ? photoFor({ name: e.name, owned_photos: (venue.owned_photos ?? []).filter((p) => p?.url === e.cover_photo) }) : undefined;
+  const photo = own ?? cover ?? (venue ? photoFor(venue) : undefined);
+  return `        <li class="ev">
+          <p class="when"><time datetime="${e.starts_on}">${esc(dateSpan(e.starts_on, e.ends_on))}</time></p>
+          <div class="what">
+            <h3>${esc(e.name)}</h3>${e.where_text ? `\n            <p class="where">${esc(e.where_text)}</p>` : ''}${e.blurb ? `\n            <p class="blurb">${esc(e.blurb)}</p>` : ''}${site ? `\n            <p class="tix"><a href="${esc(site)}" rel="noopener">${esc(hostOf(site))}</a></p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
+          </div>
+          ${thumbOf(photo, 'calendar')}
+        </li>`;
+}
+
+function weekPage({ today, data, built, guides }) {
   const days = weekOf(data, today);
   const lastDay = days.at(-1).date;
   const fest = festivals(data.bigEvents, today, lastDay);
   const all = days.flatMap((d) => d.rows);
-  const venues = new Set(all.map((r) => r.place.id)).size;
-  const main3 = ['live-music', 'market', 'trivia'];
-  const counts = main3.map((id) => [KINDS[id], all.filter((r) => r.event.kind === id).length]);
-  counts.push([OTHER, all.filter((r) => !main3.includes(r.event.kind)).length]);
-  const kindCounts = counts.filter(([, n]) => n > 0).map(([kind, n]) => count(n, kind));
-  const first = days[0].rows;
-  const firstLine =
-    first.length === 0
-      ? `Nothing is listed for ${dayAndDate(today)}.`
-      : first.length === 1
-        ? `On ${dayAndDate(today)} there is one thing on: ${esc(first[0].event.title)} at ${esc(first[0].place.name)}, ${esc(timesWords(first[0].event, first[0].ranges))}.`
-        : `On ${dayAndDate(today)} there are ${first.length} things on, from ${esc(first[0].event.title)} at ${esc(first[0].place.name)} (${clock(first[0].ranges[0][0])}) through to ${esc(first.at(-1).event.title)} at ${esc(first.at(-1).place.name)} (${clock(first.at(-1).ranges[0][0])}).`;
-  const festLine = (e) => {
-    const site = safeUrl(e.website);
-    const name = site ? `<a href="${esc(site)}" rel="noopener">${esc(e.name)}</a>` : esc(e.name);
-    return `      <li><strong>${name}</strong>, ${esc(dateSpan(e.starts_on, e.ends_on))}${e.where_text ? `, ${esc(e.where_text)}` : ''}.${e.blurb ? ` ${esc(e.blurb)}` : ''}</li>`;
-  };
-  const festBlock = (id, heading, rows) =>
-    rows.length
-      ? `
-  <section aria-labelledby="${id}">
-    <h2 id="${id}">${heading}</h2>
-    <ul class="plain">
-${rows.map(festLine).join('\n')}
-    </ul>
-  </section>
-`
-      : '';
+  const festBlock = (id, heading, rows) => (rows.length ? block(id, heading, '', `      <ul class="card">\n${rows.map((e) => festRow(e, data)).join('\n')}\n      </ul>`) : '');
 
-  const main = `${updatedLine(today)}
-  <h1>What's on in Noosa this week</h1>
-  <p class="range">${dayAndDate(today)} to ${fullDate(lastDay)}</p>
-  <p class="lead">${count(all.length, THING)} at ${venues} venues across Noosa Heads, Noosaville, Tewantin, Sunshine Beach, Peregian and the hinterland over the next seven days: ${list(kindCounts)}.</p>
-  <p class="lead">${firstLine}</p>
-
-${viewTabs('all')}
-${dayChips(days)}
-${seasonLinks(today)}
-${days.map((d) => daySection(d, THING)).join('\n\n')}
-${festBlock('h-fest-on', 'Festivals on this week', fest.on)}${festBlock('h-fest', 'Big events coming up in Noosa', fest.next)}
-${HOW_MADE}
-
-${appCard(
-  'The same list, in your pocket',
-  `The Noosa App shows what's on now beside today's tide, surf and sunset, with about ${Math.round(data.places.size / 10) * 10} places worth your time and a plan for each day of your trip. Free, no account.`,
-  'iPhone and iPad only for now. On Android, this page has the full list.',
-)}`;
+  const content = [
+    days.map((d) => daySection(d, THING)).join('\n\n'),
+    festBlock('festivals-on', 'Festivals on this week', fest.on),
+    festBlock('festivals', 'Coming up', fest.next),
+    ideasStrip(guides, data, dayNumber(today) % Math.max(1, guides.length), 'Ideas for a day', guides.length, true),
+    howMade(today),
+    appCard(
+      'The same list, in your pocket',
+      "With today's tide, surf and sunset beside it. Free, no account.",
+      'iPhone and iPad for now.',
+      'events',
+    ),
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 
   return {
     days,
@@ -865,7 +1723,14 @@ ${appCard(
       type: 'CollectionPage',
       name: "What's on in Noosa this week",
       modified: today,
-      main,
+      hero: {
+        photo: data.heroes.get('/whats-on/'),
+        h1: "What's on in Noosa",
+        sub: `This week <span aria-hidden="true">·</span> <time datetime="${today}">${weekSpan(today, lastDay)}</time>`,
+      },
+      intro: `    <p class="lead">${all.length === 0 ? 'Nothing is listed for the next seven days yet.' : 'Live music, markets and trivia, from Noosa Heads to the hinterland.'}</p>`,
+      rail: whatsOnRail('all', days, seasonLinks(today)),
+      content,
       script: TODAY_SCRIPT,
       built,
     }),
@@ -878,8 +1743,6 @@ function viewPage(view, { today, data, built }) {
   const lastDay = days.at(-1).date;
   const on = days.filter((d) => d.rows.length > 0);
   const all = on.flatMap((d) => d.rows);
-  const venues = new Set(all.map((r) => r.place.id)).size;
-  const next = all[0];
 
   // The ones that run every week, with a word when this week is different.
   const regulars = data.events
@@ -890,42 +1753,25 @@ function viewPage(view, { today, data, built }) {
     const week = parseSchedule(event.schedule);
     const off = days.filter((d) => week[weekday(d.date)].length > 0 && listedOn(event, place, d.date).length === 0).map((d) => dayAndDate(d.date));
     const same = event.title.trim().toLowerCase() === place.name.trim().toLowerCase();
-    return `      <li>${same ? `<strong>${placeName(place)}</strong>` : `<strong>${esc(event.title)}</strong> at ${placeName(place)}`}, ${esc(whereOf(place, data.areas))}. ${esc(everyWeekWords(event))}.${off.length ? ` Not on ${esc(list(off))}.` : ''}</li>`;
+    const where = esc(townOf(place, data.areas));
+    return `        <li>${same ? `<strong>${placeName(place)}</strong><span class="at">, ${where}</span>` : `<strong>${esc(event.title)}</strong> <span class="at">at ${placeName(place)}, ${where}</span>`}<span class="s">${esc(everyWeekWords(event))}.${off.length ? ` Not on ${esc(list(off))}.` : ''}</span></li>`;
   };
 
-  const lead =
-    all.length === 0
-      ? view.none
-      : `${upFirst(count(all.length, view.kind))} at ${venues === 1 ? 'one venue' : `${venues} venues`} in and around Noosa over the next seven days. Next: ${esc(next.event.title)} at ${esc(next.place.name)}, ${dayAndDate(next.date)}, ${esc(timesWords(next.event, next.ranges))}.`;
+  const lead = all.length === 0 ? view.none : view.lead;
 
-  const main = `${updatedLine(today)}
-  <h1>${view.name}</h1>
-  <p class="range">${dayAndDate(today)} to ${fullDate(lastDay)}</p>
-  <p class="lead">${lead}</p>
-
-${viewTabs(view.id)}
-${on.length > 1 ? `${dayChips(on)}\n` : ''}
-${on.map((d) => daySection(d, view.kind)).join('\n\n')}
-${
-  regulars.length
-    ? `
-  <section aria-labelledby="h-regular">
-    <h2 id="h-regular">${view.regulars}</h2>
-    <p class="text">These run most weeks, at these times. A week off is marked.</p>
-    <ul class="plain">
-${regulars.map(regularLine).join('\n')}
-    </ul>
-  </section>
-`
-    : ''
-}
-${HOW_MADE}
-
-${appCard(
-  'The same list, in your pocket',
-  "The Noosa App shows what's on now beside today's tide, surf and sunset, and a plan for each day of your trip. Free, no account.",
-  'iPhone and iPad only for now. On Android, this page has the full list.',
-)}`;
+  const content = [
+    on.map((d) => daySection(d, view.kind)).join('\n\n'),
+    regulars.length ? block('regulars', view.regulars, '', rowsCard(regulars.map(regularLine))) : '',
+    howMade(today),
+    appCard(
+      'The same list, in your pocket',
+      "With today's tide, surf and sunset beside it. Free, no account.",
+      'iPhone and iPad for now.',
+      'events',
+    ),
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 
   return frame({
     path: view.path,
@@ -935,7 +1781,15 @@ ${appCard(
     name: view.name,
     crumbs: [["What's on this week", '/whats-on/']],
     modified: today,
-    main,
+    hero: {
+      photo: data.heroes.get(view.path),
+      pills: [backPill("What's on", '/whats-on/')],
+      h1: view.h1,
+      sub: `This week <span aria-hidden="true">·</span> <time datetime="${today}">${weekSpan(today, lastDay)}</time>`,
+    },
+    intro: `    <p class="lead">${lead}</p>`,
+    rail: whatsOnRail(view.id, on),
+    content,
     script: TODAY_SCRIPT,
     built,
   });
@@ -943,7 +1797,7 @@ ${appCard(
 
 // ---------------------------------------------------------------- summer: the free holiday bus
 
-function busPage({ today, built }) {
+function busPage({ today, data, built }) {
   const state = today < BUS.from ? 'before' : today > BUS.to ? 'after' : 'on';
   const status =
     state === 'before'
@@ -957,71 +1811,80 @@ function busPage({ today, built }) {
       : `Noosa Council's Go Noosa Loop Bus (route 065) is free from ${dateSpan(BUS.from, BUS.to)}, public holidays included. It runs every 15 minutes from 7am to 7pm and every 30 minutes from 7pm to 10pm, on a loop past Hastings Street and the park and ride on Weyba Road.`;
   const council = `<a href="${BUS.source}" rel="noopener">Noosa Council's holiday travel page</a>`;
 
-  const main = `  <a class="back" href="/whats-on/">‹ What's on this week</a>
-${updatedLine(BUS.read, 'Checked with Council')}
-  <h1>Noosa's free holiday bus</h1>
-  <p class="range">${status}</p>
-  <p class="lead">${lead}</p>
+  const content = `${block(
+    'facts',
+    `The short version, summer ${BUS.summer}`,
+    '',
+    `      <dl class="facts">
+        <div><dt>Which bus</dt><dd>The Go Noosa Loop Bus, route 065.</dd></div>
+        <div><dt>Cost</dt><dd>Free.</dd></div>
+        <div><dt>Dates</dt><dd><time datetime="${BUS.from}">${fullDate(BUS.from)}</time> to <time datetime="${BUS.to}">${fullDate(BUS.to)}</time>, every day, public holidays too.</dd></div>
+        <div><dt>How often</dt><dd>Every 15 minutes from 7am to 7pm, then every 30 minutes from 7pm to 10pm.</dd></div>
+        <div><dt>New Year's Eve</dt><dd>On ${dayAndDate(BUS.nye)} buses keep running every 30 minutes through the evening, until 1am on New Year's Day.</dd></div>
+        <div><dt>Where it goes</dt><dd>A clockwise loop along Noosa Drive, Weyba Road, Noosa Parade and Hastings Street.</dd></div>
+        <div><dt>Park and ride</dt><dd>The AFL Grounds on Weyba Road, Noosaville, with more than 400 car spaces.</dd></div>
+      </dl>`,
+  )}
 
-  <section aria-labelledby="h-facts">
-    <h2 id="h-facts">The short version, summer ${BUS.summer}</h2>
-    <dl class="facts">
-      <div><dt>Which bus</dt><dd>The Go Noosa Loop Bus, route 065.</dd></div>
-      <div><dt>Cost</dt><dd>Free.</dd></div>
-      <div><dt>Dates</dt><dd><time datetime="${BUS.from}">${fullDate(BUS.from)}</time> to <time datetime="${BUS.to}">${fullDate(BUS.to)}</time>, every day, public holidays too.</dd></div>
-      <div><dt>How often</dt><dd>Every 15 minutes from 7am to 7pm, then every 30 minutes from 7pm to 10pm.</dd></div>
-      <div><dt>New Year's Eve</dt><dd>On ${dayAndDate(BUS.nye)} buses keep running every 30 minutes through the evening, until 1am on New Year's Day.</dd></div>
-      <div><dt>Where it goes</dt><dd>A clockwise loop along Noosa Drive, Weyba Road, Noosa Parade and Hastings Street.</dd></div>
-      <div><dt>Park and ride</dt><dd>The AFL Grounds on Weyba Road, Noosaville, with more than 400 car spaces.</dd></div>
-    </dl>
-  </section>
+${block(
+  'stops',
+  'The loop and its stops',
+  '',
+  `      <p class="text">The bus runs one way, clockwise: Noosa Drive, Weyba Road, Noosa Parade, then Hastings Street. Council has planned two temporary stops for the summer: one at the AFL Grounds, where the Sunday farmers market is held, and one near The J in Noosa Junction, on the Post Office side.</p>
+      <p class="text">Council's page has a map of the route.</p>`,
+)}
 
-  <section aria-labelledby="h-stops">
-    <h2 id="h-stops">The loop and its stops</h2>
-    <p class="text">The bus runs one way, clockwise: Noosa Drive, Weyba Road, Noosa Parade, then Hastings Street. Council has planned two temporary stops for the summer: one at the AFL Grounds, where the Sunday farmers market is held, and one near The J in Noosa Junction, on the Post Office side.</p>
-    <p class="text">Council's page has a map of the route.</p>
-  </section>
+${block(
+  'park',
+  'Park and ride',
+  '',
+  `      <p class="text">Leave the car at the AFL Grounds on Weyba Road and catch the free bus into Noosa Heads. Council says there are more than 400 spaces, and its plans for the summer include a temporary bus stop with a marquee, seats and lighting, and a drop-off area.</p>
+      <p class="text">Noosa Junction is the other place to leave a car: from ${dateSpan(BUS.junctionParking.from, BUS.junctionParking.to)} the Noosa Junction car park's limit goes from two hours to six. From the Junction's bus station, routes 620 and 627 run to Noosa Heads bus station, for Hastings Street and Main Beach. Those are ordinary Translink buses, at 50 cents a trip.</p>`,
+)}
 
-  <section aria-labelledby="h-park">
-    <h2 id="h-park">Park and ride</h2>
-    <p class="text">Leave the car at the AFL Grounds on Weyba Road and catch the free bus into Noosa Heads. Council says there are more than 400 spaces, and its plans for the summer include a temporary bus stop with a marquee, seats and lighting, and a drop-off area.</p>
-    <p class="text">Noosa Junction is the other place to leave a car: from ${dateSpan(BUS.junctionParking.from, BUS.junctionParking.to)} the Noosa Junction car park's limit goes from two hours to six. From the Junction's bus station, routes 620 and 627 run to Noosa Heads bus station, for Hastings Street and Main Beach. Those are ordinary Translink buses, at 50 cents a trip.</p>
-  </section>
+${block(
+  'bring',
+  'What you can bring',
+  '',
+  rowsCard([
+    "        <li><strong>Prams</strong> are welcome when there's room. You may be asked to fold yours when the bus is busy.</li>",
+    "        <li><strong>Surfboards and beach gear</strong> can come if the bus has room. Long boards can't go on the smaller buses, and the driver can say no when it's crowded.</li>",
+    "        <li><strong>Folding bikes</strong> in a bag and <strong>kick scooters</strong> are fine. Ordinary bikes and e-scooters aren't allowed.</li>",
+    "        <li><strong>Dogs and other pets</strong> aren't allowed. Approved assistance animals are.</li>",
+  ]),
+)}
 
-  <section aria-labelledby="h-bring">
-    <h2 id="h-bring">What you can bring</h2>
-    <ul class="plain">
-      <li><strong>Prams</strong> are welcome when there's room. You may be asked to fold yours when the bus is busy.</li>
-      <li><strong>Surfboards and beach gear</strong> can come if the bus has room. Long boards can't go on the smaller buses, and the driver can say no when it's crowded.</li>
-      <li><strong>Folding bikes</strong> in a bag and <strong>kick scooters</strong> are fine. Ordinary bikes and e-scooters aren't allowed.</li>
-      <li><strong>Dogs and other pets</strong> aren't allowed. Approved assistance animals are.</li>
-    </ul>
-  </section>
+${block(
+  'beach',
+  'Getting dropped at Main Beach',
+  '',
+  `      <p class="text">From ${dateSpan(BUS.dropOff.from, BUS.dropOff.to)} there's a temporary drop-off and pick-up zone in the Surf Club car park at Main Beach. It's closed on ${dayAndDate(BUS.dropOff.shut)} for New Year's Eve. The car park itself is closed for parking from ${dayAndDate(BUS.surfClubCarPark.shutFrom)} and is due to reopen on ${fullDate(BUS.surfClubCarPark.reopens)}.</p>`,
+)}
 
-  <section aria-labelledby="h-beach">
-    <h2 id="h-beach">Getting dropped at Main Beach</h2>
-    <p class="text">From ${dateSpan(BUS.dropOff.from, BUS.dropOff.to)} there's a temporary drop-off and pick-up zone in the Surf Club car park at Main Beach. It's closed on ${dayAndDate(BUS.dropOff.shut)} for New Year's Eve. The car park itself is closed for parking from ${dayAndDate(BUS.surfClubCarPark.shutFrom)} and is due to reopen on ${fullDate(BUS.surfClubCarPark.reopens)}.</p>
-  </section>
+${block(
+  'other',
+  'Other ways in without parking',
+  '',
+  rowsCard([
+    '        <li><strong>Other buses.</strong> Only the loop bus is free. Every other Translink bus is 50 cents a trip, including routes 626 and 627 from Tewantin through Noosa Heads to Sunrise Beach and Sunshine Beach.</li>',
+    '        <li><strong>The Noosa Ferry</strong> runs along the river from Noosa Marina in Tewantin to Hastings Street, with stops in Noosaville. Times and fares are on <a href="https://www.noosaferry.com/" rel="noopener">the ferry\'s own site</a>.</li>',
+    '        <li><strong>Walk or ride.</strong> Council puts the ride from Tewantin to Hastings Street at about 20 minutes, with bike racks along Hastings Street, at Main Beach and at the national park.</li>',
+  ]),
+)}
 
-  <section aria-labelledby="h-other">
-    <h2 id="h-other">Other ways in without parking</h2>
-    <ul class="plain">
-      <li><strong>Other buses.</strong> Only the loop bus is free. Every other Translink bus is 50 cents a trip, including routes 626 and 627 from Tewantin through Noosa Heads to Sunrise Beach and Sunshine Beach.</li>
-      <li><strong>The Noosa Ferry</strong> runs along the river from Noosa Marina in Tewantin to Hastings Street, with stops in Noosaville. Times and fares are on <a href="https://www.noosaferry.com/" rel="noopener">the ferry's own site</a>.</li>
-      <li><strong>Walk or ride.</strong> Council puts the ride from Tewantin to Hastings Street at about 20 minutes, with bike racks along Hastings Street, at Main Beach and at the national park.</li>
-    </ul>
-  </section>
-
-  <section aria-labelledby="h-source">
-    <h2 id="h-source">Where this comes from</h2>
-    <p class="text">Every date and time on this page is from ${council}, which we read on ${fullDate(BUS.read)}. Council can change services at short notice, so check their page before you rely on a late bus. This page keeps the same address every summer.</p>
-    <p class="text">More on <a href="/how-we-check/">how we check</a>, and <a href="/whats-on/">what's on in Noosa this week</a>.</p>
-  </section>
+${block(
+  'source',
+  'Where this comes from',
+  '',
+  `      <p class="text">Every date and time on this page is from ${council}, which we read on ${fullDate(BUS.read)}. Council can change services at short notice, so check their page before you rely on a late bus. This page keeps the same address every summer.</p>
+      <p class="text">More on <a href="/how-we-check/">how we check</a>, and <a href="/whats-on/">what's on in Noosa this week</a>.</p>`,
+)}
 
 ${appCard(
   'It says so beside each place',
   'In the Noosa App, places on the loop say when the free bus passes by, and a stop in your plan shows it at that time of day. Free, no account.',
   'iPhone and iPad only for now.',
+  'plan',
 )}`;
 
   return frame({
@@ -1030,18 +1893,26 @@ ${appCard(
     description: `Noosa Council's free Go Noosa Loop Bus (route 065) runs ${dateSpan(BUS.from, BUS.to)}, every 15 minutes by day, with park and ride on Weyba Road.`,
     name: "Noosa's free holiday bus",
     modified: BUS.read,
-    main,
+    hero: {
+      photo: data.heroes.get('/free-holiday-bus/'),
+      pills: [backPill("What's on", '/whats-on/'), glassPill(updatedPill(BUS.read, 'Checked'))],
+      h1: "Noosa's free holiday bus",
+      sub: status,
+    },
+    intro: `    <p class="lead">${lead}</p>`,
+    rail: 'toc',
+    content,
     built,
   });
 }
 
 // ---------------------------------------------------------------- summer: New Year's Eve
 
-/** One line for a place with its own hours on a date. */
+/** One row for a place with its own hours on a date: its name and where, and the hours beside it. */
 const hoursLine = ({ place, words, named }, data, campaign) =>
-  `      <li><strong>${placeName(place, campaign)}</strong>, ${esc(whereOf(place, data.areas))}: ${esc(words)}${named ? '' : ', its summer holiday hours'}.</li>`;
+  `        <li><div><strong>${placeName(place, campaign)}</strong><span class="s">${esc(whereOf(place, data.areas))}${named ? '' : ' · its summer holiday hours'}</span></div><div class="v">${esc(upFirst(words))}</div></li>`;
 const EAT_AND_DRINK = new Set(['restaurants', 'cafes', 'bars']);
-const shutLine = (place, data, campaign) => `      <li>${placeName(place, campaign)}, ${esc(whereOf(place, data.areas))}</li>`;
+const shutLine = (place, data, campaign) => `        <li><strong>${placeName(place, campaign)}</strong><span class="s">${esc(whereOf(place, data.areas))}</span></li>`;
 
 function nyePage({ today, data, built }) {
   // On New Year's Day the page still shows the night just gone, with the day's hours.
@@ -1077,46 +1948,41 @@ function nyePage({ today, data, built }) {
   if (ferry?.none) travel.push(`<li><strong>No Noosa Ferry.</strong> The ferry's timetable shows no runs on New Year's Eve.${ferry.source ? ` <a href="${esc(ferry.source)}" rel="noopener">Their timetable</a>.` : ''}</li>`);
   else if (ferry) travel.push(`<li><strong>The Noosa Ferry</strong> has its own timetable for the day.${ferry.source ? ` <a href="${esc(ferry.source)}" rel="noopener">Check the last run on their timetable</a>.` : ''}</li>`);
 
-  const block = (id, heading, intro, body) => `
-  <section aria-labelledby="${id}">
-    <h2 id="${id}">${heading}</h2>${intro ? `\n    <p class="text">${intro}</p>` : ''}
-${body}
-  </section>
-`;
-  const ul = (lines) => `    <ul class="plain">\n${lines.join('\n')}\n    </ul>`;
-
-  const main = `  <a class="back" href="/whats-on/">‹ What's on this week</a>
-${updatedLine(today)}
-  <h1>New Year's Eve in Noosa</h1>
-  <p class="range"><time datetime="${nye}">${fullDate(nye)}</time></p>
-  <p class="lead">${lead}</p>
-${fest.length ? block('h-fest', 'The big one', '', ul(fest.map((e) => `      <li><strong>${esc(e.name)}</strong>${e.where_text ? `, ${esc(e.where_text)}` : ''}.${e.blurb ? ` ${esc(e.blurb)}` : ''}${safeUrl(e.website) ? ` <a href="${esc(e.website)}" rel="noopener">Details</a>.` : ''}</li>`))) : ''}${
-    oneOffs.length ? block('h-events', "New Year's Eve events", "Listed from each venue's own page. Tickets and door rules are theirs, so check before you go.", eventCard(oneOffs, options)) : ''
-  }${weekly.length ? block('h-weekly', 'Also on that night', "These run every week and fall on New Year's Eve this year. We haven't seen the venue say anything different for the night, so check with them.", eventCard(weekly, options)) : ''}${
-    travel.length ? block('h-travel', 'Getting there and home', '', ul(travel.map((t) => `      ${t}`))) : ''
-  }${hours.open.length ? block('h-hours', "Hours on New Year's Eve", "Restaurants and bars that have posted their own hours for the day.", ul(hours.open.map((h) => hoursLine(h, data, 'nye_web')))) : ''}${
-    hours.shut.length ? block('h-shut', "Closed on New Year's Eve", '', ul(hours.shut.map((p) => shutLine(p, data, 'nye_web')))) : ''
-  }${
+  const content = [
+    fest.length
+      ? block(
+          'big',
+          'The big one',
+          '',
+          rowsCard(fest.map((e) => `        <li><strong>${esc(e.name)}</strong>${e.where_text ? `, ${esc(e.where_text)}` : ''}.${e.blurb ? ` ${esc(e.blurb)}` : ''}${safeUrl(e.website) ? ` <a href="${esc(e.website)}" rel="noopener">Details</a>.` : ''}</li>`)),
+        )
+      : '',
+    oneOffs.length ? block('events', "New Year's Eve events", "Listed from each venue's own page. Tickets and door rules are theirs, so check before you go.", eventCard(oneOffs, options)) : '',
+    weekly.length
+      ? block('weekly', 'Also on that night', "These run every week and fall on New Year's Eve this year. We haven't seen the venue say anything different for the night, so check with them.", eventCard(weekly, options))
+      : '',
+    travel.length ? block('travel', 'Getting there and home', '', rowsCard(travel.map((t) => `        ${t}`))) : '',
+    hours.open.length ? block('hours', "Hours on New Year's Eve", 'Restaurants and bars that have posted their own hours for the day.', rowsCard(hours.open.map((h) => hoursLine(h, data, 'nye_web')), 'split')) : '',
+    hours.shut.length ? block('shut', "Closed on New Year's Eve", '', rowsCard(hours.shut.map((p) => shutLine(p, data, 'nye_web')), 'cols')) : '',
     after.open.length || after.shut.length
       ? block(
-          'h-nyd',
+          'new-years-day',
           `New Year's Day, ${dayAndDate(nyd)}`,
           'What venues have told us about the morning after. Anywhere not listed, check with them.',
-          `${after.open.length ? ul(after.open.map((h) => hoursLine(h, data, 'nye_web'))) : ''}${after.shut.length ? `\n    <p class="text">Closed on New Year's Day: ${list(after.shut.map((p) => esc(p.name)))}.</p>` : ''}`,
+          `${after.open.length ? rowsCard(after.open.map((h) => hoursLine(h, data, 'nye_web')), 'split') : ''}${after.shut.length ? `\n      <p class="text">Closed on New Year's Day: ${list(after.shut.map((p) => esc(p.name)))}.</p>` : ''}`,
         )
-      : ''
-  }
-  <section aria-labelledby="h-how">
-    <h2 id="h-how">How this page is made</h2>
-    <p class="text">Everything here is from the venues' own websites, Noosa Council's holiday travel page and the ferry's own timetable. We don't list drink deals. This page is rebuilt every morning, keeps the same address every year, and fills in through December as venues post their plans.</p>
-    <p class="text">Running something on the night? <a href="/business/">Tell us here</a>, it's free. More on <a href="/how-we-check/">how we check</a>, and <a href="/whats-on/">what's on in Noosa this week</a>.</p>
-  </section>
-
-${appCard(
-  'The night, in your pocket',
-  "The Noosa App shows what's on now, lights up tonight's gigs on the map and keeps your plan for the day. Free, no account.",
-  'iPhone and iPad only for now.',
-)}`;
+      : '',
+    block(
+      'how',
+      'How this page is made',
+      '',
+      `      <p class="text">Everything here is from the venues' own websites, Noosa Council's holiday travel page and the ferry's own timetable. We don't list drink deals. This page is rebuilt every morning, keeps the same address every year, and fills in through December as venues post their plans.</p>
+      <p class="text">Running something on the night? <a href="/business/">Tell us here</a>, it's free. More on <a href="/how-we-check/">how we check</a>, and <a href="/whats-on/">what's on in Noosa this week</a>.</p>`,
+    ),
+    appCard('The night, in your pocket', "The Noosa App shows what's on now, lights up tonight's gigs on the map and keeps your plan for the day. Free, no account.", 'iPhone and iPad only for now.', 'events'),
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 
   return frame({
     path: '/new-years-eve/',
@@ -1124,7 +1990,15 @@ ${appCard(
     description: `What's on in Noosa on New Year's Eve ${year}, from each venue's own page, with late opening hours, New Year's Day closures and the free holiday bus that runs until 1am.`,
     name: "New Year's Eve in Noosa",
     modified: today,
-    main,
+    hero: {
+      photo: data.heroes.get('/new-years-eve/'),
+      pills: [backPill("What's on", '/whats-on/'), glassPill(updatedPill(today))],
+      h1: "New Year's Eve in Noosa",
+      sub: `<time datetime="${nye}">${fullDate(nye)}</time>`,
+    },
+    intro: `    <p class="lead">${lead}</p>`,
+    rail: 'toc',
+    content,
     built,
   });
 }
@@ -1148,7 +2022,6 @@ function christmasPage({ today, data, built }) {
   const ferry = early ? undefined : ferryOn(data, xmas);
   const busRuns = !early && BUS.from <= xmas && xmas <= BUS.to;
   const known = day.open.length + day.shut.length;
-  const ul = (lines) => `    <ul class="plain">\n${lines.join('\n')}\n    </ul>`;
 
   const lead =
     known === 0
@@ -1156,76 +2029,37 @@ function christmasPage({ today, data, built }) {
       : `Most of Noosa shuts on Christmas Day. Of the places in our guide that have posted their own Christmas hours for ${fullDate(xmas)}, ${day.open.length === 1 ? 'one is' : `${day.open.length} are`} open and ${day.shut.length === 1 ? 'one is' : `${day.shut.length} are`} closed. Anywhere not listed here hasn't told us, so check with them before you set out.`;
 
   const travel = [];
-  if (ferry?.none) travel.push(`      <li><strong>No Noosa Ferry on Christmas Day.</strong> The ferry's own timetable shows no runs, with services back on Boxing Day.${ferry.source ? ` <a href="${esc(ferry.source)}" rel="noopener">Their timetable</a>.` : ''}</li>`);
-  if (busRuns) travel.push(`      <li><strong>The free holiday bus runs.</strong> Council's free loop bus (route 065) runs on public holidays too: every 15 minutes from 7am to 7pm, then every 30 minutes to 10pm. <a href="/free-holiday-bus/">Dates, times and stops</a>.</li>`);
+  if (ferry?.none) travel.push(`        <li><strong>No Noosa Ferry on Christmas Day.</strong> The ferry's own timetable shows no runs, with services back on Boxing Day.${ferry.source ? ` <a href="${esc(ferry.source)}" rel="noopener">Their timetable</a>.` : ''}</li>`);
+  if (busRuns) travel.push(`        <li><strong>The free holiday bus runs.</strong> Council's free loop bus (route 065) runs on public holidays too: every 15 minutes from 7am to 7pm, then every 30 minutes to 10pm. <a href="/free-holiday-bus/">Dates, times and stops</a>.</li>`);
 
-  const main = `  <a class="back" href="/whats-on/">‹ What's on this week</a>
-${updatedLine(today)}
-  <h1>What's open in Noosa on Christmas Day</h1>
-  <p class="range"><time datetime="${xmas}">${fullDate(xmas)}</time>, and Boxing Day</p>
-  <p class="lead">${lead}</p>
-${
-  day.open.length
-    ? `
-  <section aria-labelledby="h-open">
-    <h2 id="h-open">Open on Christmas Day</h2>
-    <p class="text">Each of these names Christmas Day on its own website, with these hours. Christmas lunch usually needs a booking, so ring ahead.</p>
-${ul(day.open.map((h) => hoursLine(h, data, campaign)))}
-  </section>
-`
-    : ''
-}${
-    onXmas.length
-      ? `
-  <section aria-labelledby="h-on">
-    <h2 id="h-on">On in Noosa on Christmas Day</h2>
-${eventCard(onXmas, { source: true, campaign })}
-  </section>
-`
-      : ''
-  }${
-    day.shut.length
-      ? `
-  <section aria-labelledby="h-shut">
-    <h2 id="h-shut">Closed on Christmas Day</h2>
-    <p class="text">These have said so on their own sites.</p>
-${ul(day.shut.map((p) => shutLine(p, data, campaign)))}
-  </section>
-`
-      : ''
-  }${
-    travel.length
-      ? `
-  <section aria-labelledby="h-travel">
-    <h2 id="h-travel">Getting around</h2>
-${ul(travel)}
-  </section>
-`
-      : ''
-  }${
+  const content = [
+    day.open.length
+      ? block('open', 'Open on Christmas Day', 'Each of these names Christmas Day on its own website, with these hours. Christmas lunch usually needs a booking, so ring ahead.', rowsCard(day.open.map((h) => hoursLine(h, data, campaign)), 'split'))
+      : '',
+    onXmas.length ? block('on', 'On in Noosa on Christmas Day', '', eventCard(onXmas, { source: true, campaign })) : '',
+    day.shut.length ? block('shut', 'Closed on Christmas Day', 'These have said so on their own sites.', rowsCard(day.shut.map((p) => shutLine(p, data, campaign)), 'cols')) : '',
+    travel.length ? block('travel', 'Getting around', '', rowsCard(travel)) : '',
     next.open.length || next.shut.length || onBoxing.length
-      ? `
-  <section id="boxing-day" aria-labelledby="h-boxing">
-    <h2 id="h-boxing">Boxing Day, <time datetime="${boxing}">${dayAndDate(boxing)}</time></h2>
-    <p class="text">Most places are back to their usual hours. These have posted something different.</p>
-${next.open.length ? ul(next.open.map((h) => hoursLine(h, data, campaign))) : ''}${next.shut.length ? `\n    <p class="text">Closed on Boxing Day: ${list(next.shut.map((p) => esc(p.name)))}.</p>` : ''}${
-          onBoxing.length ? `\n    <p class="text">On in Noosa on Boxing Day:</p>\n${eventCard(onBoxing, { campaign })}` : ''
-        }
-  </section>
-`
-      : ''
-  }
-  <section aria-labelledby="h-how">
-    <h2 id="h-how">How this page is made</h2>
-    <p class="text">Every hour on this page is from the place's own website, never from a map listing, and we read them again each Monday. On Christmas Day we only list a gig when the venue has confirmed it for the day. This page is rebuilt every morning and keeps the same address every year.</p>
-    <p class="text">Open on Christmas Day and not on the list? <a href="/business/">Tell us here</a>, it's free. More on <a href="/how-we-check/">how we check</a>, and <a href="/whats-on/">what's on in Noosa this week</a>.</p>
-  </section>
-
-${appCard(
-  'Open or shut, on each place',
-  "The Noosa App shows each place's holiday hours on its page, beside today's tide, surf and what's on. Free, no account.",
-  'iPhone and iPad only for now.',
-)}`;
+      ? block(
+          'boxing-day',
+          `Boxing Day, <time datetime="${boxing}">${dayAndDate(boxing)}</time>`,
+          'Most places are back to their usual hours. These have posted something different.',
+          `${next.open.length ? rowsCard(next.open.map((h) => hoursLine(h, data, campaign)), 'split') : ''}${next.shut.length ? `\n      <p class="text">Closed on Boxing Day: ${list(next.shut.map((p) => esc(p.name)))}.</p>` : ''}${
+            onBoxing.length ? `\n      <p class="text">On in Noosa on Boxing Day:</p>\n${eventCard(onBoxing, { campaign })}` : ''
+          }`,
+        )
+      : '',
+    block(
+      'how',
+      'How this page is made',
+      '',
+      `      <p class="text">Every hour on this page is from the place's own website, never from a map listing, and we read them again each Monday. On Christmas Day we only list a gig when the venue has confirmed it for the day. This page is rebuilt every morning and keeps the same address every year.</p>
+      <p class="text">Open on Christmas Day and not on the list? <a href="/business/">Tell us here</a>, it's free. More on <a href="/how-we-check/">how we check</a>, and <a href="/whats-on/">what's on in Noosa this week</a>.</p>`,
+    ),
+    appCard('Open or shut, on each place', "The Noosa App shows each place's holiday hours on its page, beside today's tide, surf and what's on. Free, no account.", 'iPhone and iPad only for now.', 'explore'),
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 
   return frame({
     path: '/christmas-day/',
@@ -1233,7 +2067,16 @@ ${appCard(
     description: `Which restaurants, bars and things to do in Noosa are open on Christmas Day ${year}, with hours from each venue's own site, plus Boxing Day, the ferry and the free bus.`,
     name: "What's open in Noosa on Christmas Day",
     modified: today,
-    main,
+    hero: {
+      photo: data.heroes.get('/christmas-day/'),
+      dim: true,
+      pills: [backPill("What's on", '/whats-on/'), glassPill(updatedPill(today))],
+      h1: "What's open in Noosa on Christmas Day",
+      sub: `<time datetime="${xmas}">${fullDate(xmas)}</time>, and Boxing Day`,
+    },
+    intro: `    <p class="lead">${lead}</p>`,
+    rail: 'toc',
+    content,
     built,
   });
 }
@@ -1241,51 +2084,57 @@ ${appCard(
 // ---------------------------------------------------------------- how we check
 
 function howPage({ built }) {
-  const main = `${updatedLine(HOW_UPDATED)}
-  <h1>How we check</h1>
-  <p class="lead">The Noosa App is a free local guide to Noosa, Queensland, made by Sam Wilson-Smith and Jasmin Haidenthaler, who live here. This page says where the facts in the app and on this website come from, and how often we look at them again.</p>
+  const content = `${block(
+    'where',
+    'Where the facts come from',
+    '',
+    rowsCard([
+      "        <li><strong>Gigs, markets and events</strong> come from the venue's or organiser's own gig guide or what's on page.</li>",
+      "        <li><strong>Opening hours and holiday hours</strong> on this website come from each place's own website.</li>",
+      "        <li><strong>Buses, dog areas and patrolled beaches</strong> come from Noosa Council's pages. <strong>National park walks</strong> come from Queensland Parks' pages. <strong>Ferry times</strong> come from the Noosa Ferry's own timetable.</li>",
+      '        <li><strong>Descriptions</strong> keep to what a place says about itself.</li>',
+      "        <li><strong>Photos</strong> are our own, a business's own shared with its OK, or from Tourism and Events Queensland. Any photo that isn't ours is credited beside it. We don't use photos from Google.</li>",
+    ]),
+  )}
 
-  <section aria-labelledby="h-where">
-    <h2 id="h-where">Where the facts come from</h2>
-    <ul class="plain">
-      <li><strong>Gigs, markets and events</strong> come from the venue's or organiser's own gig guide or what's on page.</li>
-      <li><strong>Opening hours and holiday hours</strong> on this website come from each place's own website.</li>
-      <li><strong>Buses, dog areas and patrolled beaches</strong> come from Noosa Council's pages. <strong>National park walks</strong> come from Queensland Parks' pages. <strong>Ferry times</strong> come from the Noosa Ferry's own timetable.</li>
-      <li><strong>Descriptions</strong> keep to what a place says about itself.</li>
-      <li><strong>Photos</strong> are our own, a business's own shared with its OK, or from Tourism and Events Queensland. Any photo that isn't ours is credited beside its listing. We don't use photos from Google.</li>
-    </ul>
-  </section>
+${block(
+  'often',
+  'How often we look',
+  '',
+  `      <dl class="facts">
+        <div><dt>Every Monday</dt><dd>The week's gigs, trivia and one-off events, read from each venue's own pages. Opening hours, kitchen times and holiday hours, compared with each place's own website.</dd></div>
+        <div><dt>Mondays and Thursdays</dt><dd>The Noosa Ferry's timetable.</dd></div>
+        <div><dt>Every month</dt><dd>Dates for Noosa's festivals, and every website, booking and ticket link in the guide.</dd></div>
+        <div><dt>Twice a day</dt><dd>The pages on this website are rebuilt from the same listings the app shows, early in the morning and again around midday.</dd></div>
+      </dl>
+      <p class="text">Each page shows the date it was last updated.</p>`,
+)}
 
-  <section aria-labelledby="h-often">
-    <h2 id="h-often">How often we look</h2>
-    <dl class="facts">
-      <div><dt>Every Monday</dt><dd>The week's gigs, trivia and one-off events, read from each venue's own pages. Opening hours, kitchen times and holiday hours, compared with each place's own website.</dd></div>
-      <div><dt>Mondays and Thursdays</dt><dd>The Noosa Ferry's timetable.</dd></div>
-      <div><dt>Every month</dt><dd>Dates for Noosa's festivals, and every website, booking and ticket link in the guide.</dd></div>
-      <div><dt>Twice a day</dt><dd>The pages on this website are rebuilt from the same listings the app shows, early in the morning and again around midday.</dd></div>
-    </dl>
-    <p class="text">Each page shows the date it was last updated.</p>
-  </section>
+${block(
+  'rules',
+  'A few house rules',
+  '',
+  rowsCard([
+    '        <li><strong>Listings are free.</strong></li>',
+    "        <li><strong>We don't guess.</strong> Where a venue gives no finish time, we show only the start. Where we can't confirm something, we leave it out.</li>",
+    "        <li><strong>No drink deals.</strong> We don't list drink specials or drink prices.</li>",
+    '        <li><strong>It\'s a guide, not safety advice.</strong> Conditions change, and so do plans. Check with the venue before a long drive, and read our <a href="/terms/">terms of use</a>.</li>',
+  ]),
+)}
 
-  <section aria-labelledby="h-rules">
-    <h2 id="h-rules">A few house rules</h2>
-    <ul class="plain">
-      <li><strong>Listings are free.</strong></li>
-      <li><strong>We don't guess.</strong> Where a venue gives no finish time, we show only the start. Where we can't confirm something, we leave it out.</li>
-      <li><strong>No drink deals.</strong> We don't list drink specials or drink prices.</li>
-      <li><strong>It's a guide, not safety advice.</strong> Conditions change, and so do plans. Check with the venue before a long drive, and read our <a href="/terms/">terms of use</a>.</li>
-    </ul>
-  </section>
+${block(
+  'fix',
+  'Spotted something wrong?',
+  '',
+  `      <p class="text">Tell us and we'll check it against the venue's own page before anything changes. Businesses can send a correction, new details or their own photos through <a href="/business/">the business form</a>. Anyone can email <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>.</p>`,
+)}
 
-  <section aria-labelledby="h-fix">
-    <h2 id="h-fix">Spotted something wrong?</h2>
-    <p class="text">Tell us and we'll check it against the venue's own page before anything changes. Businesses can send a correction, new details or their own photos through <a href="/business/">the business form</a>. Anyone can email <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>.</p>
-  </section>
-
-  <section aria-labelledby="h-who">
-    <h2 id="h-who">Who we are</h2>
-    <p class="text">Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith, ABN 42 957 931 637, based in Noosa. The app is free on the App Store, with no account or sign-up.</p>
-  </section>
+${block(
+  'who',
+  'Who we are',
+  '',
+  `      <p class="text">Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith, ABN 42 957 931 637, based in Noosa. The app is free on the App Store, with no account or sign-up.</p>`,
+)}
 
 ${appCard("What's good in Noosa, right now", "Today's tide, surf and sunset, what's on, and the places locals love, with a plan for each day of your trip. Free, no account.", 'iPhone and iPad only for now.')}`;
 
@@ -1297,15 +2146,20 @@ ${appCard("What's good in Noosa, right now", "Today's tide, surf and sunset, wha
     type: 'AboutPage',
     name: 'How we check',
     modified: HOW_UPDATED,
-    main,
+    hero: { pills: [updatedPill(HOW_UPDATED)], h1: 'How we check' },
+    intro: `    <p class="lead">The Noosa App is a free local guide to Noosa, Queensland, made by Sam Wilson-Smith and Jasmin Haidenthaler, who live here. This page says where the facts in the app and on this website come from, and how often we look at them again.</p>`,
+    rail: 'toc',
+    content,
     built,
   });
 }
 
-// ---------------------------------------------------------------- the home page's strip
+// ---------------------------------------------------------------- the home page's strips
 
 const STRIP_START = '<!-- on-in-noosa:start (filled in by scripts/build-pages.mjs, twice a day: don\'t edit between these two lines) -->';
 const STRIP_END = '<!-- on-in-noosa:end -->';
+const IDEAS_START = '<!-- ideas:start (filled in by scripts/build-pages.mjs, twice a day: don\'t edit between these two lines) -->';
+const IDEAS_END = '<!-- ideas:end -->';
 
 /** What's still to come today (or tomorrow, once today is done), for the top of the home page. */
 function homeStrip({ today, data, nowMins, weekTotal }) {
@@ -1323,7 +2177,7 @@ function homeStrip({ today, data, nowMins, weekTotal }) {
 <section class="wrap onweek" aria-labelledby="onweek-title">
   <div class="onweek-card">
     <div class="onweek-head">
-      <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Updated <time datetime="${today}">${dayAndDate(today)}</time></span>
+      <span class="eyebrow">Updated <time datetime="${today}">${dayAndDate(today)}</time></span>
       <h2 id="onweek-title">On in Noosa ${date === today ? 'today' : 'tomorrow'}</h2>
       <p>${all.length === 0 ? `Nothing listed for ${dayAndDate(date)} yet.` : `${all.length} on ${dayAndDate(date)}, ${weekTotal} over the next seven days.`}</p>
       <a class="btn-line" href="whats-on/">See what's on this week</a>
@@ -1334,12 +2188,34 @@ ${shown.length ? `    <ul class="onweek-list">\n${shown.map(line).join('\n')}\n 
 ${STRIP_END}`;
 }
 
+/** Three of the guides on the home page, a different three each day. */
+function homeIdeas({ today, data, guides }) {
+  if (guides.length < 3) return `${IDEAS_START}\n${IDEAS_END}`;
+  const from = (dayNumber(today) + 3) % guides.length;
+  const three = [0, 1, 2].map((i) => guides[(from + i) % guides.length]);
+  return `${IDEAS_START}
+<section class="wrap ideas" aria-labelledby="ideas-title">
+  <div class="ideas-head">
+    <div>
+      <span class="eyebrow">Borrow a local's day</span>
+      <h2 id="ideas-title">Ideas for a day</h2>
+    </div>
+    <a class="btn-line" href="/ideas/">All ${guides.length} ideas</a>
+  </div>
+  <ul class="guides three">
+${three.map((g) => guideCard(g, data)).join('\n')}
+  </ul>
+</section>
+${IDEAS_END}`;
+}
+
 // ---------------------------------------------------------------- writing
 
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Sets a page's "last changed" date in sitemap.xml, adding its line if it isn't there. */
 function sitemapWith(xml, loc, date) {
   const line = `  <url><loc>${loc}</loc><lastmod>${date}</lastmod></url>`;
-  const found = new RegExp(`^\\s*<url><loc>${loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>.*$`, 'm');
+  const found = new RegExp(`^\\s*<url><loc>${escapeRe(loc)}</loc>.*$`, 'm');
   if (found.test(xml)) return xml.replace(found, line);
   return xml.replace('</urlset>', `${line}\n</urlset>`);
 }
@@ -1348,6 +2224,10 @@ const changed = [];
 function touchSitemap(path, date) {
   const sitemap = new URL('sitemap.xml', ROOT);
   writeFileSync(sitemap, sitemapWith(readFileSync(sitemap, 'utf8'), `${SITE}${path}`, date));
+}
+function dropFromSitemap(path) {
+  const sitemap = new URL('sitemap.xml', ROOT);
+  writeFileSync(sitemap, readFileSync(sitemap, 'utf8').replace(new RegExp(`^\\s*<url><loc>${escapeRe(`${SITE}${path}`)}</loc>.*\\n`, 'm'), ''));
 }
 
 /** Writes a page only when something other than its build date changed. */
@@ -1364,6 +2244,13 @@ function save(path, html, today) {
   changed.push(path);
 }
 
+/** Swaps what sits between two marker comments on a hand-written page. */
+function between(text, startsWith, end, block) {
+  const from = text.indexOf(startsWith);
+  const to = text.indexOf(end);
+  return from < 0 || to < from ? undefined : text.slice(0, from) + block + text.slice(to + end.length);
+}
+
 // ---------------------------------------------------------------- run
 
 const today = noosaToday();
@@ -1373,14 +2260,36 @@ const [eventRows, placeRows, areaRows, bigRows] = await Promise.all(['events', '
 if (eventRows.length < 20 || placeRows.length < 50) {
   throw new Error(`Supabase came back short (${eventRows.length} events, ${placeRows.length} places). Nothing was written.`);
 }
+// The guides are their own pages: if they can't be read, those pages stay as they were.
+const guideRows = await table('guides').catch((e) => {
+  console.log(`guides: not read (${e.message}), the ideas pages are left as they are`);
+  return [];
+});
 
 const data = {
   events: eventRows.filter(listable),
   places: new Map(placeRows.map((p) => [p.id, p])),
   areas: new Map(areaRows.map((a) => [a.id, a])),
   bigEvents: bigRows,
+  heroes: new Map(),
 };
-const ctx = { today, data, built: today };
+const index = photoIndex(data);
+for (const [path, file] of Object.entries(HERO)) {
+  const photo = index.get(PHOTOS + file);
+  if (photo) data.heroes.set(path, photo);
+  else console.log(`photos: ${file} isn't in the app's listings any more, ${path} gets the plain heading`);
+}
+const guides = guidesOf(guideRows, data, index);
+
+// The copies of the big photos, made before any page is written so each page can point at them.
+for (const photo of data.heroes.values()) want(photo, heroWidths(photo));
+for (const g of guides) {
+  if (g.photo) want(g.photo, [...heroWidths(g.photo), ...CARD_WIDTHS]);
+  if (g.wide && g.wide !== g.photo) want(g.wide, heroWidths(g.wide));
+}
+const photos = await makePhotos();
+
+const ctx = { today, data, built: today, guides };
 
 const week = weekPage(ctx);
 if (week.total < 5) throw new Error(`Only ${week.total} listings in the next ${DAYS_SHOWN} days. Nothing was written.`);
@@ -1392,6 +2301,20 @@ save('/new-years-eve/', nyePage(ctx), today);
 save('/christmas-day/', christmasPage(ctx), today);
 save('/how-we-check/', howPage(ctx), today);
 
+if (guides.length >= 3) {
+  save('/ideas/', ideasPage(guides, ctx), today);
+  for (const g of guides) save(`/ideas/${g.id}/`, guidePage(g, guides, ctx), today);
+  // A guide taken out of the app leaves the website too.
+  const ideasDir = new URL('ideas/', ROOT);
+  const ids = new Set(guides.map((g) => g.id));
+  for (const entry of readdirSync(ideasDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || ids.has(entry.name)) continue;
+    rmSync(new URL(`${entry.name}/`, ideasDir), { recursive: true });
+    dropFromSitemap(`/ideas/${entry.name}/`);
+    changed.push(`-/ideas/${entry.name}/`);
+  }
+}
+
 // Things to do, where to eat, beaches, walks and a page a place (scripts/answer-pages.mjs).
 const answers = answerPages(ctx, {
   SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, appCard, esc, safeUrl, list, upFirst, venueLink, ticketWords,
@@ -1399,27 +2322,30 @@ const answers = answerPages(ctx, {
   addDays, dayAndDate, dateSpan,
 });
 
-// The home page: only what sits between the two marker lines.
+// The home page: only what sits between its marker lines.
 const homeFile = new URL('index.html', ROOT);
 const home = readFileSync(homeFile, 'utf8');
-const from = home.indexOf('<!-- on-in-noosa:start');
-const to = home.indexOf(STRIP_END);
-if (from < 0 || to < from) {
+let nextHome = between(home, '<!-- on-in-noosa:start', STRIP_END, homeStrip({ today, data, nowMins: noosaMinutes(), weekTotal: week.total }));
+if (nextHome === undefined) {
   console.log('home: no on-in-noosa markers in index.html, strip left out');
-} else {
-  const next = home.slice(0, from) + homeStrip({ today, data, nowMins: noosaMinutes(), weekTotal: week.total }) + home.slice(to + STRIP_END.length);
-  if (next !== home) {
-    writeFileSync(homeFile, next);
-    touchSitemap('/', today);
-    changed.push('/');
-  }
+  nextHome = home;
+}
+const withIdeas = between(nextHome, '<!-- ideas:start', IDEAS_END, homeIdeas(ctx));
+if (withIdeas === undefined) console.log('home: no ideas markers in index.html, ideas left out');
+else if (guideRows.length) nextHome = withIdeas;
+if (nextHome !== home) {
+  writeFileSync(homeFile, nextHome);
+  touchSitemap('/', today);
+  changed.push('/');
 }
 
-console.log(`${today}: ${week.total} listings over ${DAYS_SHOWN} days. ${changed.length ? `Written: ${changed.join(' ')}` : 'Nothing changed.'}`);
+console.log(`${today}: ${week.total} listings over ${DAYS_SHOWN} days, ${guides.length} guides. ${changed.length ? `Written: ${changed.join(' ')}` : 'Nothing changed.'}`);
 for (const d of week.days) console.log(`  ${d.date} ${DAY_NAMES[weekday(d.date)].slice(0, 3)}: ${d.rows.length}`);
+console.log(`  photos: ${photos.kept} copies in ${PIC_DIR}${photos.fresh ? `, ${photos.fresh} new` : ''}${photos.gone ? `, ${photos.gone} removed` : ''}`);
 console.log(`  places with a page: ${answers.places}${answers.removed.length ? `, taken away: ${answers.removed.join(' ')}` : ''}`);
 const dropped = eventRows.length - data.events.length;
 if (dropped) console.log(`  left out as drink deals: ${dropped}`);
 
 // For the workflow: the pages that changed, so it can tell search engines once they're published.
-if (process.env.CHANGED_FILE) writeFileSync(process.env.CHANGED_FILE, changed.join('\n'));
+// (A page taken away is listed as "-/ideas/name/" above; its address is told too, so they drop it.)
+if (process.env.CHANGED_FILE) writeFileSync(process.env.CHANGED_FILE, changed.map((p) => p.replace(/^-/, '')).join('\n'));
