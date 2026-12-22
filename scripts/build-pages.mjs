@@ -16,17 +16,20 @@
 //   new-years-eve/         what's on that night, late hours and getting home
 //   christmas-day/         what's open on Christmas Day and Boxing Day
 //   how-we-check/          who makes the guide and how the facts are checked
+//   business/              For businesses: how a listing works and the form (scripts/business-page.mjs)
 //   things-to-do/, where-to-eat/, beaches/, walks/, places/ and a page a place
 //                          (all in scripts/answer-pages.mjs, called from here)
 //   img/p/                 web-sized copies of the big photos those pages lead with
 // and the "On in Noosa" and "Ideas for a day" strips between their marker comments on the
 // home page, plus each page's line in sitemap.xml. The workflow
 // .github/workflows/build-pages.yml runs it twice a day and publishes the site. Nothing else
-// on the hand-written pages (home, business, privacy, terms) is touched.
+// on the hand-written pages (home, privacy, terms) is touched.
 //
 // How the pages look (the app's own look: misty grey, white cards, ink text, Manrope, photos
-// doing the talking) is all in CSS and `frame` below. The home and business pages are written
-// by hand with the same header, colours and footer links: change those there too.
+// doing the talking) is all in CSS and `frame` below, and so is how they move: the menu that
+// stays put as the page scrolls, and the small motion at the end of CSS and in SITE_SCRIPT
+// (a little everywhere, never a lot anywhere, none of it with Reduce Motion). The home page is
+// written by hand with the same menu, colours, motion and footer links: change those there too.
 //
 // Rules these pages keep (the same ones the app keeps):
 // - Every fact is written into the HTML. Nothing is fetched in the browser, so search
@@ -520,6 +523,7 @@ const HERO = {
   '/new-years-eve/': 'teq/full/teq-140038.jpg', // Little Cove at dusk
   '/christmas-day/': 'own/jasmin-christmas-on-hastings-1.jpg', // the lights on Hastings Street
   '/ideas/': 'teq/full/teq-138689.jpg', // the national park headland from above
+  '/business/': 'teq/full/teq-160484.jpg', // Main Beach and Hastings Street from over the bay
 };
 // A guide's cover where the app's own choice is one this website can't show (a bundled photo),
 // and the wide photo for a guide whose cover is tall. Both must be one of its stops' own photos.
@@ -693,9 +697,11 @@ const CSS = `
   :root { --bg: #F3F5F5; --surface: #FFFFFF; --ink: #1F2D35; --ink-soft: #3B4950; --muted: #5D6A71; --hairline: #E1E6E8; --border: #D5DDE0; --line: #CFD8DB; --knob: #8FA0A6; --laguna: #3F6E82; --ph: #E9EEF0; --tint: #E6EFF2; --gut: 48px; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-  a { color: var(--laguna); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a { color: var(--laguna); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color 0.2s ease, text-decoration-color 0.2s ease; }
+  a, button, label { -webkit-tap-highlight-color: transparent; }
+  ::selection { background: rgba(63,110,130,0.2); }
   a:hover { color: #2F5566; }
   :focus-visible { outline: 2px solid var(--laguna); outline-offset: 3px; border-radius: 6px; }
   [hidden] { display: none !important; }
@@ -703,10 +709,18 @@ const CSS = `
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--gut); }
 
-  .top { position: relative; z-index: 6; }
+  .top { position: relative; z-index: 20; }
   .top.over { position: absolute; left: 0; right: 0; top: 0; }
+  /* With scripts on, the menu stays put as the page scrolls: over the photo at first, then on a
+     bar of the page's own grey once the words reach it (the app's pages do the same). */
+  .js { --stick: 76px; }
+  .js .top { position: sticky; top: 0; }
+  .js .top.over { position: fixed; }
+  .top { transition: background-color 0.3s ease, box-shadow 0.3s ease, -webkit-backdrop-filter 0.3s ease, backdrop-filter 0.3s ease; }
+  .top.stuck { background-color: rgba(243,245,245,0.84); -webkit-backdrop-filter: saturate(1.6) blur(20px); backdrop-filter: saturate(1.6) blur(20px); box-shadow: inset 0 -1px 0 rgba(31,45,53,0.07); }
   .top .wrap { position: relative; display: flex; align-items: center; gap: 8px; min-height: 76px; }
   .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; text-decoration: none; color: var(--ink); }
+  .brand, .nav a, .pill, .menu { transition: color 0.3s ease, background-color 0.3s ease, opacity 0.3s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .brand:hover { color: var(--ink); }
   .brand img { width: 36px; height: 36px; border-radius: 9px; }
   .brand span { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
@@ -718,11 +732,11 @@ const CSS = `
   .pill:hover { color: #fff; background: #2B3C46; }
   .menu { display: none; width: 44px; height: 44px; margin-left: 4px; padding: 0; border: 0; border-radius: 999px; background: rgba(31,45,53,0.06); color: var(--ink); cursor: pointer; align-items: center; justify-content: center; }
   .menu svg { width: 22px; height: 22px; }
-  .over .brand, .over .brand:hover, .over .nav a, .over .menu { color: #fff; }
-  .over .nav a { opacity: 0.9; }
-  .over .nav a:hover, .over .nav a[aria-current] { opacity: 1; }
-  .over .pill, .over .menu { background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-  .over .pill:hover { background: rgba(255,255,255,0.28); }
+  .over:not(.stuck) .brand, .over:not(.stuck) .brand:hover, .over:not(.stuck) .nav a, .over:not(.stuck) .menu { color: #fff; }
+  .over:not(.stuck) .nav a { opacity: 0.9; }
+  .over:not(.stuck) .nav a:hover, .over:not(.stuck) .nav a[aria-current] { opacity: 1; }
+  .over:not(.stuck) .pill, .over:not(.stuck) .menu { background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .over:not(.stuck) .pill:hover { background: rgba(255,255,255,0.28); }
 
   .hero { position: relative; height: clamp(460px, 64vh, 640px); overflow: hidden; border-radius: 0 0 32px 32px; background: #22323A; color: #fff; }
   .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -735,6 +749,7 @@ const CSS = `
   .pills { display: flex; flex-wrap: wrap; gap: 8px; }
   .glass { display: inline-flex; align-items: center; gap: 0; min-height: 36px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
   a.glass { gap: 6px; min-height: 44px; padding: 0 16px 0 10px; }
+  a.glass { transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   a.glass:hover { color: #fff; background: rgba(255,255,255,0.28); }
   .glass svg { width: 18px; height: 18px; }
   h1 { margin: 0; font-weight: 300; letter-spacing: -0.035em; line-height: 1.04; }
@@ -750,16 +765,18 @@ const CSS = `
   .page { padding-top: 56px; padding-bottom: 96px; display: flex; flex-direction: column; }
   .intro { order: 1; margin-bottom: 36px; }
   .intro:empty { display: none; }
-  .lead { margin: 0; max-width: 42em; font-size: 19px; line-height: 1.6; color: var(--ink-soft); }
+  .lead { margin: 0; max-width: 42em; font-size: 19px; line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; }
   .lead + .lead { margin-top: 12px; }
   .rail, .rail-in { display: contents; }
   .content { order: 9; min-width: 0; }
   .content:not(.flow) > * + * { margin-top: 56px; }
-  section { scroll-margin-top: 92px; }
+  section { scroll-margin-top: calc(92px + var(--stick, 0px)); }
   .rl { display: none; }
   .rg ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .rg a { display: flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: 999px; font-size: 15px; font-weight: 500; color: var(--ink-soft); text-decoration: none; }
+  .rg a { transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .rg a:hover { border-color: var(--ink); color: var(--ink); }
+  .rg.week .d, .rg.week .n { transition: color 0.25s ease; }
   .rg.kinds { order: 2; margin-bottom: 6px; }
   .rg.kinds ul { flex-wrap: nowrap; gap: 0; max-width: 460px; padding: 4px; background: var(--surface); border-radius: 999px; }
   .rg.kinds li { flex: 1 1 auto; }
@@ -769,7 +786,7 @@ const CSS = `
   .rg.season ul { gap: 0 20px; padding: 0 4px; }
   .rg.season a { padding: 0; border: 0; font-size: 14px; font-weight: 600; color: var(--laguna); }
   .rg .lg { display: none; }
-  .rg.week { order: 4; position: sticky; top: 0; z-index: 4; margin: 0 calc(-1 * var(--gut)) 24px; padding: 8px var(--gut); background: rgba(243,245,245,0.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .rg.week { order: 4; position: sticky; top: var(--stick, 0px); z-index: 4; margin: 0 calc(-1 * var(--gut)) 24px; padding: 8px var(--gut); background: rgba(243,245,245,0.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   .rg.week ul { flex-wrap: nowrap; gap: 4px; }
   .rg.week li { flex: 1 1 0; min-width: 0; }
   .rg.week a { flex-direction: column; justify-content: center; min-height: 54px; padding: 0; border: 0; border-radius: 14px; }
@@ -813,15 +830,16 @@ const CSS = `
   .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
   .count { margin: 0; font-size: 14px; color: var(--muted); white-space: nowrap; }
   .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-  .more svg { width: 18px; height: 18px; }
-  .text { margin: 0 0 14px; max-width: 44em; font-size: 16px; line-height: 1.65; color: var(--ink-soft); }
+  .more svg { width: 18px; height: 18px; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .more:hover svg { transform: translateX(3px); }
+  .text { margin: 0 0 14px; max-width: 44em; font-size: 16px; line-height: 1.65; color: var(--ink-soft); text-wrap: pretty; }
   .text:last-child { margin-bottom: 0; }
   .card + .text, .rows + .text, .facts + .text { margin-top: 14px; }
 
   .card, .rows, .facts { margin: 0; padding: 4px 24px; list-style: none; background: var(--surface); border-radius: 20px; }
-  .ev { display: grid; grid-template-columns: 128px minmax(0, 1fr) 96px; column-gap: 20px; align-items: start; padding: 20px 0; border-top: 1px solid var(--hairline); scroll-margin-top: 92px; }
+  .ev { display: grid; grid-template-columns: 128px minmax(0, 1fr) 96px; column-gap: 20px; align-items: start; padding: 20px 0; border-top: 1px solid var(--hairline); scroll-margin-top: calc(92px + var(--stick, 0px)); }
   .ev:first-child { border-top: 0; }
-  .when { margin: 2px 0 0; font-size: 15px; line-height: 1.45; font-weight: 600; }
+  .when { margin: 2px 0 0; font-size: 15px; line-height: 1.45; font-weight: 600; font-variant-numeric: tabular-nums; }
   h3 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
   .ev h3 a { color: inherit; text-decoration: none; }
   .ev h3 a:hover { color: var(--laguna); }
@@ -831,7 +849,7 @@ const CSS = `
   .where a, .at a, .rows strong a { color: inherit; text-decoration-color: var(--line); }
   .where a:hover, .at a:hover, .rows strong a:hover { color: var(--laguna); text-decoration-color: currentColor; }
   .kind { color: var(--muted); }
-  .blurb { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+  .blurb { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
   .tix { margin: 10px 0 0; font-size: 14px; font-weight: 600; }
   .credit { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
@@ -852,6 +870,7 @@ const CSS = `
   .guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
   .guides > li:nth-child(3n+1) { grid-column: 1 / -1; }
   .g { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--surface); border-radius: 20px; color: inherit; text-decoration: none; }
+  .g { transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
   .g:hover { color: inherit; }
   .g-p { aspect-ratio: 1 / 1; overflow: hidden; background: var(--ph); color: var(--knob); display: flex; align-items: center; justify-content: center; }
   .guides > li:nth-child(3n+1) .g-p { aspect-ratio: 16 / 10; }
@@ -893,7 +912,13 @@ const CSS = `
   .app p { margin: 0; max-width: 30em; font-size: 16px; color: var(--ink-soft); }
   .app .small { font-size: 13px; color: var(--muted); }
   .btn { display: inline-flex; align-items: center; min-height: 50px; margin-top: 4px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; }
+  .btn { transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .btn:hover { background: #2B3C46; color: #fff; }
+  .pill:active, .btn:active, .menu:active, a.glass:active, .rg a:active { transform: scale(0.96); transition-duration: 0.3s, 0.3s, 0.3s, 0.09s; }
+  .btn:active, a.glass:active { transition-duration: 0.25s, 0.09s; }
+  .rg a:active { transition-duration: 0.25s, 0.25s, 0.25s, 0.09s; }
+  .g:active { transform: scale(0.985); transition-duration: 0.09s; }
+  .fl a { transition: color 0.2s ease; }
   .app-s { align-self: center; width: 216px; height: 236px; margin-top: 28px; overflow: hidden; border: 6px solid var(--ink); border-bottom: 0; border-radius: 34px 34px 0 0; background: var(--bg); }
   .app-s img { display: block; width: 100%; height: auto; }
 
@@ -908,11 +933,12 @@ const CSS = `
 
   @media (max-width: 800px) {
     :root { --gut: 20px; }
+    .js { --stick: 64px; }
     .top .wrap { min-height: 64px; }
     .js .menu { display: inline-flex; }
     .js .nav { display: none; position: absolute; right: var(--gut); top: 60px; z-index: 8; min-width: 232px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; background: var(--surface); border-radius: 20px; box-shadow: 0 6px 24px rgba(31,45,53,0.08); }
-    .js .open .nav { display: flex; }
-    .js .nav a, .js .over .nav a { min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; color: var(--ink); opacity: 1; }
+    .js .open .nav { display: flex; transform-origin: top right; animation: menu-in 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .js .nav a, .js .over .nav a, .js .over:not(.stuck) .nav a { min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; color: var(--ink); opacity: 1; }
     .js .nav a[aria-current] { background: var(--bg); }
     html:not(.js) .top .wrap { flex-wrap: wrap; padding-top: 10px; }
     html:not(.js) .nav { order: 3; flex-wrap: wrap; width: 100%; }
@@ -981,8 +1007,8 @@ const CSS = `
     .railed > .intro { grid-column: 2; grid-row: 1; }
     .railed > .rail { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: stretch; }
     .railed > .content { grid-column: 2; grid-row: 2; }
-    .rail-in { display: flex; flex-direction: column; gap: 28px; position: sticky; top: 28px; }
-    section, .ev { scroll-margin-top: 28px; }
+    .rail-in { display: flex; flex-direction: column; gap: 28px; position: sticky; top: calc(28px + var(--stick, 0px)); }
+    section, .ev { scroll-margin-top: calc(28px + var(--stick, 0px)); }
     .rl { display: block; margin: 0 0 6px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
     .rg, .rg.kinds, .rg.season, .rg.week, .rg.facts { position: static; margin: 0; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
     .rg.toc { display: block; }
@@ -1001,36 +1027,109 @@ const CSS = `
     .rg.facts dl > div { grid-template-columns: minmax(0, 1fr); row-gap: 0; padding: 12px 0; }
     .rg.facts dt { font-size: 13px; }
   }
+
+  /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
+     (a page with none is whole and still), and none of it runs with Reduce Motion. */
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes settle { from { transform: scale(1.05); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes breathe { 50% { background-color: #F1F4F5; } }
+  @keyframes arrive { from { opacity: 0.3; } }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* One page to the next: the menu holds still, the page changes softly underneath. */
+    @view-transition { navigation: auto; }
+    .top { view-transition-name: site-top; }
+    .rg.kinds a[aria-current] { view-transition-name: kinds-on; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; animation-timing-function: ease; }
+    ::view-transition-group(kinds-on) { animation-duration: 0.36s; animation-timing-function: cubic-bezier(0.3, 1.2, 0.5, 1); }
+    /* The top of a page settles in: the photo eases back a touch, the words rise one after another. */
+    .js .hero > img, .js .hero > picture img { animation: settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .js .hero .wrap > *, .js .head > *, .js .flow > .back, .js .flow > .updated, .js .flow > h1, .js .flow > .range, .js .flow > .lead { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .js .hero .wrap > :nth-child(1), .js .head > :nth-child(1) { animation-delay: 0.08s; }
+    .js .hero .wrap > :nth-child(2), .js .head > :nth-child(2), .js .flow > h1 { animation-delay: 0.16s; }
+    .js .hero .wrap > :nth-child(3), .js .head > :nth-child(3), .js .flow > .range, .js .flow > .lead { animation-delay: 0.24s; }
+    .js .hero .wrap > :nth-child(n+4), .js .head > :nth-child(n+4) { animation-delay: 0.32s; }
+    .js .hero .cap { animation: fade 0.9s ease 0.5s both; }
+    /* Further down, each part comes up as it's scrolled to (scripts add .rv to what starts out of view). */
+    .rv { opacity: 0; transform: translateY(18px); }
+    .rv.in { opacity: 1; transform: none; transition: opacity 0.6s ease var(--d, 0s), transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s); }
+    .stop.rv .st-l::after { transform: scale(0); }
+    .stop.rv.in .st-l::after { transform: none; transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--d, 0s) + 0.18s); }
+    .app.rv .app-s { transform: translateY(28px); }
+    .app.rv.in .app-s { transform: none; transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--d, 0s) + 0.12s); }
+    /* A photo still on its way breathes softly, then comes in over it. */
+    img.wait { animation: breathe 1.8s ease-in-out infinite; }
+    img.came { animation: arrive 0.5s ease both; }
+    .g-p img.wait { animation: none; opacity: 0; }
+    .g-p img.came { animation: fade 0.6s ease both; }
+    .g-p:has(img.wait) { animation: breathe 1.8s ease-in-out infinite; }
+  }
 `;
 
-// The menu on small screens, and the rail's "you are here". The page is complete without it.
+// The menu on a phone, the menu's bar, "you are here" in the list down the side, and the small
+// motion: parts that come up as they're scrolled to, photos that come in once they've loaded.
+// None of the motion runs with Reduce Motion, and nothing in view when the page opens is ever hidden.
 const SITE_SCRIPT = `<script>
 (function () {
-  var d = document, top = d.querySelector('.top'), b = d.querySelector('.menu');
+  var d = document, w = window, top = d.querySelector('.top'), b = d.querySelector('.menu');
+  var still = !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function shut() { top.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
   if (top && b) {
     b.addEventListener('click', function () { var o = top.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
     d.addEventListener('click', function (e) { if (top.classList.contains('open') && !top.contains(e.target)) shut(); });
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && top.classList.contains('open')) { shut(); b.focus(); } });
   }
+  // The menu stays put. Over a photo it takes its bar as the page's words reach it, elsewhere as soon as the page moves.
+  var words = d.querySelector('.hero .wrap > :first-child');
   var links = [].slice.call(d.querySelectorAll('.rg a[href^="#"]'));
-  if (!links.length) return;
   var secs = links.map(function (a) { return d.getElementById(a.getAttribute('href').slice(1)); });
   var busy = false;
   function mark() {
     busy = false;
+    var bar = top ? top.offsetHeight : 0;
+    if (top) top.classList.toggle('stuck', words ? words.getBoundingClientRect().top < bar + 8 : w.scrollY > 4);
+    if (!links.length) return;
     var at = -1, first = -1;
     for (var i = 0; i < links.length; i++) {
       if (!secs[i] || secs[i].hidden) continue;
       if (first < 0) first = i;
-      if (secs[i].getBoundingClientRect().top <= 160) at = i;
+      if (secs[i].getBoundingClientRect().top <= 160 + bar) at = i;
     }
     if (at < 0) at = first;
     links.forEach(function (a, i) { a.classList.toggle('on', i === at); });
   }
-  window.addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
-  window.addEventListener('resize', mark);
+  w.addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
+  w.addEventListener('resize', mark);
   mark();
+  if (still) return;
+  // Parts further down come up as they're scrolled to.
+  if ('IntersectionObserver' in w) {
+    var fold = w.innerHeight * 0.92;
+    var parts = [].filter.call(d.querySelectorAll('.guides > li, .stop, .steps > li, .content > section, .content > .app, .flow > section, .flow > .app, .foot-in'), function (el) {
+      if (el.tagName === 'SECTION' && el.querySelector('.guides, .stops, .steps')) return false;
+      return el.getBoundingClientRect().top > fold;
+    });
+    var io = new IntersectionObserver(function (entries) {
+      var n = 0;
+      entries.forEach(function (e) {
+        var past = e.boundingClientRect.bottom < 0;
+        if (!e.isIntersecting && !past) return;
+        if (!past) e.target.style.setProperty('--d', Math.min(n++, 5) * 0.07 + 's');
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    parts.forEach(function (el) { el.classList.add('rv'); io.observe(el); });
+  }
+  // A photo still on its way breathes softly, then comes in.
+  [].forEach.call(d.querySelectorAll('img[loading="lazy"]'), function (img) {
+    if (img.complete) return;
+    img.classList.add('wait');
+    function end(ok) { img.classList.remove('wait'); if (ok) img.classList.add('came'); }
+    img.addEventListener('load', function () { end(true); }, { once: true });
+    img.addEventListener('error', function () { end(false); }, { once: true });
+  });
 })();
 </script>
 `;
@@ -2305,6 +2404,9 @@ save('/free-holiday-bus/', busPage(ctx), today);
 save('/new-years-eve/', nyePage(ctx), today);
 save('/christmas-day/', christmasPage(ctx), today);
 save('/how-we-check/', howPage(ctx), today);
+// For businesses: its words and form are in scripts/business-page.mjs, in the same frame as the rest.
+const { businessPage } = await import('./business-page.mjs');
+save('/business/', businessPage({ photo: data.heroes.get('/business/'), built: ctx.built }, { frame, block, rowsCard }), today);
 
 if (guides.length >= 3) {
   save('/ideas/', ideasPage(guides, ctx), today);
