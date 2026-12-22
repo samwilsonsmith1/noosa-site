@@ -55,6 +55,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, unlink
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { answerPages } from './answer-pages.mjs';
+import { ownPhotos } from './own-photos.mjs';
 
 // The public address and key the app itself ships with (read-only, published rows only).
 const BASE = process.env.SUPABASE_URL || 'https://umktkwggbjhwotnvafjo.supabase.co';
@@ -2231,7 +2232,8 @@ function dropFromSitemap(path) {
 }
 
 /** Writes a page only when something other than its build date changed. */
-function save(path, html, today) {
+function save(path, page, today) {
+  const html = own(page);
   const dir = new URL(`${path.slice(1)}`, ROOT);
   const file = new URL('index.html', dir);
   const old = existsSync(file) ? readFileSync(file, 'utf8') : '';
@@ -2250,6 +2252,9 @@ function between(text, startsWith, end, block) {
   const to = text.indexOf(end);
   return from < 0 || to < from ? undefined : text.slice(0, from) + block + text.slice(to + end.length);
 }
+
+// The pages show our own copies of the small photos, not Supabase's (scripts/own-photos.mjs).
+const { own, fetchOwn } = ownPhotos({ PHOTOS, SITE, ROOT });
 
 // ---------------------------------------------------------------- run
 
@@ -2333,6 +2338,7 @@ if (nextHome === undefined) {
 const withIdeas = between(nextHome, '<!-- ideas:start', IDEAS_END, homeIdeas(ctx));
 if (withIdeas === undefined) console.log('home: no ideas markers in index.html, ideas left out');
 else if (guideRows.length) nextHome = withIdeas;
+nextHome = own(nextHome);
 if (nextHome !== home) {
   writeFileSync(homeFile, nextHome);
   touchSitemap('/', today);
@@ -2345,6 +2351,12 @@ console.log(`  photos: ${photos.kept} copies in ${PIC_DIR}${photos.fresh ? `, ${
 console.log(`  places with a page: ${answers.places}${answers.removed.length ? `, taken away: ${answers.removed.join(' ')}` : ''}`);
 const dropped = eventRows.length - data.events.length;
 if (dropped) console.log(`  left out as drink deals: ${dropped}`);
+
+// The small photos themselves, once every page has said which it uses.
+const pagesWritten = changed.filter((p) => !p.startsWith('-')).map((p) => new URL(`${p.slice(1)}index.html`, ROOT));
+const small = await fetchOwn([...placeRows, ...bigRows], pagesWritten);
+console.log(`  small photos: ${small.kept} of our own in img/photos/, ${small.fresh} new, ${small.gone} removed`);
+for (const f of small.failed) console.log(`  photo not fetched: ${f}`);
 
 // For the workflow: the pages that changed, so it can tell search engines once they're published.
 // (A page taken away is listed as "-/ideas/name/" above; its address is told too, so they drop it.)
