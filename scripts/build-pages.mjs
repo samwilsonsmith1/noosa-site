@@ -63,6 +63,7 @@ import { mapPages, openLine, openWeeks } from './map-page.mjs';
 import { placeMaps } from './place-map.mjs';
 import { festivalPages, surfPage } from './festival-pages.mjs';
 import { ownPhotos } from './own-photos.mjs';
+import { lendPhotos } from './free-photos.mjs';
 
 // The public address and key the app itself ships with (read-only, published rows only).
 const BASE = process.env.SUPABASE_URL || 'https://umktkwggbjhwotnvafjo.supabase.co';
@@ -390,8 +391,9 @@ function photoFor(place, event) {
     sharp: copy(300),
     most: photo.sizes.includes(400) ? 400 : 300,
     alt: String(photo.caption ?? '').trim() || place.name,
-    // "Photo courtesy of Tourism and Events Queensland", "Photo: Matso's".
-    credit: !credit ? undefined : /^courtesy of /i.test(credit) ? `Photo c${credit.slice(1)}` : /^photo/i.test(credit) ? credit : `Photo: ${credit}`,
+    // "Photo courtesy of Tourism and Events Queensland", "Photo: Matso's". A photo of the spot, not
+    // of the business (scripts/free-photos.mjs), says what it shows first.
+    credit: [photo.pictured ? `Pictured: ${photo.caption}` : undefined, creditWords(credit)].filter(Boolean).join('. ') || undefined,
     position: focus ? `${pct(focus.x)} ${pct(focus.y)}` : undefined,
   };
 }
@@ -2271,7 +2273,7 @@ function howPage({ built }) {
       "        <li><strong>Opening hours and holiday hours</strong> on this website come from each place's own website.</li>",
       "        <li><strong>Buses, dog areas and patrolled beaches</strong> come from Noosa Council's pages. <strong>National park walks</strong> come from Queensland Parks' pages. <strong>Ferry times</strong> come from the Noosa Ferry's own timetable.</li>",
       '        <li><strong>Descriptions</strong> keep to what a place says about itself.</li>',
-      "        <li><strong>Photos</strong> are our own, a business's own shared with its OK, or from Tourism and Events Queensland. Any photo that isn't ours is credited beside it. We don't use photos from Google.</li>",
+      "        <li><strong>Photos</strong> are our own, a business's own shared with its OK, or from Tourism and Events Queensland. A few are free photos from Wikimedia Commons. Any photo that isn't ours is credited beside it, and one that shows the spot rather than the business says so. We don't use photos from Google.</li>",
     ]),
   )}
 
@@ -2477,6 +2479,8 @@ for (const [path, file] of Object.entries(HERO)) {
   else console.log(`photos: ${file} isn't in the app's listings any more, ${path} gets the plain heading`);
 }
 const guides = guidesOf(guideRows, data, index);
+// After the heroes and guides, which only use the app's own photos.
+const lent = lendPhotos(data.places, { PHOTOS, photoFits });
 
 // The copies of the big photos, made before any page is written so each page can point at them.
 for (const photo of data.heroes.values()) want(photo, heroWidths(photo));
@@ -2619,6 +2623,7 @@ if (dropped) console.log(`  left out as drink deals: ${dropped}`);
 // The small photos themselves, once every page has said which it uses.
 const pagesWritten = changed.filter((p) => !p.startsWith('-')).map((p) => new URL(`${p.slice(1)}index.html`, ROOT));
 const small = await fetchOwn([...placeRows, ...bigRows], pagesWritten);
+console.log(`  photos lent to places with none: ${lent}`);
 console.log(`  small photos: ${small.kept} of our own in img/photos/, ${small.fresh} new, ${small.gone} removed`);
 for (const f of small.failed) console.log(`  photo not fetched: ${f}`);
 
