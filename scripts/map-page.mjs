@@ -277,6 +277,7 @@ export function mapPages(ctx, h) {
 
   // One place, with short names, as this goes to every visitor who opens the map.
   const what = (p) => p.cuisine ?? p.kind ?? { restaurants: 'Restaurant', cafes: 'Cafe', bars: 'Bar', beaches: 'Beach', walks: 'Walk', stays: 'Stay' }[p.category];
+  const pathOf = (photo) => photo?.small.split('/copies/200/')[1];
   const row = (p) => {
     const hours = h.weekOf(p);
     const photo = h.photoFor(p);
@@ -293,7 +294,7 @@ export function mapPages(ctx, h) {
       b: (p.blurb ?? '').trim() || undefined,
       u: h.placeHref(p),
       w: h.placeHref(p) || !site ? undefined : h.venueLink(site, p.id, 'map_web'),
-      p: photo ? photo.small.split('/copies/200/')[1] : undefined,
+      p: pathOf(photo),
       f: photo?.position,
       cr: photo?.credit,
       l: photo && photo.most < 400 ? photo.most : undefined,
@@ -309,10 +310,17 @@ export function mapPages(ctx, h) {
     .map(row);
   const on = {};
   for (const date of [today, h.addDays(today, 1)]) {
-    on[date] = h.dayOf(data, date).rows.flatMap((r) => r.ranges.map(([s, e]) => [r.place.id, s, e, r.event.title, ...(r.event.ends_estimated ? [1] : [])]));
+    on[date] = h.dayOf(data, date).rows.flatMap((r) => {
+      // A gig's photo of music there, when it isn't the photo the place itself goes by.
+      const its = pathOf(h.photoFor(r.place, r.event));
+      const photo = its && its !== pathOf(h.photoFor(r.place)) ? h.photoFor(r.place, r.event) : undefined;
+      const more = photo ? [r.event.ends_estimated ? 1 : 0, its, photo.position ?? '', photo.credit ?? ''] : r.event.ends_estimated ? [1] : [];
+      return r.ranges.map(([s, e]) => [r.place.id, s, e, r.event.title, ...more]);
+    });
   }
   // The photos are asked for through `own`, so the build keeps the copies the map uses.
-  h.own(rows.filter((r) => r.p).flatMap((r) => [200, 300].map((size) => `${PHOTOS}copies/${size}/${r.p}`)).join('\n'));
+  const paths = [...rows.map((r) => r.p), ...Object.values(on).flat().map((r) => r[5])].filter(Boolean);
+  h.own(paths.flatMap((path) => [200, 300].map((size) => `${PHOTOS}copies/${size}/${path}`)).join('\n'));
   const file = (path, value) => {
     const to = new URL(path, ROOT);
     const text = JSON.stringify(value);

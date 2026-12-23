@@ -1,4 +1,4 @@
-// "Today in Noosa" on the home page: the time there, where the sun's up to, what's on now and
+// "Today in Noosa" on the home page: the time there and the sun, what's on now and
 // next, and four places open right now. The build leaves today's list in the page, so there's
 // something true to read without any of this.
 (() => {
@@ -10,46 +10,25 @@
 
   // ---------------------------------------------------------------- the time and the sun
 
-  const HIGH = 150; // the horizon's line in the drawing
-  const line = (sun) => {
-    const noon = (sun.rise + sun.set) / 2;
-    const low = Math.cos(((sun.set - noon) / 720) * Math.PI);
-    return (t) => HIGH - ((Math.cos(((t - noon) / 720) * Math.PI) - low) / (1 - low)) * 128;
+  const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICONS = {
+    sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+    low: svg('<path d="M12 3v3M5.3 8.3l1.4 1.4M2.5 15h2M19.5 15h2M17.3 9.7l1.4-1.4M8 15a4 4 0 0 1 8 0M3 19.5h18"/>'),
+    moon: svg('<path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/>'),
+    calendar: svg('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
   };
-  const span = (mins) => {
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    return [h ? `${h} ${h === 1 ? 'hour' : 'hours'}` : '', m && h < 6 ? `${m} min` : ''].filter(Boolean).join(' ');
-  };
-  const card = $('.rn-sun', box);
-  let drawn;
+  const sky = $('.rn-sun');
+  let icon;
   function tick() {
     const now = N.now();
     const sun = N.sun(now.date);
-    const at = line(sun);
-    if (drawn !== now.date) {
-      drawn = now.date;
-      let d = '';
-      for (let t = 0; t <= 1440; t += 15) d += `${t ? 'L' : 'M'}${t / 3} ${at(t).toFixed(1)}`;
-      $('.rn-arc', card).innerHTML = `<defs><clipPath id="rn-up"><path d="M0 0H480V${HIGH}H0z"/></clipPath><clipPath id="rn-gone"><path d="M0 0H0V${HIGH}H0z"/></clipPath></defs>
-<path class="rn-sky" d="${d}L480 ${HIGH}H0z" clip-path="url(#rn-up)"/><path class="rn-line" d="${d}"/><path class="rn-done" d="${d}" clip-path="url(#rn-gone)"/>
-<path class="rn-hor" d="M0 ${HIGH}H480"/><circle class="rn-ring" r="13"/><circle class="rn-dot" r="7"/>`;
-      $('.rn-rise', card).textContent = N.clock(sun.rise);
-      $('.rn-set', card).textContent = N.clock(sun.set);
-    }
     const up = now.mins >= sun.rise && now.mins < sun.set;
-    $('#rn-gone path', card).setAttribute('d', `M0 0H${now.mins / 3}V${HIGH}H0z`);
-    $$('circle', card).forEach((c) => {
-      c.setAttribute('cx', now.mins / 3);
-      c.setAttribute('cy', at(now.mins));
-    });
-    card.classList.toggle('dark', !up);
-    $('.rn-time', card).textContent = N.time(now.mins);
-    const left = sun.set - now.mins;
-    $('.rn-say', card).textContent = !up
-      ? now.mins < sun.rise ? `Sunrise in ${span(sun.rise - now.mins)}` : `The sun’s back at ${N.clock(N.sun(N.addDays(now.date, 1)).rise)}`
-      : left <= 60 ? `Golden hour. Sunset in ${span(left)}` : `Sunset in ${span(left)}`;
-    card.hidden = false;
+    const low = up && Math.min(now.mins - sun.rise, sun.set - now.mins) <= 60;
+    const is = !up ? 'moon' : low ? 'low' : 'sun';
+    if (icon !== is) $('.rn-icon', sky).innerHTML = ICONS[(icon = is)];
+    $('.rn-time', sky).textContent = N.time(now.mins);
+    $('.rn-say', sky).textContent = up ? `Sunset at ${N.clock(sun.set)}` : `Sunrise at ${N.clock(now.mins < sun.rise ? sun.rise : N.sun(N.addDays(now.date, 1)).rise)}`;
+    sky.hidden = false;
   }
   tick();
   N.everyMinute(tick);
@@ -74,7 +53,10 @@
   function fillOn(data, by) {
     const now = N.now();
     const rows = (date, from) =>
-      (data.on[date] || []).filter(([id, , end]) => by.has(id) && end > from).map(([id, start, end, title, guess]) => ({ p: by.get(id), start, end, title, guess }));
+      (data.on[date] || []).filter(([id, , end]) => by.has(id) && end > from).map(([id, start, end, title, guess, photo, f, cr]) => {
+        const p = by.get(id);
+        return { p, start, end, title, guess, pic: photo ? { p: photo, f, cr } : p };
+      });
     let date = now.date;
     let list = rows(date, now.mins);
     if (!list.length) list = rows((date = N.addDays(date, 1)), -1);
@@ -83,23 +65,36 @@
     const at = new Date(`${now.date}T00:00:00Z`);
     $('.rn-date').textContent = `${DAYS[at.getUTCDay()]} ${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`;
     $('.rn-date').dateTime = now.date;
-    $('.rn-on h3', box).textContent = today ? 'On today' : 'On tomorrow';
+    $('.rn-h h3', box).textContent = today ? 'On today' : 'On tomorrow';
     const live = (r) => today && now.mins >= r.start;
     list.sort((a, b) => live(b) - live(a) || a.start - b.start || a.end - b.end);
+    // Four, the ones we have a photo for first (the build picks the same way).
+    const picks = [...list.filter((r) => r.pic.p), ...list.filter((r) => !r.pic.p)].slice(0, 4);
+    const more = $('.rn-h a', box);
+    more.href = N.at(`whats-on/#${date}`);
+    more.textContent = list.length > 4 ? `See all ${list.length}` : 'What’s on this week';
     $('.onweek-list', box).replaceChildren(
-      ...list.slice(0, 4).map((r) => {
+      ...list.filter((r) => picks.includes(r)).map((r) => {
         const li = el('li');
-        const t = el('span', 't', live(r) ? '' : `${N.clock(r.start)[0].toUpperCase()}${N.clock(r.start).slice(1)}`);
-        if (live(r)) t.append(el('b', 'live', 'On now'));
-        const w = el('span');
+        let pic = N.photo(r.pic);
+        if (pic) pic.className = 'thumb';
+        else {
+          pic = el('span', 'thumb ph');
+          pic.innerHTML = ICONS.calendar;
+        }
+        const words = el('div');
+        const t = el('span', 't');
+        const start = N.clock(r.start);
+        if (live(r)) t.append(el('b', 'live', 'On now'), r.guess ? '' : ` till ${N.clock(r.end)}`);
+        else t.append(r.guess ? `From ${start}` : `${start[0].toUpperCase()}${start.slice(1)} to ${N.clock(r.end)}`);
         const where = el(r.p.u ? 'a' : 'span', '', r.p.n);
         if (r.p.u) where.href = N.href(r.p);
-        const same = r.title === r.p.n;
-        w.append(el('strong', '', r.title));
-        if (!same) w.append(where);
-        if (live(r) && !r.guess) w.append(`${same ? 'Till' : ', till'} ${N.clock(r.end)}`);
-        else if (same) w.append(`Till ${N.clock(r.end)}`);
-        li.append(t, w);
+        const title = el('strong', '', r.title);
+        if (r.title === r.p.n) title.replaceChildren(where);
+        words.append(t, title);
+        if (r.title !== r.p.n) words.append(where);
+        if (r.pic.cr) words.append(el('small', '', r.pic.cr));
+        li.append(pic, words);
         return li;
       }),
     );

@@ -963,6 +963,13 @@ const CSS = `
   .fl a { display: block; padding: 11px 0; font-size: 14px; line-height: 22px; color: var(--ink-soft); text-decoration: none; }
   .fl a:hover { color: var(--laguna); }
 
+  .brand, .menu { flex: none; }
+  .nav a, .pill { white-space: nowrap; }
+  /* Small tablets, with room left for "Saved 12", and the smallest phones */
+  @media (min-width: 801px) and (max-width: 1000px) { .nav { gap: 0; } .nav a { padding: 0 8px; } }
+  @media (min-width: 801px) and (max-width: 900px) { .top .wrap { padding: 0 24px; } .nav a { padding: 0 6px; font-size: 14px; } }
+  @media (max-width: 350px) { .brand span { font-size: 20px; } .top .pill { padding: 0 11px; font-size: 14px; } }
+
   @media (max-width: 800px) {
     :root { --gut: 20px; }
     .js { --stick: 64px; }
@@ -2341,30 +2348,30 @@ function homeStrip({ today, data, nowMins, weekTotal }) {
     date = addDays(today, 1);
     all = rows = dayOf(data, date).rows;
   }
-  const shown = rows.slice(0, 4);
-  const line = (r) =>
-    `        <li><span class="t">${esc(upFirst(timesWords(r.event, r.ranges)))}</span><span><strong>${esc(r.event.title)}</strong> ${r.event.title === r.place.name ? '' : esc(r.place.name)}</span></li>`;
+  // Four, the ones we have a photo for first, in the order they start. js/home.js picks the same way.
+  const named = (place) => (placeHref(place) ? `<a href="${placeHref(place).slice(1)}">${esc(place.name)}</a>` : `<span>${esc(place.name)}</span>`);
+  const pictured = (r) => !!photoFor(r.place, r.event);
+  const picks = [...rows.filter(pictured), ...rows.filter((r) => !pictured(r))].slice(0, 4);
+  const shown = rows.filter((r) => picks.includes(r));
+  const line = (r) => {
+    const photo = photoFor(r.place, r.event);
+    return `        <li>${thumbOf(photo && { ...photo, alt: '' }, 'calendar', 88)}<div><span class="t">${esc(upFirst(timesWords(r.event, r.ranges)))}</span>${r.event.title === r.place.name ? `<strong>${named(r.place)}</strong>` : `<strong>${esc(r.event.title)}</strong>${named(r.place)}`}${photo?.credit ? `<small>${esc(photo.credit)}</small>` : ''}</div></li>`;
+  };
   // js/home.js brings it to life: the time, the sun, what's on now and what's open.
   return `${STRIP_START}
 <section class="wrap onweek" aria-labelledby="onweek-title">
   <div class="rn-top">
-    <time class="eyebrow rn-date" datetime="${today}">${dayAndDate(today)}</time>
-    <h2 id="onweek-title">Today in Noosa</h2>
+    <div>
+      <time class="eyebrow rn-date" datetime="${today}">${dayAndDate(today)}</time>
+      <h2 id="onweek-title">Today in Noosa</h2>
+    </div>
+    <p class="rn-sun" hidden><span class="rn-icon" aria-hidden="true"></span><span><b class="rn-time"></b><span class="rn-say"></span></span></p>
   </div>
   <div class="rn">
-    <div class="rn-sun" hidden>
-      <p class="rn-time"></p>
-      <p class="rn-say"></p>
-      <svg class="rn-arc" viewBox="0 0 480 232" aria-hidden="true"></svg>
-      <dl class="rn-ends"><div><dt>Sunrise</dt><dd class="rn-rise"></dd></div><div><dt>Sunset</dt><dd class="rn-set"></dd></div></dl>
-    </div>
-    <div class="rn-on">
-      <h3>On ${date === today ? 'today' : 'tomorrow'}</h3>
-      <ul class="onweek-list">
-${shown.map(line).join('\n') || '        <li><span class="t">Nothing listed</span><span>Have a look at the rest of the week.</span></li>'}
-      </ul>
-      <p class="onweek-more"><a class="btn-line" href="whats-on/">What's on this week</a></p>
-    </div>
+    <div class="rn-h"><h3>On ${date === today ? 'today' : 'tomorrow'}</h3><a href="whats-on/#${date}">${rows.length > 4 ? `See all ${rows.length}` : "What's on this week"}</a></div>
+    <ul class="onweek-list">
+${shown.map(line).join('\n') || '        <li><div><strong>Nothing listed</strong><span>Have a look at the rest of the week.</span></div></li>'}
+    </ul>
   </div>
   <div class="rn-open" hidden>
     <div class="rn-h"><h3>Open now</h3><a href="where-to-eat/?f=open">Everywhere to eat that’s open</a></div>
