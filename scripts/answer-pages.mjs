@@ -358,9 +358,25 @@ export const CSS = `${LIST_CSS}
   .pp .chips + .about { margin-top: 18px; }
   .pp .note { margin-top: 20px; }
   .pp-b > section { margin-top: 44px; }
-  .pp .acts { margin: 0 0 14px; gap: 8px; }
-  .pp .acts .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; margin: 0; padding: 0 18px; font-size: 15px; white-space: nowrap; }
-  .pp .acts.three .btn:first-child { flex-basis: 100%; }
+  .pp .acts { display: block; margin: 0 0 14px; }
+  .pp .acts .btn { width: 100%; justify-content: center; min-height: 52px; margin: 0; padding: 0 18px; font-size: 16px; white-space: nowrap; }
+  .act-r { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+  .act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 72px; padding: 10px 4px; border-radius: 18px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .act:hover { background: var(--tint); color: var(--ink); }
+  .act:active { transform: scale(0.96); }
+  .act svg { width: 22px; height: 22px; color: var(--laguna); }
+  .here { margin: 6px 0 0; font-size: 16px; color: var(--ink-soft); }
+  .here b { font-weight: 600; color: var(--ink); }
+  .bus { margin: 2px 4px 0; font-size: 14.5px; }
+  .order { margin-top: 14px; padding: 18px 20px 8px; background: var(--surface); border-radius: 20px; }
+  .order h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .order > p { margin: 4px 0 6px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .order ul { margin: 0; padding: 0; list-style: none; }
+  .order li + li { border-top: 1px solid var(--hairline); }
+  .order li a { display: block; padding: 12px 24px 12px 0; color: var(--ink); text-decoration: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238FA0A6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3l5 5-5 5'/%3E%3C/svg%3E") no-repeat right center; }
+  .order li strong { display: block; font-size: 15px; font-weight: 600; }
+  .order li span { font-size: 13.5px; color: var(--muted); }
+  .order li a:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .pp .facts { margin-top: 14px; padding: 4px 20px; }
   .pp .facts > div { grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
   .pp .facts dt, .pp .facts dd { font-size: 14.5px; }
@@ -411,6 +427,14 @@ export const CSS = `${LIST_CSS}
     .cols { columns: 1; }
   }
 `;
+
+const ACT = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ACT_ICONS = {
+  go: ACT('<path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/>'),
+  add: ACT('<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 9.500h18M12 12.500v5M9.500 15h5"/>'),
+  call: ACT('<path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/>'),
+  web: ACT('<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/>'),
+};
 
 /**
  * Builds and saves every page. `ctx` is { today, data, built } as build-pages.mjs has it;
@@ -610,7 +634,7 @@ ${viewSwitch}${chips ? `\n<button type="button" class="f f-more" aria-expanded="
     const photo = pages.has(place.id) ? h.photoFor(place) : undefined;
     const open = hours ? hoursShort(place) : undefined;
     const book = hours ? safeUrl(place.booking_url) : undefined;
-    const facts = [open ? esc(open) : '', book ? `<a href="${esc(book)}" rel="noopener">Book online</a>` : ''].filter(Boolean);
+    const facts = [open ? esc(open) : '', book ? `<a href="${esc(book)}" rel="noopener" data-book="${esc(place.id)}"${EAT.includes(place.category) ? '>Book a table' : ' data-tour>Book online'}</a>` : ''].filter(Boolean);
     return `      <li class="pl${photo ? '' : ' nopic'}${extra ? ' x' : ''}" data-id="${esc(place.id)}" data-t="${traits(place)}">
         <div class="what">
           <h3>${nameLink(place)}${tag ? ` <span class="tag${quiet ? ' quiet' : ''}">${esc(tag)}</span>` : ''}</h3>
@@ -736,7 +760,7 @@ ${h.appCard(
       page({
         path,
         title: 'Where to eat in Noosa: restaurants, cafes and bars',
-        description: `${all.length} restaurants, cafes, bars and pubs across Noosa Heads, Noosaville, Sunshine Beach, Peregian and the hinterland, each with its own opening hours and a booking link. From the Noosa App, picked by locals.`,
+        description: `${all.length} restaurants, cafes, bars and pubs from Hastings Street to the hinterland, each with its own opening hours, and booking links. From the Noosa App, a free local guide.`,
         name: 'Where to eat in Noosa',
         head,
         intro,
@@ -885,9 +909,14 @@ ${h.appCard(
     };
     const total = everything.length;
 
+    // The short answer to "what should I do in Noosa?", ahead of the long list.
+    const pick = (id, words) => `<a href="/places/${id}/">${words}</a>`;
+    const first = ['coastal-walk', 'main-beach', 'noosa-ferry', 'eumundi-markets'].every((id) => pages.has(id))
+      ? `  <p class="lead">First time here? Do the ${pick('coastal-walk', 'Coastal Walk')} through the national park, swim between the flags at ${pick('main-beach', 'Main Beach')}, take the ${pick('noosa-ferry', 'Noosa Ferry')} along the river, and get to ${pick('eumundi-markets', 'Eumundi Markets')} on a Wednesday or Saturday.</p>\n`
+      : '';
     const head = { h1: `Things to do in Noosa`, sub: `${total} beaches, walks, tours and days out, picked by locals` };
     const intro = `${h.updatedLine(today)}
-  <p class="lead">The beaches and the national park, time on the river, tours and days out. Each one is checked against the operator's own website. For gigs, markets and trivia, see <a href="/whats-on/">what's on this week</a>.</p>
+${first}  <p class="lead">The beaches and the national park, time on the river, tours and days out. Each one is checked against the operator's own website. For gigs, markets and trivia, see <a href="/whats-on/">what's on this week</a>.</p>
 
 ${tools(filters([['', [['open', 'Open now'], ['kids', 'With the kids'], ['rain', 'When it rains'], ['adventure', 'For an adventure'], ['dogs', 'With the dog'], ['book', 'Book online']]]]))}
 
@@ -940,7 +969,7 @@ ${h.appCard(
       page({
         path,
         title: 'Things to do in Noosa: beaches, walks, tours and kids',
-        description: `${total} things to do in and around Noosa, picked by locals: beaches, national park walks, time on the river, tours and day trips, what to do with kids and where to go when it rains. From the Noosa App.`,
+        description: `What to do in Noosa, picked by locals: ${total} beaches, walks, river trips, tours and days out, with kids or in the rain. From the Noosa App, a free local guide.`,
         name: 'Things to do in Noosa',
         head,
         intro,
@@ -1182,11 +1211,45 @@ ${[
     <p class="pm-o"><span>${esc(where)}</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>`
       : `    <p class="pm-o"><span>${esc(where)}</span></p>`;
 
+    // What to do about it, the main one first: book where they take bookings, else add it to a day.
+    const go = h.waysTo(place);
+    const add = `href="/plan/" data-add="${esc(place.id)}" data-name="${esc(place.name)}"`;
+    const tile = (attrs, name, words) => `<a class="act" ${attrs}>${ACT_ICONS[name]}<span>${words}</span></a>`;
+    const goAttrs = go ? `href="${esc(go.google)}" data-apple="${esc(go.apple)}" data-go="${esc(place.name)}"${go.from ? ` data-from="${esc(go.from)}"` : ''} rel="noopener"` : '';
+    const main1 = book
+      ? `<a class="btn" href="${esc(book)}" rel="noopener" data-book="${esc(place.id)}"${eat ? '>Book a table' : ' data-tour>Book now'}</a>`
+      : `<a class="btn" ${add}><span class="add-w">Add to plan</span></a>`;
+    const tiles = [
+      go ? tile(goAttrs, 'go', 'Directions') : '',
+      book ? tile(add, 'add', '<span class="add-w">Add to plan</span>') : '',
+      phone ? tile(`href="tel:${esc(phone.replace(/[^\d+]/g, ''))}"`, 'call', 'Call') : '',
+      site ? tile(`href="${esc(h.venueLink(site, place.id, CAMPAIGN))}" rel="noopener"`, 'web', 'Website') : '',
+    ].filter(Boolean);
+    const acts = `  <div class="acts">${main1}${tiles.length ? `\n    <div class="act-r">${tiles.join('')}</div>` : ''}</div>`;
+    // The free holiday bus, while it runs.
+    const bus = h.BUS.from <= today && today <= h.BUS.to && h.onBusLoop(place) ? `\n    <p class="bus"><a href="/free-holiday-bus/">The free holiday bus passes by</a></p>` : '';
+    // What can be ordered ahead from their own shop.
+    const shop = h.ORDER[place.id];
+    const packs = shop?.packs.filter((p) => !p.until || today <= p.until) ?? [];
+    const order = packs.length
+      ? `
+    <div class="order">
+      <h2>Order ahead</h2>
+      <p>${esc(shop.text)}</p>
+      <ul>
+${packs.map((p) => `        <li><a href="${esc(shop.all)}" rel="noopener" data-order="${esc(place.id)}" data-pack="${esc(p.id)}"><strong>${esc(p.name)}</strong><span>${esc(p.line)}</span></a></li>`).join('\n')}
+      </ul>
+    </div>`
+      : '';
+    // What's on here today, or tomorrow should the page be a day old: js/noosa.js shows the one that's on, or next.
+    const soon = [today, h.addDays(today, 1)].flatMap((d) => here.flatMap((e) => h.listedOn(e, place, d).map(([s, t]) => [d, s, t, e.title, e.ends_estimated ? 1 : 0])));
+    const onNow = soon.length ? `\n      <p class="here" data-on="${esc(JSON.stringify(soon))}" hidden></p>` : '';
+
     const main = `  <a class="back" href="${hub ? hub[1] : '/places/'}">‹ ${esc(hub ? hub[0] : 'Places in the Noosa App')}</a>
   <div class="pp-h">
     <div>
       <h1>${esc(place.name)}</h1>
-      <p class="meta">${metaOf(place)}</p>${hoursNow ? `\n      ${h.openLine(hoursNow)}` : ''}
+      <p class="meta">${metaOf(place)}</p>${hoursNow ? `\n      ${h.openLine(hoursNow)}` : ''}${onNow}
     </div>
     <button type="button" class="sv wide" data-save="${esc(place.id)}" data-name="${esc(place.name)}" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
   </div>
@@ -1196,14 +1259,8 @@ ${gallery}
   <div class="pp-a">${chips.length ? `\n  <p class="chips">${chips.map((c) => `<span class="tag">${esc(c)}</span>`).join('')}</p>` : ''}${about ? `\n  <p class="about">${esc(about)}</p>` : ''}${notes.length ? `\n${notes.join('\n')}` : ''}
   </div>
   <aside class="pp-s" id="know" aria-label="Good to know">
-  <p class="acts${book && site && pin ? ' three' : ''}">${[
-    book ? `<a class="btn" href="${esc(book)}" rel="noopener">${eat ? 'Book a table' : 'Book now'}</a>` : '',
-    site ? `<a class="btn${book ? ' line' : ''}" href="${esc(h.venueLink(site, place.id, CAMPAIGN))}" rel="noopener">${book ? 'Their website' : 'Visit their website'}</a>` : '',
-    pin ? `<a class="btn line" href="https://maps.apple.com/?daddr=${pin}&amp;q=${encodeURIComponent(place.name)}" rel="noopener">Directions</a>` : '',
-  ]
-    .filter(Boolean)
-    .join('\n    ')}</p>
-${mapCard}${
+${acts}
+${mapCard}${bus}${order}${
       facts.length
         ? `
     <dl class="facts">
@@ -1432,6 +1489,7 @@ ${fares.map((f) => `      <li>${esc(f)}</li>`).join('\n')}
     <h2 id="h-stops">The ${t.stops.length} stops</h2>
     <p class="text">${list(t.stops.map((s) => `${esc(s.name)}${s.area && s.area !== s.name ? ` in ${esc(s.area)}` : ''}`))}.</p>${ferry.description ? `\n    <p class="text">${esc(ferry.description)}</p>` : ''}
     <p class="text">More on the ${about}${site ? `, or see ${theirs}` : ''}.</p>
+    <p class="acts"><a class="btn" href="/map/?show=ferry">See the stops on the map</a></p>
   </section>
 
 ${HOW}
@@ -1558,5 +1616,5 @@ ${h.appCard(
     writeFileSync(sitemap, xml);
   }
 
-  return { pages: written.length, places: pages.size, removed: gone.map((d) => d.name) };
+  return { ferry: { FERRY, ferryTimes, ferryDay, callsAt }, pages: written.length, places: pages.size, removed: gone.map((d) => d.name) };
 }

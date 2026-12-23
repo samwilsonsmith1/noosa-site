@@ -147,6 +147,23 @@
   }
   tickEvents();
 
+  // On a place's page, under its name: what's on there now, or later today.
+  const here = $('.here[data-on]');
+  function tickHere() {
+    if (!here) return;
+    const now = N.now();
+    const all = read(here, 'data-on') || [];
+    const on = all.find(([day, s, end]) => day === now.date && now.mins >= s && now.mins < end);
+    const next = all.filter(([day, s]) => day === now.date && s > now.mins).sort((a, b) => a[1] - b[1])[0];
+    const is = on || next;
+    here.hidden = !is;
+    if (!is) return;
+    const [, s, end, title, guess] = is;
+    const when = on ? `On now${guess ? '' : ` till ${N.clock(end)}`}` : `${s >= 1050 ? 'Tonight' : 'Today'} from ${N.clock(s)}`;
+    here.replaceChildren(el('b', '', when), d.createTextNode(` · ${title}`));
+  }
+  tickHere();
+
   // ---------------------------------------------------------------- filters on a list
 
   // Chips over a long list of places: any one from each group, all together. The address keeps
@@ -327,19 +344,111 @@
   function showCount() {
     if (saved.length && nav && !way.parentNode) nav.append(way);
     if (!saved.length && way.parentNode && !way.hasAttribute('aria-current')) way.remove();
-    way.innerHTML = `Saved <span class="n">${saved.length}</span>`;
+    way.innerHTML = `${MARK}<span class="w">Saved</span> <span class="n">${saved.length}</span>`;
     way.setAttribute('aria-label', `Saved, ${saved.length} ${saved.length === 1 ? 'place' : 'places'}`);
   }
+  // Room in the bar for both: css drops what's in the footer anyway, and Saved goes down to its bookmark.
+  function fitMenu() {
+    if (!nav) return;
+    nav.classList.toggle('mine', !!$('.nav-saved', nav));
+    nav.classList.toggle('both', $$('.nav-saved', nav).length > 1);
+  }
   showCount();
+  fitMenu();
   N.saved.onChange(() => {
     showCount();
+    fitMenu();
     $$('.sv[data-save]').forEach(showSaved);
   });
   w.addEventListener('storage', (e) => {
-    if (e.key !== KEY) return;
-    load();
-    told.forEach((f) => f());
+    if (e.key === KEY) {
+      load();
+      told.forEach((f) => f());
+    } else if (e.key === DAYS_KEY) {
+      loadStops();
+      moved.forEach((f) => f());
+    }
   });
+
+  // ---------------------------------------------------------------- the plan: places on a day, at a time
+
+  // [{ i: place, d: "2026-12-24", t: minutes, n: a note }], on the visitor's own device like the saved
+  // list. A place is in once, days gone by drop off, and /plan/ (js/plan.js) shows it.
+  const DAYS_KEY = 'noosa-days';
+  let stops = [];
+  function loadStops() {
+    try {
+      const kept = JSON.parse(localStorage.getItem(DAYS_KEY) || '{}').s;
+      const from = N.now().date;
+      stops = (Array.isArray(kept) ? kept : []).filter((s) => s && OK.test(s.i) && /^\d{4}-\d\d-\d\d$/.test(s.d) && s.d >= from && s.t >= 0 && s.t < 1440);
+    } catch {
+      stops = [];
+    }
+  }
+  loadStops();
+  const moved = [];
+  const keepStops = (list) => {
+    stops = list.slice(0, 80).sort((a, b) => a.d.localeCompare(b.d) || a.t - b.t);
+    try {
+      localStorage.setItem(DAYS_KEY, JSON.stringify({ v: 1, s: stops }));
+    } catch { /* as for the saved list */ }
+    moved.forEach((f) => f());
+  };
+  N.days = {
+    all: () => stops.map((s) => ({ ...s })),
+    on: (date) => stops.filter((s) => s.d === date).map((s) => ({ ...s })),
+    get: (id) => stops.find((s) => s.i === id),
+    /** Adds stops, or moves the ones already in. */
+    put(list) {
+      const ids = new Set(list.map((s) => s.i));
+      keepStops([...stops.filter((s) => !ids.has(s.i)), ...list]);
+    },
+    remove: (ids) => keepStops(stops.filter((s) => !ids.includes(s.i))),
+    onChange: (f) => moved.push(f),
+  };
+  /** "today", "tomorrow", "on Sat 26 Dec" */
+  N.dayWords = (date) => {
+    const from = N.now().date;
+    if (date === from) return 'today';
+    if (date === N.addDays(from, 1)) return 'tomorrow';
+    return `on ${N.shortDay(date)}`;
+  };
+  N.shortDay = (date) => `${DAY[dayOf(date)].slice(0, 3)} ${Number(date.slice(8))} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(date.slice(5, 7)) - 1]}`;
+  const planWay = el('a', 'nav-saved nav-plan');
+  planWay.href = N.at('plan/');
+  if (/\/plan\/$/.test(location.pathname)) planWay.setAttribute('aria-current', 'page');
+  function showDays() {
+    if (stops.length && nav && !planWay.parentNode) nav.insertBefore(planWay, way.parentNode ? way : null);
+    if (!stops.length) planWay.remove();
+    fitMenu();
+    planWay.innerHTML = `Plan <span class="n">${stops.length}</span>`;
+    planWay.setAttribute('aria-label', `Your plan, ${stops.length} ${stops.length === 1 ? 'stop' : 'stops'}`);
+    $$('[data-add]').forEach((b) => {
+      const s = N.days.get(b.dataset.add);
+      const words = $('.add-w', b);
+      b.classList.toggle('in', !!s);
+      if (words) words.textContent = s ? `In your plan${b.classList.contains('btn') ? ` ${N.dayWords(s.d)}` : ''}` : 'Add to plan';
+      else b.setAttribute('aria-label', s ? `${b.dataset.name} is in your plan` : `Add ${b.dataset.name} to your plan`);
+    });
+  }
+  // What's on: a round + on each photo puts the venue on that day, at that time.
+  $$('.ev[id][data-day]').forEach((row) => {
+    const part = /^\d{4}-\d\d-\d\d-(.+)-(\d+)$/.exec(row.id);
+    const pic = $('.thumb', row);
+    if (!part || !pic || row.dataset.day < N.now().date) return;
+    const box = el('span', 'ev-p');
+    const b = el('button', 'plus');
+    b.type = 'button';
+    b.dataset.add = part[1];
+    b.dataset.day = row.dataset.day;
+    b.dataset.t = part[2];
+    b.dataset.name = b.dataset.note = $('h3', row).textContent.trim();
+    b.innerHTML = '<svg class="p" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="add" d="M12 5v14M5 12h14"/><path class="tick" d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+    pic.before(box);
+    box.append(pic, b);
+  });
+  showDays();
+  N.days.onChange(showDays);
 
   // ---------------------------------------------------------------- the places file, for the pages that need it
 
@@ -368,6 +477,17 @@
     return img;
   };
   N.href = (p) => (p.u ? N.at(p.u) : p.w);
+  /** Makes a link the way to a place (js/trip.js asks which map). `start` is where a tour sets off from. The same links as scripts/trip-data.mjs. */
+  N.directions = (a, p, start) => {
+    const to = start || p;
+    const pin = `${to.y},${to.x}`;
+    a.href = `https://www.google.com/maps/dir/?api=1&destination=${to.g ? `${encodeURIComponent([to.n, to.a, 'QLD'].filter(Boolean).join(', '))}&destination_place_id=${to.g}` : pin}`;
+    a.rel = 'noopener';
+    a.dataset.go = p.n;
+    a.dataset.apple = `https://maps.apple.com/?daddr=${pin}&q=${encodeURIComponent(to.n)}`;
+    if (start) a.dataset.from = start.n;
+    return a;
+  };
 
   // ---------------------------------------------------------------- search, and photos full screen
 
@@ -407,6 +527,44 @@
       open(looks[0]);
     });
   }
+  // The sheets: Apple Maps or Google Maps, booking, adding to a plan, borrowing a day, ordering ahead.
+  // Every one of these is a plain link too, so it still goes somewhere without js/trip.js.
+  const SHEETS = '[data-go], [data-book], [data-add], [data-borrow], [data-order]';
+  const trip = me && me.dataset.trip;
+  if (trip) {
+    d.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest(SHEETS);
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      // A tour's own booking page opens straight away, and the question about it waits here.
+      if ('tour' in a.dataset) a.target = '_blank';
+      else e.preventDefault();
+      need(trip).then(() => N.trip.open(a), () => a.href && !('tour' in a.dataset) && (location.href = a.href));
+    });
+    d.addEventListener('pointerover', (e) => e.target.closest && e.target.closest(SHEETS) && need(trip).catch(() => {}), { passive: true });
+  }
+
+  // An email link does nothing on a computer with no mail app, so the address is copied as well.
+  d.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="mailto:"]');
+    if (!a || !navigator.clipboard) return;
+    const to = decodeURIComponent(a.getAttribute('href').slice(7).split('?')[0]);
+    navigator.clipboard.writeText(to).then(() => N.toast('Email address copied'), () => {});
+  });
+  let toast;
+  /** A small note at the foot of the page for a moment. */
+  N.toast = (words) => {
+    if (!toast) {
+      toast = el('p', 'toast');
+      toast.setAttribute('role', 'status');
+      d.body.append(toast);
+    }
+    toast.textContent = words;
+    void toast.offsetWidth;
+    toast.classList.add('up');
+    clearTimeout(toast.off);
+    toast.off = setTimeout(() => toast.classList.remove('up'), 2800);
+  };
+
   const shots = $('[data-shots]');
   if (shots) {
     const total = JSON.parse(shots.dataset.all).length;
@@ -444,6 +602,7 @@
     minute = m;
     tickDoors();
     tickEvents();
+    tickHere();
     if (d.body.classList.contains('filtering')) runFilters();
     beats.forEach((f) => f());
   }, 5000);

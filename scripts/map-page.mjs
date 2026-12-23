@@ -5,8 +5,12 @@
 //   map/index.html    the map: a page around js/map.js, which draws it in the browser
 //   map/places.json   every published place, with its week of hours, for the map, the saved list
 //                     and the home page's "open now"; and what's on where, today and tomorrow
+//   map/book.json     how each place takes bookings, and what can be ordered ahead (js/trip.js)
 //   map/search.json   what search finds besides places: this week's listings, guides, festivals, pages
 //   map/walks.json    the tracks of the walks (the app's `route` and `stops`)
+//   map/rides.json    the Noosa Ferry's route, stops and times, and the free holiday bus's loop and
+//                     stops while it's running or about to (from scripts/rides.json, which
+//                     scripts/map/make-rides.py makes, and the timetable the app keeps)
 //   saved/index.html  the visitor's own list, kept in their browser, or one shared in a link
 // The ground itself, map/noosa.json, is made by hand from OpenStreetMap's data (scripts/map/) and
 // isn't touched by a build.
@@ -145,14 +149,25 @@ const CSS = `
   .mp-b .now { margin: 6px 0 0; }
   .mp-gig { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: var(--laguna); }
   .mp-w { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
-  .mp-a { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .mp-a { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
   .mp-a .btn { min-height: 44px; margin: 0; padding: 0 18px; font-size: 14.5px; }
+  .mp-a .btn { border: 1px solid var(--ink); font-family: inherit; cursor: pointer; }
+  .mp-a .btn.line { background: none; border-color: var(--line); color: var(--ink); }
+  .mp-a .btn.line:hover { border-color: var(--ink); }
   .mp-a .sv { margin-left: auto; }
   .mp-x { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 36px; background: rgba(255,255,255,0.92); color: var(--ink); cursor: pointer; }
   .mp-x::after { content: ""; position: absolute; inset: -4px; }
   .mp-d { display: flex; align-items: center; justify-content: space-between; margin: 12px -6px -6px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .mp-d button { width: 44px; height: 40px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 20px; background: none; color: var(--ink); cursor: pointer; }
   .mp-d button:hover { background: var(--bg); }
+  .stop { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; pointer-events: auto; will-change: transform; }
+  .stop b { position: absolute; left: 9px; top: 9px; width: 26px; height: 26px; border-radius: 26px; background: #fff; border: 2.5px solid var(--c); color: var(--ink); font-size: 12.5px; line-height: 21px; font-weight: 700; text-align: center; transition: transform 0.25s ease, background-color 0.2s ease; }
+  .stop:hover b { transform: scale(1.1); }
+  .stop.picked { z-index: 3000; }
+  .stop.picked b { transform: scale(1.3); background: var(--c); border-color: #fff; color: #fff; }
+  .mp-r { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+  .mp-r li + li { margin-top: 6px; }
+  .mp-r strong { display: block; color: var(--ink); font-weight: 600; }
   .mp-foot { min-height: 40px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
   .mp-foot a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; color: var(--muted); font-weight: 600; text-decoration: none; }
   @media (max-width: 899px) {
@@ -302,6 +317,11 @@ export function mapPages(ctx, h) {
       h: hours?.week,
       s: hours?.special,
       r: p.trail_place_id && data.places.get(p.trail_place_id)?.route ? p.trail_place_id : undefined,
+      // For the sheets (js/trip.js): the area, Google's id for it where its listing is where you go, the tour's start, and when people mostly go.
+      a: area || undefined,
+      g: /destination_place_id=([^&]+)/.exec(h.waysTo(p)?.google ?? '')?.[1],
+      v: p.meet_place_id && data.places.has(p.meet_place_id) ? p.meet_place_id : undefined,
+      t: h.usualTime(p),
       k: [area, ...(p.tags ?? []), p.patrol === 'patrolled' ? 'patrolled' : ''].filter(Boolean).join(' ') || undefined,
     };
   };
@@ -330,6 +350,7 @@ export function mapPages(ctx, h) {
     if (!existsSync(to) || readFileSync(to, 'utf8') !== text) writeFileSync(to, text);
   };
   file('map/places.json', { places: rows, on });
+  file('map/book.json', { book: h.bookFile(places, h), order: h.ORDER });
 
   // What search finds besides places (js/search.js): the week's listings, the guides, the festivals and
   // the site's own pages. `extra` lines are [title, a line under it, address, words it also answers to, photo].
@@ -361,6 +382,35 @@ export function mapPages(ctx, h) {
   }
   file('map/walks.json', walks);
 
+  // The ferry and the free holiday bus. A stop of the ferry's that rides.json doesn't know is left off
+  // the map (and said here) rather than put somewhere near.
+  const known = JSON.parse(readFileSync(new URL('scripts/rides.json', ROOT), 'utf8'));
+  const drawn = (line) => {
+    const pts = line.map(([a, b]) => grid(a, b)).filter((q, i, l) => i === 0 || q[0] !== l[i - 1][0] || q[1] !== l[i - 1][1]);
+    return pts.flatMap((q, i) => (i === 0 ? q : [q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]]));
+  };
+  const rides = {};
+  const { FERRY, ferryTimes, ferryDay, callsAt } = h.ferry;
+  const found = ferryTimes();
+  if (found && places.some((p) => p.id === FERRY)) {
+    const { t } = found;
+    const s = t.stops.map((x, n) => ({ n: x.name, a: x.area, at: known.ferry.stops.find((k) => k.name === x.name)?.at, i: n }));
+    for (const x of s) if (!x.at) console.log(`map: no spot known for the ferry's stop "${x.n}", left off`);
+    // A week of times, so a build or two that doesn't run leaves the map with something to say.
+    const d = {};
+    for (let n = 0; n < 8; n++) {
+      const date = h.addDays(today, n);
+      const day = ferryDay(t, date);
+      const last = t.stops.length - 1;
+      d[date] = s.filter((x) => x.at).map((x) => [x.i === last ? [] : callsAt(day, x.i, 'toHastings'), x.i === 0 ? [] : callsAt(day, x.i, 'toTewantin')]);
+    }
+    rides.ferry = { i: FERRY, l: drawn(known.ferry.line), s: s.filter((x) => x.at).map((x) => [x.n, x.a, ...x.at]), ends: [t.stops[t.stops.length - 1].name, t.stops[0].name], d };
+  }
+  const { BUS } = h;
+  if (h.addDays(today, 8) >= BUS.from && today <= BUS.to)
+    rides.bus = { from: BUS.from, to: BUS.to, nye: BUS.nye, l: drawn(known.bus.line), s: known.bus.stops.map((x) => [x.name, x.road, ...x.at]) };
+  file('map/rides.json', rides);
+
   // ---------------------------------------------------------------- the map's page
 
   const chips = [
@@ -371,17 +421,20 @@ export function mapPages(ctx, h) {
     ['walks', 'Walks and views', '#5F7F5C'],
     ['things-to-do', 'Things to do', '#A65F7A'],
     ['stays', 'Stays', '#85725D'],
+    ...(rides.ferry ? [['ferry', 'Ferry', '#2F7488']] : []),
+    // Hidden till the browser's own date says it's running (js/map.js), so it goes by itself.
+    ...(rides.bus ? [['bus', 'Free bus', '#2C7A57']] : []),
     ['saved', 'Saved'],
   ];
   const off = places.filter((p) => { const [x, y] = grid(Number(p.lat), Number(p.lng)); return x < 0 || y < 0 || x > ground.w || y > ground.h; });
   const line = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const body = `<main>
-<div class="mp" data-ground="map/noosa.json?v=${h.version('map/noosa.json')}" data-walks="map/walks.json?v=${h.version('map/walks.json')}">
+<div class="mp" data-ground="map/noosa.json?v=${h.version('map/noosa.json')}" data-walks="map/walks.json?v=${h.version('map/walks.json')}" data-rides="map/rides.json?v=${h.version('map/rides.json')}">
   <div class="mp-side">
     <h1>Map of Noosa</h1>
     <label class="find"><span class="vh">Find a place by name, street or town</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg><input id="map-find" type="search" placeholder="Find a place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
     <ul class="mp-chips" aria-label="Show on the map">
-${chips.map(([id, name, c]) => `      <li><button type="button" data-m="${id}" aria-pressed="false">${c ? `<s style="background:${c}"></s>` : ''}${name}</button></li>`).join('\n')}
+${chips.map(([id, name, c]) => `      <li${id === 'bus' ? ' hidden' : ''}><button type="button" data-m="${id}" aria-pressed="false">${c ? `<s style="background:${c}"></s>` : ''}${name}</button></li>`).join('\n')}
     </ul>
     <p class="mp-count" role="status"></p>
     <ul class="mp-list" aria-label="Places in view"></ul>
@@ -406,7 +459,7 @@ ${chips.map(([id, name, c]) => `      <li><button type="button" data-m="${id}" a
 ${h.block(
   'about-map',
   'About this map',
-  `Every place in the Noosa App, ${places.length} of them, on a map we drew ourselves from OpenStreetMap's data. Tap a pin for its photo, its hours and the way there. Walks show their track. If you ask it where you are, that stays on your device.`,
+  `Every place in the Noosa App, ${places.length} of them, on a map we drew ourselves from OpenStreetMap's data. Tap a pin for its photo, its hours and the way there. Walks show their track, and the ferry${rides.bus ? ' and the free holiday bus show' : ' shows'} every stop. If you ask it where you are, that stays on your device.${rides.bus ? ' The bus stops are from Translink.' : ''}`,
   `      <p class="text">Rather read a list? <a href="/where-to-eat/">Where to eat</a>, <a href="/things-to-do/">things to do</a>, <a href="/beaches/">beaches</a>, <a href="/walks/">walks and lookouts</a>, or <a href="/places/">every place</a>.</p>${
     off.length ? `\n      <p class="text">North of this map: ${h.list(off.map((p) => { const to = h.placeHref(p) ?? safeUrl(p.website); return to ? `<a href="${esc(to)}">${esc(p.name)}</a>` : esc(p.name); }))}.</p>` : ''
   }`,

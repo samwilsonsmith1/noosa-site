@@ -62,11 +62,14 @@
   let H = 0;
   let dpr = 1;
   // How much of the map something of ours covers, so a place lands in the part that shows.
+  const beside = matchMedia('(min-width: 900px)'); // the card at the left, not along the foot
   const pad = () => {
-    const wide = W >= 700;
+    const wide = beside.matches;
     const card = $('.mp-card', box);
-    const tall = !wide && !card.hidden ? card.offsetHeight + 24 : 0;
-    return { t: wide ? 40 : 20, r: 40, b: Math.max(40, tall), l: 40 };
+    const tall = !card.hidden && (!wide || (ride && W <= 800)) ? card.offsetHeight + 24 : 0;
+    // On a wide screen the card stands at the left, so a ferry or bus line goes beside it.
+    const side = wide && ride && !card.hidden && W > 800 ? card.offsetWidth + 60 : 40;
+    return { t: wide ? 40 : 20, r: wide ? 70 : 40, b: Math.max(40, tall), l: side };
   };
   const minScale = () => Math.max(W / (G.w * 1.3), H / G.h);
   function hold() {
@@ -172,7 +175,8 @@
   const world = () => ctx.setTransform(V.s * dpr, 0, 0, V.s * dpr, (W / 2 - V.x * V.s) * dpr, (H / 2 - V.y * V.s) * dpr);
   const screen = () => ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  let route; // the picked walk: { path, stops }
+  let route; // the picked walk, or the ferry's or the bus's way: { path, stops, c, ways }
+  let ride; // the ferry or the free bus, when it's up: { kind, at } and `at` the stop picked, if one is
   let you; // where the visitor is, once they've asked
   const shown = new Map(); // a word on the map -> how far it has faded in
   let moving = false;
@@ -225,17 +229,41 @@
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = (wide + 3) / V.s;
       ctx.stroke(route.path);
-      ctx.strokeStyle = C.walk;
+      ctx.strokeStyle = route.c || C.walk;
       ctx.lineWidth = wide / V.s;
       ctx.stroke(route.path);
     }
     screen();
+    if (route && route.ways) arrows(route.ways);
     if (route) for (const s of route.stops) dot(toX(s.x), toY(s.y), 5, '#fff', C.walk, 2.5);
     words(z);
     if (you) {
       const [x, y] = [toX(you.x), toY(you.y)];
       dot(x, y, 15, 'rgba(63,110,130,0.18)');
       dot(x, y, 7, '#2F7FA3', '#fff', 3);
+    }
+  }
+  /** Small arrows along a one-way loop, a hundred-odd pixels apart. */
+  function arrows(pts) {
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.8;
+    let left = 60;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0, x1, y1] = [toX(pts[i - 1][0]), toY(pts[i - 1][1]), toX(pts[i][0]), toY(pts[i][1])];
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      while (left < len) {
+        const k = left / len;
+        const [x, y] = [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
+        left += 74;
+        if (x < 0 || y < 0 || x > W || y > H) continue;
+        const [i1, j1] = [((x1 - x0) / len) * 2.6, ((y1 - y0) / len) * 2.6];
+        ctx.beginPath();
+        ctx.moveTo(x - i1 - j1, y - j1 + i1);
+        ctx.lineTo(x + i1 * 0.4, y + j1 * 0.4);
+        ctx.lineTo(x - i1 + j1, y - j1 - i1);
+        ctx.stroke();
+      }
+      left -= len;
     }
   }
   function dot(x, y, r, fill, line, lw) {
@@ -268,6 +296,7 @@
   function words(z) {
     const taken = pins.filter((p) => p.e.isConnected).map((p) => {
       const [x, y] = [toX(p.x), toY(p.y)];
+      if (p.stop) return [x - 14, y - 14, x + 14, y + 14];
       return p.of.length > 1 ? [x - 22, y - 22, x + 22, y + 22] : [x - 19, y - 42, x + 19, y + 3];
     });
     const now = new Set();
@@ -302,11 +331,22 @@
       ctx.globalAlpha = 1;
       return true;
     };
+    // The ferry's and the bus's stops: under the stop, or wherever beside it has room.
+    if (ride) {
+      const font = '600 12.5px Manrope, sans-serif';
+      for (const p of [...pins].sort((a, b) => !!b.on - !!a.on)) {
+        const [x, y] = [toX(p.x), toY(p.y)];
+        if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue;
+        const half = wideOf(p.name, font) / 2 + 3;
+        const say = (dx, dy) => (x < 0 || x > W || (x + dx - half > 2 && x + dx + half < W - 2)) && put(`s:${p.name}`, p.name, x + dx, y + dy, font, C.town, 'rgba(255,255,255,0.92)', 0, [x + dx - half, y + dy - 8, x + dx + half, y + dy + 8]);
+        if (!p.near || !say(...p.near(half))) p.near = [() => [0, 25], () => [0, -25], (h) => [h + 18, 0], (h) => [-h - 18, 0]].find((f) => say(...f(half)));
+      }
+    }
     // The names of the pins themselves, once there's room.
     if (z >= 14.6 || (picks && picks.size && z >= 12.8)) {
       const font = '600 12.5px Manrope, sans-serif';
       for (const p of pins) {
-        if (p.on || p.of.length > 1 || !p.e.isConnected) continue;
+        if (p.stop || p.on || p.of.length > 1 || !p.e.isConnected) continue;
         const [x, y] = [toX(p.x), toY(p.y) + 13];
         if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue;
         const half = wideOf(p.of[0].n, font) / 2 + 3;
@@ -529,7 +569,7 @@
         zoomBy(2, ...spot(e));
       } else {
         tapAt = e.timeStamp;
-        if (picked) pick(undefined);
+        if (picked || ride) pick(undefined);
       }
     }
     moving = true;
@@ -646,13 +686,37 @@
     });
     return e;
   }
+  function stopFor(s, n) {
+    const on = ride.at === n;
+    const e = el('button', `stop${on ? ' picked' : ''}`);
+    e.type = 'button';
+    e.tabIndex = -1;
+    e.style.setProperty('--c', RIDE[ride.kind].c);
+    e.append(el('b', '', String(n + 1)));
+    e.setAttribute('aria-label', `Stop ${n + 1}, ${s[0]}`);
+    const kind = ride.kind;
+    e.addEventListener('click', (ev) => {
+      // Zoomed out, two stops can overlap: a tap goes to the one it landed nearest.
+      let to = n;
+      if (ev.detail) {
+        const [x, y] = spot(ev);
+        const away = pins.map((p) => Math.hypot(toX(p.x) - x, toY(p.y) - y));
+        to = away.indexOf(Math.min(...away));
+      }
+      pickStop(kind, to, 'pin');
+    });
+    const [X, Y] = place(s[2], s[3]);
+    return { key: `${kind}${n}`, x: X, y: Y, of: [], stop: true, on, name: s[0], e };
+  }
   function setPins(force) {
     const step = Math.round(zoomOf(V.s) * 2) / 2;
-    const key = `${step}|${picked ? picked.i : ''}|${mode}|${list.length}`;
+    const key = ride ? `${ride.kind}|${ride.at}` : `${step}|${picked ? picked.i : ''}|${mode}|${list.length}`;
     if (force || key !== grouped) {
       grouped = key;
       const was = new Map(pins.map((p) => [p.key, p]));
-      pins = groups(step).map((g) => {
+      // With the ferry or the bus up, its stops have the map to themselves.
+      if (ride) pins = rides[ride.kind].s.map(stopFor);
+      else pins = groups(step).map((g) => {
         const id = `${g.of.map((p) => p.i).join()}${g.on ? '*' : ''}`;
         const old = force ? undefined : was.get(id);
         if (old) was.delete(id);
@@ -683,9 +747,147 @@
   let walks;
   const getWalks = () => (walks = walks || fetch(N.at(page.dataset.walks)).then((r) => r.json()).catch(() => ({})));
 
+  // ---------------------------------------------------------------- the ferry and the free holiday bus
+
+  const RIDE = { ferry: { c: '#2F7488' }, bus: { c: '#2C7A57' } };
+  let rides; // map/rides.json, once it's here
+  let asking;
+  const getRides = () => (asking = asking || fetch(N.at(page.dataset.rides)).then((r) => r.json()).then((r) => (rides = r)).catch(() => (rides = {})));
+  /** The bus's day: is it running, how often, and what to say. It keeps its own season by this browser's clock. */
+  function busNow() {
+    const b = rides && rides.bus;
+    if (!b) return undefined;
+    const { date, mins } = N.now();
+    const late = N.addDays(date, -1) === b.nye && mins < 60; // New Year's Day, before 1am
+    if (date < b.from || date > b.to) return undefined;
+    const end = date === b.nye ? 1500 : 1320;
+    const till = N.clock(end);
+    if (late) return { on: true, head: 'Running now', rest: 'every 30 minutes till 1am' };
+    if (mins < 420) return { head: 'Starts at 7am', rest: 'every 15 minutes' };
+    if (mins < 1140) return { on: true, head: 'Running now', rest: `every 15 minutes till 7pm, then every 30 till ${till}` };
+    if (mins < end) return { on: true, head: 'Running now', rest: `every 30 minutes till ${till}` };
+    return { head: 'Finished for tonight', rest: date === b.to ? 'and for the summer' : 'back at 7am tomorrow' };
+  }
+  /** The next ferries from a stop, one line each way. */
+  function ferryNext(n) {
+    const f = rides.ferry;
+    const { date, mins } = N.now();
+    return f.ends.map((end, w) => {
+      const from = (d, after) => ((f.d[d] || [])[n] || [])[w]?.filter((t) => t > after) || [];
+      if (f.s[n][0] === end) return undefined;
+      const now = from(date, mins - 1);
+      if (now.length) return { to: end, words: `${N.clock(now[0])}${now.length > 1 ? `, then ${now.slice(1, 3).map(N.clock).join(' and ')}` : ', the last one today'}` };
+      for (let i = 1; i < 7; i++) {
+        const day = N.addDays(date, i);
+        const next = from(day, -1);
+        if (next.length) return { to: end, words: `${i === 1 ? 'tomorrow' : N.shortDay(day)} from ${N.clock(next[0])}` };
+      }
+      return undefined;
+    }).filter(Boolean);
+  }
+  function drawRide(kind) {
+    const code = rides[kind].l;
+    const path = new Path2D();
+    const b = fresh();
+    unpack(code, path, false, b);
+    const pts = [[code[0], code[1]]];
+    for (let i = 2; i < code.length; i += 2) pts.push([pts.at(-1)[0] + code[i], pts.at(-1)[1] + code[i + 1]]);
+    route = { path, stops: [], c: RIDE[kind].c, ways: kind === 'bus' ? pts : undefined, b };
+  }
+  /** Puts a ride up: all of it, or one stop of it. */
+  function pickStop(kind, n, from) {
+    const one = n !== undefined;
+    if (kind === 'ferry' && !one) {
+      const p = all.find((x) => x.i === rides.ferry.i);
+      return p && pick(p, { from });
+    }
+    if (!ride || ride.kind !== kind) drawRide(kind);
+    picked = undefined;
+    ride = { kind, at: one ? n : -1 };
+    grouped = '';
+    page.classList.add('has-pick');
+    fillStop();
+    card.hidden = false;
+    address();
+    if (!one) show(route.b, { most: 15.5 });
+    else {
+      const s = rides[kind].s[n];
+      const [X, Y] = place(s[2], s[3]);
+      const [x, y, m] = [toX(X), toY(Y), pad()];
+      const clear = x > m.l && x < W - 50 && y > 50 && y < H - m.b - 10;
+      // The rest of the way stays in sight: it only moves when the stop is out of view, and hardly closer.
+      if (!clear) show(around([{ X, Y }]), { most: Math.max(13.8, Math.min(16.5, zoomOf(V.s))) });
+      else {
+        moving = true;
+        ask();
+      }
+    }
+    bringUp();
+  }
+  /** ‹ 7 stops ›, or ‹ Stop 3 of 7 ›. */
+  function stopRow() {
+    const n = rides[ride.kind].s.length;
+    const at = ride.at;
+    const { kind } = ride;
+    return stepper(at < 0 ? `${n} stops` : `Stop ${at + 1} of ${n}`, (by) => pickStop(kind, at < 0 ? (by > 0 ? 0 : n - 1) : (at + by + n) % n, 'step'), ['The stop before', at < 0 ? 'The first stop' : 'The next stop']);
+  }
+  function fillStop() {
+    const { kind, at } = ride;
+    const r = rides[kind];
+    const s = r.s[at];
+    card.replaceChildren();
+    const b = el('div', 'mp-b');
+    const bus = busNow();
+    b.append(el('h2', '', s ? s[0] : 'Free holiday bus'));
+    if (kind === 'ferry') {
+      b.append(el('p', 'mp-m', `Noosa Ferry${s[1] && s[1] !== s[0] ? ` · ${s[1]}` : ''}`));
+      const ul = el('ul', 'mp-r');
+      ferryNext(at).forEach((x) => {
+        const li = el('li');
+        li.append(el('strong', '', `To ${x.to}`), x.words);
+        ul.append(li);
+      });
+      if (ul.children.length) b.append(ul);
+    } else {
+      b.append(el('p', 'mp-m', s ? `Free holiday bus · ${s[1]}` : 'Council’s loop bus, route 065'));
+      if (bus) {
+        const w = el('p', `now${bus.on ? ' on' : ''}`);
+        w.append(el('strong', '', bus.head), `, ${bus.rest}`);
+        b.append(w);
+      }
+      if (!s) b.append(el('p', 'mp-w', `One way round: Noosa Drive, Weyba Road, Noosa Parade, Hastings Street. Every day till ${N.shortDay(r.to)}.`));
+    }
+    const acts = el('div', 'mp-a');
+    const more = el('a', 'btn', kind === 'ferry' ? 'All ferry times' : 'About the bus');
+    more.href = N.at(kind === 'ferry' ? 'ferry-times/' : 'free-holiday-bus/');
+    if (s) {
+      acts.append(N.directions(el('a', 'btn', 'Directions'), { n: `${s[0]}, ${kind === 'ferry' ? 'Noosa Ferry stop' : 'bus stop'}`, y: s[2], x: s[3] }));
+      more.className = 'btn line';
+    }
+    acts.append(more);
+    if (s) {
+      const back = el('button', 'btn line', 'All stops');
+      back.type = 'button';
+      back.addEventListener('click', () => pickStop(kind));
+      acts.append(back);
+    }
+    b.append(acts, stopRow());
+    card.append(b, shutter());
+    card.setAttribute('aria-label', s ? `${s[0]}, ${kind === 'ferry' ? 'ferry' : 'bus'} stop` : 'Free holiday bus');
+    comeIn();
+  }
+  // The bus's chip only shows while the bus is about.
+  function busChip() {
+    const c = chips.find((x) => x.dataset.m === 'bus');
+    if (!c || !rides) return;
+    c.parentNode.hidden = !busNow();
+    if (c.parentNode.hidden && ride && ride.kind === 'bus') pick(undefined);
+  }
+
   function pick(p, { from, deck: over, quietly } = {}) {
     picked = p;
     route = undefined;
+    ride = undefined;
     page.classList.toggle('has-pick', !!p);
     grouped = '';
     if (!p) {
@@ -708,7 +910,17 @@
       ask();
     }
     // On a phone the card sits at the foot of the map, so bring the whole map up.
-    if (W < 700 && box.getBoundingClientRect().bottom > innerHeight + 8) box.scrollIntoView({ block: 'start', behavior: N.still || quietly ? 'auto' : 'smooth' });
+    bringUp(quietly);
+    if (page.dataset.rides)
+      getRides().then(() => {
+        if (picked !== p || !rides.ferry || rides.ferry.i !== p.i) return;
+        drawRide('ferry');
+        ride = { kind: 'ferry', at: -1 };
+        grouped = '';
+        $('.mp-b', card).append(stopRow());
+        address();
+        show(route.b, { most: 15.5 });
+      });
     const walk = p.r || (p.c === 'walks' ? p.i : undefined);
     if (!walk) return;
     getWalks().then((ws) => {
@@ -723,16 +935,46 @@
     });
   }
 
-  function fillCard(p, over) {
-    const is = N.open(p);
-    const photo = N.photo(p, true);
-    const to = N.href(p);
-    card.replaceChildren();
+  function bringUp(quietly) {
+    if (!beside.matches && box.getBoundingClientRect().bottom > innerHeight + 8) box.scrollIntoView({ block: 'start', behavior: N.still || quietly ? 'auto' : 'smooth' });
+  }
+  function shutter() {
     const shut = el('button', 'mp-x');
     shut.type = 'button';
     shut.setAttribute('aria-label', 'Close');
     shut.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>', 18);
     shut.addEventListener('click', () => pick(undefined));
+    return shut;
+  }
+  /** The row at a card's foot that steps back and on. */
+  function stepper(words, go, [before, next]) {
+    const row = el('div', 'mp-d');
+    const step = (by, name, d) => {
+      const x = el('button');
+      x.type = 'button';
+      x.setAttribute('aria-label', name);
+      x.innerHTML = svg(d, 18);
+      x.addEventListener('click', () => {
+        go(by);
+        const again = $$('.mp-d button', card)[by < 0 ? 0 : 1];
+        if (again) again.focus({ preventScroll: true });
+      });
+      return x;
+    };
+    row.append(step(-1, before, '<path d="M15 6l-6 6 6 6"/>'), el('span', '', words), step(1, next, '<path d="M9 6l6 6-6 6"/>'));
+    return row;
+  }
+  function comeIn() {
+    if (N.still) return;
+    card.classList.remove('in');
+    void card.offsetWidth;
+    card.classList.add('in');
+  }
+  function fillCard(p, over) {
+    const is = N.open(p);
+    const photo = N.photo(p, true);
+    const to = N.href(p);
+    card.replaceChildren();
     if (photo) {
       const f = el('div', 'mp-p');
       photo.loading = 'eager';
@@ -765,36 +1007,21 @@
       if (!p.u) a.rel = 'noopener';
       acts.append(a);
     }
-    const dir = el('a', 'btn line', 'Directions');
-    dir.href = `https://maps.apple.com/?daddr=${p.y},${p.x}&q=${encodeURIComponent(p.n)}`;
-    dir.rel = 'noopener';
-    acts.append(dir, N.saveButton(p.i, p.n));
+    const dir = N.directions(el('a', 'btn line', 'Directions'), p, p.v && all.find((o) => o.i === p.v));
+    const add = el('button', 'btn line');
+    add.type = 'button';
+    add.dataset.add = p.i;
+    add.dataset.name = p.n;
+    add.append(el('span', 'add-w', N.days.get(p.i) ? 'In your plan' : 'Add to plan'));
+    acts.append(dir, add, N.saveButton(p.i, p.n));
     b.append(acts);
     if (deck.length > 1) {
       const at = deck.indexOf(p);
-      const row = el('div', 'mp-d');
-      const step = (by, name, d) => {
-        const x = el('button');
-        x.type = 'button';
-        x.setAttribute('aria-label', name);
-        x.innerHTML = svg(d, 18);
-        x.addEventListener('click', () => {
-          pick(deck[(at + by + deck.length) % deck.length], { deck: over ? deck : undefined });
-          const again = $$('.mp-d button', card)[by < 0 ? 0 : 1];
-          if (again) again.focus();
-        });
-        return x;
-      };
-      row.append(step(-1, 'The one before', '<path d="M15 6l-6 6 6 6"/>'), el('span', '', `${at + 1} of ${deck.length}${over ? ' here' : ''}`), step(1, 'The next one', '<path d="M9 6l6 6-6 6"/>'));
-      b.append(row);
+      b.append(stepper(`${at + 1} of ${deck.length}${over ? ' here' : ''}`, (by) => pick(deck[(at + by + deck.length) % deck.length], { deck: over ? deck : undefined }), ['The one before', 'The next one']));
     }
-    card.append(b, shut);
+    card.append(b, shutter());
     card.setAttribute('aria-label', p.n);
-    if (!N.still) {
-      card.classList.remove('in');
-      void card.offsetWidth;
-      card.classList.add('in');
-    }
+    comeIn();
   }
   const far = (p) => {
     const n = km({ lat: you.lat, lng: you.lng }, { lat: p.y, lng: p.x });
@@ -834,7 +1061,7 @@
     picks = typed.length ? new Set(typed) : undefined;
     const fits = FITS[mode] || ((p) => !mode || kindOf(p) === mode || p.c === mode);
     list = all.filter((p) => (only ? only.has(p.i) : fits(p)) && typed.every((t) => p.q.includes(` ${t}`)));
-    if (picked && !list.includes(picked)) pick(undefined);
+    if ((picked && !list.includes(picked)) || (ride && move)) pick(undefined);
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.m === mode)));
     setPins(true);
     if (move && list.length && (mode || picks)) {
@@ -892,7 +1119,21 @@
   }
   chips.forEach((c) =>
     c.addEventListener('click', () => {
-      mode = mode === c.dataset.m ? '' : c.dataset.m;
+      const { m } = c.dataset;
+      if (RIDE[m]) {
+        // The ferry and the bus aren't a filter: their chip puts them up, or takes them down again.
+        const up = ride && ride.kind === m;
+        if (mode || find.value || only) {
+          mode = '';
+          find.value = '';
+          only = undefined;
+          filter();
+        }
+        if (up) pick(undefined);
+        else getRides().then(() => rides[m] && pickStop(m));
+        return;
+      }
+      mode = mode === m ? '' : m;
       filter(true);
       address();
     }),
@@ -912,7 +1153,11 @@
   function address() {
     const q = new URLSearchParams();
     if (mode) q.set('show', mode);
-    if (picked) q.set('place', picked.i);
+    if (ride) {
+      q.set('show', ride.kind);
+      if (ride.at >= 0) q.set('stop', String(ride.at + 1));
+    } else if (picked) q.set('place', picked.i);
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(ride ? c.dataset.m === ride.kind : c.dataset.m === mode)));
     try {
       history.replaceState(null, '', location.pathname + (q.size || String(q) ? `?${q}` : ''));
     } catch { /* a page shown inside another can't change its address */ }
@@ -924,6 +1169,7 @@
   N.everyMinute(() => {
     if (!all.length) return;
     setTonight(onDays);
+    busChip();
     if (mode === 'open' || mode === 'on') filter();
     else settle();
   });
@@ -978,7 +1224,9 @@
       onDays = places.on || {};
       setTonight(onDays);
       list = all;
-      mode = chips.some((c) => c.dataset.m === wanted.get('show')) ? wanted.get('show') : '';
+      const asked = wanted.get('show');
+      const stop = Number(wanted.get('stop')) - 1;
+      mode = !RIDE[asked] && chips.some((c) => c.dataset.m === asked) ? asked : '';
       size();
       // Opens on Tewantin to Sunshine Beach, like the app's.
       const [x0, y0] = place(-26.372, 153.028);
@@ -994,6 +1242,12 @@
         show({ x0: b.x0 - w, x1: b.x1 + w, y0: b.y0 - h, y1: b.y1 + h }, { most: 15.5 });
       }
       if (first) pick(first, { from: 'list', quietly: true });
+      if (page.dataset.rides)
+        getRides().then(() => {
+          busChip();
+          if (first || !RIDE[asked] || !rides[asked] || (asked === 'bus' && !busNow())) return;
+          pickStop(asked, rides[asked].s[stop] ? stop : undefined);
+        });
       page.classList.add('ready');
       requestAnimationFrame(() => requestAnimationFrame(() => (ready = true)));
       new ResizeObserver(size).observe(box);

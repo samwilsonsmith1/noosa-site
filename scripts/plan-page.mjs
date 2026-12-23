@@ -50,9 +50,12 @@ const CSS = `
   .pd-n { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; font-weight: 600; color: var(--laguna); }
   .pd-n a { color: inherit; }
   .pd-b .credit { margin: 6px 0 0; font-size: 11px; }
-  .pd-a { display: flex; gap: 6px; margin: auto 0 0 -12px; padding-top: 6px; }
-  .pd-a button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 44px; background: none; color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .pd-a button:hover { background: var(--bg); color: var(--ink); }
+  .pd-a { display: flex; flex-wrap: wrap; gap: 0 2px; margin: auto 0 0 -12px; padding-top: 6px; }
+  .pd-ask .f .has { display: none; width: 7px; height: 7px; margin-left: 8px; border-radius: 7px; background: var(--laguna); }
+  .pd-ask .f.some .has { display: inline-block; vertical-align: 1px; }
+  .pd-ask .f.some[aria-pressed="true"] .has { background: #fff; }
+  .pd-a button, .pd-a a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 44px; background: none; color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .pd-a button:hover, .pd-a a:hover { background: var(--bg); color: var(--ink); }
   .pd-a svg { width: 17px; height: 17px; }
   .pd-b .sv { position: absolute; right: 12px; top: 10px; }
   .pd-e { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 16px; color: var(--ink-soft); }
@@ -83,13 +86,15 @@ const CSS = `
     .pd-b.nopic .sv { background: none; }
     .pd-b:not(.nopic) h3 { padding-right: 0; }
     .pd-do, .pd-u, .pd-on { margin-left: 22px; }
+    .pd-a { justify-content: space-between; margin: 4px -8px 0; }
+    .pd-a button, .pd-a a { padding: 0 8px; gap: 6px; }
   }
   @media screen and (prefers-reduced-motion: no-preference) {
     @keyframes pd-in { from { opacity: 0; transform: translateY(14px); } }
     .pd-s.in .pd-b { animation: pd-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i) * 45ms); }
   }
   @media print {
-    .top, .foot, .app, .pd-ask, .pd-do, .pd-a, .pd-b .sv, #ideas, .pd-t button { display: none !important; }
+    .top, .foot, .app, .pd-ask, .pd-do, .pd-a, .toast, .tr, .pd-b .sv, #ideas, .pd-t button { display: none !important; }
     .pd-w { display: block; }
     .pd-s { break-inside: avoid; padding-bottom: 12px; }
     .pd-p { min-height: 110px; }
