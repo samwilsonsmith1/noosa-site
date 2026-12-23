@@ -218,7 +218,7 @@
   .foot a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
   .foot a:hover { color: var(--laguna); text-decoration-color: currentColor; }
   .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
-  .count { margin: 0; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .count { margin: 0; font-size: 14px; color: var(--muted); }
   .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .more svg { width: 18px; height: 18px; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .more:hover svg { transform: translateX(3px); }
@@ -321,6 +321,13 @@
   .fl a { display: block; padding: 11px 0; font-size: 14px; line-height: 22px; color: var(--ink-soft); text-decoration: none; }
   .fl a:hover { color: var(--laguna); }
 
+  .brand, .menu { flex: none; }
+  .nav a, .pill { white-space: nowrap; }
+  /* Small tablets, with room left for "Saved 12", and the smallest phones */
+  @media (min-width: 801px) and (max-width: 1000px) { .nav { gap: 0; } .nav a { padding: 0 8px; } }
+  @media (min-width: 801px) and (max-width: 900px) { .top .wrap { padding: 0 24px; } .nav a { padding: 0 6px; font-size: 14px; } }
+  @media (max-width: 350px) { .brand span { font-size: 20px; } .top .pill { padding: 0 11px; font-size: 14px; } }
+
   @media (max-width: 800px) {
     :root { --gut: 20px; }
     .js { --stick: 64px; }
@@ -418,6 +425,24 @@
     .rg.facts dt { font-size: 13px; }
   }
 
+  /* What js/noosa.js fills in: open or shut, what's on right now, the bookmarks. */
+  .now { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+  .now b { font-weight: 600; color: var(--ink); }
+  .now b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 8px; background: var(--knob); }
+  .now.on b { color: #3E6B47; }
+  .now.on b::before { background: #5E9A6A; }
+  .sv { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 40px; background: none; color: var(--knob); font: inherit; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .sv::after { content: ""; position: absolute; inset: -2px; }
+  .sv:hover { color: var(--laguna); background: rgba(63,110,130,0.08); }
+  .sv:active { transform: scale(0.9); }
+  .sv[aria-pressed="true"] { color: var(--laguna); }
+  .sv[aria-pressed="true"] svg { fill: currentColor; }
+  .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
+  .ev.over { opacity: 0.55; }
+  .ev.over .live { background: var(--ph); color: var(--muted); }
+
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
      (a page with none is whole and still), and none of it runs with Reduce Motion. */
   @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
@@ -454,7 +479,32 @@
     .g-p img.wait { animation: none; opacity: 0; }
     .g-p img.came { animation: fade 0.6s ease both; }
     .g-p:has(img.wait) { animation: breathe 1.8s ease-in-out infinite; }
+    @keyframes pop { 40% { transform: scale(1.28); } }
+    .sv.pop svg { animation: pop 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(94,154,106,0.4); } 70%, 100% { box-shadow: 0 0 0 7px rgba(94,154,106,0); } }
+    .now.on b::before { animation: live 2.6s ease-out infinite; }
   }
+
+  /* A find box: only with scripts on, as it filters in the browser. */
+  .find { display: none; }
+  .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
+  .find svg { position: absolute; left: 18px; pointer-events: none; }
+  .find input { width: 100%; min-height: 50px; padding: 0 20px 0 46px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; transition: border-color 0.2s ease; }
+  .find input::placeholder { color: var(--muted); }
+  .find input:focus { outline: none; border-color: var(--ink); }
+  /* Places as photo tiles. */
+  .tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
+  .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tl li:hover img { transform: scale(1.035); }
+  .tl h3 { margin-top: 10px; font-size: 16px; }
+  .tl h3 a { color: inherit; text-decoration: none; }
+  .tl h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+  .tl .where { margin-top: 1px; font-size: 14px; color: var(--muted); }
+  .tl .now { margin-top: 2px; }
+  .tl .credit { margin-top: 4px; font-size: 11px; }
+  @media (max-width: 899px) { .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } .tl h3 { font-size: 15px; } .tl .where { font-size: 13px; } }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
@@ -462,6 +512,12 @@
   .jump a:hover { border-color: var(--ink); color: var(--ink); }
   .pl { display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 16px; padding: 18px 0; border-top: 1px solid var(--hairline); }
   .pl:first-child { border-top: 0; }
+  .pl { position: relative; }
+  .pl .sv { position: absolute; right: 5px; top: 23px; width: 30px; height: 30px; background: rgba(255,255,255,0.94); }
+  .pl .sv::after { inset: -7px; }
+  .pl .sv svg { width: 16px; height: 16px; }
+  .pl.nopic .sv { right: 0; top: 14px; }
+  .pl.nopic .what { padding-right: 44px; }
   .pl.nopic { grid-template-columns: minmax(0, 1fr); }
   .pl h3 a { color: var(--ink); text-decoration: none; }
   .pl h3 a:hover { text-decoration: underline; }
@@ -491,19 +547,48 @@
     .ft li { grid-template-columns: minmax(0, 1fr); }
     .ft-s small { display: inline; margin-left: 6px; }
   }
-  /* The find box on the places list: only with scripts on, as it filters the list in the browser. */
-  .find { display: none; }
-  .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
-  .find svg { position: absolute; left: 18px; pointer-events: none; }
-  .find input { width: 100%; min-height: 50px; padding: 0 20px 0 46px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; transition: border-color 0.2s ease; }
-  .find input::placeholder { color: var(--muted); }
-  .find input:focus { outline: none; border-color: var(--ink); }
   .content:not(.flow) #find-none, #find-none { margin-top: 14px; white-space: normal; }
-  .finding section.none, .finding .cols li.none { display: none; }
+  .finding section.none, .finding .pv li.none { display: none; }
+  /* Every place: photos, or the same places as a plain list. */
+  .find-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
+  .find-row .find { flex: 1 1 280px; margin: 0; }
+  .view { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #E6EBEC; }
+  .view[hidden] { display: none; }
+  .view button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+  .view button:hover { color: var(--ink); }
+  .view button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; }
+  .view svg { width: 18px; height: 18px; }
+  .tl.pv { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; }
+  .pv .sv { position: absolute; z-index: 1; right: 10px; top: 10px; width: 36px; height: 36px; background: rgba(255,255,255,0.94); }
+  .pv .sv::after { inset: -4px; }
+  .pv .sv svg { width: 18px; height: 18px; }
+  @media (max-width: 899px) { .tl.pv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; } }
+  .as-list .tl.pv { display: block; columns: 2; column-gap: 32px; padding: 6px 24px; background: var(--surface); border-radius: 20px; }
+  .as-list .pv li { display: block; break-inside: avoid; padding: 12px 0; box-shadow: 0 1px 0 var(--hairline); }
+  .as-list .pv li:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  .as-list .pv h3 { margin: 0; }
+  .as-list .pv .ph-w, .as-list .pv .now, .as-list .pv .credit, .as-list .pv .sv { display: none; }
+  @media (max-width: 700px) { .as-list .tl.pv { columns: 1; padding: 4px 18px; } }
   .finding .rv { opacity: 1; transform: none; }
+  /* Filters over a long list. */
+  .filters { display: flex; flex-direction: column; gap: 8px; margin: 24px 0 0; }
+  .f-g { display: flex; flex-wrap: wrap; gap: 8px; }
+  .f { min-height: 44px; padding: 0 17px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .f:hover { border-color: var(--ink); color: var(--ink); }
+  .f:active { transform: scale(0.96); }
+  .f[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .f-r { display: flex; align-items: center; gap: 14px; min-height: 28px; margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+  .f-clear { min-height: 44px; margin: -8px 0; padding: 0 4px; border: 0; background: none; color: var(--laguna); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .pl.x, .filtering section.none, .pl.none { display: none; }
+  .filtering .pl.x:not(.none) { display: grid; }
+  .filtering .rv { opacity: 1; transform: none; }
+  .filtering .pl:not(.none) { border-top: 1px solid var(--hairline); }
+  .filtering .pl.first { border-top: 0; }
+  .js .intro .filters ~ .jump { display: none; }
+  .f-jump { appearance: none; -webkit-appearance: none; width: auto; max-width: 116px; padding-right: 36px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%235F6E76' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; }
   .intro .jump { margin-top: 20px; }
   .intro .note { max-width: 42em; margin-top: 16px; }
-  @media (min-width: 1000px) { .railed .intro .jump { display: none; } }
+  @media (min-width: 1000px) { .railed .intro .jump, .railed .f-jump { display: none; } }
   .meta { margin: 10px 0 0; font-size: 18px; color: var(--ink-soft); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
   .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 28px 0 0; }
@@ -519,6 +604,56 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* A place's own page: its words on the left, what you need to go there on the right. */
+  .flow.wide { max-width: none; }
+  .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .pp-h h1 { font-size: clamp(36px, 5vw, 60px); }
+  .pp-h .now { margin-top: 8px; font-size: 16px; }
+  .pp-h .sv { flex: none; }
+  .pp { display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto 1fr; column-gap: 64px; margin-top: 32px; }
+  .pp-a { grid-column: 1; }
+  .pp-b { grid-column: 1; grid-row: 2; }
+  .pp-s { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(20px + var(--stick, 0px)); }
+  .pp .pp-a > :first-child { margin-top: 0; }
+  .pp .about { margin-top: 18px; font-size: 19px; line-height: 1.6; text-wrap: pretty; }
+  .pp .chips + .about { margin-top: 18px; }
+  .pp .note { margin-top: 20px; }
+  .pp-b > section { margin-top: 44px; }
+  .pp .acts { margin: 0 0 14px; gap: 8px; }
+  .pp .acts .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; margin: 0; padding: 0 18px; font-size: 15px; white-space: nowrap; }
+  .pp .acts.three .btn:first-child { flex-basis: 100%; }
+  .pp .facts { margin-top: 14px; padding: 4px 20px; }
+  .pp .facts > div { grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
+  .pp .facts dt, .pp .facts dd { font-size: 14.5px; }
+  .pp .facts dd { overflow-wrap: anywhere; }
+  .wk { display: block; }
+  .wk > span { display: grid; grid-template-columns: 88px minmax(0, 1fr); padding: 1px 0; }
+  .wk .shut { color: var(--muted); }
+  .wk .today { font-weight: 600; color: var(--ink); }
+  .pm { position: relative; display: block; overflow: hidden; aspect-ratio: 640 / 420; border-radius: 20px; background: #F1F4F1; }
+  .pm > svg { width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pm:hover > svg { transform: scale(1.02); }
+  .pm-n { font: 500 20px Manrope, sans-serif; fill: #5F6E76; stroke: #fff; stroke-width: 5; paint-order: stroke; text-anchor: middle; }
+  .pm-pin { position: absolute; width: 38px; height: 46px; margin: -44px 0 0 -19px; }
+  .pm-pin path { fill: var(--c); stroke: #fff; stroke-width: 2.4; }
+  .pm-pin circle { fill: #fff; }
+  .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
+  .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
+  .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .pp-n { margin: 22px 0 0; }
+  .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
+  .pp-u a { color: inherit; }
+  @media (max-width: 999px) {
+    .pp { display: block; margin-top: 24px; }
+    .pp-s { position: static; margin-top: 28px; }
+    .pp .about { font-size: 17px; }
+  }
+  @media (max-width: 560px) {
+    .pp-h .sv.wide { width: 48px; min-height: 48px; padding: 0; }
+    .pp-h .sv-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .pp-h { align-items: flex-start; gap: 12px; }
+  }
   .steps { margin: 14px 0 0; padding: 4px 20px 4px 40px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--ink-soft); }
   .steps li { padding: 12px 0; border-top: 1px solid var(--hairline); }
   .steps li:first-child { border-top: 0; }
@@ -529,8 +664,9 @@
     .pl { grid-template-columns: minmax(0, 1fr) 80px; column-gap: 14px; padding: 16px 0; }
     .pl .thumb { width: 80px; height: 80px; border-radius: 12px; }
     .meta { font-size: 16px; }
-    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .gallery figure:nth-child(n+3) { display: none; }
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+    .gallery:not(.two) figure:first-child { grid-column: 1 / -1; }
+    .gallery:not(.two) figure:first-child img { aspect-ratio: 3 / 2; }
     .gallery.one { grid-template-columns: minmax(0, 1fr); }
     .about { font-size: 16px; }
     .cols { columns: 1; }
@@ -549,6 +685,7 @@
     <nav class="nav" id="nav" aria-label="Main">
       <a href="/whats-on/">What's on</a>
       <a href="/ideas/">Ideas for a day</a>
+      <a href="/map/">Map</a>
       <a href="/">The app</a>
       <a href="/business/">For businesses</a>
     </nav>
@@ -557,28 +694,36 @@
   </div>
 </header>
 <main class="wrap page">
-  <div class="content flow">
+  <div class="content flow wide">
   <a class="back" href="/things-to-do/">‹ Things to do in Noosa</a>
-  <p class="updated">Updated <time datetime="2026-12-23">Wednesday 23 December 2026</time></p>
-  <h1>Pirate Park kids ride</h1>
-  <p class="meta">Self-guided family bike ride · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Gympie Tce, Noosaville</p>
-  <p class="chips"><span class="tag">Good with kids</span></p>
+  <div class="pp-h">
+    <div>
+      <h1>Pirate Park kids ride</h1>
+      <p class="meta">Self-guided family bike ride · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Gympie Tce, Noosaville</p>
+    </div>
+    <button type="button" class="sv wide" data-save="pirate-park-ride" data-name="Pirate Park kids ride" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
+  </div>
 
   <div class="gallery">
     <figure><img src="/img/photos/400/own/biz-pirate-park-ride-1.jpg" alt="Pirate Park kids ride" width="400" height="300" fetchpriority="high" decoding="async"><figcaption>Photo: Bike On</figcaption></figure>
     <figure><img src="/img/photos/400/own/biz-pirate-park-ride-2.jpg" alt="Pirate Park kids ride" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: Bike On</figcaption></figure>
     <figure><img src="/img/photos/400/own/biz-pirate-park-ride-3.jpg" alt="Pirate Park kids ride" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: Bike On</figcaption></figure>
   </div>
-
+  <div class="pp">
+  <div class="pp-a">
+  <p class="chips"><span class="tag">Good with kids</span></p>
   <p class="about">Bike On&#39;s family ride: 16 km with about 100 m of climbing, on shared paths and quiet streets, with one bridge where they ask everyone to walk. From their shop at 12/20 Venture Drive, Noosaville, the path winds through the Lake Doonella wetlands, where herons and pelicans are usually close by, into Tewantin, joins the river at Noosa Marina (cafes and toilets) and follows it over the Doonella bridge and along Hilton Terrace to the pirate ship playground at Lions Park on Gympie Tce, the turnaround, with cafes and ice cream a few steps away. Kids can ride their own bike, a tag-along behind a parent, a trailer (one or two from about 1 to 6, 35 kg together) or a child seat (from about 1 year, up to 16 kg). Bike On says under 12s can&#39;t ride an eBike on roads or paths. They load the route onto your phone with spoken directions and supply helmets. Start from 8:30am and have the bikes back by 4pm.</p>
-
+  </div>
+  <aside class="pp-s" id="know" aria-label="Good to know">
   <p class="acts"><a class="btn" href="https://bikeon.com.au/bike_rides/pirate-park-kids-ride/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=pirate-park-ride" rel="noopener">Visit their website</a>
     <a class="btn line" href="https://maps.apple.com/?daddr=-26.397320,153.056420&amp;q=Pirate%20Park%20kids%20ride" rel="noopener">Directions</a></p>
-
-  <section id="know" aria-labelledby="h-know">
-    <h2 id="h-know">Good to know</h2>
+    <a class="pm" href="/map/?place=pirate-park-ride" aria-label="Pirate Park kids ride on the map">
+      <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="640" height="420" fill="#F1F4F1"/><path fill="#E3ECDD" fill-rule="evenodd" d="M53 378L50 367L53 355L-8 336L-8 428L60 428L61 411L60 384zM407 244L469 255L476 253L482 245L475 256L507 261L509 251L561 258L566 263L594 254L599 250L609 245L614 235L559 239L491 231L471 236L445 237L418 231L410 236L385 233L367 228L347 227L321 219L313 229L303 237L291 226L291 211L282 216L279 235L287 250L348 243zM190 266L232 257L225 214L221 208L168 205L169 217L172 227L171 266L180 261z"/><path fill="#D3E3CC" fill-rule="evenodd" d="M188 72L201 60L203 50L198 41L77 -8L-8 -8L-8 72L75 67L100 73L129 84L143 85zM648 -8L597 -8L587 48L648 1z"/><path fill="#BFDDE8" fill-rule="evenodd" d="M-8 -8L-8 196L15 202L48 199L91 199L221 208L225 214L235 284L239 289L240 302L232 314L227 349L224 360L226 368L233 378L244 385L285 399L289 402L292 408L293 425L294 428L309 428L305 396L299 384L277 370L251 356L240 341L241 334L248 328L254 295L247 257L243 213L246 207L262 207L268 206L277 209L291 211L347 227L367 228L385 233L410 236L418 231L445 237L471 236L491 231L544 238L559 239L599 236L648 217L648 428L648 64L616 72L562 72L524 79L435 78L408 76L391 68L289 -2L275 -8zM-8 -8L75 -8L99 3L139 16L198 41L203 50L201 60L188 72L143 85L129 84L100 73L75 67L-8 72z"/><path fill="none" stroke="#DCE3E5" stroke-width="6.2" d="M78 431L85 417L87 412L87 392L90 376M163 370L161 374L158 376L155 376L137 371L130 371L118 365M145 313L154 335L155 347L157 351L160 356L162 361L163 370M165 371L171 370L172 368L171 360M592 341L596 340L599 341L599 346L598 349L594 349L591 348L591 343L592 341M651 247L647 285L636 355M85 417L110 418M359 251L359 259L350 319L339 374L339 384L341 388M98 265L150 289M300 318L300 325L294 364L294 369M341 388L346 391L351 392L367 391L379 393M379 393L382 391L392 392L396 393L396 396L392 398L382 396L379 393M436 353L345 339M350 319L323 315L267 320L264 319L262 318L263 294L262 291M786 378L598 349M599 342L606 346L788 375M150 289L159 293L161 293L164 289L167 267L168 229L165 221L165 216M476 340L509 345M205 389L201 351L202 341M203 403L205 389M205 389L206 394L206 403M539 393L473 381M522 269L509 345L540 350L544 353L545 358L539 393L533 439M573 438L580 421M580 421L583 438M580 421L589 357L592 349M592 341L603 270L602 264M608 263L598 333L598 341M334 -16L337 -5L340 4L346 12L374 34L384 39L391 42L397 42L404 42L419 35L426 35L550 42"/><path fill="none" stroke="#DCE3E5" stroke-width="8.0" d="M598 259L599 255L603 252L607 253L610 255L611 258L608 263L605 265L600 263L598 259M121 297L141 300L154 301L184 300M184 300L167 304L132 304L121 309M184 300L224 296L240 293L254 286L268 273L274 268L298 259L321 255L368 251L412 252L433 254L537 272L548 272L563 270L577 266L593 260L598 259M607 253L619 251M619 251L614 255L611 258M807 177L619 251M267 434L268 424L270 412M277 413L273 429M452 258L436 353L429 401L428 430"/><path fill="none" stroke="#DCE3E5" stroke-width="9.5" d="M55 364L58 361L61 358L64 357L68 357L72 358L76 360L77 364L78 367L78 373L74 378L70 380L63 380L61 379L55 374L54 371L55 364M99 304L100 298L103 296L106 293L109 291L113 291L119 295L121 297L123 303L121 309L119 311L115 314L112 314L105 312L100 308L99 304M61 453L65 393L65 388L63 384L61 379M74 378L71 386L69 393L65 445M64 357L69 350L83 328L97 312L99 304M112 314L105 317L96 322L89 330L76 350L76 360M129 385L90 376L76 377M77 364L87 371L129 385M171 394L129 385M171 394L215 401L232 403L249 408M249 408L222 406L206 403L188 400L171 394M472 431L348 428L331 426L249 408M98 279L91 270L86 266L81 263L55 251L46 248L31 246L-14 247M98 279L105 288L109 291M100 298L99 284L98 279"/><path fill="none" stroke="#FFFFFF" stroke-width="4.2" d="M78 431L85 417L87 412L87 392L90 376M163 370L161 374L158 376L155 376L137 371L130 371L118 365M145 313L154 335L155 347L157 351L160 356L162 361L163 370M165 371L171 370L172 368L171 360M592 341L596 340L599 341L599 346L598 349L594 349L591 348L591 343L592 341M651 247L647 285L636 355M85 417L110 418M359 251L359 259L350 319L339 374L339 384L341 388M98 265L150 289M300 318L300 325L294 364L294 369M341 388L346 391L351 392L367 391L379 393M379 393L382 391L392 392L396 393L396 396L392 398L382 396L379 393M436 353L345 339M350 319L323 315L267 320L264 319L262 318L263 294L262 291M786 378L598 349M599 342L606 346L788 375M150 289L159 293L161 293L164 289L167 267L168 229L165 221L165 216M476 340L509 345M205 389L201 351L202 341M203 403L205 389M205 389L206 394L206 403M539 393L473 381M522 269L509 345L540 350L544 353L545 358L539 393L533 439M573 438L580 421M580 421L583 438M580 421L589 357L592 349M592 341L603 270L602 264M608 263L598 333L598 341M334 -16L337 -5L340 4L346 12L374 34L384 39L391 42L397 42L404 42L419 35L426 35L550 42"/><path fill="none" stroke="#FFFFFF" stroke-width="6.0" d="M598 259L599 255L603 252L607 253L610 255L611 258L608 263L605 265L600 263L598 259M121 297L141 300L154 301L184 300M184 300L167 304L132 304L121 309M184 300L224 296L240 293L254 286L268 273L274 268L298 259L321 255L368 251L412 252L433 254L537 272L548 272L563 270L577 266L593 260L598 259M607 253L619 251M619 251L614 255L611 258M807 177L619 251M267 434L268 424L270 412M277 413L273 429M452 258L436 353L429 401L428 430"/><path fill="none" stroke="#FFFFFF" stroke-width="7.5" d="M55 364L58 361L61 358L64 357L68 357L72 358L76 360L77 364L78 367L78 373L74 378L70 380L63 380L61 379L55 374L54 371L55 364M99 304L100 298L103 296L106 293L109 291L113 291L119 295L121 297L123 303L121 309L119 311L115 314L112 314L105 312L100 308L99 304M61 453L65 393L65 388L63 384L61 379M74 378L71 386L69 393L65 445M64 357L69 350L83 328L97 312L99 304M112 314L105 317L96 322L89 330L76 350L76 360M129 385L90 376L76 377M77 364L87 371L129 385M171 394L129 385M171 394L215 401L232 403L249 408M249 408L222 406L206 403L188 400L171 394M472 431L348 428L331 426L249 408M98 279L91 270L86 266L81 263L55 251L46 248L31 246L-14 247M98 279L105 288L109 291M100 298L99 284L98 279"/><g class="pm-n"><text transform="translate(440 344) rotate(-82.1)" dy=".34em">Robert Street</text><text transform="translate(480 262) rotate(8.1)" dy=".34em">Gympie Terrace</text><text transform="translate(488 39) rotate(3.7)" dy=".34em">Wygani Drive</text></g></svg>
+      <span class="pm-pin" style="left: 50.0%; top: 50.0%; --c: #A65F7A"><svg viewBox="0 0 38 46" width="38" height="46" aria-hidden="true"><path d="M19 44.2c-1.200 0-2.100-1-3-2.300-1.700-2.500-3.900-4.700-6.400-6.500A17.200 17.200 0 1 1 28.400 35.400c-2.500 1.800-4.700 4-6.400 6.500-.9 1.300-1.800 2.300-3 2.300z"/><circle cx="19" cy="21" r="5"/></svg></span>
+      <span class="pm-go">Open the map</span>
+    </a>
+    <p class="pm-o"><span>Gympie Tce, Noosaville</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
     <dl class="facts">
-      <div><dt>Where</dt><dd>Gympie Tce, Noosaville</dd></div>
       <div><dt>Open</dt><dd>By booking</dd></div>
       <div><dt>Phone</dt><dd><a href="tel:0754743322">07 5474 3322</a></dd></div>
       <div><dt>Price</dt><dd>$$, usual prices for its kind. Our own guide.</dd></div>
@@ -586,8 +731,8 @@
       <div><dt>Website</dt><dd><a href="https://bikeon.com.au/bike_rides/pirate-park-kids-ride/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=pirate-park-ride" rel="noopener">bikeon.com.au</a></dd></div>
       <div><dt>Socials</dt><dd><a href="https://www.facebook.com/bikeonaustralia" rel="noopener">Facebook</a> · <a href="https://www.instagram.com/bikeon_noosa/" rel="noopener">Instagram</a></dd></div>
     </dl>
-  </section>
-
+  </aside>
+  <div class="pp-b">
   <section id="with" aria-labelledby="h-with">
     <h2 id="h-with">Goes with</h2>
     <ul class="plain">
@@ -597,59 +742,42 @@
   </section>
 
   <section id="more" aria-labelledby="h-more">
-    <h2 id="h-more">More things to do</h2>
-    <ul class="card">
-      <li class="pl">
-        <div class="what">
-          <h3><a href="/places/river-sup/">Noosa River by SUP</a></h3>
-          <p class="where">Paddle · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Gympie Terrace, Noosaville</p>
-          <p class="blurb">Paddle the river from Gympie Terrace, past the moored boats to the sandbanks. Good for first-timers on a still day.</p>
-          <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
-        </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-151107.jpg" srcset="/img/photos/200/teq/full/teq-151107.jpg 1x, /img/photos/300/teq/full/teq-151107.jpg 2x" alt="Noosa River, Noosaville, Queensland" width="104" height="104" loading="lazy" decoding="async">
-      </li>
-      <li class="pl">
-        <div class="what">
-          <h3><a href="/places/noosa-ferry/">Noosa Ferry</a></h3>
-          <p class="where">Ferry · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Noosaville</p>
-          <p class="blurb">Ride the river to Tewantin and hop off for lunch. There&#39;s a sunset cruise too.</p>
-          <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
-        </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-151096.jpg" srcset="/img/photos/200/teq/full/teq-151096.jpg 1x, /img/photos/300/teq/full/teq-151096.jpg 2x" alt="Noosa Ferry, Noosa River, Queensland" width="104" height="104" loading="lazy" decoding="async">
-      </li>
-      <li class="pl">
-        <div class="what">
-          <h3><a href="/places/gympie-terrace/">Gympie Terrace</a></h3>
-          <p class="where">Sunset spot · Noosaville</p>
-          <p class="blurb">Grab fish and chips and a patch of grass on the riverbank to watch the sun go down.</p>
-          <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
-        </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-140062.jpg" srcset="/img/photos/200/teq/full/teq-140062.jpg 1x, /img/photos/300/teq/full/teq-140062.jpg 2x" alt="Gympie Terrace, Noosaville, Queensland" width="104" height="104" loading="lazy" decoding="async" style="object-position: 45% 60%">
-      </li>
-      <li class="pl">
-        <div class="what">
-          <h3><a href="/places/noosa-oceanrider/">Noosa Oceanrider</a></h3>
-          <p class="where">Whale watching · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Gympie Terrace, Noosaville</p>
-          <p class="blurb">A fast boat out past the headland to the humpbacks, June to October. The rest of the year it&#39;s dolphins, turtles and rays.</p>
-          <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
-        </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-153357.jpg" srcset="/img/photos/200/teq/full/teq-153357.jpg 1x, /img/photos/300/teq/full/teq-153357.jpg 2x" alt="Noosa Oceanrider, Noosa, Queensland" width="104" height="104" loading="lazy" decoding="async">
-      </li>
+    <h2 id="h-more">More to do close by</h2>
+    <ul class="tl">
+      <li><span class="ph-w"><img src="/img/photos/400/own/sam-lions-park-noosaville-1-v2.jpg" alt="Lions Park" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/lions-park-noosaville/">Lions Park</a></h3>
+        <p class="where">Playground and park</p></li>
+      <li data-id="noosa-oceanrider"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-153357.jpg" alt="Noosa Oceanrider, Noosa, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-oceanrider/">Noosa Oceanrider</a></h3>
+        <p class="where">Whale watching · $$ · Gympie Terrace, Noosaville</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="pelican-boat-hire"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151110.jpg" alt="Pelican Boat Hire, Noosa River, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/pelican-boat-hire/">Pelican Boat Hire</a></h3>
+        <p class="where">Boat, kayak and paddleboard hire · $$ · Gympie Terrace, Noosaville</p>
+        <p class="now" data-h='[[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="noosa-ferry"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151096.jpg" alt="Noosa Ferry, Noosa River, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-ferry/">Noosa Ferry</a></h3>
+        <p class="where">Ferry · $ · Noosaville</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
     </ul>
-    <p class="more"><a href="/things-to-do/">Things to do in Noosa</a></p>
+    <p class="text pp-n">Also round the corner: <a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a> (100 m), <a href="/places/noosa-boathouse/">Noosa Boathouse</a> (500 m), <a href="/places/deadly-espresso-river/">Deadly Espresso Noosa River</a> (500 m) and <a href="/places/amo-gelato/">Amo Gelato</a> (550 m). See <a href="/things-to-do/">things to do in Noosa</a>.</p>
   </section>
 
+  </div>
+  </div>
     <div class="app">
       <div class="app-t">
         <img class="app-i" src="/img/icon.png" alt="" width="52" height="52">
         <h2>Pirate Park kids ride in the Noosa App</h2>
-        <p>See it on the map with today’s tide, weather and sunset, and add it to a plan for your day. Free, no account.</p>
+        <p>See it with today’s tide, weather and sunset, and add it to a plan for your day. Free, no account.</p>
         <a class="btn" href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">Get the Noosa App</a>
         <p class="small">iPhone and iPad only for now.</p>
         <div class="scan-in"><img src="/img/qr-app.svg" alt="A code to scan for the Noosa App on the App Store" width="84" height="84" loading="lazy" decoding="async"><span>On a computer?<br>Point your phone’s camera at this.</span></div>
       </div>
       <div class="app-s" aria-hidden="true"><img src="/img/screen-today.jpg" srcset="/img/screen-today-440.jpg 440w, /img/screen-today.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>
+  <p class="pp-u">Updated <time datetime="2026-12-23">Wednesday 23 December 2026</time>. Something not right? <a href="/business/?place=pirate-park-ride&amp;name=Pirate%20Park%20kids%20ride">Tell us</a>.</p>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -700,12 +828,15 @@
       <a href="/whats-on/live-music/">Live music</a>
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
+      <a href="/festivals/">Festivals</a>
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
       <a href="/ideas/">Ideas for a day</a>
       <a href="/things-to-do/">Things to do</a>
       <a href="/where-to-eat/">Where to eat</a>
+      <a href="/map/">Map of Noosa</a>
+      <a href="/surf/">Surf guide</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/dog-friendly/">With the dog</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
@@ -783,5 +914,6 @@
   });
 })();
 </script>
+<script src="/js/noosa.js?v=54f2d30a" defer data-root="/"></script>
 </body>
 </html>

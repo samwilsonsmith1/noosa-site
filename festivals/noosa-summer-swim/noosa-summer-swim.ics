@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Noosa App//Festivals//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:noosa-summer-swim-2027-02-20@noosaapp.com.au
+DTSTAMP:20270220T000000Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270222
+SUMMARY:Noosa Summer Swim
+LOCATION:Main Beach\, Noosa\, Queensland
+DESCRIPTION:Ocean swim races off Main Beach.\nhttps://noosaapp.com.au/festi
+ vals/noosa-summer-swim/
+URL:https://noosaapp.com.au/festivals/noosa-summer-swim/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

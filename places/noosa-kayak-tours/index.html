@@ -218,7 +218,7 @@
   .foot a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
   .foot a:hover { color: var(--laguna); text-decoration-color: currentColor; }
   .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
-  .count { margin: 0; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .count { margin: 0; font-size: 14px; color: var(--muted); }
   .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .more svg { width: 18px; height: 18px; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .more:hover svg { transform: translateX(3px); }
@@ -321,6 +321,13 @@
   .fl a { display: block; padding: 11px 0; font-size: 14px; line-height: 22px; color: var(--ink-soft); text-decoration: none; }
   .fl a:hover { color: var(--laguna); }
 
+  .brand, .menu { flex: none; }
+  .nav a, .pill { white-space: nowrap; }
+  /* Small tablets, with room left for "Saved 12", and the smallest phones */
+  @media (min-width: 801px) and (max-width: 1000px) { .nav { gap: 0; } .nav a { padding: 0 8px; } }
+  @media (min-width: 801px) and (max-width: 900px) { .top .wrap { padding: 0 24px; } .nav a { padding: 0 6px; font-size: 14px; } }
+  @media (max-width: 350px) { .brand span { font-size: 20px; } .top .pill { padding: 0 11px; font-size: 14px; } }
+
   @media (max-width: 800px) {
     :root { --gut: 20px; }
     .js { --stick: 64px; }
@@ -418,6 +425,24 @@
     .rg.facts dt { font-size: 13px; }
   }
 
+  /* What js/noosa.js fills in: open or shut, what's on right now, the bookmarks. */
+  .now { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+  .now b { font-weight: 600; color: var(--ink); }
+  .now b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 8px; background: var(--knob); }
+  .now.on b { color: #3E6B47; }
+  .now.on b::before { background: #5E9A6A; }
+  .sv { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 40px; background: none; color: var(--knob); font: inherit; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .sv::after { content: ""; position: absolute; inset: -2px; }
+  .sv:hover { color: var(--laguna); background: rgba(63,110,130,0.08); }
+  .sv:active { transform: scale(0.9); }
+  .sv[aria-pressed="true"] { color: var(--laguna); }
+  .sv[aria-pressed="true"] svg { fill: currentColor; }
+  .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
+  .ev.over { opacity: 0.55; }
+  .ev.over .live { background: var(--ph); color: var(--muted); }
+
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
      (a page with none is whole and still), and none of it runs with Reduce Motion. */
   @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
@@ -454,7 +479,32 @@
     .g-p img.wait { animation: none; opacity: 0; }
     .g-p img.came { animation: fade 0.6s ease both; }
     .g-p:has(img.wait) { animation: breathe 1.8s ease-in-out infinite; }
+    @keyframes pop { 40% { transform: scale(1.28); } }
+    .sv.pop svg { animation: pop 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(94,154,106,0.4); } 70%, 100% { box-shadow: 0 0 0 7px rgba(94,154,106,0); } }
+    .now.on b::before { animation: live 2.6s ease-out infinite; }
   }
+
+  /* A find box: only with scripts on, as it filters in the browser. */
+  .find { display: none; }
+  .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
+  .find svg { position: absolute; left: 18px; pointer-events: none; }
+  .find input { width: 100%; min-height: 50px; padding: 0 20px 0 46px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; transition: border-color 0.2s ease; }
+  .find input::placeholder { color: var(--muted); }
+  .find input:focus { outline: none; border-color: var(--ink); }
+  /* Places as photo tiles. */
+  .tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
+  .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tl li:hover img { transform: scale(1.035); }
+  .tl h3 { margin-top: 10px; font-size: 16px; }
+  .tl h3 a { color: inherit; text-decoration: none; }
+  .tl h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+  .tl .where { margin-top: 1px; font-size: 14px; color: var(--muted); }
+  .tl .now { margin-top: 2px; }
+  .tl .credit { margin-top: 4px; font-size: 11px; }
+  @media (max-width: 899px) { .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } .tl h3 { font-size: 15px; } .tl .where { font-size: 13px; } }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
@@ -462,6 +512,12 @@
   .jump a:hover { border-color: var(--ink); color: var(--ink); }
   .pl { display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 16px; padding: 18px 0; border-top: 1px solid var(--hairline); }
   .pl:first-child { border-top: 0; }
+  .pl { position: relative; }
+  .pl .sv { position: absolute; right: 5px; top: 23px; width: 30px; height: 30px; background: rgba(255,255,255,0.94); }
+  .pl .sv::after { inset: -7px; }
+  .pl .sv svg { width: 16px; height: 16px; }
+  .pl.nopic .sv { right: 0; top: 14px; }
+  .pl.nopic .what { padding-right: 44px; }
   .pl.nopic { grid-template-columns: minmax(0, 1fr); }
   .pl h3 a { color: var(--ink); text-decoration: none; }
   .pl h3 a:hover { text-decoration: underline; }
@@ -491,19 +547,48 @@
     .ft li { grid-template-columns: minmax(0, 1fr); }
     .ft-s small { display: inline; margin-left: 6px; }
   }
-  /* The find box on the places list: only with scripts on, as it filters the list in the browser. */
-  .find { display: none; }
-  .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
-  .find svg { position: absolute; left: 18px; pointer-events: none; }
-  .find input { width: 100%; min-height: 50px; padding: 0 20px 0 46px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; transition: border-color 0.2s ease; }
-  .find input::placeholder { color: var(--muted); }
-  .find input:focus { outline: none; border-color: var(--ink); }
   .content:not(.flow) #find-none, #find-none { margin-top: 14px; white-space: normal; }
-  .finding section.none, .finding .cols li.none { display: none; }
+  .finding section.none, .finding .pv li.none { display: none; }
+  /* Every place: photos, or the same places as a plain list. */
+  .find-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
+  .find-row .find { flex: 1 1 280px; margin: 0; }
+  .view { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #E6EBEC; }
+  .view[hidden] { display: none; }
+  .view button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+  .view button:hover { color: var(--ink); }
+  .view button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; }
+  .view svg { width: 18px; height: 18px; }
+  .tl.pv { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; }
+  .pv .sv { position: absolute; z-index: 1; right: 10px; top: 10px; width: 36px; height: 36px; background: rgba(255,255,255,0.94); }
+  .pv .sv::after { inset: -4px; }
+  .pv .sv svg { width: 18px; height: 18px; }
+  @media (max-width: 899px) { .tl.pv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; } }
+  .as-list .tl.pv { display: block; columns: 2; column-gap: 32px; padding: 6px 24px; background: var(--surface); border-radius: 20px; }
+  .as-list .pv li { display: block; break-inside: avoid; padding: 12px 0; box-shadow: 0 1px 0 var(--hairline); }
+  .as-list .pv li:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  .as-list .pv h3 { margin: 0; }
+  .as-list .pv .ph-w, .as-list .pv .now, .as-list .pv .credit, .as-list .pv .sv { display: none; }
+  @media (max-width: 700px) { .as-list .tl.pv { columns: 1; padding: 4px 18px; } }
   .finding .rv { opacity: 1; transform: none; }
+  /* Filters over a long list. */
+  .filters { display: flex; flex-direction: column; gap: 8px; margin: 24px 0 0; }
+  .f-g { display: flex; flex-wrap: wrap; gap: 8px; }
+  .f { min-height: 44px; padding: 0 17px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .f:hover { border-color: var(--ink); color: var(--ink); }
+  .f:active { transform: scale(0.96); }
+  .f[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .f-r { display: flex; align-items: center; gap: 14px; min-height: 28px; margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+  .f-clear { min-height: 44px; margin: -8px 0; padding: 0 4px; border: 0; background: none; color: var(--laguna); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .pl.x, .filtering section.none, .pl.none { display: none; }
+  .filtering .pl.x:not(.none) { display: grid; }
+  .filtering .rv { opacity: 1; transform: none; }
+  .filtering .pl:not(.none) { border-top: 1px solid var(--hairline); }
+  .filtering .pl.first { border-top: 0; }
+  .js .intro .filters ~ .jump { display: none; }
+  .f-jump { appearance: none; -webkit-appearance: none; width: auto; max-width: 116px; padding-right: 36px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%235F6E76' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; }
   .intro .jump { margin-top: 20px; }
   .intro .note { max-width: 42em; margin-top: 16px; }
-  @media (min-width: 1000px) { .railed .intro .jump { display: none; } }
+  @media (min-width: 1000px) { .railed .intro .jump, .railed .f-jump { display: none; } }
   .meta { margin: 10px 0 0; font-size: 18px; color: var(--ink-soft); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
   .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 28px 0 0; }
@@ -519,6 +604,56 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* A place's own page: its words on the left, what you need to go there on the right. */
+  .flow.wide { max-width: none; }
+  .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .pp-h h1 { font-size: clamp(36px, 5vw, 60px); }
+  .pp-h .now { margin-top: 8px; font-size: 16px; }
+  .pp-h .sv { flex: none; }
+  .pp { display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto 1fr; column-gap: 64px; margin-top: 32px; }
+  .pp-a { grid-column: 1; }
+  .pp-b { grid-column: 1; grid-row: 2; }
+  .pp-s { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(20px + var(--stick, 0px)); }
+  .pp .pp-a > :first-child { margin-top: 0; }
+  .pp .about { margin-top: 18px; font-size: 19px; line-height: 1.6; text-wrap: pretty; }
+  .pp .chips + .about { margin-top: 18px; }
+  .pp .note { margin-top: 20px; }
+  .pp-b > section { margin-top: 44px; }
+  .pp .acts { margin: 0 0 14px; gap: 8px; }
+  .pp .acts .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; margin: 0; padding: 0 18px; font-size: 15px; white-space: nowrap; }
+  .pp .acts.three .btn:first-child { flex-basis: 100%; }
+  .pp .facts { margin-top: 14px; padding: 4px 20px; }
+  .pp .facts > div { grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
+  .pp .facts dt, .pp .facts dd { font-size: 14.5px; }
+  .pp .facts dd { overflow-wrap: anywhere; }
+  .wk { display: block; }
+  .wk > span { display: grid; grid-template-columns: 88px minmax(0, 1fr); padding: 1px 0; }
+  .wk .shut { color: var(--muted); }
+  .wk .today { font-weight: 600; color: var(--ink); }
+  .pm { position: relative; display: block; overflow: hidden; aspect-ratio: 640 / 420; border-radius: 20px; background: #F1F4F1; }
+  .pm > svg { width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pm:hover > svg { transform: scale(1.02); }
+  .pm-n { font: 500 20px Manrope, sans-serif; fill: #5F6E76; stroke: #fff; stroke-width: 5; paint-order: stroke; text-anchor: middle; }
+  .pm-pin { position: absolute; width: 38px; height: 46px; margin: -44px 0 0 -19px; }
+  .pm-pin path { fill: var(--c); stroke: #fff; stroke-width: 2.4; }
+  .pm-pin circle { fill: #fff; }
+  .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
+  .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
+  .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .pp-n { margin: 22px 0 0; }
+  .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
+  .pp-u a { color: inherit; }
+  @media (max-width: 999px) {
+    .pp { display: block; margin-top: 24px; }
+    .pp-s { position: static; margin-top: 28px; }
+    .pp .about { font-size: 17px; }
+  }
+  @media (max-width: 560px) {
+    .pp-h .sv.wide { width: 48px; min-height: 48px; padding: 0; }
+    .pp-h .sv-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .pp-h { align-items: flex-start; gap: 12px; }
+  }
   .steps { margin: 14px 0 0; padding: 4px 20px 4px 40px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--ink-soft); }
   .steps li { padding: 12px 0; border-top: 1px solid var(--hairline); }
   .steps li:first-child { border-top: 0; }
@@ -529,8 +664,9 @@
     .pl { grid-template-columns: minmax(0, 1fr) 80px; column-gap: 14px; padding: 16px 0; }
     .pl .thumb { width: 80px; height: 80px; border-radius: 12px; }
     .meta { font-size: 16px; }
-    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .gallery figure:nth-child(n+3) { display: none; }
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+    .gallery:not(.two) figure:first-child { grid-column: 1 / -1; }
+    .gallery:not(.two) figure:first-child img { aspect-ratio: 3 / 2; }
     .gallery.one { grid-template-columns: minmax(0, 1fr); }
     .about { font-size: 16px; }
     .cols { columns: 1; }
@@ -549,6 +685,7 @@
     <nav class="nav" id="nav" aria-label="Main">
       <a href="/whats-on/">What's on</a>
       <a href="/ideas/">Ideas for a day</a>
+      <a href="/map/">Map</a>
       <a href="/">The app</a>
       <a href="/business/">For businesses</a>
     </nav>
@@ -557,92 +694,82 @@
   </div>
 </header>
 <main class="wrap page">
-  <div class="content flow">
+  <div class="content flow wide">
   <a class="back" href="/things-to-do/">‹ Things to do in Noosa</a>
-  <p class="updated">Updated <time datetime="2026-12-23">Wednesday 23 December 2026</time></p>
-  <h1>Noosa Kayak Tours</h1>
-  <p class="meta">Kayak tour · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Weyba Esplanade, Noosa Heads</p>
+  <div class="pp-h">
+    <div>
+      <h1>Noosa Kayak Tours</h1>
+      <p class="meta">Kayak tour · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Weyba Esplanade, Noosa Heads</p>
+    </div>
+    <button type="button" class="sv wide" data-save="noosa-kayak-tours" data-name="Noosa Kayak Tours" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
+  </div>
 
   <div class="gallery">
     <figure><img src="/img/photos/400/own/biz-noosa-kayak-tours-1.jpg" alt="Noosa Kayak Tours" width="400" height="300" fetchpriority="high" decoding="async"><figcaption>Photo: Epic Ocean Adventures</figcaption></figure>
     <figure><img src="/img/photos/400/own/biz-noosa-kayak-tours-2.jpg" alt="Noosa Kayak Tours" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: Epic Ocean Adventures</figcaption></figure>
     <figure><img src="/img/photos/400/own/biz-noosa-kayak-tours-3.jpg" alt="Noosa Kayak Tours" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: Epic Ocean Adventures</figcaption></figure>
   </div>
-
+  <div class="pp">
+  <div class="pp-a">
   <p class="about">Epic Ocean Adventures&#39; two-hour paddle through the mangrove tunnels and creeks of Weyba Creek Conservation Park, launching in the middle of Noosa Heads, with pickups from Noosa Heads and Noosaville. Look for stingrays, crabs and birds; kids get a scavenger hunt. Go by kayak or SUP, guided or on your own.</p>
-
-  <p class="acts"><a class="btn" href="https://noosaapp.rezdy.com/catalog/663400/hidden-waterways-kayak-tours" rel="noopener">Book now</a>
-    <a class="btn line" href="https://www.epicoceanadventures.com.au/noosa-kayak-tours/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-kayak-tours" rel="noopener">Visit their website</a>
+  </div>
+  <aside class="pp-s" id="know" aria-label="Good to know">
+  <p class="acts three"><a class="btn" href="https://noosaapp.rezdy.com/catalog/663400/hidden-waterways-kayak-tours" rel="noopener">Book now</a>
+    <a class="btn line" href="https://www.epicoceanadventures.com.au/noosa-kayak-tours/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-kayak-tours" rel="noopener">Their website</a>
     <a class="btn line" href="https://maps.apple.com/?daddr=-26.406064,153.082110&amp;q=Noosa%20Kayak%20Tours" rel="noopener">Directions</a></p>
-
-  <section id="know" aria-labelledby="h-know">
-    <h2 id="h-know">Good to know</h2>
+    <a class="pm" href="/map/?place=noosa-kayak-tours" aria-label="Noosa Kayak Tours on the map">
+      <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="640" height="420" fill="#F1F4F1"/><path fill="#E1EADC" fill-rule="evenodd" d="M327 52L304 3L303 -8L291 -8L293 -2L294 47L300 70L312 85L313 112L335 97zM596 286L616 301L641 310L645 316L645 330L648 328L648 285L614 267L554 276L546 340L589 344L586 325L592 291L596 291zM555 366L550 374L598 408L604 428L648 428L648 350L637 354L606 361zM568 428L603 428L597 410L549 376L565 425zM27 306L-8 307L-8 349L36 312z"/><path fill="#E3ECDD" fill-rule="evenodd" d="M220 195L284 196L286 202L283 182L258 145L225 147L181 140L179 140L176 146L160 143zM596 286L596 291L592 291L592 301L586 325L589 344L617 340L645 330L644 324L645 316L641 310L616 301zM216 373L164 392L176 428L183 428L230 411z"/><path fill="#D3E3CC" fill-rule="evenodd" d="M36 -8L26 33L16 48L4 58L0 70L-8 75L-8 91L20 91L45 96L53 102L227 137L257 137L225 55L199 17L141 -8zM105 256L134 256L141 258L145 256L199 253L200 255L175 260L186 260L149 268L151 274L166 275L219 262L265 234L286 202L284 196L220 195L160 143L144 164L156 173L110 233L-8 261L-8 280L77 269z"/><path fill="#BFDDE8" fill-rule="evenodd" d="M648 -8L648 428L648 -8z"/><path fill="#BFDDE8" fill-rule="evenodd" d="M-8 -8L-8 68L-1 64L32 13L36 -8L144 -8L198 17L218 43L233 69L248 108L255 129L263 147L286 182L288 202L277 227L261 243L232 260L196 272L157 278L149 274L149 268L186 260L102 260L71 271L1 279L-8 281L-8 428L-8 373L22 353L104 316L156 306L197 303L251 279L289 255L311 225L315 200L315 187L317 174L318 154L314 137L290 141L286 131L298 124L313 112L312 85L300 70L294 47L293 -2L291 -8zM258 21L254 17L258 13L260 15L261 18zM-8 310L0 309L27 306L36 312L-1 341L-8 348z"/><path fill="none" stroke="#8FA88C" stroke-width="1.6" stroke-dasharray="4 4" d="M176 144L177 140L181 138L215 144L236 145L246 145L271 142L305 132L321 125L339 115M222 182L220 188L221 192L230 212M230 212L239 217L249 226L253 227L255 230L256 236L248 240M248 240L243 240L240 238L235 233L228 227L227 219L230 212"/><path fill="none" stroke="#DCE3E5" stroke-width="6.2" d="M539 -29L510 43L470 150M377 185L383 182L396 173L410 147L424 130L440 107L487 -16M492 -15L447 104L447 110M650 105L648 129M652 190L638 213M484 301L488 279L512 211M242 420L263 449M213 350L199 315M491 159L462 246L460 255L459 264L460 271L463 279L470 288L479 297L484 301L496 303L530 308M346 265L355 274L371 310L377 328L377 332L376 338L366 357L363 368L360 385M301 420L324 447M656 170L630 166L616 164L597 164L577 167M613 100L610 124M260 382L294 424M526 342L517 344L504 342L497 343M402 280L403 289L413 312L415 323L416 336L413 347L417 354L421 353L425 350L442 317M459 264L442 264L435 264L432 262L428 259L422 252L420 249L420 243L419 224L423 207L427 199L429 194L434 190L449 187L454 187L461 189L479 195M577 167L568 168L562 166L556 144L557 134L561 128L568 122L573 121L610 124L648 129L674 132M538 376L547 406L555 423L562 434M538 376L530 367M538 364L538 376M390 230L371 234L367 237L364 241L346 265L336 277L323 288M642 23L634 21L629 19L614 3L607 0L602 0L596 2L594 5L593 9L594 12L597 16L603 19L607 25M282 325L286 340L286 349L286 356L279 368L271 376L260 382L232 391L228 396L229 403L242 420L234 428L182 447M324 447L346 428M299 256L302 266L305 270L317 280L323 288L328 299L330 307L331 318L330 348L320 388L317 395L312 405L301 420L263 449M587 54L602 59L625 63L629 62L637 58L638 55L642 23L647 7L645 -6L645 -14M525 354L526 342M526 342L533 352M686 245L638 213L621 206L604 203L596 204L584 206L563 215L547 234L544 241L539 254L536 263L530 308L526 335L526 342M368 352L385 361M665 268L631 251L620 247L613 246L599 246L584 251L575 255L568 256L557 254L541 247M410 147L415 77L426 47L465 -53M563 215L548 196M375 173L366 175L345 187L336 209L315 241L306 251L299 256L288 262L270 273L251 284L203 308L201 310L199 315L187 316L159 323L149 327M330 333L302 322L296 321L292 321L159 370M450 121L444 117L439 117L424 130M450 121L448 114L447 110L442 101M528 172L501 161L491 159L465 147L461 142L450 121M506 164L592 -61M574 95L572 98L569 122"/><path fill="none" stroke="#DCE3E5" stroke-width="8.0" d="M524 357L525 354L529 352L534 352L538 355L539 361L538 364L534 367L530 367L525 364L524 362L524 357M537 353L559 353M559 353L539 361M559 353L572 351L609 348L625 345L637 341L661 331M377 185L380 189L393 241L401 263L415 287L426 301L442 317L457 328L476 338L495 350L510 357L515 358L524 357M525 364L501 357L476 343L452 332L439 323L428 316L415 301L411 295L402 280L396 267L390 249L381 211L377 190L377 185M379 83L382 89L383 110L380 131L375 157L374 164L375 173L377 185"/><path fill="none" stroke="#DCE3E5" stroke-width="9.5" d="M369 82L368 79L368 76L368 73L369 70L375 69L377 69L381 70L382 72L383 77L381 81L377 84L375 84L369 82M425 -37L407 21L403 34L394 50L383 66L381 70M138 127L126 126L105 123L32 109L5 106L-97 108M-26 103L12 103L126 124L138 127M369 82L360 92L351 100L331 115L321 122L301 130L277 138L266 140L236 142L211 140L138 127"/><path fill="none" stroke="#FFFFFF" stroke-width="4.2" d="M539 -29L510 43L470 150M377 185L383 182L396 173L410 147L424 130L440 107L487 -16M492 -15L447 104L447 110M650 105L648 129M652 190L638 213M484 301L488 279L512 211M242 420L263 449M213 350L199 315M491 159L462 246L460 255L459 264L460 271L463 279L470 288L479 297L484 301L496 303L530 308M346 265L355 274L371 310L377 328L377 332L376 338L366 357L363 368L360 385M301 420L324 447M656 170L630 166L616 164L597 164L577 167M613 100L610 124M260 382L294 424M526 342L517 344L504 342L497 343M402 280L403 289L413 312L415 323L416 336L413 347L417 354L421 353L425 350L442 317M459 264L442 264L435 264L432 262L428 259L422 252L420 249L420 243L419 224L423 207L427 199L429 194L434 190L449 187L454 187L461 189L479 195M577 167L568 168L562 166L556 144L557 134L561 128L568 122L573 121L610 124L648 129L674 132M538 376L547 406L555 423L562 434M538 376L530 367M538 364L538 376M390 230L371 234L367 237L364 241L346 265L336 277L323 288M642 23L634 21L629 19L614 3L607 0L602 0L596 2L594 5L593 9L594 12L597 16L603 19L607 25M282 325L286 340L286 349L286 356L279 368L271 376L260 382L232 391L228 396L229 403L242 420L234 428L182 447M324 447L346 428M299 256L302 266L305 270L317 280L323 288L328 299L330 307L331 318L330 348L320 388L317 395L312 405L301 420L263 449M587 54L602 59L625 63L629 62L637 58L638 55L642 23L647 7L645 -6L645 -14M525 354L526 342M526 342L533 352M686 245L638 213L621 206L604 203L596 204L584 206L563 215L547 234L544 241L539 254L536 263L530 308L526 335L526 342M368 352L385 361M665 268L631 251L620 247L613 246L599 246L584 251L575 255L568 256L557 254L541 247M410 147L415 77L426 47L465 -53M563 215L548 196M375 173L366 175L345 187L336 209L315 241L306 251L299 256L288 262L270 273L251 284L203 308L201 310L199 315L187 316L159 323L149 327M330 333L302 322L296 321L292 321L159 370M450 121L444 117L439 117L424 130M450 121L448 114L447 110L442 101M528 172L501 161L491 159L465 147L461 142L450 121M506 164L592 -61M574 95L572 98L569 122"/><path fill="none" stroke="#FFFFFF" stroke-width="6.0" d="M524 357L525 354L529 352L534 352L538 355L539 361L538 364L534 367L530 367L525 364L524 362L524 357M537 353L559 353M559 353L539 361M559 353L572 351L609 348L625 345L637 341L661 331M377 185L380 189L393 241L401 263L415 287L426 301L442 317L457 328L476 338L495 350L510 357L515 358L524 357M525 364L501 357L476 343L452 332L439 323L428 316L415 301L411 295L402 280L396 267L390 249L381 211L377 190L377 185M379 83L382 89L383 110L380 131L375 157L374 164L375 173L377 185"/><path fill="none" stroke="#FFFFFF" stroke-width="7.5" d="M369 82L368 79L368 76L368 73L369 70L375 69L377 69L381 70L382 72L383 77L381 81L377 84L375 84L369 82M425 -37L407 21L403 34L394 50L383 66L381 70M138 127L126 126L105 123L32 109L5 106L-97 108M-26 103L12 103L126 124L138 127M369 82L360 92L351 100L331 115L321 122L301 130L277 138L266 140L236 142L211 140L138 127"/><g class="pm-n"><text transform="translate(75 115) rotate(10.7)" dy=".34em">Weyba Road</text><text transform="translate(549 51) rotate(-69.0)" dy=".34em">Wyona Drive</text><text transform="translate(225 346) rotate(-20.3)" dy=".34em">Weyba Park Drive</text></g></svg>
+      <span class="pm-pin" style="left: 50.0%; top: 50.0%; --c: #A65F7A"><svg viewBox="0 0 38 46" width="38" height="46" aria-hidden="true"><path d="M19 44.2c-1.200 0-2.100-1-3-2.300-1.700-2.500-3.900-4.700-6.400-6.500A17.200 17.200 0 1 1 28.400 35.400c-2.500 1.800-4.700 4-6.400 6.500-.9 1.300-1.800 2.300-3 2.300z"/><circle cx="19" cy="21" r="5"/></svg></span>
+      <span class="pm-go">Open the map</span>
+    </a>
+    <p class="pm-o"><span>Weyba Esplanade, Noosa Heads</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
     <dl class="facts">
-      <div><dt>Where</dt><dd>Weyba Esplanade, Noosa Heads</dd></div>
       <div><dt>Open</dt><dd>By booking</dd></div>
-      <div><dt>Bookings</dt><dd><a href="https://noosaapp.rezdy.com/catalog/663400/hidden-waterways-kayak-tours" rel="noopener">Book online</a></dd></div>
       <div><dt>Phone</dt><dd><a href="tel:0753728066">07 5372 8066</a></dd></div>
       <div><dt>Price</dt><dd>$$, usual prices for its kind. Our own guide.</dd></div>
       <div><dt>Best time</dt><dd>Morning</dd></div>
       <div><dt>Website</dt><dd><a href="https://www.epicoceanadventures.com.au/noosa-kayak-tours/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-kayak-tours" rel="noopener">epicoceanadventures.com.au</a></dd></div>
       <div><dt>Socials</dt><dd><a href="https://www.tiktok.com/@epicoceanadventures" rel="noopener">TikTok</a> · <a href="https://www.facebook.com/epicoceanadventures/" rel="noopener">Facebook</a> · <a href="https://www.instagram.com/epicoceanadventures/" rel="noopener">Instagram</a></dd></div>
     </dl>
-  </section>
-
+  </aside>
+  <div class="pp-b">
   <section id="more" aria-labelledby="h-more">
-    <h2 id="h-more">More things to do</h2>
-    <ul class="card">
-      <li class="pl">
-        <div class="what">
-          <h3><a href="/places/endota-noosa/">endota</a></h3>
-          <p class="where">Day spa · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Hastings St, Noosa Heads</p>
-          <p class="blurb">An hour of massage on Hastings Street, then straight out to the beach.</p>
-          <p class="credit">Photo: endota</p>
-        </div>
-        <img class="thumb" src="/img/photos/200/own/biz-endota-noosa-1.jpg" srcset="/img/photos/200/own/biz-endota-noosa-1.jpg 1x, /img/photos/300/own/biz-endota-noosa-1.jpg 2x" alt="endota" width="104" height="104" loading="lazy" decoding="async">
-      </li>
-      <li class="pl">
-        <div class="what">
-          <h3><a href="/places/noosa-springs-spa/">Noosa Springs Golf &amp; Spa</a></h3>
-          <p class="where">Golf and day spa · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Noosa Springs, Noosa Heads</p>
-          <p class="blurb">An 18-hole championship course between the national park and Lake Weyba, with a spa for after.</p>
-          <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
-        </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-153363.jpg" srcset="/img/photos/200/teq/full/teq-153363.jpg 1x, /img/photos/300/teq/full/teq-153363.jpg 2x" alt="Noosa Springs Golf &amp; Spa Resort, Noosa Heads, Queensland" width="104" height="104" loading="lazy" decoding="async" style="object-position: 50% 60%">
-      </li>
-      <li class="pl">
-        <div class="what">
-          <h3><a href="/places/merricks-surf/">Merrick&#39;s Learn to Surf</a></h3>
-          <p class="where">Surf school · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Spit, Noosa Heads</p>
-          <p class="blurb">Catch your first wave on Noosa&#39;s gentle point breaks with Merrick Davis&#39;s surf school.</p>
-          <p class="credit">Photo: Merrick&#39;s Learn to Surf</p>
-        </div>
-        <img class="thumb" src="/img/photos/200/own/biz-merricks-surf-1.jpg" srcset="/img/photos/200/own/biz-merricks-surf-1.jpg 1x, /img/photos/300/own/biz-merricks-surf-1.jpg 2x" alt="Merrick&#39;s Learn to Surf" width="104" height="104" loading="lazy" decoding="async">
-      </li>
-      <li class="pl">
-        <div class="what">
-          <h3><a href="/places/go-ride-a-wave/">Go Ride a Wave</a></h3>
-          <p class="where">Surf school · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Spit, Noosa Heads</p>
-          <p class="blurb">Beginner lessons on soft boards near the river mouth, or hire one and have a go yourself.</p>
-          <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
-        </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-153134.jpg" srcset="/img/photos/200/teq/full/teq-153134.jpg 1x, /img/photos/300/teq/full/teq-153134.jpg 2x" alt="Go Ride a Wave, Noosa Heads, Queensland" width="104" height="104" loading="lazy" decoding="async">
-      </li>
+    <h2 id="h-more">More to do close by</h2>
+    <ul class="tl">
+      <li><span class="ph-w"><img src="/img/photos/400/teq/full/teq-153363.jpg" alt="Noosa Springs Golf &amp; Spa Resort, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 60%"></span>
+        <h3><a href="/places/noosa-springs-spa/">Noosa Springs Golf &amp; Spa</a></h3>
+        <p class="where">Golf and day spa · $$$</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="terrace-marina"><span class="ph-w"><img src="/img/photos/400/own/jasmin-terrace-marina-1.jpg" alt="Terrace Marina" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/terrace-marina/">Terrace Marina</a></h3>
+        <p class="where">Boat and jet ski hire · $$ · Gympie Tce, Noosaville</p>
+        <p class="now" data-h='[[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]]]' hidden></p></li>
+      <li data-id="noosa-watersports"><span class="ph-w"><img src="/img/photos/400/own/biz-noosa-watersports-1.jpg" alt="Noosa Watersports" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-watersports/">Noosa Watersports</a></h3>
+        <p class="where">Jet ski tours · $$$ · Gympie Terrace, Noosaville</p>
+        <p class="credit">Photo: Noosa Watersports</p></li>
+      <li data-id="river-sup"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151107.jpg" alt="Noosa River, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/river-sup/">Noosa River by SUP</a></h3>
+        <p class="where">Paddle · $$ · Gympie Terrace, Noosaville</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
     </ul>
-    <p class="more"><a href="/things-to-do/">Things to do in Noosa</a></p>
+    <p class="text pp-n">Also round the corner: <a href="/places/noosa-farmers-market/">Noosa Farmers Market</a> (400 m) and <a href="/places/sum-yung-guys/">Sum Yung Guys</a> (1.0 km). See <a href="/things-to-do/">things to do in Noosa</a>.</p>
   </section>
 
+  </div>
+  </div>
     <div class="app">
       <div class="app-t">
         <img class="app-i" src="/img/icon.png" alt="" width="52" height="52">
         <h2>Noosa Kayak Tours in the Noosa App</h2>
-        <p>See it on the map with today’s tide, weather and sunset, and add it to a plan for your day. Free, no account.</p>
+        <p>See it with today’s tide, weather and sunset, and add it to a plan for your day. Free, no account.</p>
         <a class="btn" href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">Get the Noosa App</a>
         <p class="small">iPhone and iPad only for now.</p>
         <div class="scan-in"><img src="/img/qr-app.svg" alt="A code to scan for the Noosa App on the App Store" width="84" height="84" loading="lazy" decoding="async"><span>On a computer?<br>Point your phone’s camera at this.</span></div>
       </div>
       <div class="app-s" aria-hidden="true"><img src="/img/screen-today.jpg" srcset="/img/screen-today-440.jpg 440w, /img/screen-today.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>
+  <p class="pp-u">Updated <time datetime="2026-12-23">Wednesday 23 December 2026</time>. Something not right? <a href="/business/?place=noosa-kayak-tours&amp;name=Noosa%20Kayak%20Tours">Tell us</a>.</p>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -694,12 +821,15 @@
       <a href="/whats-on/live-music/">Live music</a>
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
+      <a href="/festivals/">Festivals</a>
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
       <a href="/ideas/">Ideas for a day</a>
       <a href="/things-to-do/">Things to do</a>
       <a href="/where-to-eat/">Where to eat</a>
+      <a href="/map/">Map of Noosa</a>
+      <a href="/surf/">Surf guide</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/dog-friendly/">With the dog</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
@@ -777,5 +907,6 @@
   });
 })();
 </script>
+<script src="/js/noosa.js?v=54f2d30a" defer data-root="/"></script>
 </body>
 </html>

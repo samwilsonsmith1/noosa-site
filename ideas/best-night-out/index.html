@@ -249,7 +249,7 @@
   .foot a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
   .foot a:hover { color: var(--laguna); text-decoration-color: currentColor; }
   .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
-  .count { margin: 0; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .count { margin: 0; font-size: 14px; color: var(--muted); }
   .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .more svg { width: 18px; height: 18px; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .more:hover svg { transform: translateX(3px); }
@@ -352,6 +352,13 @@
   .fl a { display: block; padding: 11px 0; font-size: 14px; line-height: 22px; color: var(--ink-soft); text-decoration: none; }
   .fl a:hover { color: var(--laguna); }
 
+  .brand, .menu { flex: none; }
+  .nav a, .pill { white-space: nowrap; }
+  /* Small tablets, with room left for "Saved 12", and the smallest phones */
+  @media (min-width: 801px) and (max-width: 1000px) { .nav { gap: 0; } .nav a { padding: 0 8px; } }
+  @media (min-width: 801px) and (max-width: 900px) { .top .wrap { padding: 0 24px; } .nav a { padding: 0 6px; font-size: 14px; } }
+  @media (max-width: 350px) { .brand span { font-size: 20px; } .top .pill { padding: 0 11px; font-size: 14px; } }
+
   @media (max-width: 800px) {
     :root { --gut: 20px; }
     .js { --stick: 64px; }
@@ -449,6 +456,24 @@
     .rg.facts dt { font-size: 13px; }
   }
 
+  /* What js/noosa.js fills in: open or shut, what's on right now, the bookmarks. */
+  .now { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+  .now b { font-weight: 600; color: var(--ink); }
+  .now b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 8px; background: var(--knob); }
+  .now.on b { color: #3E6B47; }
+  .now.on b::before { background: #5E9A6A; }
+  .sv { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 40px; background: none; color: var(--knob); font: inherit; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .sv::after { content: ""; position: absolute; inset: -2px; }
+  .sv:hover { color: var(--laguna); background: rgba(63,110,130,0.08); }
+  .sv:active { transform: scale(0.9); }
+  .sv[aria-pressed="true"] { color: var(--laguna); }
+  .sv[aria-pressed="true"] svg { fill: currentColor; }
+  .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
+  .ev.over { opacity: 0.55; }
+  .ev.over .live { background: var(--ph); color: var(--muted); }
+
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
      (a page with none is whole and still), and none of it runs with Reduce Motion. */
   @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
@@ -485,6 +510,10 @@
     .g-p img.wait { animation: none; opacity: 0; }
     .g-p img.came { animation: fade 0.6s ease both; }
     .g-p:has(img.wait) { animation: breathe 1.8s ease-in-out infinite; }
+    @keyframes pop { 40% { transform: scale(1.28); } }
+    .sv.pop svg { animation: pop 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(94,154,106,0.4); } 70%, 100% { box-shadow: 0 0 0 7px rgba(94,154,106,0); } }
+    .now.on b::before { animation: live 2.6s ease-out infinite; }
   }
 </style>
 </head>
@@ -500,6 +529,7 @@
     <nav class="nav" id="nav" aria-label="Main">
       <a href="/whats-on/">What's on</a>
       <a href="/ideas/" aria-current="page">Ideas for a day</a>
+      <a href="/map/">Map</a>
       <a href="/">The app</a>
       <a href="/business/">For businesses</a>
     </nav>
@@ -679,12 +709,15 @@
       <a href="/whats-on/live-music/">Live music</a>
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
+      <a href="/festivals/">Festivals</a>
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
       <a href="/ideas/">Ideas for a day</a>
       <a href="/things-to-do/">Things to do</a>
       <a href="/where-to-eat/">Where to eat</a>
+      <a href="/map/">Map of Noosa</a>
+      <a href="/surf/">Surf guide</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/dog-friendly/">With the dog</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
@@ -762,6 +795,7 @@
   });
 })();
 </script>
+<script src="/js/noosa.js?v=54f2d30a" defer data-root="/"></script>
 <script>
 (function () {
   var els = document.querySelectorAll('[data-sun]');

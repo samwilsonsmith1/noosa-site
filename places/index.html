@@ -212,7 +212,7 @@
   .foot a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
   .foot a:hover { color: var(--laguna); text-decoration-color: currentColor; }
   .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
-  .count { margin: 0; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .count { margin: 0; font-size: 14px; color: var(--muted); }
   .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .more svg { width: 18px; height: 18px; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .more:hover svg { transform: translateX(3px); }
@@ -315,6 +315,13 @@
   .fl a { display: block; padding: 11px 0; font-size: 14px; line-height: 22px; color: var(--ink-soft); text-decoration: none; }
   .fl a:hover { color: var(--laguna); }
 
+  .brand, .menu { flex: none; }
+  .nav a, .pill { white-space: nowrap; }
+  /* Small tablets, with room left for "Saved 12", and the smallest phones */
+  @media (min-width: 801px) and (max-width: 1000px) { .nav { gap: 0; } .nav a { padding: 0 8px; } }
+  @media (min-width: 801px) and (max-width: 900px) { .top .wrap { padding: 0 24px; } .nav a { padding: 0 6px; font-size: 14px; } }
+  @media (max-width: 350px) { .brand span { font-size: 20px; } .top .pill { padding: 0 11px; font-size: 14px; } }
+
   @media (max-width: 800px) {
     :root { --gut: 20px; }
     .js { --stick: 64px; }
@@ -412,6 +419,24 @@
     .rg.facts dt { font-size: 13px; }
   }
 
+  /* What js/noosa.js fills in: open or shut, what's on right now, the bookmarks. */
+  .now { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+  .now b { font-weight: 600; color: var(--ink); }
+  .now b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 8px; background: var(--knob); }
+  .now.on b { color: #3E6B47; }
+  .now.on b::before { background: #5E9A6A; }
+  .sv { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 40px; background: none; color: var(--knob); font: inherit; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .sv::after { content: ""; position: absolute; inset: -2px; }
+  .sv:hover { color: var(--laguna); background: rgba(63,110,130,0.08); }
+  .sv:active { transform: scale(0.9); }
+  .sv[aria-pressed="true"] { color: var(--laguna); }
+  .sv[aria-pressed="true"] svg { fill: currentColor; }
+  .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
+  .ev.over { opacity: 0.55; }
+  .ev.over .live { background: var(--ph); color: var(--muted); }
+
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
      (a page with none is whole and still), and none of it runs with Reduce Motion. */
   @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
@@ -448,7 +473,32 @@
     .g-p img.wait { animation: none; opacity: 0; }
     .g-p img.came { animation: fade 0.6s ease both; }
     .g-p:has(img.wait) { animation: breathe 1.8s ease-in-out infinite; }
+    @keyframes pop { 40% { transform: scale(1.28); } }
+    .sv.pop svg { animation: pop 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(94,154,106,0.4); } 70%, 100% { box-shadow: 0 0 0 7px rgba(94,154,106,0); } }
+    .now.on b::before { animation: live 2.6s ease-out infinite; }
   }
+
+  /* A find box: only with scripts on, as it filters in the browser. */
+  .find { display: none; }
+  .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
+  .find svg { position: absolute; left: 18px; pointer-events: none; }
+  .find input { width: 100%; min-height: 50px; padding: 0 20px 0 46px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; transition: border-color 0.2s ease; }
+  .find input::placeholder { color: var(--muted); }
+  .find input:focus { outline: none; border-color: var(--ink); }
+  /* Places as photo tiles. */
+  .tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
+  .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tl li:hover img { transform: scale(1.035); }
+  .tl h3 { margin-top: 10px; font-size: 16px; }
+  .tl h3 a { color: inherit; text-decoration: none; }
+  .tl h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+  .tl .where { margin-top: 1px; font-size: 14px; color: var(--muted); }
+  .tl .now { margin-top: 2px; }
+  .tl .credit { margin-top: 4px; font-size: 11px; }
+  @media (max-width: 899px) { .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } .tl h3 { font-size: 15px; } .tl .where { font-size: 13px; } }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
@@ -456,6 +506,12 @@
   .jump a:hover { border-color: var(--ink); color: var(--ink); }
   .pl { display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 16px; padding: 18px 0; border-top: 1px solid var(--hairline); }
   .pl:first-child { border-top: 0; }
+  .pl { position: relative; }
+  .pl .sv { position: absolute; right: 5px; top: 23px; width: 30px; height: 30px; background: rgba(255,255,255,0.94); }
+  .pl .sv::after { inset: -7px; }
+  .pl .sv svg { width: 16px; height: 16px; }
+  .pl.nopic .sv { right: 0; top: 14px; }
+  .pl.nopic .what { padding-right: 44px; }
   .pl.nopic { grid-template-columns: minmax(0, 1fr); }
   .pl h3 a { color: var(--ink); text-decoration: none; }
   .pl h3 a:hover { text-decoration: underline; }
@@ -485,19 +541,48 @@
     .ft li { grid-template-columns: minmax(0, 1fr); }
     .ft-s small { display: inline; margin-left: 6px; }
   }
-  /* The find box on the places list: only with scripts on, as it filters the list in the browser. */
-  .find { display: none; }
-  .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
-  .find svg { position: absolute; left: 18px; pointer-events: none; }
-  .find input { width: 100%; min-height: 50px; padding: 0 20px 0 46px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; transition: border-color 0.2s ease; }
-  .find input::placeholder { color: var(--muted); }
-  .find input:focus { outline: none; border-color: var(--ink); }
   .content:not(.flow) #find-none, #find-none { margin-top: 14px; white-space: normal; }
-  .finding section.none, .finding .cols li.none { display: none; }
+  .finding section.none, .finding .pv li.none { display: none; }
+  /* Every place: photos, or the same places as a plain list. */
+  .find-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
+  .find-row .find { flex: 1 1 280px; margin: 0; }
+  .view { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #E6EBEC; }
+  .view[hidden] { display: none; }
+  .view button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+  .view button:hover { color: var(--ink); }
+  .view button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; }
+  .view svg { width: 18px; height: 18px; }
+  .tl.pv { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; }
+  .pv .sv { position: absolute; z-index: 1; right: 10px; top: 10px; width: 36px; height: 36px; background: rgba(255,255,255,0.94); }
+  .pv .sv::after { inset: -4px; }
+  .pv .sv svg { width: 18px; height: 18px; }
+  @media (max-width: 899px) { .tl.pv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; } }
+  .as-list .tl.pv { display: block; columns: 2; column-gap: 32px; padding: 6px 24px; background: var(--surface); border-radius: 20px; }
+  .as-list .pv li { display: block; break-inside: avoid; padding: 12px 0; box-shadow: 0 1px 0 var(--hairline); }
+  .as-list .pv li:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  .as-list .pv h3 { margin: 0; }
+  .as-list .pv .ph-w, .as-list .pv .now, .as-list .pv .credit, .as-list .pv .sv { display: none; }
+  @media (max-width: 700px) { .as-list .tl.pv { columns: 1; padding: 4px 18px; } }
   .finding .rv { opacity: 1; transform: none; }
+  /* Filters over a long list. */
+  .filters { display: flex; flex-direction: column; gap: 8px; margin: 24px 0 0; }
+  .f-g { display: flex; flex-wrap: wrap; gap: 8px; }
+  .f { min-height: 44px; padding: 0 17px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .f:hover { border-color: var(--ink); color: var(--ink); }
+  .f:active { transform: scale(0.96); }
+  .f[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .f-r { display: flex; align-items: center; gap: 14px; min-height: 28px; margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+  .f-clear { min-height: 44px; margin: -8px 0; padding: 0 4px; border: 0; background: none; color: var(--laguna); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .pl.x, .filtering section.none, .pl.none { display: none; }
+  .filtering .pl.x:not(.none) { display: grid; }
+  .filtering .rv { opacity: 1; transform: none; }
+  .filtering .pl:not(.none) { border-top: 1px solid var(--hairline); }
+  .filtering .pl.first { border-top: 0; }
+  .js .intro .filters ~ .jump { display: none; }
+  .f-jump { appearance: none; -webkit-appearance: none; width: auto; max-width: 116px; padding-right: 36px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%235F6E76' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; }
   .intro .jump { margin-top: 20px; }
   .intro .note { max-width: 42em; margin-top: 16px; }
-  @media (min-width: 1000px) { .railed .intro .jump { display: none; } }
+  @media (min-width: 1000px) { .railed .intro .jump, .railed .f-jump { display: none; } }
   .meta { margin: 10px 0 0; font-size: 18px; color: var(--ink-soft); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
   .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 28px 0 0; }
@@ -513,6 +598,56 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* A place's own page: its words on the left, what you need to go there on the right. */
+  .flow.wide { max-width: none; }
+  .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .pp-h h1 { font-size: clamp(36px, 5vw, 60px); }
+  .pp-h .now { margin-top: 8px; font-size: 16px; }
+  .pp-h .sv { flex: none; }
+  .pp { display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto 1fr; column-gap: 64px; margin-top: 32px; }
+  .pp-a { grid-column: 1; }
+  .pp-b { grid-column: 1; grid-row: 2; }
+  .pp-s { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(20px + var(--stick, 0px)); }
+  .pp .pp-a > :first-child { margin-top: 0; }
+  .pp .about { margin-top: 18px; font-size: 19px; line-height: 1.6; text-wrap: pretty; }
+  .pp .chips + .about { margin-top: 18px; }
+  .pp .note { margin-top: 20px; }
+  .pp-b > section { margin-top: 44px; }
+  .pp .acts { margin: 0 0 14px; gap: 8px; }
+  .pp .acts .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; margin: 0; padding: 0 18px; font-size: 15px; white-space: nowrap; }
+  .pp .acts.three .btn:first-child { flex-basis: 100%; }
+  .pp .facts { margin-top: 14px; padding: 4px 20px; }
+  .pp .facts > div { grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
+  .pp .facts dt, .pp .facts dd { font-size: 14.5px; }
+  .pp .facts dd { overflow-wrap: anywhere; }
+  .wk { display: block; }
+  .wk > span { display: grid; grid-template-columns: 88px minmax(0, 1fr); padding: 1px 0; }
+  .wk .shut { color: var(--muted); }
+  .wk .today { font-weight: 600; color: var(--ink); }
+  .pm { position: relative; display: block; overflow: hidden; aspect-ratio: 640 / 420; border-radius: 20px; background: #F1F4F1; }
+  .pm > svg { width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pm:hover > svg { transform: scale(1.02); }
+  .pm-n { font: 500 20px Manrope, sans-serif; fill: #5F6E76; stroke: #fff; stroke-width: 5; paint-order: stroke; text-anchor: middle; }
+  .pm-pin { position: absolute; width: 38px; height: 46px; margin: -44px 0 0 -19px; }
+  .pm-pin path { fill: var(--c); stroke: #fff; stroke-width: 2.4; }
+  .pm-pin circle { fill: #fff; }
+  .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
+  .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
+  .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .pp-n { margin: 22px 0 0; }
+  .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
+  .pp-u a { color: inherit; }
+  @media (max-width: 999px) {
+    .pp { display: block; margin-top: 24px; }
+    .pp-s { position: static; margin-top: 28px; }
+    .pp .about { font-size: 17px; }
+  }
+  @media (max-width: 560px) {
+    .pp-h .sv.wide { width: 48px; min-height: 48px; padding: 0; }
+    .pp-h .sv-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .pp-h { align-items: flex-start; gap: 12px; }
+  }
   .steps { margin: 14px 0 0; padding: 4px 20px 4px 40px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--ink-soft); }
   .steps li { padding: 12px 0; border-top: 1px solid var(--hairline); }
   .steps li:first-child { border-top: 0; }
@@ -523,8 +658,9 @@
     .pl { grid-template-columns: minmax(0, 1fr) 80px; column-gap: 14px; padding: 16px 0; }
     .pl .thumb { width: 80px; height: 80px; border-radius: 12px; }
     .meta { font-size: 16px; }
-    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .gallery figure:nth-child(n+3) { display: none; }
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+    .gallery:not(.two) figure:first-child { grid-column: 1 / -1; }
+    .gallery:not(.two) figure:first-child img { aspect-ratio: 3 / 2; }
     .gallery.one { grid-template-columns: minmax(0, 1fr); }
     .about { font-size: 16px; }
     .cols { columns: 1; }
@@ -543,6 +679,7 @@
     <nav class="nav" id="nav" aria-label="Main">
       <a href="/whats-on/">What's on</a>
       <a href="/ideas/">Ideas for a day</a>
+      <a href="/map/">Map</a>
       <a href="/">The app</a>
       <a href="/business/">For businesses</a>
     </nav>
@@ -564,7 +701,29 @@
   <p class="updated">Updated <time datetime="2026-12-23">Wednesday 23 December 2026</time></p>
   <p class="lead">Every place here has its own page with photos, opening hours where it has them, what's on there and how to get there. For the lists by what you feel like, start with <a href="/things-to-do/">things to do</a>, <a href="/where-to-eat/">where to eat</a>, <a href="/beaches/">beaches</a> or <a href="/walks/">walks</a>.</p>
 
+  <div class="find-row">
   <label class="find"><span class="sr">Find a place by name, street or town</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg><input id="find" type="search" placeholder="Find a place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+  <div class="view" id="view" role="group" aria-label="How the places show" hidden><button type="button" value="photos" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Photos</button><button type="button" value="list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.2 6.5h.01M4.2 12h.01M4.2 17.5h.01"/></svg>List</button></div>
+  </div>
+  <script>
+(function () {
+  var root = document.documentElement, box = document.getElementById('view'), KEY = 'noosa-places-view';
+  var show = function (view) {
+    root.classList.toggle('as-list', view === 'list');
+    [].forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', String(b.value === view)); });
+  };
+  var was;
+  try { was = localStorage.getItem(KEY); } catch (e) {}
+  show(was === 'list' ? 'list' : 'photos');
+  box.hidden = false;
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    show(b.value);
+    try { localStorage.setItem(KEY, b.value); } catch (e) {}
+  });
+})();
+</script>
   <p class="count" id="find-none" role="status" hidden>Nothing by that name. Try a shorter word, or the street.</p>
 
   <ul class="jump" aria-label="On this page">
@@ -598,185 +757,599 @@
   <div class="content">
   <section id="restaurants" aria-labelledby="h-restaurants">
     <h2 id="h-restaurants">Restaurants</h2>
-    <ul class="plain cols">
-      <li><a href="/places/ten-hastings/">10 Hastings</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/aromas-noosa/">Aromas</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/bang-bang/">Bang Bang</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/bistro-c/">Bistro C</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/el-capitano/">El Capitano</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/light-years/">Light Years</a>, Noosa Junction, Noosa Heads</li>
-      <li><a href="/places/locale/">Locale</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/noosa-boathouse/">Noosa Boathouse</a>, Gympie Terrace, Noosaville</li>
-      <li><a href="/places/rickys/">Rickys River Bar</a>, Noosa Sound, Noosaville</li>
-      <li><a href="/places/sails/">Sails</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/season/">Season</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/somedays-pizza/">Somedays Pizza</a>, Noosa Junction, Noosa Heads</li>
-      <li><a href="/places/sum-yung-guys/">Sum Yung Guys</a>, Weyba Rd, Noosaville</li>
-      <li><a href="/places/the-doonan/">The Doonan</a>, Doonan</li>
+    <ul class="tl pv">
+      <li data-id="ten-hastings"><span class="ph-w"><img src="/img/photos/400/own/jasmin-ten-hastings-1.jpg" alt="10 Hastings" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/ten-hastings/">10 Hastings</a></h3>
+        <p class="where">Restaurant and bar · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[390,1320,1]],[[390,840],[1020,1320,1]],[[390,840],[1020,1320,1]],[[390,840],[1020,1320,1]],[[390,840],[1020,1320,1]],[[390,840],[960,1380,1]],[[390,1380,1]]]' hidden></p></li>
+      <li data-id="aromas-noosa"><span class="ph-w"><img src="/img/photos/400/own/biz-aromas-noosa-1.jpg" alt="Aromas" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/aromas-noosa/">Aromas</a></h3>
+        <p class="where">Cafe and restaurant · $$$ · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[360,900]],[[360,900]],[[360,1260]],[[360,1260]],[[360,1260]],[[360,1260]],[[360,1260]]]' hidden></p>
+        <p class="credit">Photo: Aromas Noosa</p></li>
+      <li data-id="bang-bang"><span class="ph-w"><img src="/img/photos/400/own/jasmin-bang-bang-1.jpg" alt="Bang Bang" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/bang-bang/">Bang Bang</a></h3>
+        <p class="where">Asian · $$$ · Hastings St, Noosa Heads</p></li>
+      <li data-id="bistro-c"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-143247.jpg" alt="Bistro C, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/bistro-c/">Bistro C</a></h3>
+        <p class="where">Modern Australian · $$$ · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1350,1]],[[660,1350,1]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="el-capitano"><span class="ph-w"><img src="/img/photos/400/own/jasmin-el-capitano-1.jpg" alt="El Capitano" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/el-capitano/">El Capitano</a></h3>
+        <p class="where">Pizzeria and bar · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[960,1320,1]],[[960,1320,1]],[[960,1320,1]],[[960,1320,1]],[[960,1320,1]],[[960,1320,1]],[[960,1320,1]]]' hidden></p></li>
+      <li data-id="light-years"><span class="ph-w"><img src="/img/photos/400/own/jasmin-light-years-1.jpg" alt="Light Years" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/light-years/">Light Years</a></h3>
+        <p class="where">Asian · $$$ · Noosa Junction, Noosa Heads</p>
+        <p class="now" data-h='[[[720,1350,1]],[[1020,1350,1]],[[1020,1350,1]],[[1020,1350,1]],[[1020,1350,1]],[[720,1410,1]],[[720,1410,1]]]' data-x='{"2026-12-25":[]}' hidden></p></li>
+      <li data-id="locale"><span class="ph-w"><img src="/img/photos/400/own/jasmin-locale-1.jpg" alt="Locale" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/locale/">Locale</a></h3>
+        <p class="where">Italian · $$$$ · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[720,1350]],[[960,1350]],[[960,1350]],[[960,1350]],[[960,1350]],[[720,1350]],[[720,1350]]]' hidden></p></li>
+      <li data-id="miss-moneypennys"><span class="ph-w"><img src="/img/photos/400/own/jasmin-miss-moneypennys-1.jpg" alt="Miss Moneypenny&#39;s" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a></h3>
+        <p class="where">Restaurant and bar · $$$ · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[720,1380,1]],[[720,1380,1]],[[720,1380,1]],[[720,1380,1]],[[720,1380,1]],[[720,1440,1]],[[660,1440,1]]]' data-x='{"2026-12-25":[[660,1200]],"2026-12-31":[[720,1545]]}' hidden></p></li>
+      <li data-id="noosa-boathouse"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-143419.jpg" alt="Noosa Boathouse, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-boathouse/">Noosa Boathouse</a></h3>
+        <p class="where">Seafood · $$$ · Gympie Terrace, Noosaville</p>
+        <p class="now" data-h='[[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1320,1]],[[360,1320,1]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="rickys"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151097.jpg" alt="Rickys River Bar, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/rickys/">Rickys River Bar</a></h3>
+        <p class="where">Modern Australian · $$$$ · Noosa Sound, Noosaville</p>
+        <p class="now" data-h='[[[720,1320,1]],[],[],[[720,1320,1]],[[720,1320,1]],[[720,1350,1]],[[720,1350,1]]]' data-x='{"2026-12-25":[]}' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="sails"><span class="ph-w"><img src="/img/photos/400/own/jasmin-sails-1.jpg" alt="Sails" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/sails/">Sails</a></h3>
+        <p class="where">Modern Australian · $$$$ · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1380,1]],[[390,660],[720,1380,1]]]' data-x='{"2026-12-25":[[630,1080]]}' hidden></p></li>
+      <li data-id="season"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-143279.jpg" alt="Season, Hastings Street, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/season/">Season</a></h3>
+        <p class="where">Modern Australian · $$$ · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1320,1]],[[660,1320,1]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="somedays-pizza"><span class="ph-w"><img src="/img/photos/400/own/jasmin-somedays-pizza-1.jpg" alt="Somedays Pizza" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/somedays-pizza/">Somedays Pizza</a></h3>
+        <p class="where">Pizza · $$ · Noosa Junction, Noosa Heads</p>
+        <p class="now" data-h='[[[960,1215]],[[1020,1215]],[[1020,1215]],[[1020,1215]],[[1020,1215]],[[960,1245]],[[960,1245]]]' hidden></p></li>
+      <li data-id="sum-yung-guys"><span class="ph-w"><img src="/img/photos/400/own/biz-sum-yung-guys-1.jpg" alt="Sum Yung Guys" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/sum-yung-guys/">Sum Yung Guys</a></h3>
+        <p class="where">Asian · $$$ · Weyba Rd, Noosaville</p>
+        <p class="now" data-h='[[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[1020,1245]],[[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]]]' hidden></p>
+        <p class="credit">Photo: Sum Yung Guys</p></li>
+      <li data-id="the-doonan"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-157864.jpg" alt="The Doonan, Doonan, Noosa Hinterland, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/the-doonan/">The Doonan</a></h3>
+        <p class="where">Garden bar and pizzeria · $$$ · Doonan</p>
+        <p class="now" data-h='[[[600,1320]],[[600,1320]],[[600,1320]],[[600,1320]],[[600,1320]],[[600,1260,1]],[[600,1260,1]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
     </ul>
   </section>
 
   <section id="cafes" aria-labelledby="h-cafes">
     <h2 id="h-cafes">Cafes</h2>
-    <ul class="plain cols">
-      <li><a href="/places/amo-gelato/">Amo Gelato</a>, Gympie Tce, Noosaville</li>
-      <li><a href="/places/belmondos/">Belmondos Organic Market</a>, Rene St, Noosaville</li>
-      <li><a href="/places/clandestino/">Clandestino Coffee</a>, Rene St, Noosaville</li>
-      <li><a href="/places/deadly-espresso-np/">Deadly Espresso National Park</a>, Noosa National Park, Noosa Heads</li>
-      <li><a href="/places/deadly-espresso-river/">Deadly Espresso Noosa River</a>, Gympie Terrace, Noosaville</li>
-      <li><a href="/places/eumundi-coffee/">Eumundi Coffee Roasters</a>, Eumundi</li>
-      <li><a href="/places/flying-west/">Flying West Coffee Roasters</a>, Doonan</li>
-      <li><a href="/places/laneway-noosa/">Laneway Flowers &amp; Coffee</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/massimos/">Massimo&#39;s Gelateria</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/moonstruck/">Moonstruck</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/noosa-social/">Noosa Social</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/tanglewood-coffee-cart/">Tanglewood Coffee Cart</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/vanillafood/">VanillaFood</a>, Noosa Junction, Noosa Heads</li>
-      <li><a href="/places/vault-espresso/">Vault Espresso</a>, Project Ave, Noosaville</li>
+    <ul class="tl pv">
+      <li data-id="amo-gelato"><span class="ph-w"><img src="/img/photos/400/own/jasmin-amo-gelato-1.jpg" alt="Amo Gelato" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/amo-gelato/">Amo Gelato</a></h3>
+        <p class="where">Gelato and coffee · Gympie Tce, Noosaville</p>
+        <p class="now" data-h='[[[360,1260]],[[360,1260]],[[360,1260]],[[360,1260]],[[360,1260]],[[360,1260]],[[360,1260]]]' hidden></p></li>
+      <li data-id="belmondos"><span class="ph-w"><img src="/img/photos/400/own/jasmin-belmondos-1.jpg" alt="Belmondos Organic Market" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/belmondos/">Belmondos Organic Market</a></h3>
+        <p class="where">Organic market · $$$ · Rene St, Noosaville</p>
+        <p class="now" data-h='[[[480,840]],[[390,1050]],[[390,1050]],[[390,1050]],[[390,1050]],[[390,1050]],[[390,960]]]' hidden></p></li>
+      <li data-id="clandestino"><span class="ph-w"><img src="/img/photos/400/own/biz-clandestino-1.jpg" alt="Clandestino Coffee" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/clandestino/">Clandestino Coffee</a></h3>
+        <p class="where">Roaster · $$ · Rene St, Noosaville</p>
+        <p class="now" data-h='[[[480,840]],[[390,960]],[[390,960]],[[390,960]],[[390,960]],[[390,960]],[[390,900]]]' data-x='{"2026-12-25":[],"2026-12-26":[],"2026-12-28":[],"2027-01-01":[]}' hidden></p>
+        <p class="credit">Photo: Clandestino Coffee</p></li>
+      <li data-id="deadly-espresso-np"><span class="ph-w"><img src="/img/photos/400/own/sam-deadly-espresso-np-1-v2.jpg" alt="Deadly Espresso National Park" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/deadly-espresso-np/">Deadly Espresso National Park</a></h3>
+        <p class="where">Coffee and bush tucker · $$ · Noosa National Park, Noosa Heads</p></li>
+      <li data-id="deadly-espresso-river"><span class="ph-w"><img src="/img/photos/400/own/jasmin-deadly-espresso-river-1.jpg" alt="Deadly Espresso Noosa River" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/deadly-espresso-river/">Deadly Espresso Noosa River</a></h3>
+        <p class="where">Coffee and bush tucker · $$ · Gympie Terrace, Noosaville</p></li>
+      <li data-id="eumundi-coffee"><span class="ph-w"><img src="/img/photos/400/own/jasmin-eumundi-coffee-1.jpg" alt="Eumundi Coffee Roasters" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/eumundi-coffee/">Eumundi Coffee Roasters</a></h3>
+        <p class="where">Coffee roaster · $ · Eumundi</p>
+        <p class="now" data-h='[[],[],[],[[330,810]],[],[],[[330,810]]]' hidden></p></li>
+      <li data-id="flying-west"><span class="ph-w"><img src="/img/photos/400/own/jasmin-flying-west-1.jpg" alt="Flying West Coffee Roasters" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/flying-west/">Flying West Coffee Roasters</a></h3>
+        <p class="where">Coffee roaster and cafe · Doonan</p>
+        <p class="now" data-h='[[[390,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[390,840]]]' hidden></p></li>
+      <li data-id="laneway-noosa"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151102.jpg" alt="Laneway Noosa, Thomas Street, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/laneway-noosa/">Laneway Flowers &amp; Coffee</a></h3>
+        <p class="where">Flowers and coffee · $$ · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[360,840]],[[360,960]],[[360,960]],[[360,960]],[[360,960]],[[360,960]],[[360,840]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="massimos"><span class="ph-w"><img src="/img/photos/400/own/jasmin-massimos-1.jpg" alt="Massimo&#39;s Gelateria" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/massimos/">Massimo&#39;s Gelateria</a></h3>
+        <p class="where">Gelato · $$$ · Hastings St, Noosa Heads</p></li>
+      <li data-id="moonstruck"><span class="ph-w"><img src="/img/photos/400/own/jasmin-moonstruck-1.jpg" alt="Moonstruck" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/moonstruck/">Moonstruck</a></h3>
+        <p class="where">Cafe and bar · $$$ · Hastings St, Noosa Heads</p></li>
+      <li data-id="noosa-social"><span class="ph-w"><img src="/img/photos/400/own/biz-noosa-social-1.jpg" alt="Noosa Social" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-social/">Noosa Social</a></h3>
+        <p class="where">Espresso and wine bar · $$ · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[390,1140]],[[390,870]],[[390,840]],[[390,840]],[[390,1170]],[[390,1170]],[[390,1230]]]' hidden></p>
+        <p class="credit">Photo: Kohei Honjo for Noosa Social</p></li>
+      <li data-id="tanglewood-coffee-cart"><span class="ph-w"><img src="/img/photos/400/own/jasmin-tanglewood-coffee-cart-1.jpg" alt="Tanglewood Coffee Cart" width="400" height="300" loading="lazy" decoding="async" style="object-position: 40% 66%"></span>
+        <h3><a href="/places/tanglewood-coffee-cart/">Tanglewood Coffee Cart</a></h3>
+        <p class="where">Coffee cart · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]]]' hidden></p></li>
+      <li data-id="vanillafood"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151100.jpg" alt="VanillaFood, Noosa Junction, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/vanillafood/">VanillaFood</a></h3>
+        <p class="where">Organic cafe · $$$ · Noosa Junction, Noosa Heads</p>
+        <p class="now" data-h='[[[480,870]],[[420,870]],[[420,870]],[[420,870]],[[420,870]],[[420,870]],[[420,870]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="vault-espresso"><span class="ph-w"><img src="/img/photos/400/own/jasmin-vault-espresso-1.jpg" alt="Vault Espresso" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/vault-espresso/">Vault Espresso</a></h3>
+        <p class="where">Coffee · $$ · Project Ave, Noosaville</p>
+        <p class="now" data-h='[[],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[420,720]]]' data-x='{"2026-12-25":[],"2026-12-26":[],"2026-12-28":[],"2027-01-01":[]}' hidden></p></li>
     </ul>
   </section>
 
   <section id="bars" aria-labelledby="h-bars">
     <h2 id="h-bars">Bars and pubs</h2>
-    <ul class="plain cols">
-      <li><a href="/places/apollonian-hotel/">Apollonian Hotel</a>, Boreen Point</li>
-      <li><a href="/places/bar-rosi/">Bar Rosi</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a>, Noosa Junction, Noosa Heads</li>
-      <li><a href="/places/boiling-pot-brewery/">Boiling Pot Brewing Co</a>, Noosaville</li>
-      <li><a href="/places/copperhead-brewery/">Copperhead Brewery</a>, Cooroy</li>
-      <li><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a>, Halse Ln, Noosa Heads</li>
-      <li><a href="/places/imperial-hotel-eumundi/">Imperial Hotel</a>, Eumundi</li>
-      <li><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a>, Noosaville</li>
-      <li><a href="/places/mapleton-public-house/">Mapleton Public House</a>, Mapleton</li>
-      <li><a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a>, Eumundi</li>
-      <li><a href="/places/mr-drifter/">Mr Drifter</a>, Noosa Junction, Noosa Heads</li>
-      <li><a href="/places/new-york-minute/">New York Minute</a>, Noosa Junction, Noosa Heads</li>
-      <li><a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a>, Main Beach, Noosa Heads</li>
-      <li><a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a>, Gympie Terrace, Noosaville</li>
-      <li><a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a>, Peregian Beach</li>
-      <li><a href="/places/pomona-distilling/">Pomona Distilling Co</a>, Pomona</li>
+    <ul class="tl pv">
+      <li data-id="apollonian-hotel"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151075.jpg" alt="Apollonian Hotel, Boreen Point, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/apollonian-hotel/">Apollonian Hotel</a></h3>
+        <p class="where">Pub · $$ · Boreen Point</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="bar-rosi"><span class="ph-w"><img src="/img/photos/400/own/jasmin-bar-rosi-1.jpg" alt="Bar Rosi" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/bar-rosi/">Bar Rosi</a></h3>
+        <p class="where">Wine bar · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[780,1320,1]],[[900,1320,1]],[[900,1320,1]],[[900,1320,1]],[[900,1320,1]],[[900,1380,1]],[[780,1380,1]]]' hidden></p></li>
+      <li data-id="beach-road-4-pines"><span class="ph-w"><img src="/img/photos/400/own/sam-beach-road-4-pines-1-v2.jpg" alt="Beach Road by 4 Pines" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a></h3>
+        <p class="where">Pub · $$ · Noosa Junction, Noosa Heads</p>
+        <p class="now" data-h='[[[660,1440]],[[660,1560]],[[660,1440]],[[660,1440]],[[660,1560]],[[660,1560]],[[660,1560]]]' hidden></p></li>
+      <li data-id="boiling-pot-brewery"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151049.jpg" alt="Boiling Pot Brewing Co, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/boiling-pot-brewery/">Boiling Pot Brewing Co</a></h3>
+        <p class="where">Brewery · $$ · Noosaville</p>
+        <p class="now" data-h='[[[720,1260,1]],[],[],[],[[1020,1290,1]],[[1020,1320,1]],[[720,1320,1]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="copperhead-brewery"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151083.jpg" alt="Copperhead Brewery, Cooroy, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/copperhead-brewery/">Copperhead Brewery</a></h3>
+        <p class="where">Brewery and restaurant · $$ · Cooroy</p>
+        <p class="now" data-h='[[[690,1290,1]],[],[],[[690,1290,1]],[[690,1290,1]],[[690,1320,1]],[[690,1320,1]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="halse-lodge-bar"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-152717.jpg" alt="Halse Lodge, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a></h3>
+        <p class="where">Bar · $ · Halse Ln, Noosa Heads</p>
+        <p class="now" data-h='[[[660,1260]],[[840,1260]],[[840,1260]],[[840,1260]],[[840,1260]],[[660,1260]],[[660,1260]]]' data-x='{"2026-12-22":[[660,1260]],"2026-12-23":[[660,1260]],"2026-12-24":[[660,1260]],"2026-12-25":[],"2026-12-26":[[660,1260]],"2026-12-27":[[660,1260]],"2026-12-28":[[660,1260]],"2026-12-29":[[660,1260]],"2026-12-30":[[660,1260]],"2026-12-31":[[660,1260]],"2027-01-01":[[660,1260]],"2027-01-02":[[660,1260]],"2027-01-03":[[660,1260]],"2027-01-04":[[660,1260]],"2027-01-05":[[660,1260]],"2027-01-06":[[660,1260]],"2027-01-07":[[660,1260]],"2027-01-08":[[660,1260]],"2027-01-09":[[660,1260]],"2027-01-10":[[660,1260]]}' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="imperial-hotel-eumundi"><span class="ph-w"><img src="/img/photos/400/own/jasmin-imperial-hotel-eumundi-1.jpg" alt="Imperial Hotel" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/imperial-hotel-eumundi/">Imperial Hotel</a></h3>
+        <p class="where">Pub · $$ · Eumundi</p>
+        <p class="now" data-h='[[[600,1320,1]],[[600,1320,1]],[[600,1320,1]],[[600,1320,1]],[[600,1320,1]],[[600,1440,1]],[[600,1440,1]]]' hidden></p></li>
+      <li data-id="land-and-sea"><span class="ph-w"><img src="/img/photos/400/own/biz-land-and-sea-1.jpg" alt="Land &amp; Sea Brewery" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a></h3>
+        <p class="where">Brewery · $$ · Noosaville</p>
+        <p class="now" data-h='[[[720,1260,1]],[],[[720,1260,1]],[[720,1260,1]],[[720,1260,1]],[[720,1320,1]],[[720,1320,1]]]' data-x='{"2026-12-22":[[690,1260,1]],"2026-12-23":[[690,1260,1]],"2026-12-24":[[690,1260,1]],"2026-12-25":[],"2026-12-26":[[690,1320,1]],"2026-12-27":[[690,1260,1]],"2026-12-28":[[690,1260,1]],"2026-12-29":[[690,1260,1]],"2026-12-30":[[690,1260,1]],"2026-12-31":[[690,1260,1]],"2027-01-01":[[690,1320,1]],"2027-01-02":[[690,1320,1]],"2027-01-03":[[690,1260,1]],"2027-01-04":[[690,1260,1]],"2027-01-05":[[690,1260,1]],"2027-01-06":[[690,1260,1]],"2027-01-07":[[690,1260,1]],"2027-01-08":[[690,1320,1]],"2027-01-09":[[690,1320,1]],"2027-01-10":[[690,1260,1]],"2027-01-11":[[690,1260,1]],"2027-01-12":[[690,1260,1]],"2027-01-13":[[690,1260,1]]}' hidden></p>
+        <p class="credit">Photo: Land &amp; Sea Brewery</p></li>
+      <li data-id="mapleton-public-house"><span class="ph-w"><img src="/img/photos/400/own/biz-mapleton-public-house-1.jpg" alt="Mapleton Public House" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/mapleton-public-house/">Mapleton Public House</a></h3>
+        <p class="where">Pub · $$ · Mapleton</p>
+        <p class="now" data-h='[[[660,1080,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]]]' hidden></p>
+        <p class="credit">Photo: Stories by Ash for Mapleton Public House</p></li>
+      <li data-id="matsos-eumundi"><span class="ph-w"><img src="/img/photos/400/own/biz-matsos-eumundi-1.jpg" alt="Matso&#39;s Eumundi" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 55%"></span>
+        <h3><a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a></h3>
+        <p class="where">Brewery pub · $$ · Eumundi</p>
+        <p class="credit">Photo: Matso&#39;s</p></li>
+      <li data-id="mr-drifter"><span class="ph-w"><img src="/img/photos/400/own/jasmin-mr-drifter-1.jpg" alt="Mr Drifter" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/mr-drifter/">Mr Drifter</a></h3>
+        <p class="where">Cocktail bar · $$ · Noosa Junction, Noosa Heads</p>
+        <p class="now" data-h='[[[690,1440]],[[690,1440]],[],[[690,1440]],[[690,1440]],[[690,1440]],[[690,1440]]]' hidden></p></li>
+      <li data-id="new-york-minute"><span class="ph-w"><img src="/img/photos/400/own/biz-new-york-minute-1.jpg" alt="New York Minute" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/new-york-minute/">New York Minute</a></h3>
+        <p class="where">Burgers and bar · $$ · Noosa Junction, Noosa Heads</p>
+        <p class="now" data-h='[[[720,1440]],[[720,1440]],[[720,1440]],[[720,1440]],[[720,1440]],[[720,1440]],[[720,1440]]]' data-x='{"2026-12-25":[[1020,1440]]}' hidden></p>
+        <p class="credit">Photo: New York Minute</p></li>
+      <li data-id="noosa-surf-club"><span class="ph-w"><img src="/img/photos/400/own/sam-noosa-surf-club-1-v3.jpg" alt="Noosa Heads Surf Club" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a></h3>
+        <p class="where">Surf club · $$$ · Main Beach, Noosa Heads</p>
+        <p class="now" data-h='[[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1380,1]],[[660,1380,1]]]' data-x='{"2026-12-25":[]}' hidden></p></li>
+      <li data-id="noosa-yacht-club"><span class="ph-w"><img src="/img/photos/400/own/sam-noosa-yacht-club-2-v2.jpg" alt="Noosa Yacht and Rowing Club" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a></h3>
+        <p class="where">Club · $$$ · Gympie Terrace, Noosaville</p>
+        <p class="now" data-h='[[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1350,1]],[[660,1350,1]]]' data-x='{"2026-12-25":[]}' hidden></p></li>
+      <li data-id="peregian-beach-hotel"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151117.jpg" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a></h3>
+        <p class="where">Pub · $$ · Peregian Beach</p>
+        <p class="now" data-h='[[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1440,1]],[[660,1440,1]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="pomona-distilling"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151125.jpg" alt="Pomona Distilling Co, Pomona, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/pomona-distilling/">Pomona Distilling Co</a></h3>
+        <p class="where">Distillery · $$ · Pomona</p>
+        <p class="now" data-h='[[[660,1020]],[],[],[[720,1260]],[[720,1260]],[[720,1260]],[[660,1260]]]' data-x='{"2026-12-23":[[720,1260]],"2026-12-24":[[720,900]],"2026-12-25":[],"2026-12-26":[[660,1260]],"2026-12-27":[[660,1020]],"2026-12-28":[[720,900]],"2026-12-29":[[720,900]],"2026-12-30":[[720,1260]],"2026-12-31":[[720,900]],"2027-01-01":[[720,1260]],"2027-01-02":[[660,1260]],"2027-01-03":[[660,1020]],"2027-01-04":[[660,1020]],"2027-01-05":[[660,1020]]}' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
     </ul>
   </section>
 
   <section id="beaches" aria-labelledby="h-beaches">
     <h2 id="h-beaches">Beaches</h2>
-    <ul class="plain cols">
-      <li><a href="/places/alexandria-bay/">Alexandria Bay</a>, Noosa National Park, Noosa Heads</li>
-      <li><a href="/places/castaways-beach/">Castaways Beach</a>, Castaways Beach, Sunshine Beach</li>
-      <li><a href="/places/coolum-beach/">Coolum Beach</a>, Coolum Beach</li>
-      <li><a href="/places/doggy-beach/">Doggy Beach</a>, Noosa Spit, Noosa Heads</li>
-      <li><a href="/places/granite-bay/">Granite Bay</a>, Noosa National Park, Noosa Heads</li>
-      <li><a href="/places/little-cove/">Little Cove</a>, Noosa Heads</li>
-      <li><a href="/places/main-beach/">Main Beach</a>, Noosa Heads</li>
-      <li><a href="/places/marcus-beach/">Marcus Beach</a>, Marcus Beach, Peregian</li>
-      <li><a href="/places/noosa-north-shore/">Noosa North Shore</a>, Noosa North Shore</li>
-      <li><a href="/places/noosa-spit/">Noosa Spit</a>, Noosa Heads</li>
-      <li><a href="/places/peregian-beach/">Peregian Beach</a>, Peregian Beach</li>
-      <li><a href="/places/sunrise-beach/">Sunrise Beach</a>, Sunrise Beach, Sunshine Beach</li>
-      <li><a href="/places/sunshine-beach/">Sunshine Beach</a>, Sunshine Beach</li>
-      <li><a href="/places/tea-tree-bay/">Tea Tree Bay</a>, Noosa Heads</li>
+    <ul class="tl pv">
+      <li data-id="alexandria-bay"><span class="ph-w"><img src="/img/photos/400/own/jasmin-alexandria-bay-1.jpg" alt="Alexandria Bay" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 50%"></span>
+        <h3><a href="/places/alexandria-bay/">Alexandria Bay</a></h3>
+        <p class="where">Beach · Noosa National Park, Noosa Heads</p></li>
+      <li data-id="castaways-beach"><span class="ph-w"><img src="/img/photos/400/own/sam-castaways-beach-1-v2.jpg" alt="Castaways Beach" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/castaways-beach/">Castaways Beach</a></h3>
+        <p class="where">Beach · Castaways Beach, Sunshine Beach</p></li>
+      <li data-id="coolum-beach"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-150928.jpg" alt="Coolum Beach, Sunshine Coast, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/coolum-beach/">Coolum Beach</a></h3>
+        <p class="where">Beach · Coolum Beach</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="doggy-beach"><span class="ph-w"><img src="/img/photos/400/own/jasmin-doggy-beach-1.jpg" alt="Doggy Beach" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/doggy-beach/">Doggy Beach</a></h3>
+        <p class="where">Dog beach · Noosa Spit, Noosa Heads</p></li>
+      <li data-id="granite-bay"><span class="ph-w"><img src="/img/photos/400/own/jasmin-granite-bay-1.jpg" alt="Granite Bay" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 50%"></span>
+        <h3><a href="/places/granite-bay/">Granite Bay</a></h3>
+        <p class="where">Beach · Noosa National Park, Noosa Heads</p></li>
+      <li data-id="little-cove"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-159112.jpg" alt="Little Cove, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/little-cove/">Little Cove</a></h3>
+        <p class="where">Beach · Noosa Heads</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="main-beach"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-160484.jpg" alt="Main Beach, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/main-beach/">Main Beach</a></h3>
+        <p class="where">Beach · Noosa Heads</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="marcus-beach"><span class="ph-w"><img src="/img/photos/400/own/sam-marcus-beach-1-v2.jpg" alt="Marcus Beach" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 50%"></span>
+        <h3><a href="/places/marcus-beach/">Marcus Beach</a></h3>
+        <p class="where">Beach · Marcus Beach, Peregian</p></li>
+      <li data-id="noosa-north-shore"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-133026.jpg" alt="Noosa North Shore, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-north-shore/">Noosa North Shore</a></h3>
+        <p class="where">Beach · Noosa North Shore</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="noosa-spit"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-160498.jpg" alt="Noosa Spit and the Noosa River mouth, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-spit/">Noosa Spit</a></h3>
+        <p class="where">Beach · Noosa Heads</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="peregian-beach"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-156782.jpg" alt="Peregian Beach, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/peregian-beach/">Peregian Beach</a></h3>
+        <p class="where">Beach · Peregian Beach</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="sunrise-beach"><span class="ph-w"><img src="/img/photos/400/own/sam-sunrise-beach-1-v2.jpg" alt="Sunrise Beach" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 50%"></span>
+        <h3><a href="/places/sunrise-beach/">Sunrise Beach</a></h3>
+        <p class="where">Beach · Sunrise Beach, Sunshine Beach</p></li>
+      <li data-id="sunshine-beach"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-140043.jpg" alt="Sunshine Beach, Noosa, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/sunshine-beach/">Sunshine Beach</a></h3>
+        <p class="where">Beach · Sunshine Beach</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="tea-tree-bay"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-141584.jpg" alt="Tea Tree Bay, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/tea-tree-bay/">Tea Tree Bay</a></h3>
+        <p class="where">Beach · Noosa Heads</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
     </ul>
   </section>
 
   <section id="walks" aria-labelledby="h-walks">
     <h2 id="h-walks">Walks and lookouts</h2>
-    <ul class="plain cols">
-      <li><a href="/places/boiling-pot/">Boiling Pot</a>, Noosa National Park, Noosa Heads</li>
-      <li><a href="/places/booloumba-creek/">Booloumba Creek</a>, Conondale National Park</li>
-      <li><a href="/places/coastal-walk/">Coastal Walk</a>, Noosa Heads</li>
-      <li><a href="/places/cooloola-great-walk/">Cooloola Great Walk</a>, Noosa North Shore</li>
-      <li><a href="/places/dolphin-point/">Dolphin Point</a>, Noosa National Park, Noosa Heads</li>
-      <li><a href="/places/emu-mountain/">Emu Mountain</a>, Peregian Springs</li>
-      <li><a href="/places/eumundi-conservation-park/">Eumundi Conservation Park</a>, Verrierdale</li>
-      <li><a href="/places/fairy-pools/">Fairy Pools</a>, Noosa National Park, Noosa Heads</li>
-      <li><a href="/places/hells-gates/">Hells Gates</a>, Noosa National Park, Noosa Heads</li>
-      <li><a href="/places/kondalilla-falls/">Kondalilla Falls</a>, Montville</li>
-      <li><a href="/places/laguna-lookout/">Laguna Lookout</a>, Noosa Heads</li>
-      <li><a href="/places/mapleton-falls/">Mapleton Falls</a>, Mapleton</li>
-      <li><a href="/places/mount-coolum/">Mount Coolum</a>, Mount Coolum National Park</li>
-      <li><a href="/places/mount-cooroora/">Mount Cooroora</a>, Pomona</li>
-      <li><a href="/places/mount-tinbeerwah/">Mount Tinbeerwah</a>, Hinterland</li>
-      <li><a href="/places/noosa-boardwalk/">Noosa Boardwalk</a>, Main Beach, Noosa Heads</li>
-      <li><a href="/places/noosa-hill-walk/">Noosa Hill Walk</a>, Noosa National Park, Noosa Heads</li>
-      <li><a href="/places/palm-grove-walk/">Palm Grove Walk</a>, Noosa National Park, Noosa Heads</li>
-      <li><a href="/places/tanglewood-walk/">Tanglewood Walk</a>, Noosa National Park, Noosa Heads</li>
-      <li><a href="/places/weyba-creek-circuit/">Weyba Creek circuit</a>, Noosaville and Noosa Heads</li>
+    <ul class="tl pv">
+      <li data-id="boiling-pot"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-136572.jpg" alt="Boiling Pot lookout, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/boiling-pot/">Boiling Pot</a></h3>
+        <p class="where">Lookout · Noosa National Park, Noosa Heads</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="booloumba-creek"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-141925.jpg" alt="Booloumba Falls, Conondale National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/booloumba-creek/">Booloumba Creek</a></h3>
+        <p class="where">Creek and falls · Conondale National Park</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="coastal-walk"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-141226.jpg" alt="Coastal walk, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/coastal-walk/">Coastal Walk</a></h3>
+        <p class="where">Walk · Noosa Heads</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="cooloola-great-walk"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-141431.jpg" alt="Cooloola Great Walk, Great Sandy National Park, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 62%"></span>
+        <h3><a href="/places/cooloola-great-walk/">Cooloola Great Walk</a></h3>
+        <p class="where">Great walk · Noosa North Shore</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="dolphin-point"><span class="ph-w"><img src="/img/photos/400/own/sam-dolphin-point-1.jpg" alt="Dolphin Point" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/dolphin-point/">Dolphin Point</a></h3>
+        <p class="where">Lookout · Noosa National Park, Noosa Heads</p></li>
+      <li data-id="emu-mountain"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151113.jpg" alt="Emu Mountain, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/emu-mountain/">Emu Mountain</a></h3>
+        <p class="where">Walk · Peregian Springs</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="eumundi-conservation-park"><span class="ph-w"><img src="/img/photos/400/own/jasmin-eumundi-conservation-park-1.jpg" alt="Eumundi Conservation Park" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/eumundi-conservation-park/">Eumundi Conservation Park</a></h3>
+        <p class="where">Forest walks · Verrierdale</p></li>
+      <li data-id="fairy-pools"><span class="ph-w"><img src="/img/photos/400/own/sam-fairy-pools-1-v2.jpg" alt="Fairy Pools" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/fairy-pools/">Fairy Pools</a></h3>
+        <p class="where">Rock pools · Noosa National Park, Noosa Heads</p></li>
+      <li data-id="hells-gates"><span class="ph-w"><img src="/img/photos/400/own/sam-hells-gates-1-v2.jpg" alt="Hells Gates" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 50%"></span>
+        <h3><a href="/places/hells-gates/">Hells Gates</a></h3>
+        <p class="where">Lookout · Noosa National Park, Noosa Heads</p></li>
+      <li data-id="kondalilla-falls"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-132965.jpg" alt="Kondalilla Falls, Kondalilla National Park, Montville, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/kondalilla-falls/">Kondalilla Falls</a></h3>
+        <p class="where">Waterfall walk · Montville</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="laguna-lookout"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151090.jpg" alt="Laguna Lookout, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/laguna-lookout/">Laguna Lookout</a></h3>
+        <p class="where">Lookout · Noosa Heads</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="mapleton-falls"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-154679.jpg" alt="Mapleton Falls lookout, Mapleton Falls National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/mapleton-falls/">Mapleton Falls</a></h3>
+        <p class="where">Lookout · Mapleton</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="mount-coolum"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-160448.jpg" alt="Mount Coolum, Sunshine Coast, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/mount-coolum/">Mount Coolum</a></h3>
+        <p class="where">Summit walk · Mount Coolum National Park</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="mount-cooroora"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151123.jpg" alt="Mount Cooroora, Pomona, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 55%"></span>
+        <h3><a href="/places/mount-cooroora/">Mount Cooroora</a></h3>
+        <p class="where">Walk · Pomona</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="mount-tinbeerwah"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151134.jpg" alt="Mount Tinbeerwah, Tewantin National Park, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 62%"></span>
+        <h3><a href="/places/mount-tinbeerwah/">Mount Tinbeerwah</a></h3>
+        <p class="where">Walk · Hinterland</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="noosa-boardwalk"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-154898.jpg" alt="Noosa Boardwalk, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-boardwalk/">Noosa Boardwalk</a></h3>
+        <p class="where">Walk · Main Beach, Noosa Heads</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="noosa-hill-walk"><span class="ph-w"><img src="/img/photos/400/own/jasmin-noosa-hill-walk-1.jpg" alt="Noosa Hill Walk" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-hill-walk/">Noosa Hill Walk</a></h3>
+        <p class="where">Walk · Noosa National Park, Noosa Heads</p></li>
+      <li data-id="palm-grove-walk"><span class="ph-w"><img src="/img/photos/400/own/sam-palm-grove-walk-1-v2.jpg" alt="Palm Grove Walk" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/palm-grove-walk/">Palm Grove Walk</a></h3>
+        <p class="where">Walk · Noosa National Park, Noosa Heads</p></li>
+      <li data-id="tanglewood-walk"><span class="ph-w"><img src="/img/photos/400/own/sam-tanglewood-walk-1-v2.jpg" alt="Tanglewood Walk" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/tanglewood-walk/">Tanglewood Walk</a></h3>
+        <p class="where">Walk · Noosa National Park, Noosa Heads</p></li>
+      <li data-id="weyba-creek-circuit"><span class="ph-w"><img src="/img/photos/400/own/sam-weyba-creek-circuit-1-v2.jpg" alt="Weyba Creek circuit" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/weyba-creek-circuit/">Weyba Creek circuit</a></h3>
+        <p class="where">Walk · Noosaville and Noosa Heads</p></li>
     </ul>
   </section>
 
   <section id="things-to-do" aria-labelledby="h-things-to-do">
     <h2 id="h-things-to-do">Things to do</h2>
-    <ul class="plain cols">
-      <li><a href="/places/australia-zoo/">Australia Zoo</a>, Beerwah, about an hour south</li>
-      <li><a href="/places/berkelouw-eumundi/">Berkelouw Book Barn</a>, Eumundi</li>
-      <li><a href="/places/bike-on/">Bike On</a>, Venture Dr, Noosaville</li>
-      <li><a href="/places/butter-factory/">Butter Factory Arts Centre</a>, Cooroy</li>
-      <li><a href="/places/by-earth-and-ocean/">By Earth and Ocean</a>, Lake Weyba Drive, Noosaville</li>
-      <li><a href="/places/discovery-kgari/">Discovery K&#39;gari Adventures</a>, K&#39;gari, pickup in Noosa</li>
-      <li><a href="/places/double-island-point/">Double Island Point</a>, Up the beach from the North Shore</li>
-      <li><a href="/places/endota-noosa/">endota</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/epic-ocean-adventures/">Epic Ocean Adventures</a>, North Shore ferry, Tewantin</li>
-      <li><a href="/places/equathon/">Equathon Horse Riding</a>, Teewah Beach, North Shore</li>
-      <li><a href="/places/eumundi-meats/">Eumundi Meats</a>, Rene St, Noosaville</li>
-      <li><a href="/places/everglades-eco-safaris/">Everglades Eco Safaris</a>, Boreen Point</li>
-      <li><a href="/places/fairhill-adventure-gardens/">Fairhill Adventure Gardens</a>, Ninderry</li>
-      <li><a href="/places/go-ride-a-wave/">Go Ride a Wave</a>, Noosa Spit, Noosa Heads</li>
-      <li><a href="/places/gympie-terrace/">Gympie Terrace</a>, Noosaville</li>
-      <li><a href="/places/ikatan-day-spa/">Ikatan Balinese Day Spa</a>, Doonan</li>
-      <li><a href="/places/kgari-day-tour-noosa/">K&#39;gari Day Tour, Noosa to Noosa</a>, K&#39;gari, pickup in Noosa</li>
-      <li><a href="/places/kanu-kapers/">Kanu Kapers</a>, Elanda Point</li>
-      <li><a href="/places/everglades-kayak/">Kayak the Everglades</a>, The Everglades</li>
-      <li><a href="/places/lake-cootharaba/">Lake Cootharaba</a>, Boreen Point</li>
-      <li><a href="/places/lake-weyba-forest-loop/">Lake Weyba and forest loop</a>, Lake Weyba, Noosaville</li>
-      <li><a href="/places/lions-park-noosaville/">Lions Park</a>, Gympie Terrace, Noosaville</li>
-      <li><a href="/places/merricks-surf/">Merrick&#39;s Learn to Surf</a>, Noosa Spit, Noosa Heads</li>
-      <li><a href="/places/noosa-beach-yoga/">Noosa Beach Yoga</a>, Noosa Woods, Noosa Heads</li>
-      <li><a href="/places/biosphere-emtb-tour/">Noosa Biosphere eMTB tour</a>, James McKane Lookout</li>
-      <li><a href="/places/noosa-botanic-gardens/">Noosa Botanic Gardens</a>, Lake Macdonald</li>
-      <li><a href="/places/tewantin-emtb-tour/">Noosa eMTB tour</a>, Wooroi day-use area, Tewantin</li>
-      <li><a href="/places/noosa-ferry/">Noosa Ferry</a>, Noosaville</li>
-      <li><a href="/places/noosa-fishing-crab-adventures/">Noosa Fishing &amp; Crab Adventures</a>, Gympie Tce, Noosaville</li>
-      <li><a href="/places/noosa-kayak-tours/">Noosa Kayak Tours</a>, Weyba Esplanade, Noosa Heads</li>
-      <li><a href="/places/noosa-oceanrider/">Noosa Oceanrider</a>, Gympie Terrace, Noosaville</li>
-      <li><a href="/places/river-sup/">Noosa River by SUP</a>, Gympie Terrace, Noosaville</li>
-      <li><a href="/places/noosa-springs-spa/">Noosa Springs Golf &amp; Spa</a>, Noosa Springs, Noosa Heads</li>
-      <li><a href="/places/noosa-watersports/">Noosa Watersports</a>, Gympie Terrace, Noosaville</li>
-      <li><a href="/places/north-shore-fat-bike-ride/">North Shore fat bike ride</a>, Teewah Beach</li>
-      <li><a href="/places/o-boat-hire/">O Boat Hire</a>, Gympie Tce, Noosaville</li>
-      <li><a href="/places/pelican-boat-hire/">Pelican Boat Hire</a>, Gympie Terrace, Noosaville</li>
-      <li><a href="/places/pirate-park-ride/">Pirate Park kids ride</a>, Gympie Tce, Noosaville</li>
-      <li><a href="/places/skydive-noosa/">Skydive Noosa</a>, Marcoola, about 30 min south</li>
-      <li><a href="/places/spirit-house/">Spirit House Cooking School</a>, Yandina</li>
-      <li><a href="/places/summit-to-sea-ebike-tour/">Summit to Sea eBike tour</a>, Mount Tinbeerwah</li>
-      <li><a href="/places/sunshine-coast-ballooning/">Sunshine Coast Ballooning</a>, Cooroy</li>
-      <li><a href="/places/surf-beaches-ride/">Surf beaches ride</a>, Peregian Beach</li>
-      <li><a href="/places/surfskate-noosa/">Surfskate Noosa</a>, Doonan</li>
-      <li><a href="/places/terrace-marina/">Terrace Marina</a>, Gympie Tce, Noosaville</li>
-      <li><a href="/places/full-noosa-ride/">The Full Noosa ride</a>, Noosa Woods, Noosa Heads</li>
-      <li><a href="/places/the-g-contemporary/">The G Contemporary</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/ginger-factory/">The Ginger Factory</a>, Yandina</li>
-      <li><a href="/places/wildfire-fitness/">Wildfire Fitness</a>, Eumundi</li>
+    <ul class="tl pv">
+      <li data-id="australia-zoo"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-157795.jpg" alt="Australia Zoo, Beerwah, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/australia-zoo/">Australia Zoo</a></h3>
+        <p class="where">Day trip · $$$ · Beerwah, about an hour south</p>
+        <p class="now" data-h='[[[540,1020]],[[540,1020]],[[540,1020]],[[540,1020]],[[540,1020]],[[540,1020]],[[540,1020]]]' data-x='{"2026-12-25":[]}' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="berkelouw-eumundi"><span class="ph-w"><img src="/img/photos/400/own/jasmin-berkelouw-eumundi-4.jpg" alt="Berkelouw Book Barn" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/berkelouw-eumundi/">Berkelouw Book Barn</a></h3>
+        <p class="where">Bookshop and cafe · Eumundi</p>
+        <p class="now" data-h='[[[540,960]],[[540,1020]],[[540,1020]],[[480,1020]],[[540,1020]],[[540,1020]],[[480,960]]]' hidden></p></li>
+      <li data-id="bike-on"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-153312.jpg" alt="Bike On tour by the Noosa River, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/bike-on/">Bike On</a></h3>
+        <p class="where">Bike and eBike hire · $$ · Venture Dr, Noosaville</p>
+        <p class="now" data-h='[[[510,990]],[[510,990]],[[510,990]],[[510,990]],[[510,990]],[[510,990]],[[510,990]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="butter-factory"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151080.jpg" alt="Butter Factory Arts Centre, Cooroy, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 55%"></span>
+        <h3><a href="/places/butter-factory/">Butter Factory Arts Centre</a></h3>
+        <p class="where">Arts centre · Cooroy</p>
+        <p class="now" data-h='[[[570,870]],[],[[600,960]],[[600,960]],[[600,960]],[[600,960]],[[570,870]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="by-earth-and-ocean"><span class="ph-w"><img src="/img/photos/400/own/biz-by-earth-and-ocean-1.jpg" alt="By Earth and Ocean" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/by-earth-and-ocean/">By Earth and Ocean</a></h3>
+        <p class="where">Kayak tour · $$ · Lake Weyba Drive, Noosaville</p>
+        <p class="credit">Photo: By Earth and Ocean</p></li>
+      <li data-id="discovery-kgari"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-143967.jpg" alt="SS Maheno, K&#39;gari (Fraser Island), Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/discovery-kgari/">Discovery K&#39;gari Adventures</a></h3>
+        <p class="where">Day trip to K&#39;gari · $$$ · K&#39;gari, pickup in Noosa</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="double-island-point"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-160479.jpg" alt="Double Island Point, Great Sandy National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/double-island-point/">Double Island Point</a></h3>
+        <p class="where">Day trip · Up the beach from the North Shore</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="endota-noosa"><span class="ph-w"><img src="/img/photos/400/own/biz-endota-noosa-1.jpg" alt="endota" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/endota-noosa/">endota</a></h3>
+        <p class="where">Day spa · $$ · Hastings St, Noosa Heads</p>
+        <p class="credit">Photo: endota</p></li>
+      <li data-id="epic-ocean-adventures"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-160482.jpg" alt="Double Island Point, Great Sandy National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/epic-ocean-adventures/">Epic Ocean Adventures</a></h3>
+        <p class="where">Tour · $$$ · North Shore ferry, Tewantin</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="equathon"><span class="ph-w"><img src="/img/photos/400/own/biz-equathon-1.jpg" alt="Equathon Horse Riding" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/equathon/">Equathon Horse Riding</a></h3>
+        <p class="where">Horse riding · $$$$ · Teewah Beach, North Shore</p>
+        <p class="credit">Photo: Equathon</p></li>
+      <li data-id="eumundi-meats"><span class="ph-w"><img src="/img/photos/400/own/biz-eumundi-meats-1.jpg" alt="Eumundi Meats" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/eumundi-meats/">Eumundi Meats</a></h3>
+        <p class="where">Organic butcher · Rene St, Noosaville</p>
+        <p class="now" data-h='[[[420,840]],[[420,1050]],[[420,1050]],[[420,1050]],[[420,1050]],[[420,1050]],[[420,900]]]' data-x='{"2026-12-25":[],"2026-12-26":[],"2026-12-27":[],"2026-12-24":[[420,900]],"2027-01-01":[]}' hidden></p>
+        <p class="credit">Photo: Eumundi Meats</p></li>
+      <li data-id="everglades-eco-safaris"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-143638.jpg" alt="Elanda Point, Noosa Everglades, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/everglades-eco-safaris/">Everglades Eco Safaris</a></h3>
+        <p class="where">Tour · $$$ · Boreen Point</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="fairhill-adventure-gardens"><span class="ph-w"><img src="/img/photos/400/own/biz-fairhill-adventure-gardens-1.jpg" alt="Fairhill Adventure Gardens" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/fairhill-adventure-gardens/">Fairhill Adventure Gardens</a></h3>
+        <p class="where">Gardens and farmyard · Ninderry</p>
+        <p class="now" data-h='[[[480,960]],[[480,960]],[[480,960]],[[480,960]],[[480,960]],[[480,960]],[[480,960]]]' data-x='{"2026-12-24":[],"2026-12-25":[],"2026-12-26":[],"2027-01-01":[]}' hidden></p>
+        <p class="credit">Photo: Fairhill Adventure Gardens</p></li>
+      <li data-id="go-ride-a-wave"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-153134.jpg" alt="Go Ride a Wave, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/go-ride-a-wave/">Go Ride a Wave</a></h3>
+        <p class="where">Surf school · $$ · Noosa Spit, Noosa Heads</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="gympie-terrace"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-140062.jpg" alt="Gympie Terrace, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 45% 60%"></span>
+        <h3><a href="/places/gympie-terrace/">Gympie Terrace</a></h3>
+        <p class="where">Sunset spot · Noosaville</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="ikatan-day-spa"><span class="ph-w"><img src="/img/photos/400/own/biz-ikatan-day-spa-1.jpg" alt="Ikatan Balinese Day Spa" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/ikatan-day-spa/">Ikatan Balinese Day Spa</a></h3>
+        <p class="where">Balinese day spa · $$$ · Doonan</p>
+        <p class="now" data-h='[[],[[540,1080]],[[540,1080]],[[540,1080]],[[540,1080]],[[540,1080]],[[540,1080]]]' data-x='{"2026-12-25":[],"2026-12-26":[],"2026-12-28":[],"2027-01-01":[]}' hidden></p>
+        <p class="credit">Photo: Ikatan Balinese Day Spa</p></li>
+      <li data-id="kgari-day-tour-noosa"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-144305.jpg" alt="K&#39;gari (Fraser Island), Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/kgari-day-tour-noosa/">K&#39;gari Day Tour, Noosa to Noosa</a></h3>
+        <p class="where">Day trip to K&#39;gari · $$$ · K&#39;gari, pickup in Noosa</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="kanu-kapers"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-153326.jpg" alt="Noosa Everglades, Great Sandy National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/kanu-kapers/">Kanu Kapers</a></h3>
+        <p class="where">Kayak hire · $$ · Elanda Point</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="everglades-kayak"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-153328.jpg" alt="Noosa Everglades, Great Sandy National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/everglades-kayak/">Kayak the Everglades</a></h3>
+        <p class="where">Paddle · $$ · The Everglades</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="lake-cootharaba"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-142908.jpg" alt="Lake Cootharaba, Elanda Point, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/lake-cootharaba/">Lake Cootharaba</a></h3>
+        <p class="where">Lake · Boreen Point</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="lake-weyba-forest-loop"><span class="ph-w"><img src="/img/photos/400/own/biz-lake-weyba-forest-loop-1.jpg" alt="Lake Weyba and forest loop" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/lake-weyba-forest-loop/">Lake Weyba and forest loop</a></h3>
+        <p class="where">Self-guided mountain bike ride · $$ · Lake Weyba, Noosaville</p>
+        <p class="credit">Photo: Bike On</p></li>
+      <li data-id="lions-park-noosaville"><span class="ph-w"><img src="/img/photos/400/own/sam-lions-park-noosaville-1-v2.jpg" alt="Lions Park" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/lions-park-noosaville/">Lions Park</a></h3>
+        <p class="where">Playground and park · Gympie Terrace, Noosaville</p></li>
+      <li data-id="merricks-surf"><span class="ph-w"><img src="/img/photos/400/own/biz-merricks-surf-1.jpg" alt="Merrick&#39;s Learn to Surf" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/merricks-surf/">Merrick&#39;s Learn to Surf</a></h3>
+        <p class="where">Surf school · $$ · Noosa Spit, Noosa Heads</p>
+        <p class="credit">Photo: Merrick&#39;s Learn to Surf</p></li>
+      <li data-id="noosa-beach-yoga"><span class="ph-w"><img src="/img/photos/400/own/biz-noosa-beach-yoga-1.jpg" alt="Noosa Beach Yoga" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-beach-yoga/">Noosa Beach Yoga</a></h3>
+        <p class="where">Yoga in the park · $$ · Noosa Woods, Noosa Heads</p>
+        <p class="credit">Photo: Noosa Beach Yoga</p></li>
+      <li data-id="biosphere-emtb-tour"><span class="ph-w"><img src="/img/photos/400/own/biz-biosphere-emtb-tour-1.jpg" alt="Noosa Biosphere eMTB tour" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/biosphere-emtb-tour/">Noosa Biosphere eMTB tour</a></h3>
+        <p class="where">eMTB tour · $$$ · James McKane Lookout</p>
+        <p class="credit">Photo: By Earth and Ocean</p></li>
+      <li data-id="noosa-botanic-gardens"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151085.jpg" alt="Noosa Botanic Gardens, Lake Macdonald, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-botanic-gardens/">Noosa Botanic Gardens</a></h3>
+        <p class="where">Gardens · Lake Macdonald</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="tewantin-emtb-tour"><span class="ph-w"><img src="/img/photos/400/own/biz-tewantin-emtb-tour-1.jpg" alt="Noosa eMTB tour" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/tewantin-emtb-tour/">Noosa eMTB tour</a></h3>
+        <p class="where">eMTB tour · $$$ · Wooroi day-use area, Tewantin</p>
+        <p class="credit">Photo: By Earth and Ocean</p></li>
+      <li data-id="noosa-ferry"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151096.jpg" alt="Noosa Ferry, Noosa River, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-ferry/">Noosa Ferry</a></h3>
+        <p class="where">Ferry · $ · Noosaville</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="noosa-fishing-crab-adventures"><span class="ph-w"><img src="/img/photos/400/own/biz-noosa-fishing-crab-adventures-1.jpg" alt="Noosa Fishing &amp; Crab Adventures" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-fishing-crab-adventures/">Noosa Fishing &amp; Crab Adventures</a></h3>
+        <p class="where">River fishing tour · $$ · Gympie Tce, Noosaville</p>
+        <p class="credit">Photo: Noosa Fishing &amp; Crab Adventures</p></li>
+      <li data-id="noosa-kayak-tours"><span class="ph-w"><img src="/img/photos/400/own/biz-noosa-kayak-tours-1.jpg" alt="Noosa Kayak Tours" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-kayak-tours/">Noosa Kayak Tours</a></h3>
+        <p class="where">Kayak tour · $$ · Weyba Esplanade, Noosa Heads</p>
+        <p class="credit">Photo: Epic Ocean Adventures</p></li>
+      <li data-id="noosa-oceanrider"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-153357.jpg" alt="Noosa Oceanrider, Noosa, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-oceanrider/">Noosa Oceanrider</a></h3>
+        <p class="where">Whale watching · $$ · Gympie Terrace, Noosaville</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="river-sup"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151107.jpg" alt="Noosa River, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/river-sup/">Noosa River by SUP</a></h3>
+        <p class="where">Paddle · $$ · Gympie Terrace, Noosaville</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="noosa-springs-spa"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-153363.jpg" alt="Noosa Springs Golf &amp; Spa Resort, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 60%"></span>
+        <h3><a href="/places/noosa-springs-spa/">Noosa Springs Golf &amp; Spa</a></h3>
+        <p class="where">Golf and day spa · $$$ · Noosa Springs, Noosa Heads</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="noosa-watersports"><span class="ph-w"><img src="/img/photos/400/own/biz-noosa-watersports-1.jpg" alt="Noosa Watersports" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-watersports/">Noosa Watersports</a></h3>
+        <p class="where">Jet ski tours · $$$ · Gympie Terrace, Noosaville</p>
+        <p class="credit">Photo: Noosa Watersports</p></li>
+      <li data-id="north-shore-fat-bike-ride"><span class="ph-w"><img src="/img/photos/400/own/biz-north-shore-fat-bike-ride-1.jpg" alt="North Shore fat bike ride" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/north-shore-fat-bike-ride/">North Shore fat bike ride</a></h3>
+        <p class="where">Fat bike beach ride · $$ · Teewah Beach</p>
+        <p class="credit">Photo: By Earth and Ocean</p></li>
+      <li data-id="o-boat-hire"><span class="ph-w"><img src="/img/photos/400/own/biz-o-boat-hire-1.jpg" alt="O Boat Hire" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/o-boat-hire/">O Boat Hire</a></h3>
+        <p class="where">Boat, kayak and paddleboard hire · $$ · Gympie Tce, Noosaville</p>
+        <p class="now" data-h='[[[420,1050]],[[450,1050]],[[450,1050]],[[450,1050]],[[450,1050]],[[450,1050]],[[420,1050]]]' hidden></p>
+        <p class="credit">Photo: O Boat Hire</p></li>
+      <li data-id="pelican-boat-hire"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151110.jpg" alt="Pelican Boat Hire, Noosa River, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/pelican-boat-hire/">Pelican Boat Hire</a></h3>
+        <p class="where">Boat, kayak and paddleboard hire · $$ · Gympie Terrace, Noosaville</p>
+        <p class="now" data-h='[[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]]]' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="pirate-park-ride"><span class="ph-w"><img src="/img/photos/400/own/biz-pirate-park-ride-1.jpg" alt="Pirate Park kids ride" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/pirate-park-ride/">Pirate Park kids ride</a></h3>
+        <p class="where">Self-guided family bike ride · $$ · Gympie Tce, Noosaville</p>
+        <p class="credit">Photo: Bike On</p></li>
+      <li data-id="skydive-noosa"><span class="ph-w"><img src="/img/photos/400/own/biz-skydive-noosa-1.jpg" alt="Skydive Noosa" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/skydive-noosa/">Skydive Noosa</a></h3>
+        <p class="where">Skydive · $$$ · Marcoola, about 30 min south</p>
+        <p class="credit">Photo: Skydive Noosa</p></li>
+      <li data-id="spirit-house"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-153379.jpg" alt="Spirit House Cooking School, Yandina, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 42%"></span>
+        <h3><a href="/places/spirit-house/">Spirit House Cooking School</a></h3>
+        <p class="where">Cooking class · $$$ · Yandina</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="summit-to-sea-ebike-tour"><span class="ph-w"><img src="/img/photos/400/own/biz-summit-to-sea-ebike-tour-1.jpg" alt="Summit to Sea eBike tour" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/summit-to-sea-ebike-tour/">Summit to Sea eBike tour</a></h3>
+        <p class="where">eBike tour · $$ · Mount Tinbeerwah</p>
+        <p class="credit">Photo: By Earth and Ocean</p></li>
+      <li data-id="sunshine-coast-ballooning"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-153394.jpg" alt="Sunshine Coast Ballooning, Noosa Hinterland, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/sunshine-coast-ballooning/">Sunshine Coast Ballooning</a></h3>
+        <p class="where">Hot air balloon · $$$$ · Cooroy</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="surf-beaches-ride"><span class="ph-w"><img src="/img/photos/400/own/biz-surf-beaches-ride-1.jpg" alt="Surf beaches ride" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/surf-beaches-ride/">Surf beaches ride</a></h3>
+        <p class="where">Self-guided eBike ride · $$ · Peregian Beach</p>
+        <p class="credit">Photo: Bike On</p></li>
+      <li data-id="surfskate-noosa"><span class="ph-w"><img src="/img/photos/400/own/jasmin-surfskate-noosa-1.jpg" alt="Surfskate Noosa" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/surfskate-noosa/">Surfskate Noosa</a></h3>
+        <p class="where">Surf coaching · Doonan</p></li>
+      <li data-id="terrace-marina"><span class="ph-w"><img src="/img/photos/400/own/jasmin-terrace-marina-1.jpg" alt="Terrace Marina" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/terrace-marina/">Terrace Marina</a></h3>
+        <p class="where">Boat and jet ski hire · $$ · Gympie Tce, Noosaville</p>
+        <p class="now" data-h='[[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]]]' hidden></p></li>
+      <li data-id="full-noosa-ride"><span class="ph-w"><img src="/img/photos/400/own/biz-full-noosa-ride-1.jpg" alt="The Full Noosa ride" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/full-noosa-ride/">The Full Noosa ride</a></h3>
+        <p class="where">Self-guided eBike ride · $$ · Noosa Woods, Noosa Heads</p>
+        <p class="credit">Photo: Bike On</p></li>
+      <li data-id="the-g-contemporary"><span class="ph-w"><img src="/img/photos/400/own/jasmin-the-g-contemporary-1.jpg" alt="Artwork: Blushing Ruffles by Anne-Marie Zanetti (centre) and Echoes of Refraction by Peta Minnici (left)" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/the-g-contemporary/">The G Contemporary</a></h3>
+        <p class="where">Art gallery · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[600,1050]],[[600,1050]],[[600,1050]],[[600,1050]],[[600,1050]],[[600,1050]],[[600,1050]]]' data-x='{"2026-12-22":[[600,1080]],"2026-12-23":[[600,1080]],"2026-12-24":[[600,780]],"2026-12-25":[],"2026-12-26":[],"2026-12-27":[[600,1080]],"2026-12-28":[[600,1080]],"2026-12-29":[[600,1080]],"2026-12-30":[[600,1080]],"2026-12-31":[[600,780]],"2027-01-01":[],"2027-01-02":[[600,1080]],"2027-01-03":[[600,1080]]}' hidden></p></li>
+      <li data-id="ginger-factory"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-153893.jpg" alt="The Ginger Factory, Yandina, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/ginger-factory/">The Ginger Factory</a></h3>
+        <p class="where">Family day out · $$ · Yandina</p>
+        <p class="now" data-h='[[[540,1020]],[[540,1020]],[[540,1020]],[[540,1020]],[[540,1020]],[[540,1020]],[[540,1020]]]' data-x='{"2026-12-25":[]}' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="wildfire-fitness"><span class="ph-w"><img src="/img/photos/400/own/jasmin-wildfire-fitness-1.jpg" alt="Wildfire Fitness" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/wildfire-fitness/">Wildfire Fitness</a></h3>
+        <p class="where">Yoga, Pilates and recovery · $$ · Eumundi</p></li>
     </ul>
   </section>
 
   <section id="whats-on" aria-labelledby="h-whats-on">
     <h2 id="h-whats-on">Markets, theatres and the cinema</h2>
-    <ul class="plain cols">
-      <li><a href="/places/eumundi-markets/">Eumundi Markets</a>, Eumundi</li>
-      <li><a href="/places/noosa-farmers-market/">Noosa Farmers Market</a>, Weyba Rd, Noosaville</li>
-      <li><a href="/places/the-j/">The J</a>, Noosa Junction, Noosa Heads</li>
-      <li><a href="/places/majestic-theatre/">The Majestic Theatre</a>, Pomona</li>
+    <ul class="tl pv">
+      <li data-id="eumundi-markets"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-157867.jpg" alt="Eumundi Markets, Eumundi, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/eumundi-markets/">Eumundi Markets</a></h3>
+        <p class="where">Market · Eumundi</p>
+        <p class="now" data-h='[[],[],[],[[450,840]],[],[],[[450,840]]]' data-x='{"2026-12-26":[]}' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="noosa-farmers-market"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-142450.jpg" alt="Noosa Farmers Market, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/noosa-farmers-market/">Noosa Farmers Market</a></h3>
+        <p class="where">Market · Weyba Rd, Noosaville</p>
+        <p class="now" data-h='[[[420,720]],[],[],[],[],[],[]]' data-x='{"2026-12-24":[[420,720]],"2026-12-27":[]}' hidden></p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="the-j"><span class="ph-w"><img src="/img/photos/400/own/sam-the-j-1-v2.jpg" alt="The J" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/the-j/">The J</a></h3>
+        <p class="where">Theatre · Noosa Junction, Noosa Heads</p></li>
+      <li data-id="majestic-theatre"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151128.jpg" alt="The Majestic Theatre, Pomona, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/majestic-theatre/">The Majestic Theatre</a></h3>
+        <p class="where">Theatre · Pomona</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
     </ul>
   </section>
 
   <section id="stays" aria-labelledby="h-stays">
     <h2 id="h-stays">Places to stay</h2>
-    <ul class="plain cols">
-      <li><a href="/places/bounce-noosa/">Bounce Noosa</a>, Mary St, Noosaville</li>
-      <li><a href="/places/elysium-noosa/">Elysium Noosa Resort</a>, Hastings St, Noosa Heads</li>
-      <li><a href="/places/habitat-noosa/">Habitat Noosa</a>, Elanda Point</li>
-      <li><a href="/places/halse-lodge/">Halse Lodge</a>, Halse Ln, Noosa Heads</li>
+    <ul class="tl pv">
+      <li data-id="bounce-noosa"><span class="ph-w"><img src="/img/photos/400/own/biz-bounce-noosa-1.jpg" alt="Bounce Noosa" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 50%"></span>
+        <h3><a href="/places/bounce-noosa/">Bounce Noosa</a></h3>
+        <p class="where">Hostel · Mary St, Noosaville</p>
+        <p class="credit">Photo: Bounce Noosa</p></li>
+      <li data-id="elysium-noosa"><span class="ph-w"><img src="/img/photos/400/own/jasmin-elysium-noosa-1.jpg" alt="Elysium Noosa Resort" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/elysium-noosa/">Elysium Noosa Resort</a></h3>
+        <p class="where">Resort · Hastings St, Noosa Heads</p></li>
+      <li data-id="habitat-noosa"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-142909.jpg" alt="Habitat Noosa, Elanda Point, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/habitat-noosa/">Habitat Noosa</a></h3>
+        <p class="where">Camping and glamping · Elanda Point</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="halse-lodge"><span class="ph-w"><img src="/img/photos/400/teq/full/teq-151973.jpg" alt="Halse Lodge, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></span>
+        <h3><a href="/places/halse-lodge/">Halse Lodge</a></h3>
+        <p class="where">Guesthouse · Halse Ln, Noosa Heads</p>
+        <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
     </ul>
   </section>
 
@@ -1626,12 +2199,15 @@
       <a href="/whats-on/live-music/">Live music</a>
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
+      <a href="/festivals/">Festivals</a>
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
       <a href="/ideas/">Ideas for a day</a>
       <a href="/things-to-do/">Things to do</a>
       <a href="/where-to-eat/">Where to eat</a>
+      <a href="/map/">Map of Noosa</a>
+      <a href="/surf/">Surf guide</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/dog-friendly/">With the dog</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
@@ -1709,6 +2285,7 @@
   });
 })();
 </script>
+<script src="/js/noosa.js?v=54f2d30a" defer data-root="/"></script>
 <script>
 (function () {
   var box = document.getElementById('find');
@@ -1716,7 +2293,7 @@
   var none = document.getElementById('find-none');
   var plain = function (s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim(); };
   var groups = [].map.call(document.querySelectorAll('.content section'), function (sec) {
-    return { sec: sec, rows: [].map.call(sec.querySelectorAll('.cols li'), function (li) { return { li: li, text: ' ' + plain(li.textContent) }; }) };
+    return { sec: sec, rows: [].map.call(sec.querySelectorAll('.pv li'), function (li) { return { li: li, text: ' ' + plain(li.querySelector('h3').textContent + ' ' + li.querySelector('.where').textContent) }; }) };
   }).filter(function (g) { return g.rows.length; });
   var run = function () {
     var words = plain(box.value).split(' ').filter(Boolean);

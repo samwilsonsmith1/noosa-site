@@ -212,7 +212,7 @@
   .foot a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
   .foot a:hover { color: var(--laguna); text-decoration-color: currentColor; }
   .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
-  .count { margin: 0; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .count { margin: 0; font-size: 14px; color: var(--muted); }
   .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .more svg { width: 18px; height: 18px; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .more:hover svg { transform: translateX(3px); }
@@ -315,6 +315,13 @@
   .fl a { display: block; padding: 11px 0; font-size: 14px; line-height: 22px; color: var(--ink-soft); text-decoration: none; }
   .fl a:hover { color: var(--laguna); }
 
+  .brand, .menu { flex: none; }
+  .nav a, .pill { white-space: nowrap; }
+  /* Small tablets, with room left for "Saved 12", and the smallest phones */
+  @media (min-width: 801px) and (max-width: 1000px) { .nav { gap: 0; } .nav a { padding: 0 8px; } }
+  @media (min-width: 801px) and (max-width: 900px) { .top .wrap { padding: 0 24px; } .nav a { padding: 0 6px; font-size: 14px; } }
+  @media (max-width: 350px) { .brand span { font-size: 20px; } .top .pill { padding: 0 11px; font-size: 14px; } }
+
   @media (max-width: 800px) {
     :root { --gut: 20px; }
     .js { --stick: 64px; }
@@ -412,6 +419,24 @@
     .rg.facts dt { font-size: 13px; }
   }
 
+  /* What js/noosa.js fills in: open or shut, what's on right now, the bookmarks. */
+  .now { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+  .now b { font-weight: 600; color: var(--ink); }
+  .now b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 8px; background: var(--knob); }
+  .now.on b { color: #3E6B47; }
+  .now.on b::before { background: #5E9A6A; }
+  .sv { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 40px; background: none; color: var(--knob); font: inherit; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .sv::after { content: ""; position: absolute; inset: -2px; }
+  .sv:hover { color: var(--laguna); background: rgba(63,110,130,0.08); }
+  .sv:active { transform: scale(0.9); }
+  .sv[aria-pressed="true"] { color: var(--laguna); }
+  .sv[aria-pressed="true"] svg { fill: currentColor; }
+  .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
+  .ev.over { opacity: 0.55; }
+  .ev.over .live { background: var(--ph); color: var(--muted); }
+
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
      (a page with none is whole and still), and none of it runs with Reduce Motion. */
   @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
@@ -448,7 +473,32 @@
     .g-p img.wait { animation: none; opacity: 0; }
     .g-p img.came { animation: fade 0.6s ease both; }
     .g-p:has(img.wait) { animation: breathe 1.8s ease-in-out infinite; }
+    @keyframes pop { 40% { transform: scale(1.28); } }
+    .sv.pop svg { animation: pop 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(94,154,106,0.4); } 70%, 100% { box-shadow: 0 0 0 7px rgba(94,154,106,0); } }
+    .now.on b::before { animation: live 2.6s ease-out infinite; }
   }
+
+  /* A find box: only with scripts on, as it filters in the browser. */
+  .find { display: none; }
+  .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
+  .find svg { position: absolute; left: 18px; pointer-events: none; }
+  .find input { width: 100%; min-height: 50px; padding: 0 20px 0 46px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; transition: border-color 0.2s ease; }
+  .find input::placeholder { color: var(--muted); }
+  .find input:focus { outline: none; border-color: var(--ink); }
+  /* Places as photo tiles. */
+  .tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
+  .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tl li:hover img { transform: scale(1.035); }
+  .tl h3 { margin-top: 10px; font-size: 16px; }
+  .tl h3 a { color: inherit; text-decoration: none; }
+  .tl h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+  .tl .where { margin-top: 1px; font-size: 14px; color: var(--muted); }
+  .tl .now { margin-top: 2px; }
+  .tl .credit { margin-top: 4px; font-size: 11px; }
+  @media (max-width: 899px) { .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } .tl h3 { font-size: 15px; } .tl .where { font-size: 13px; } }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
@@ -456,6 +506,12 @@
   .jump a:hover { border-color: var(--ink); color: var(--ink); }
   .pl { display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 16px; padding: 18px 0; border-top: 1px solid var(--hairline); }
   .pl:first-child { border-top: 0; }
+  .pl { position: relative; }
+  .pl .sv { position: absolute; right: 5px; top: 23px; width: 30px; height: 30px; background: rgba(255,255,255,0.94); }
+  .pl .sv::after { inset: -7px; }
+  .pl .sv svg { width: 16px; height: 16px; }
+  .pl.nopic .sv { right: 0; top: 14px; }
+  .pl.nopic .what { padding-right: 44px; }
   .pl.nopic { grid-template-columns: minmax(0, 1fr); }
   .pl h3 a { color: var(--ink); text-decoration: none; }
   .pl h3 a:hover { text-decoration: underline; }
@@ -485,19 +541,48 @@
     .ft li { grid-template-columns: minmax(0, 1fr); }
     .ft-s small { display: inline; margin-left: 6px; }
   }
-  /* The find box on the places list: only with scripts on, as it filters the list in the browser. */
-  .find { display: none; }
-  .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
-  .find svg { position: absolute; left: 18px; pointer-events: none; }
-  .find input { width: 100%; min-height: 50px; padding: 0 20px 0 46px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; transition: border-color 0.2s ease; }
-  .find input::placeholder { color: var(--muted); }
-  .find input:focus { outline: none; border-color: var(--ink); }
   .content:not(.flow) #find-none, #find-none { margin-top: 14px; white-space: normal; }
-  .finding section.none, .finding .cols li.none { display: none; }
+  .finding section.none, .finding .pv li.none { display: none; }
+  /* Every place: photos, or the same places as a plain list. */
+  .find-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
+  .find-row .find { flex: 1 1 280px; margin: 0; }
+  .view { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #E6EBEC; }
+  .view[hidden] { display: none; }
+  .view button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+  .view button:hover { color: var(--ink); }
+  .view button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; }
+  .view svg { width: 18px; height: 18px; }
+  .tl.pv { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; }
+  .pv .sv { position: absolute; z-index: 1; right: 10px; top: 10px; width: 36px; height: 36px; background: rgba(255,255,255,0.94); }
+  .pv .sv::after { inset: -4px; }
+  .pv .sv svg { width: 18px; height: 18px; }
+  @media (max-width: 899px) { .tl.pv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; } }
+  .as-list .tl.pv { display: block; columns: 2; column-gap: 32px; padding: 6px 24px; background: var(--surface); border-radius: 20px; }
+  .as-list .pv li { display: block; break-inside: avoid; padding: 12px 0; box-shadow: 0 1px 0 var(--hairline); }
+  .as-list .pv li:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  .as-list .pv h3 { margin: 0; }
+  .as-list .pv .ph-w, .as-list .pv .now, .as-list .pv .credit, .as-list .pv .sv { display: none; }
+  @media (max-width: 700px) { .as-list .tl.pv { columns: 1; padding: 4px 18px; } }
   .finding .rv { opacity: 1; transform: none; }
+  /* Filters over a long list. */
+  .filters { display: flex; flex-direction: column; gap: 8px; margin: 24px 0 0; }
+  .f-g { display: flex; flex-wrap: wrap; gap: 8px; }
+  .f { min-height: 44px; padding: 0 17px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .f:hover { border-color: var(--ink); color: var(--ink); }
+  .f:active { transform: scale(0.96); }
+  .f[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .f-r { display: flex; align-items: center; gap: 14px; min-height: 28px; margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+  .f-clear { min-height: 44px; margin: -8px 0; padding: 0 4px; border: 0; background: none; color: var(--laguna); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .pl.x, .filtering section.none, .pl.none { display: none; }
+  .filtering .pl.x:not(.none) { display: grid; }
+  .filtering .rv { opacity: 1; transform: none; }
+  .filtering .pl:not(.none) { border-top: 1px solid var(--hairline); }
+  .filtering .pl.first { border-top: 0; }
+  .js .intro .filters ~ .jump { display: none; }
+  .f-jump { appearance: none; -webkit-appearance: none; width: auto; max-width: 116px; padding-right: 36px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%235F6E76' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; }
   .intro .jump { margin-top: 20px; }
   .intro .note { max-width: 42em; margin-top: 16px; }
-  @media (min-width: 1000px) { .railed .intro .jump { display: none; } }
+  @media (min-width: 1000px) { .railed .intro .jump, .railed .f-jump { display: none; } }
   .meta { margin: 10px 0 0; font-size: 18px; color: var(--ink-soft); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
   .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 28px 0 0; }
@@ -513,6 +598,56 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* A place's own page: its words on the left, what you need to go there on the right. */
+  .flow.wide { max-width: none; }
+  .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .pp-h h1 { font-size: clamp(36px, 5vw, 60px); }
+  .pp-h .now { margin-top: 8px; font-size: 16px; }
+  .pp-h .sv { flex: none; }
+  .pp { display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto 1fr; column-gap: 64px; margin-top: 32px; }
+  .pp-a { grid-column: 1; }
+  .pp-b { grid-column: 1; grid-row: 2; }
+  .pp-s { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(20px + var(--stick, 0px)); }
+  .pp .pp-a > :first-child { margin-top: 0; }
+  .pp .about { margin-top: 18px; font-size: 19px; line-height: 1.6; text-wrap: pretty; }
+  .pp .chips + .about { margin-top: 18px; }
+  .pp .note { margin-top: 20px; }
+  .pp-b > section { margin-top: 44px; }
+  .pp .acts { margin: 0 0 14px; gap: 8px; }
+  .pp .acts .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; margin: 0; padding: 0 18px; font-size: 15px; white-space: nowrap; }
+  .pp .acts.three .btn:first-child { flex-basis: 100%; }
+  .pp .facts { margin-top: 14px; padding: 4px 20px; }
+  .pp .facts > div { grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
+  .pp .facts dt, .pp .facts dd { font-size: 14.5px; }
+  .pp .facts dd { overflow-wrap: anywhere; }
+  .wk { display: block; }
+  .wk > span { display: grid; grid-template-columns: 88px minmax(0, 1fr); padding: 1px 0; }
+  .wk .shut { color: var(--muted); }
+  .wk .today { font-weight: 600; color: var(--ink); }
+  .pm { position: relative; display: block; overflow: hidden; aspect-ratio: 640 / 420; border-radius: 20px; background: #F1F4F1; }
+  .pm > svg { width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pm:hover > svg { transform: scale(1.02); }
+  .pm-n { font: 500 20px Manrope, sans-serif; fill: #5F6E76; stroke: #fff; stroke-width: 5; paint-order: stroke; text-anchor: middle; }
+  .pm-pin { position: absolute; width: 38px; height: 46px; margin: -44px 0 0 -19px; }
+  .pm-pin path { fill: var(--c); stroke: #fff; stroke-width: 2.4; }
+  .pm-pin circle { fill: #fff; }
+  .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
+  .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
+  .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .pp-n { margin: 22px 0 0; }
+  .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
+  .pp-u a { color: inherit; }
+  @media (max-width: 999px) {
+    .pp { display: block; margin-top: 24px; }
+    .pp-s { position: static; margin-top: 28px; }
+    .pp .about { font-size: 17px; }
+  }
+  @media (max-width: 560px) {
+    .pp-h .sv.wide { width: 48px; min-height: 48px; padding: 0; }
+    .pp-h .sv-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .pp-h { align-items: flex-start; gap: 12px; }
+  }
   .steps { margin: 14px 0 0; padding: 4px 20px 4px 40px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--ink-soft); }
   .steps li { padding: 12px 0; border-top: 1px solid var(--hairline); }
   .steps li:first-child { border-top: 0; }
@@ -523,8 +658,9 @@
     .pl { grid-template-columns: minmax(0, 1fr) 80px; column-gap: 14px; padding: 16px 0; }
     .pl .thumb { width: 80px; height: 80px; border-radius: 12px; }
     .meta { font-size: 16px; }
-    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .gallery figure:nth-child(n+3) { display: none; }
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+    .gallery:not(.two) figure:first-child { grid-column: 1 / -1; }
+    .gallery:not(.two) figure:first-child img { aspect-ratio: 3 / 2; }
     .gallery.one { grid-template-columns: minmax(0, 1fr); }
     .about { font-size: 16px; }
     .cols { columns: 1; }
@@ -543,6 +679,7 @@
     <nav class="nav" id="nav" aria-label="Main">
       <a href="/whats-on/">What's on</a>
       <a href="/ideas/">Ideas for a day</a>
+      <a href="/map/">Map</a>
       <a href="/">The app</a>
       <a href="/business/">For businesses</a>
     </nav>
@@ -564,6 +701,15 @@
   <p class="updated">Updated <time datetime="2026-12-23">Wednesday 23 December 2026</time></p>
   <p class="lead">Every place to eat and drink in the Noosa App, from Hastings Street to the hinterland pubs, with its own opening hours and a booking link where it takes bookings online. Two locals picked them, and listings are free.</p>
   <p class="lead">The $ signs are ours, against places of the same kind: $ is cheaper than most, $$$$ is top end.</p>
+
+  <div class="filters" role="group" aria-label="Narrow the list" hidden>
+    <div class="f-g"><button type="button" class="f" data-g="open" data-f="open" aria-pressed="false">Open now</button><button type="button" class="f" data-g="water" data-f="water" aria-pressed="false">Water view</button><button type="button" class="f" data-g="book" data-f="book" aria-pressed="false">Book online</button><button type="button" class="f" data-g="dogs" data-f="dogs" aria-pressed="false">With the dog</button></div>
+    <div class="f-g"><button type="button" class="f" data-g="kind" data-f="restaurants" aria-pressed="false">Restaurants</button><button type="button" class="f" data-g="kind" data-f="cafes" aria-pressed="false">Cafes</button><button type="button" class="f" data-g="kind" data-f="bars" aria-pressed="false">Bars and pubs</button></div>
+    <div class="f-g"><button type="button" class="f" data-g="price" data-f="p1" aria-pressed="false" aria-label="Price: cheaper than most">$</button><button type="button" class="f" data-g="price" data-f="p2" aria-pressed="false" aria-label="Price: usual prices">$$</button><button type="button" class="f" data-g="price" data-f="p3" aria-pressed="false" aria-label="Price: pricier than most">$$$</button><button type="button" class="f" data-g="price" data-f="p4" aria-pressed="false" aria-label="Price: top end">$$$$</button></div>
+    <div class="f-g"><button type="button" class="f" data-g="meal" data-f="breakfast" aria-pressed="false">Breakfast</button><button type="button" class="f" data-g="meal" data-f="lunch" aria-pressed="false">Lunch</button><button type="button" class="f" data-g="meal" data-f="dinner" aria-pressed="false">Dinner</button></div>
+    <p class="f-r"><span class="f-said" role="status"></span><button type="button" class="f-clear" hidden>Clear</button></p>
+    <p class="none f-none" hidden>Nothing fits all of those. Take one off and try again.</p>
+  </div>
 
   <ul class="jump" aria-label="On this page">
     <li><a href="#in-noosa-heads">Noosa Heads</a></li>
@@ -597,36 +743,39 @@
     <h2 id="h-in-noosa-heads">Where to eat in Noosa Heads</h2>
     <p class="count">31 places</p>
     <ul class="card">
-      <li class="pl">
+      <li class="pl" data-id="sails" data-t="restaurants p4 water book lunch dinner">
         <div class="what">
           <h3><a href="/places/sails/">Sails</a></h3>
           <p class="where">Modern Australian · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1380,1]],[[390,660],[720,1380,1]]]' data-x='{"2026-12-25":[[630,1080]]}' hidden></p>
           <p class="blurb">Right on Main Beach. Good for a long lunch.</p>
           <p class="hours">Open every day 6:30am to 11am and noon till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=21542&amp;restref=21542&amp;lang=en-AU" rel="noopener">Book online</a></p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-sails-1.jpg" srcset="/img/photos/200/own/jasmin-sails-1.jpg 1x, /img/photos/300/own/jasmin-sails-1.jpg 2x" alt="Sails" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="bistro-c" data-t="restaurants p3 water book lunch dinner">
         <div class="what">
           <h3><a href="/places/bistro-c/">Bistro C</a></h3>
           <p class="where">Modern Australian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1350,1]],[[660,1350,1]]]' hidden></p>
           <p class="blurb">Beachfront tables with bay views.</p>
           <p class="hours">Open every day 11am till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.sevenrooms.com/explore/bistrocnoosaheads/reservations/create/search/" rel="noopener">Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/200/teq/full/teq-143247.jpg" srcset="/img/photos/200/teq/full/teq-143247.jpg 1x, /img/photos/300/teq/full/teq-143247.jpg 2x" alt="Bistro C, Noosa Heads, Queensland" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="season" data-t="restaurants p3 water book lunch dinner">
         <div class="what">
           <h3><a href="/places/season/">Season</a></h3>
           <p class="where">Modern Australian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1320,1]],[[660,1320,1]]]' hidden></p>
           <p class="blurb">Right on Main Beach, with Hastings St out the back.</p>
           <p class="hours">Open every day 11am till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=19178695-08e9-46b4-929c-ffd4b83b1314&amp;venueid=2118" rel="noopener">Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/200/teq/full/teq-143279.jpg" srcset="/img/photos/200/teq/full/teq-143279.jpg 1x, /img/photos/300/teq/full/teq-143279.jpg 2x" alt="Season, Hastings Street, Noosa Heads, Queensland" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="bang-bang" data-t="restaurants p3">
         <div class="what">
           <h3><a href="/places/bang-bang/">Bang Bang</a></h3>
           <p class="where">Asian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads</p>
@@ -634,71 +783,78 @@
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-bang-bang-1.jpg" srcset="/img/photos/200/own/jasmin-bang-bang-1.jpg 1x, /img/photos/300/own/jasmin-bang-bang-1.jpg 2x" alt="Bang Bang" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="locale" data-t="restaurants p4 book lunch dinner">
         <div class="what">
           <h3><a href="/places/locale/">Locale</a></h3>
           <p class="where">Italian · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[720,1350]],[[960,1350]],[[960,1350]],[[960,1350]],[[960,1350]],[[720,1350]],[[720,1350]]]' hidden></p>
           <p class="blurb">Polished Italian at the beach end of Hastings St.</p>
           <p class="hours">Open Mon to Thu 4pm to 10:30pm; Fri to Sun noon to 10:30pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.localenoosa.com.au/make-a-reservation/" rel="noopener">Book online</a></p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-locale-1.jpg" srcset="/img/photos/200/own/jasmin-locale-1.jpg 1x, /img/photos/300/own/jasmin-locale-1.jpg 2x" alt="Locale" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="light-years" data-t="restaurants p3 dogs book lunch dinner">
         <div class="what">
           <h3><a href="/places/light-years/">Light Years</a></h3>
           <p class="where">Asian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Noosa Junction, Noosa Heads</p>
+          <p class="now" data-h='[[[720,1350,1]],[[1020,1350,1]],[[1020,1350,1]],[[1020,1350,1]],[[1020,1350,1]],[[720,1410,1]],[[720,1410,1]]]' data-x='{"2026-12-25":[]}' hidden></p>
           <p class="blurb">Loud, fun Asian share plates. Good for a group, and worth booking.</p>
           <p class="hours">Open Mon to Thu 5pm till late; Fri to Sun noon till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.sevenrooms.com/explore/lightyearsnoosa/reservations/create/search/" rel="noopener">Book online</a></p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-light-years-1.jpg" srcset="/img/photos/200/own/jasmin-light-years-1.jpg 1x, /img/photos/300/own/jasmin-light-years-1.jpg 2x" alt="Light Years" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="somedays-pizza" data-t="restaurants p2 book dinner">
         <div class="what">
           <h3><a href="/places/somedays-pizza/">Somedays Pizza</a></h3>
           <p class="where">Pizza · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Junction, Noosa Heads</p>
+          <p class="now" data-h='[[[960,1215]],[[1020,1215]],[[1020,1215]],[[1020,1215]],[[1020,1215]],[[960,1245]],[[960,1245]]]' hidden></p>
           <p class="blurb">Wood-fired pizza. Eat in or grab one for the beach.</p>
           <p class="hours">Open Mon to Thu 5pm to 8:15pm; Fri and Sat 4pm to 8:45pm; Sun 4pm to 8:15pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=133307&amp;restref=133307&amp;lang=en-AU" rel="noopener">Book online</a></p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-somedays-pizza-1.jpg" srcset="/img/photos/200/own/jasmin-somedays-pizza-1.jpg 1x, /img/photos/300/own/jasmin-somedays-pizza-1.jpg 2x" alt="Somedays Pizza" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="miss-moneypennys" data-t="restaurants p3 book lunch dinner">
         <div class="what">
           <h3><a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a></h3>
           <p class="where">Restaurant and bar · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[720,1380,1]],[[720,1380,1]],[[720,1380,1]],[[720,1380,1]],[[720,1380,1]],[[720,1440,1]],[[660,1440,1]]]' data-x='{"2026-12-25":[[660,1200]],"2026-12-31":[[720,1545]]}' hidden></p>
           <p class="blurb">A Hastings St favourite for long dinners that start with cocktails.</p>
           <p class="hours">Open Sun to Fri noon till late; Sat 11am till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=46340&amp;restref=46340&amp;lang=en-AU" rel="noopener">Book online</a></p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-miss-moneypennys-1.jpg" srcset="/img/photos/200/own/jasmin-miss-moneypennys-1.jpg 1x, /img/photos/300/own/jasmin-miss-moneypennys-1.jpg 2x" alt="Miss Moneypenny&#39;s" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="aromas-noosa" data-t="restaurants p3 book lunch dinner">
         <div class="what">
           <h3><a href="/places/aromas-noosa/">Aromas</a></h3>
           <p class="where">Cafe and restaurant · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[360,900]],[[360,900]],[[360,1260]],[[360,1260]],[[360,1260]],[[360,1260]],[[360,1260]]]' hidden></p>
           <p class="blurb">A Hastings St cafe and restaurant from early coffee to dinner, cooking with produce from its own hinterland farm.</p>
           <p class="hours">Open Mon and Sun 6am to 3pm; Tue to Sat 6am to 9pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.sevenrooms.com/explore/aromasnoosa/reservations/create/search/" rel="noopener">Book online</a></p>
           <p class="credit">Photo: Aromas Noosa</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/biz-aromas-noosa-1.jpg" srcset="/img/photos/200/own/biz-aromas-noosa-1.jpg 1x, /img/photos/300/own/biz-aromas-noosa-1.jpg 2x" alt="Aromas" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="el-capitano" data-t="restaurants">
         <div class="what">
           <h3><a href="/places/el-capitano/">El Capitano</a></h3>
           <p class="where">Pizzeria and bar · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[960,1320,1]],[[960,1320,1]],[[960,1320,1]],[[960,1320,1]],[[960,1320,1]],[[960,1320,1]],[[960,1320,1]]]' hidden></p>
           <p class="blurb">Sourdough pizza, house-made pasta and cocktails on Hastings St, from 4pm.</p>
           <p class="hours">Open every day 4pm till late</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-el-capitano-1.jpg" srcset="/img/photos/200/own/jasmin-el-capitano-1.jpg 1x, /img/photos/300/own/jasmin-el-capitano-1.jpg 2x" alt="El Capitano" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="ten-hastings" data-t="restaurants book">
         <div class="what">
           <h3><a href="/places/ten-hastings/">10 Hastings</a></h3>
           <p class="where">Restaurant and bar · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[390,1320,1]],[[390,840],[1020,1320,1]],[[390,840],[1020,1320,1]],[[390,840],[1020,1320,1]],[[390,840],[1020,1320,1]],[[390,840],[960,1380,1]],[[390,1380,1]]]' hidden></p>
           <p class="blurb">Breakfast and lunch by day, Italian flavours and cocktails by night.</p>
           <p class="hours">Open Mon to Thu 6:30am to 2pm and 5pm till late; Fri 6:30am to 2pm and 4pm till late; Sat and Sun 6:30am till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=b53c09a8-3ec8-4ead-8ef1-f7129f237e7c&amp;venueid=5909" rel="noopener">Book online</a></p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-ten-hastings-1.jpg" srcset="/img/photos/200/own/jasmin-ten-hastings-1.jpg 1x, /img/photos/300/own/jasmin-ten-hastings-1.jpg 2x" alt="10 Hastings" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="massimos" data-t="cafes p3">
         <div class="what">
           <h3><a href="/places/massimos/">Massimo&#39;s Gelateria</a></h3>
           <p class="where">Gelato · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads</p>
@@ -706,7 +862,7 @@
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-massimos-1.jpg" srcset="/img/photos/200/own/jasmin-massimos-1.jpg 1x, /img/photos/300/own/jasmin-massimos-1.jpg 2x" alt="Massimo&#39;s Gelateria" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="moonstruck" data-t="cafes p3">
         <div class="what">
           <h3><a href="/places/moonstruck/">Moonstruck</a></h3>
           <p class="where">Cafe and bar · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads</p>
@@ -714,26 +870,28 @@
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-moonstruck-1.jpg" srcset="/img/photos/200/own/jasmin-moonstruck-1.jpg 1x, /img/photos/300/own/jasmin-moonstruck-1.jpg 2x" alt="Moonstruck" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="vanillafood" data-t="cafes p3">
         <div class="what">
           <h3><a href="/places/vanillafood/">VanillaFood</a></h3>
           <p class="where">Organic cafe · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Noosa Junction, Noosa Heads</p>
+          <p class="now" data-h='[[[480,870]],[[420,870]],[[420,870]],[[420,870]],[[420,870]],[[420,870]],[[420,870]]]' hidden></p>
           <p class="blurb">Organic cafe in Noosa Junction, good at feeding every kind of diet.</p>
           <p class="hours">Open Mon to Sat 7am to 2:30pm; Sun 8am to 2:30pm</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/200/teq/full/teq-151100.jpg" srcset="/img/photos/200/teq/full/teq-151100.jpg 1x, /img/photos/300/teq/full/teq-151100.jpg 2x" alt="VanillaFood, Noosa Junction, Queensland" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="noosa-social" data-t="cafes p2">
         <div class="what">
           <h3><a href="/places/noosa-social/">Noosa Social</a></h3>
           <p class="where">Espresso and wine bar · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[390,1140]],[[390,870]],[[390,840]],[[390,840]],[[390,1170]],[[390,1170]],[[390,1230]]]' hidden></p>
           <p class="blurb">Coffee and breakfast by day, then a glass of wine and live music as the sun goes down.</p>
           <p class="credit">Photo: Kohei Honjo for Noosa Social</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/biz-noosa-social-1.jpg" srcset="/img/photos/200/own/biz-noosa-social-1.jpg 1x, /img/photos/300/own/biz-noosa-social-1.jpg 2x" alt="Noosa Social" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="deadly-espresso-np" data-t="cafes p2">
         <div class="what">
           <h3><a href="/places/deadly-espresso-np/">Deadly Espresso National Park</a></h3>
           <p class="where">Coffee and bush tucker · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa National Park, Noosa Heads</p>
@@ -741,131 +899,144 @@
         </div>
         <img class="thumb" src="/img/photos/200/own/sam-deadly-espresso-np-1-v2.jpg" srcset="/img/photos/200/own/sam-deadly-espresso-np-1-v2.jpg 1x, /img/photos/300/own/sam-deadly-espresso-np-1-v2.jpg 2x" alt="Deadly Espresso National Park" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="laneway-noosa" data-t="cafes p2">
         <div class="what">
           <h3><a href="/places/laneway-noosa/">Laneway Flowers &amp; Coffee</a></h3>
           <p class="where">Flowers and coffee · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[360,840]],[[360,960]],[[360,960]],[[360,960]],[[360,960]],[[360,960]],[[360,840]]]' hidden></p>
           <p class="blurb">A flower and gift shop with a hole-in-the-wall coffee window on Hastings St.</p>
           <p class="hours">Open Mon to Fri 6am to 4pm; Sat and Sun 6am to 2pm</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/200/teq/full/teq-151102.jpg" srcset="/img/photos/200/teq/full/teq-151102.jpg 1x, /img/photos/300/teq/full/teq-151102.jpg 2x" alt="Laneway Noosa, Thomas Street, Noosaville, Queensland" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="tanglewood-coffee-cart" data-t="cafes">
         <div class="what">
           <h3><a href="/places/tanglewood-coffee-cart/">Tanglewood Coffee Cart</a></h3>
           <p class="where">Coffee cart · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]]]' hidden></p>
           <p class="blurb">Coffee from Tanglewood&#39;s organic bakery, opposite the information centre on Hastings St.</p>
           <p class="hours">Open every day 6am to 2pm</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-tanglewood-coffee-cart-1.jpg" srcset="/img/photos/200/own/jasmin-tanglewood-coffee-cart-1.jpg 1x, /img/photos/300/own/jasmin-tanglewood-coffee-cart-1.jpg 2x" alt="Tanglewood Coffee Cart" width="104" height="104" loading="lazy" decoding="async" style="object-position: 40% 66%">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="noosa-surf-club" data-t="bars p3 water">
         <div class="what">
           <h3><a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a></h3>
           <p class="where">Surf club · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Main Beach, Noosa Heads</p>
+          <p class="now" data-h='[[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1380,1]],[[660,1380,1]]]' data-x='{"2026-12-25":[]}' hidden></p>
           <p class="blurb">The best view over Main Beach, with cold beers and pub meals. Easy with kids.</p>
           <p class="hours">Open every day 11am till late</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg" srcset="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg 1x, /img/photos/300/own/sam-noosa-surf-club-1-v3.jpg 2x" alt="Noosa Heads Surf Club" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="halse-lodge-bar" data-t="bars p1">
         <div class="what">
           <h3><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a></h3>
           <p class="where">Bar · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Halse Ln, Noosa Heads</p>
+          <p class="now" data-h='[[[660,1260]],[[840,1260]],[[840,1260]],[[840,1260]],[[840,1260]],[[660,1260]],[[660,1260]]]' data-x='{"2026-12-22":[[660,1260]],"2026-12-23":[[660,1260]],"2026-12-24":[[660,1260]],"2026-12-25":[],"2026-12-26":[[660,1260]],"2026-12-27":[[660,1260]],"2026-12-28":[[660,1260]],"2026-12-29":[[660,1260]],"2026-12-30":[[660,1260]],"2026-12-31":[[660,1260]],"2027-01-01":[[660,1260]],"2027-01-02":[[660,1260]],"2027-01-03":[[660,1260]],"2027-01-04":[[660,1260]],"2027-01-05":[[660,1260]],"2027-01-06":[[660,1260]],"2027-01-07":[[660,1260]],"2027-01-08":[[660,1260]],"2027-01-09":[[660,1260]],"2027-01-10":[[660,1260]]}' hidden></p>
           <p class="blurb">The bar at the old guesthouse. Pool table, a back deck and easy prices.</p>
           <p class="hours">Open Mon to Thu 2pm to 9pm; Fri to Sun 11am to 9pm</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="mr-drifter" data-t="bars p2">
         <div class="what">
           <h3><a href="/places/mr-drifter/">Mr Drifter</a></h3>
           <p class="where">Cocktail bar · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Junction, Noosa Heads</p>
+          <p class="now" data-h='[[[690,1440]],[[690,1440]],[],[[690,1440]],[[690,1440]],[[690,1440]],[[690,1440]]]' hidden></p>
           <p class="blurb">Asian-inspired cocktails and Asian street food, with DJs and bands late. Go early if you want to eat.</p>
           <p class="hours">Open Wed to Mon 11:30am to midnight</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-mr-drifter-1.jpg" srcset="/img/photos/200/own/jasmin-mr-drifter-1.jpg 1x, /img/photos/300/own/jasmin-mr-drifter-1.jpg 2x" alt="Mr Drifter" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="new-york-minute" data-t="bars p2 book lunch dinner">
         <div class="what">
           <h3><a href="/places/new-york-minute/">New York Minute</a></h3>
           <p class="where">Burgers and bar · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Junction, Noosa Heads</p>
+          <p class="now" data-h='[[[720,1440]],[[720,1440]],[[720,1440]],[[720,1440]],[[720,1440]],[[720,1440]],[[720,1440]]]' data-x='{"2026-12-25":[[1020,1440]]}' hidden></p>
           <p class="blurb">Burgers and cocktails by day, the Junction&#39;s busy spot on a Saturday night.</p>
           <p class="hours">Open every day noon to midnight <span class="kind" aria-hidden="true">·</span> <a href="https://tables.toasttab.com/restaurants/79c8234c-9426-41a4-bc10-326219bdc9c9/reserve" rel="noopener">Book online</a></p>
           <p class="credit">Photo: New York Minute</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/biz-new-york-minute-1.jpg" srcset="/img/photos/200/own/biz-new-york-minute-1.jpg 1x, /img/photos/300/own/biz-new-york-minute-1.jpg 2x" alt="New York Minute" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="beach-road-4-pines" data-t="bars p2 book lunch dinner">
         <div class="what">
           <h3><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a></h3>
           <p class="where">Pub · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Junction, Noosa Heads</p>
+          <p class="now" data-h='[[[660,1440]],[[660,1560]],[[660,1440]],[[660,1440]],[[660,1560]],[[660,1560]],[[660,1560]]]' hidden></p>
           <p class="blurb">A 4 Pines pub in Noosa Junction. Piano bar on Wednesday, Friday and Sunday nights, DJs till late.</p>
           <p class="hours">Open Mon, Thu, Fri and Sat 11am to 2am; Tue, Wed and Sun 11am to midnight <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=247fdb66-cdb5-44d7-8c1c-30464557e7a7&amp;venueid=10079" rel="noopener">Book online</a></p>
         </div>
         <img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="bar-rosi" data-t="bars">
         <div class="what">
           <h3><a href="/places/bar-rosi/">Bar Rosi</a></h3>
           <p class="where">Wine bar · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[780,1320,1]],[[900,1320,1]],[[900,1320,1]],[[900,1320,1]],[[900,1320,1]],[[900,1380,1]],[[780,1380,1]]]' hidden></p>
           <p class="blurb">A walk-in wine bar on Hastings St with Spanish-style share plates.</p>
           <p class="hours">Open Mon to Fri 3pm till late; Sat and Sun 1pm till late</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-bar-rosi-1.jpg" srcset="/img/photos/200/own/jasmin-bar-rosi-1.jpg 1x, /img/photos/300/own/jasmin-bar-rosi-1.jpg 2x" alt="Bar Rosi" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="coya-noosa" data-t="restaurants p3 book lunch dinner">
         <div class="what">
           <h3><a href="https://www.coyanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=coya-noosa" rel="noopener">Coya</a></h3>
           <p class="where">Peruvian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Noosa Junction, Noosa Heads</p>
+          <p class="now" data-h='[[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]]]' hidden></p>
           <p class="blurb">Peruvian cooking in Noosa Junction: ceviche, skewers off the charcoal grill, shared plates and Peruvian-style cocktails.</p>
           <p class="hours">Open every day noon to 2pm and 5pm to 9pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=192233&amp;restref=192233&amp;lang=en-AU" rel="noopener">Book online</a></p>
         </div>
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="trattoria-benati" data-t="restaurants p3 book lunch dinner">
         <div class="what">
           <h3><a href="https://www.trattoriabenati.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=trattoria-benati" rel="noopener">Trattoria Benati</a></h3>
           <p class="where">Italian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Noosa Junction, Noosa Heads</p>
+          <p class="now" data-h='[[],[[1020,1260]],[[690,870],[1020,1260]],[[690,870],[1020,1260]],[[690,870],[1020,1260]],[[690,870],[1020,1260]],[[690,870],[1020,1260]]]' hidden></p>
           <p class="blurb">A family Italian trattoria in Noosa Junction, with pasta made by hand and recipes from Modena.</p>
           <p class="hours">Open Mon 5pm to 9pm; Tue to Sat 11:30am to 2:30pm and 5pm to 9pm <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=78487ac4-121e-45b4-a29a-67be5ea74735&amp;venueid=6540" rel="noopener">Book online</a></p>
         </div>
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="park-and-cove" data-t="restaurants p3 book lunch dinner">
         <div class="what">
           <h3><a href="https://www.parkandcovenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=park-and-cove" rel="noopener">Park &amp; Cove</a></h3>
           <p class="where">Restaurant and bar · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Viewland Dr, Noosa Heads</p>
+          <p class="now" data-h='[[[420,600],[720,1290,1]],[[420,600],[720,1290,1]],[[420,600],[720,1290,1]],[[420,600],[720,1290,1]],[[420,600],[720,1290,1]],[[420,600],[720,1350,1]],[[420,600],[720,1350,1]]]' data-x='{"2026-12-25":[[420,600],[720,960]]}' hidden></p>
           <p class="blurb">A treetop restaurant and bar at Peppers Noosa, backing onto the national park, from breakfast to dinner.</p>
           <p class="hours">Open every day 7am to 10am and noon till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.sevenrooms.com/explore/parkandcove/reservations/create/search/" rel="noopener">Book online</a></p>
         </div>
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="relish-noosa-springs" data-t="restaurants p2 book breakfast lunch dinner">
         <div class="what">
           <h3><a href="https://www.noosasprings.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=relish-noosa-springs" rel="noopener">Relish</a></h3>
           <p class="where">Resort restaurant · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Springs, Noosa Heads</p>
+          <p class="now" data-h='[[[360,900]],[[360,900]],[[360,900]],[[360,900]],[[360,900],[1050,1230]],[[360,900]],[[360,900]]]' hidden></p>
           <p class="blurb">Noosa Springs&#39; restaurant over the golf course, open to everyone for breakfast and lunch, and Thursday dinner.</p>
           <p class="hours">Open Fri to Wed 6am to 3pm; Thu 6am to 3pm and 5:30pm to 8:30pm <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=248fc733-c260-4bc5-a7ba-18b93762a401&amp;venueid=13333" rel="noopener">Book online</a></p>
         </div>
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="canteen-noosa" data-t="cafes p2">
         <div class="what">
           <h3>Canteen</h3>
           <p class="where">Cafe and bar · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Junction, Noosa Heads</p>
           <p class="blurb">The Junction&#39;s spot for a proper big breakfast.</p>
         </div>
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="kbs-noosa" data-t="bars p1">
         <div class="what">
           <h3><a href="https://nomadsworld.com/australia/nomads-noosa/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=kbs-noosa" rel="noopener">KB&#39;s</a></h3>
           <p class="where">Party bar · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Noosa Drive, Noosa Heads</p>
           <p class="blurb">Nomads&#39; party bar: a beer garden, dancing till late and something on every night.</p>
         </div>
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="lola-noosa" data-t="bars">
         <div class="what">
           <h3><a href="https://www.lolanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=lola-noosa" rel="noopener">Lola</a></h3>
           <p class="where">Cocktail bar and club · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[1140,1440,1]],[],[],[],[[1140,1440,1]],[[1140,1560,1]],[[1140,1560,1]]]' hidden></p>
           <p class="blurb">A cocktail lounge and club upstairs on Hastings St, Thursday to Sunday from 7pm.</p>
           <p class="hours">Open Thu to Sun 7pm till late</p>
         </div>
@@ -877,56 +1048,61 @@
     <h2 id="h-in-noosaville">Where to eat in Noosaville</h2>
     <p class="count">12 places</p>
     <ul class="card">
-      <li class="pl">
+      <li class="pl" data-id="rickys" data-t="restaurants p4 water book lunch dinner">
         <div class="what">
           <h3><a href="/places/rickys/">Rickys River Bar</a></h3>
           <p class="where">Modern Australian · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Noosa Sound, Noosaville</p>
+          <p class="now" data-h='[[[720,1320,1]],[],[],[[720,1320,1]],[[720,1320,1]],[[720,1350,1]],[[720,1350,1]]]' data-x='{"2026-12-25":[]}' hidden></p>
           <p class="blurb">On the river. Book a table for sunset.</p>
           <p class="hours">Open Wed to Sun noon till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=21455&amp;restref=21455&amp;lang=en-AU" rel="noopener">Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/200/teq/full/teq-151097.jpg" srcset="/img/photos/200/teq/full/teq-151097.jpg 1x, /img/photos/300/teq/full/teq-151097.jpg 2x" alt="Rickys River Bar, Noosa Heads, Queensland" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="noosa-boathouse" data-t="restaurants p3 water book lunch dinner">
         <div class="what">
           <h3><a href="/places/noosa-boathouse/">Noosa Boathouse</a></h3>
           <p class="where">Seafood · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Terrace, Noosaville</p>
+          <p class="now" data-h='[[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1320,1]],[[360,1320,1]]]' hidden></p>
           <p class="blurb">Floating restaurant with a sunset bar upstairs.</p>
           <p class="hours">Open every day 6am till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.noosaboathouse.com.au/book-a-table" rel="noopener">Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/200/teq/full/teq-143419.jpg" srcset="/img/photos/200/teq/full/teq-143419.jpg 1x, /img/photos/300/teq/full/teq-143419.jpg 2x" alt="Noosa Boathouse, Noosaville, Queensland" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="sum-yung-guys" data-t="restaurants p3 book lunch dinner">
         <div class="what">
           <h3><a href="/places/sum-yung-guys/">Sum Yung Guys</a></h3>
           <p class="where">Asian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Weyba Rd, Noosaville</p>
+          <p class="now" data-h='[[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[1020,1245]],[[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]]]' hidden></p>
           <p class="blurb">Loud, fun and made for sharing plates.</p>
           <p class="hours">Open Thu to Mon noon to 2:30pm and 5pm to 8:45pm; Tue and Wed 5pm to 8:45pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.sevenrooms.com/explore/sumyungguys/reservations/create/search/" rel="noopener">Book online</a></p>
           <p class="credit">Photo: Sum Yung Guys</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/biz-sum-yung-guys-1.jpg" srcset="/img/photos/200/own/biz-sum-yung-guys-1.jpg 1x, /img/photos/300/own/biz-sum-yung-guys-1.jpg 2x" alt="Sum Yung Guys" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="clandestino" data-t="cafes p2">
         <div class="what">
           <h3><a href="/places/clandestino/">Clandestino Coffee</a></h3>
           <p class="where">Roaster · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Rene St, Noosaville</p>
+          <p class="now" data-h='[[[480,840]],[[390,960]],[[390,960]],[[390,960]],[[390,960]],[[390,960]],[[390,900]]]' data-x='{"2026-12-25":[],"2026-12-26":[],"2026-12-28":[],"2027-01-01":[]}' hidden></p>
           <p class="blurb">Where locals go for serious coffee, inside Belmondos in Noosaville.</p>
           <p class="hours">Open Mon to Fri 6:30am to 4pm; Sat 6:30am to 3pm; Sun 8am to 2pm</p>
           <p class="credit">Photo: Clandestino Coffee</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/biz-clandestino-1.jpg" srcset="/img/photos/200/own/biz-clandestino-1.jpg 1x, /img/photos/300/own/biz-clandestino-1.jpg 2x" alt="Clandestino Coffee" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="vault-espresso" data-t="cafes p2">
         <div class="what">
           <h3><a href="/places/vault-espresso/">Vault Espresso</a></h3>
           <p class="where">Coffee · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Project Ave, Noosaville</p>
+          <p class="now" data-h='[[],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[420,720]]]' data-x='{"2026-12-25":[],"2026-12-26":[],"2026-12-28":[],"2027-01-01":[]}' hidden></p>
           <p class="blurb">Small espresso bar loved by locals, with toasties and sandwiches.</p>
           <p class="hours">Open Mon to Fri 6am to 2pm; Sat 7am to noon</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-vault-espresso-1.jpg" srcset="/img/photos/200/own/jasmin-vault-espresso-1.jpg 1x, /img/photos/300/own/jasmin-vault-espresso-1.jpg 2x" alt="Vault Espresso" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="deadly-espresso-river" data-t="cafes p2">
         <div class="what">
           <h3><a href="/places/deadly-espresso-river/">Deadly Espresso Noosa River</a></h3>
           <p class="where">Coffee and bush tucker · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Gympie Terrace, Noosaville</p>
@@ -934,57 +1110,63 @@
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-deadly-espresso-river-1.jpg" srcset="/img/photos/200/own/jasmin-deadly-espresso-river-1.jpg 1x, /img/photos/300/own/jasmin-deadly-espresso-river-1.jpg 2x" alt="Deadly Espresso Noosa River" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="belmondos" data-t="cafes p3">
         <div class="what">
           <h3><a href="/places/belmondos/">Belmondos Organic Market</a></h3>
           <p class="where">Organic market · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Rene St, Noosaville</p>
+          <p class="now" data-h='[[[480,840]],[[390,1050]],[[390,1050]],[[390,1050]],[[390,1050]],[[390,1050]],[[390,960]]]' hidden></p>
           <p class="blurb">Noosaville&#39;s organic market, with a cafe, a sourdough bakery, a grocer and a butcher under one roof.</p>
           <p class="hours">Open Mon to Fri 6:30am to 5:30pm; Sat 6:30am to 4pm; Sun 8am to 2pm</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-belmondos-1.jpg" srcset="/img/photos/200/own/jasmin-belmondos-1.jpg 1x, /img/photos/300/own/jasmin-belmondos-1.jpg 2x" alt="Belmondos Organic Market" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="amo-gelato" data-t="cafes">
         <div class="what">
           <h3><a href="/places/amo-gelato/">Amo Gelato</a></h3>
           <p class="where">Gelato and coffee · Gympie Tce, Noosaville</p>
+          <p class="now" data-h='[[[360,1260]],[[360,1260]],[[360,1260]],[[360,1260]],[[360,1260]],[[360,1260]],[[360,1260]]]' hidden></p>
           <p class="blurb">Gelato and their own roasted coffee on Gympie Tce, every day till 9pm.</p>
           <p class="hours">Open every day 6am to 9pm</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-amo-gelato-1.jpg" srcset="/img/photos/200/own/jasmin-amo-gelato-1.jpg 1x, /img/photos/300/own/jasmin-amo-gelato-1.jpg 2x" alt="Amo Gelato" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="noosa-yacht-club" data-t="bars p3 water book lunch dinner">
         <div class="what">
           <h3><a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a></h3>
           <p class="where">Club · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Terrace, Noosaville</p>
+          <p class="now" data-h='[[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1350,1]],[[660,1350,1]]]' data-x='{"2026-12-25":[]}' hidden></p>
           <p class="blurb">Relaxed club deck on the river. Sunset drinks, big views.</p>
           <p class="hours">Open every day 11am till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=69785516-5866-401f-981d-e9983069c3db&amp;venueid=9699" rel="noopener">Book online</a></p>
         </div>
         <img class="thumb" src="/img/photos/200/own/sam-noosa-yacht-club-2-v2.jpg" srcset="/img/photos/200/own/sam-noosa-yacht-club-2-v2.jpg 1x, /img/photos/300/own/sam-noosa-yacht-club-2-v2.jpg 2x" alt="Noosa Yacht and Rowing Club" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="land-and-sea" data-t="bars p2 book lunch dinner">
         <div class="what">
           <h3><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a></h3>
           <p class="where">Brewery · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosaville</p>
+          <p class="now" data-h='[[[720,1260,1]],[],[[720,1260,1]],[[720,1260,1]],[[720,1260,1]],[[720,1320,1]],[[720,1320,1]]]' data-x='{"2026-12-22":[[690,1260,1]],"2026-12-23":[[690,1260,1]],"2026-12-24":[[690,1260,1]],"2026-12-25":[],"2026-12-26":[[690,1320,1]],"2026-12-27":[[690,1260,1]],"2026-12-28":[[690,1260,1]],"2026-12-29":[[690,1260,1]],"2026-12-30":[[690,1260,1]],"2026-12-31":[[690,1260,1]],"2027-01-01":[[690,1320,1]],"2027-01-02":[[690,1320,1]],"2027-01-03":[[690,1260,1]],"2027-01-04":[[690,1260,1]],"2027-01-05":[[690,1260,1]],"2027-01-06":[[690,1260,1]],"2027-01-07":[[690,1260,1]],"2027-01-08":[[690,1320,1]],"2027-01-09":[[690,1320,1]],"2027-01-10":[[690,1260,1]],"2027-01-11":[[690,1260,1]],"2027-01-12":[[690,1260,1]],"2027-01-13":[[690,1260,1]]}' hidden></p>
           <p class="blurb">Noosa&#39;s local brewery. Tasting paddles and a casual feed.</p>
           <p class="hours">Open Tue to Sun noon till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=d4599abf-ef39-4378-96cf-d620f0a02816&amp;venueid=5700" rel="noopener">Book online</a></p>
           <p class="credit">Photo: Land &amp; Sea Brewery</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/biz-land-and-sea-1.jpg" srcset="/img/photos/200/own/biz-land-and-sea-1.jpg 1x, /img/photos/300/own/biz-land-and-sea-1.jpg 2x" alt="Land &amp; Sea Brewery" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="boiling-pot-brewery" data-t="bars p2 book lunch dinner">
         <div class="what">
           <h3><a href="/places/boiling-pot-brewery/">Boiling Pot Brewing Co</a></h3>
           <p class="where">Brewery · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosaville</p>
+          <p class="now" data-h='[[[720,1260,1]],[],[],[],[[1020,1290,1]],[[1020,1320,1]],[[720,1320,1]]]' hidden></p>
           <p class="blurb">Local craft brewery in Noosaville, with its own beer brewed on site.</p>
           <p class="hours">Open Thu and Fri 5pm till late; Sat and Sun noon till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=136004&amp;restref=136004&amp;lang=en-AU" rel="noopener">Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/200/teq/full/teq-151049.jpg" srcset="/img/photos/200/teq/full/teq-151049.jpg 1x, /img/photos/300/teq/full/teq-151049.jpg 2x" alt="Boiling Pot Brewing Co, Noosaville, Queensland" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="heads-of-noosa-brewing" data-t="bars p2 book">
         <div class="what">
           <h3><a href="https://www.headsofnoosa.com.au/pages/taproom?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=heads-of-noosa-brewing" rel="noopener">Heads of Noosa Brewing Co</a></h3>
           <p class="where">Brewery taproom · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Rene St, Noosaville</p>
+          <p class="now" data-h='[[[660,1110]],[],[],[[660,1110]],[[660,1110]],[[660,1230]],[[660,1110]]]' data-x='{"2026-12-25":[],"2026-12-26":[]}' hidden></p>
           <p class="blurb">A brewery taproom in Noosaville&#39;s back streets, with a seasonal menu, Friday music and brewery tours.</p>
           <p class="hours">Open Wed, Thu, Sat and Sun 11am to 6:30pm; Fri 11am to 8:30pm <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=8b72497e-8c09-4809-9b7c-4057d4e73165&amp;venueid=5108" rel="noopener">Book online</a></p>
         </div>
@@ -996,34 +1178,38 @@
     <h2 id="h-in-sunshine-beach">Where to eat in Sunshine Beach</h2>
     <p class="count">4 places</p>
     <ul class="card">
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="embassy-xo" data-t="restaurants p3 book lunch dinner">
         <div class="what">
           <h3><a href="https://www.embassyxo.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=embassy-xo" rel="noopener">Embassy XO</a></h3>
           <p class="where">Modern Chinese · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Sunshine Beach</p>
+          <p class="now" data-h='[[[720,870]],[],[[1020,1200]],[[1020,1200]],[[1020,1200]],[[720,1200]],[[720,1200]]]' hidden></p>
           <p class="blurb">Long lunches in the village.</p>
           <p class="hours">Open Tue to Thu 5pm to 8pm; Fri and Sat noon to 8pm; Sun noon to 2:30pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=46265&amp;restref=46265&amp;lang=en-AU" rel="noopener">Book online</a></p>
         </div>
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="sunshine-social" data-t="cafes p2">
         <div class="what">
           <h3><a href="https://sunshinesocialco.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=sunshine-social" rel="noopener">Sunshine Social</a></h3>
           <p class="where">Coffee · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Duke St, Sunshine Beach</p>
+          <p class="now" data-h='[[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]]]' hidden></p>
           <p class="blurb">Roasts its own beans. A corner spot for coffee before or after a swim.</p>
           <p class="hours">Open every day 5:30am to 1pm</p>
         </div>
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="mine-sunshine" data-t="cafes p3 breakfast lunch">
         <div class="what">
           <h3><a href="https://www.minesunshine.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=mine-sunshine" rel="noopener">Mine</a></h3>
           <p class="where">Wholefood cafe · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Duke St, Sunshine Beach</p>
+          <p class="now" data-h='[[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]]]' hidden></p>
           <p class="blurb">Organic coffee and seed-oil-free brekkie in the Sunshine Beach village.</p>
           <p class="hours">Open every day 5:30am to 1pm</p>
         </div>
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="sunshine-beach-surf-club" data-t="bars p2 water book breakfast">
         <div class="what">
           <h3><a href="https://surfclub.sunshinebeachslsc.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=sunshine-beach-surf-club" rel="noopener">Sunshine Beach Surf Club</a></h3>
           <p class="where">Surf club · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Duke St, Sunshine Beach</p>
+          <p class="now" data-h='[[[480,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1320,1]],[[480,1320,1]]]' hidden></p>
           <p class="blurb">The surf club&#39;s restaurant and bar right over Sunshine Beach, with an ocean-view deck and a kids&#39; club.</p>
           <p class="hours">Open Mon to Fri 11am till late; Sat and Sun 8am till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=3d3d0e4f-7097-4944-975e-02b8b44a2474&amp;venueid=10861" rel="noopener">Book online</a></p>
         </div>
@@ -1035,28 +1221,31 @@
     <h2 id="h-in-peregian">Where to eat in Peregian</h2>
     <p class="count">3 places</p>
     <ul class="card">
-      <li class="pl">
+      <li class="pl" data-id="peregian-beach-hotel" data-t="bars p2 dogs book lunch dinner">
         <div class="what">
           <h3><a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a></h3>
           <p class="where">Pub · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Peregian Beach</p>
+          <p class="now" data-h='[[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1440,1]],[[660,1440,1]]]' hidden></p>
           <p class="blurb">Big local pub across from the beach and the village green.</p>
           <p class="hours">Open every day 11am till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=55790da2-783d-4fa9-a345-e6cab5e5c87f&amp;venueid=10978" rel="noopener">Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/200/teq/full/teq-151117.jpg" srcset="/img/photos/200/teq/full/teq-151117.jpg 1x, /img/photos/300/teq/full/teq-151117.jpg 2x" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="outer-square" data-t="cafes p2 book breakfast lunch">
         <div class="what">
           <h3><a href="https://www.outersquare.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=outer-square" rel="noopener">Outer Square</a></h3>
           <p class="where">Cafe · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Peregian Beach</p>
+          <p class="now" data-h='[[[330,900],[990,1200]],[[330,900]],[[330,900]],[[330,900],[990,1200]],[[330,900],[990,1200]],[[330,900],[990,1200]],[[330,900],[990,1200]]]' hidden></p>
           <p class="blurb">Village cafe for an unhurried breakfast after a swim.</p>
           <p class="hours">Open Mon and Tue 5:30am to 3pm; Wed to Sun 5:30am to 3pm and 4:30pm to 8pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=192512&amp;restref=192512&amp;lang=en-AU" rel="noopener">Book online</a></p>
         </div>
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="captains-daughter" data-t="bars p1">
         <div class="what">
           <h3><a href="https://www.captainsdaughter.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=captains-daughter" rel="noopener">The Captain&#39;s Daughter</a></h3>
           <p class="where">Fish and chips and bar · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Peregian Beach</p>
+          <p class="now" data-h='[[[720,1260,1]],[],[[720,1260,1]],[[720,1260,1]],[[720,1260,1]],[[720,1320,1]],[[720,1320,1]]]' hidden></p>
           <p class="blurb">Fish and chips and a bar with a courtyard on Peregian Square, a short walk from the beach.</p>
           <p class="hours">Open Tue to Sun noon till late</p>
         </div>
@@ -1068,18 +1257,20 @@
     <h2 id="h-in-tewantin">Where to eat in Tewantin</h2>
     <p class="count">2 places</p>
     <ul class="card">
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="lucios-marina" data-t="restaurants p4 water book lunch dinner">
         <div class="what">
           <h3><a href="https://www.luciosmarina.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=lucios-marina" rel="noopener">Lucio&#39;s Marina</a></h3>
           <p class="where">Italian · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Noosa Marina, Tewantin</p>
+          <p class="now" data-h='[[[720,1260]],[],[],[[720,1320]],[[720,1320]],[[720,1320]],[[720,1320]]]' hidden></p>
           <p class="blurb">Italian on the water at the marina. Catch the ferry there and back.</p>
           <p class="hours">Open Wed to Sat noon to 10pm; Sun noon to 9pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=264911&amp;restref=264911&amp;lang=en-AU" rel="noopener">Book online</a></p>
         </div>
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="royal-mail-tewantin" data-t="bars p2 book lunch dinner">
         <div class="what">
           <h3><a href="https://royalmailtewantin.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=royal-mail-tewantin" rel="noopener">Royal Mail Hotel</a></h3>
           <p class="where">Pub · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Poinciana Ave, Tewantin</p>
+          <p class="now" data-h='[[[600,1530]],[[600,1590]],[[600,1590]],[[600,1590]],[[600,1590]],[[600,1650]],[[600,1650]]]' data-x='{"2026-12-24":[[600,1440]],"2026-12-25":[[690,900]]}' hidden></p>
           <p class="blurb">Tewantin&#39;s pub since 1882, freshly done up, with a big beer garden out the back.</p>
           <p class="hours">Open Mon to Thu 10am to 2:30am; Fri and Sat 10am to 3:30am; Sun 10am to 1:30am <span class="kind" aria-hidden="true">·</span> <a href="https://www.sevenrooms.com/explore/royalmailhotel/reservations/create/search/" rel="noopener">Book online</a></p>
         </div>
@@ -1091,7 +1282,7 @@
     <h2 id="h-in-everglades">Where to eat in the Everglades</h2>
     <p class="count">1 place</p>
     <ul class="card">
-      <li class="pl">
+      <li class="pl" data-id="apollonian-hotel" data-t="bars p2">
         <div class="what">
           <h3><a href="/places/apollonian-hotel/">Apollonian Hotel</a></h3>
           <p class="where">Pub · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Boreen Point</p>
@@ -1107,45 +1298,49 @@
     <h2 id="h-in-hinterland">Where to eat in the hinterland</h2>
     <p class="count">10 places</p>
     <ul class="card">
-      <li class="pl">
+      <li class="pl" data-id="the-doonan" data-t="restaurants p3 book lunch dinner">
         <div class="what">
           <h3><a href="/places/the-doonan/">The Doonan</a></h3>
           <p class="where">Garden bar and pizzeria · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Doonan</p>
+          <p class="now" data-h='[[[600,1320]],[[600,1320]],[[600,1320]],[[600,1320]],[[600,1320]],[[600,1260,1]],[[600,1260,1]]]' hidden></p>
           <p class="blurb">Gardens and lawns with a bar, wood-fired pizza and a jumping pillow for the kids. Live music on weekends.</p>
           <p class="hours">Open Sun to Thu 10am to 10pm; Fri and Sat 10am till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.sevenrooms.com/explore/thedoonan/reservations/create/search/" rel="noopener">Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/200/teq/full/teq-157864.jpg" srcset="/img/photos/200/teq/full/teq-157864.jpg 1x, /img/photos/300/teq/full/teq-157864.jpg 2x" alt="The Doonan, Doonan, Noosa Hinterland, Queensland" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="eumundi-coffee" data-t="cafes p1">
         <div class="what">
           <h3><a href="/places/eumundi-coffee/">Eumundi Coffee Roasters</a></h3>
           <p class="where">Coffee roaster · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Eumundi</p>
+          <p class="now" data-h='[[],[],[],[[330,810]],[],[],[[330,810]]]' hidden></p>
           <p class="blurb">Small-batch roaster on Memorial Drive, on the pub side across from the markets. Coffee to go and beans to take home.</p>
           <p class="hours">Open Wed and Sat 5:30am to 1:30pm</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-eumundi-coffee-1.jpg" srcset="/img/photos/200/own/jasmin-eumundi-coffee-1.jpg 1x, /img/photos/300/own/jasmin-eumundi-coffee-1.jpg 2x" alt="Eumundi Coffee Roasters" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="flying-west" data-t="cafes">
         <div class="what">
           <h3><a href="/places/flying-west/">Flying West Coffee Roasters</a></h3>
           <p class="where">Coffee roaster and cafe · Doonan</p>
+          <p class="now" data-h='[[[390,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[390,840]]]' hidden></p>
           <p class="blurb">A specialty coffee roaster and cafe in an industrial-style space in Doonan.</p>
           <p class="hours">Open Mon to Fri 6am to 2pm; Sat and Sun 6:30am to 2pm</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-flying-west-1.jpg" srcset="/img/photos/200/own/jasmin-flying-west-1.jpg 1x, /img/photos/300/own/jasmin-flying-west-1.jpg 2x" alt="Flying West Coffee Roasters" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="copperhead-brewery" data-t="bars p2 book lunch dinner">
         <div class="what">
           <h3><a href="/places/copperhead-brewery/">Copperhead Brewery</a></h3>
           <p class="where">Brewery and restaurant · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Cooroy</p>
+          <p class="now" data-h='[[[690,1290,1]],[],[],[[690,1290,1]],[[690,1290,1]],[[690,1320,1]],[[690,1320,1]]]' hidden></p>
           <p class="blurb">Brewery and restaurant in Cooroy, handy on a hinterland day.</p>
           <p class="hours">Open Wed to Sun 11:30am till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=8f3fdfdb-4a87-4fbc-8920-42e006be3eb5&amp;venueid=6071" rel="noopener">Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/200/teq/full/teq-151083.jpg" srcset="/img/photos/200/teq/full/teq-151083.jpg 1x, /img/photos/300/teq/full/teq-151083.jpg 2x" alt="Copperhead Brewery, Cooroy, Queensland" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="matsos-eumundi" data-t="bars p2 book lunch dinner">
         <div class="what">
           <h3><a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a></h3>
           <p class="where">Brewery pub · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Eumundi</p>
@@ -1155,44 +1350,48 @@
         </div>
         <img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="104" height="104" loading="lazy" decoding="async" style="object-position: 50% 55%">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="imperial-hotel-eumundi" data-t="bars p2 book lunch dinner">
         <div class="what">
           <h3><a href="/places/imperial-hotel-eumundi/">Imperial Hotel</a></h3>
           <p class="where">Pub · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Eumundi</p>
+          <p class="now" data-h='[[[600,1320,1]],[[600,1320,1]],[[600,1320,1]],[[600,1320,1]],[[600,1320,1]],[[600,1440,1]],[[600,1440,1]]]' hidden></p>
           <p class="blurb">Eumundi&#39;s old village pub, a short walk from the markets.</p>
           <p class="hours">Open every day 10am till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.sevenrooms.com/explore/imperialhotel/reservations/create/search/" rel="noopener">Book online</a></p>
         </div>
         <img class="thumb" src="/img/photos/200/own/jasmin-imperial-hotel-eumundi-1.jpg" srcset="/img/photos/200/own/jasmin-imperial-hotel-eumundi-1.jpg 1x, /img/photos/300/own/jasmin-imperial-hotel-eumundi-1.jpg 2x" alt="Imperial Hotel" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="mapleton-public-house" data-t="bars p2 book lunch dinner">
         <div class="what">
           <h3><a href="/places/mapleton-public-house/">Mapleton Public House</a></h3>
           <p class="where">Pub · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Mapleton</p>
+          <p class="now" data-h='[[[660,1080,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]]]' hidden></p>
           <p class="blurb">The village pub at Mapleton, up on the Blackall Range.</p>
           <p class="hours">Open every day 11am till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=075eadf0-6f44-4c02-bdcb-3ef85410132c&amp;venueid=9985" rel="noopener">Book online</a></p>
           <p class="credit">Photo: Stories by Ash for Mapleton Public House</p>
         </div>
         <img class="thumb" src="/img/photos/200/own/biz-mapleton-public-house-1.jpg" srcset="/img/photos/200/own/biz-mapleton-public-house-1.jpg 1x, /img/photos/300/own/biz-mapleton-public-house-1.jpg 2x" alt="Mapleton Public House" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl">
+      <li class="pl" data-id="pomona-distilling" data-t="bars p2 book lunch dinner">
         <div class="what">
           <h3><a href="/places/pomona-distilling/">Pomona Distilling Co</a></h3>
           <p class="where">Distillery · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Pomona</p>
+          <p class="now" data-h='[[[660,1020]],[],[],[[720,1260]],[[720,1260]],[[720,1260]],[[660,1260]]]' data-x='{"2026-12-23":[[720,1260]],"2026-12-24":[[720,900]],"2026-12-25":[],"2026-12-26":[[660,1260]],"2026-12-27":[[660,1020]],"2026-12-28":[[720,900]],"2026-12-29":[[720,900]],"2026-12-30":[[720,1260]],"2026-12-31":[[720,900]],"2027-01-01":[[720,1260]],"2027-01-02":[[660,1260]],"2027-01-03":[[660,1020]],"2027-01-04":[[660,1020]],"2027-01-05":[[660,1020]]}' hidden></p>
           <p class="blurb">Small-batch gin in Pomona&#39;s old bakery, with a garden bar and a smokehouse on weekends.</p>
           <p class="hours">Open Wed to Fri noon to 9pm; Sat 11am to 9pm; Sun 11am to 5pm <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=6efa28ce-7aa2-42b5-8b58-6bc16771f7d5&amp;venueid=11968" rel="noopener">Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/200/teq/full/teq-151125.jpg" srcset="/img/photos/200/teq/full/teq-151125.jpg 1x, /img/photos/300/teq/full/teq-151125.jpg 2x" alt="Pomona Distilling Co, Pomona, Queensland" width="104" height="104" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="flaxton-gardens" data-t="restaurants p3">
         <div class="what">
           <h3><a href="https://flaxtongardens.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=flaxton-gardens" rel="noopener">Flaxton Gardens</a></h3>
           <p class="where">Restaurant · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Flaxton</p>
+          <p class="now" data-h='[[[480,840]],[],[],[[480,840]],[[480,840]],[[480,840]],[[480,840]]]' data-x='{"2026-12-24":[],"2026-12-25":[],"2026-12-26":[],"2026-12-27":[],"2026-12-28":[],"2026-12-29":[],"2026-12-30":[],"2026-12-31":[],"2027-01-01":[],"2027-01-02":[],"2027-01-03":[],"2027-01-04":[],"2027-01-05":[],"2027-01-06":[]}' hidden></p>
           <p class="blurb">White-linen lunch on the edge of the range, with the coast laid out below.</p>
           <p class="hours">Open Wed to Sun 8am to 2pm</p>
         </div>
       </li>
-      <li class="pl nopic">
+      <li class="pl nopic" data-id="kenilworth-bakery" data-t="cafes p1">
         <div class="what">
           <h3><a href="https://kenilworthbakery.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=kenilworth-bakery" rel="noopener">Kenilworth Country Bakery</a></h3>
           <p class="where">Bakery · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Kenilworth</p>
@@ -1525,12 +1724,15 @@
       <a href="/whats-on/live-music/">Live music</a>
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
+      <a href="/festivals/">Festivals</a>
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
       <a href="/ideas/">Ideas for a day</a>
       <a href="/things-to-do/">Things to do</a>
       <a href="/where-to-eat/">Where to eat</a>
+      <a href="/map/">Map of Noosa</a>
+      <a href="/surf/">Surf guide</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/dog-friendly/">With the dog</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
@@ -1608,5 +1810,6 @@
   });
 })();
 </script>
+<script src="/js/noosa.js?v=54f2d30a" defer data-root="/"></script>
 </body>
 </html>

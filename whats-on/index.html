@@ -212,7 +212,7 @@
   .foot a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
   .foot a:hover { color: var(--laguna); text-decoration-color: currentColor; }
   .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
-  .count { margin: 0; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .count { margin: 0; font-size: 14px; color: var(--muted); }
   .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .more svg { width: 18px; height: 18px; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .more:hover svg { transform: translateX(3px); }
@@ -315,6 +315,13 @@
   .fl a { display: block; padding: 11px 0; font-size: 14px; line-height: 22px; color: var(--ink-soft); text-decoration: none; }
   .fl a:hover { color: var(--laguna); }
 
+  .brand, .menu { flex: none; }
+  .nav a, .pill { white-space: nowrap; }
+  /* Small tablets, with room left for "Saved 12", and the smallest phones */
+  @media (min-width: 801px) and (max-width: 1000px) { .nav { gap: 0; } .nav a { padding: 0 8px; } }
+  @media (min-width: 801px) and (max-width: 900px) { .top .wrap { padding: 0 24px; } .nav a { padding: 0 6px; font-size: 14px; } }
+  @media (max-width: 350px) { .brand span { font-size: 20px; } .top .pill { padding: 0 11px; font-size: 14px; } }
+
   @media (max-width: 800px) {
     :root { --gut: 20px; }
     .js { --stick: 64px; }
@@ -412,6 +419,24 @@
     .rg.facts dt { font-size: 13px; }
   }
 
+  /* What js/noosa.js fills in: open or shut, what's on right now, the bookmarks. */
+  .now { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+  .now b { font-weight: 600; color: var(--ink); }
+  .now b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 8px; background: var(--knob); }
+  .now.on b { color: #3E6B47; }
+  .now.on b::before { background: #5E9A6A; }
+  .sv { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 40px; background: none; color: var(--knob); font: inherit; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .sv::after { content: ""; position: absolute; inset: -2px; }
+  .sv:hover { color: var(--laguna); background: rgba(63,110,130,0.08); }
+  .sv:active { transform: scale(0.9); }
+  .sv[aria-pressed="true"] { color: var(--laguna); }
+  .sv[aria-pressed="true"] svg { fill: currentColor; }
+  .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
+  .ev.over { opacity: 0.55; }
+  .ev.over .live { background: var(--ph); color: var(--muted); }
+
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
      (a page with none is whole and still), and none of it runs with Reduce Motion. */
   @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
@@ -448,6 +473,10 @@
     .g-p img.wait { animation: none; opacity: 0; }
     .g-p img.came { animation: fade 0.6s ease both; }
     .g-p:has(img.wait) { animation: breathe 1.8s ease-in-out infinite; }
+    @keyframes pop { 40% { transform: scale(1.28); } }
+    .sv.pop svg { animation: pop 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(94,154,106,0.4); } 70%, 100% { box-shadow: 0 0 0 7px rgba(94,154,106,0); } }
+    .now.on b::before { animation: live 2.6s ease-out infinite; }
   }
 </style>
 </head>
@@ -463,6 +492,7 @@
     <nav class="nav" id="nav" aria-label="Main">
       <a href="/whats-on/" aria-current="page">What's on</a>
       <a href="/ideas/">Ideas for a day</a>
+      <a href="/map/">Map</a>
       <a href="/">The app</a>
       <a href="/business/">For businesses</a>
     </nav>
@@ -520,7 +550,7 @@
     <section id="2026-12-23" data-day="2026-12-23" aria-labelledby="h-2026-12-23">
       <h2 class="day" id="h-2026-12-23"><time datetime="2026-12-23">Wednesday 23 December</time><span class="vh">: 7 listings</span></h2>
       <ul class="card">
-        <li class="ev" id="2026-12-23-eumundi-markets-450">
+        <li class="ev" id="2026-12-23-eumundi-markets-450" data-day="2026-12-23" data-r="450-840">
           <p class="when"><time datetime="2026-12-23T07:30+10:00">7:30am to 2pm</time></p>
           <div class="what">
             <h3><a href="https://eumundimarkets.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=eumundi-markets" rel="noopener">Eumundi Markets</a></h3>
@@ -529,7 +559,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/teq/full/teq-157867.jpg" srcset="/img/photos/200/teq/full/teq-157867.jpg 1x, /img/photos/300/teq/full/teq-157867.jpg 2x" alt="Eumundi Markets, Eumundi, Queensland" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-23-park-and-cove-1050">
+        <li class="ev" id="2026-12-23-park-and-cove-1050" data-day="2026-12-23" data-r="1050-1200">
           <p class="when"><time datetime="2026-12-23T17:30+10:00">5:30pm to 8pm</time></p>
           <div class="what">
             <h3>Locals night</h3>
@@ -538,7 +568,7 @@
           </div>
           <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
         </li>
-        <li class="ev" id="2026-12-23-sunshine-beach-surf-club-1050">
+        <li class="ev" id="2026-12-23-sunshine-beach-surf-club-1050" data-day="2026-12-23" data-r="1050-1110">
           <p class="when"><time datetime="2026-12-23T17:30+10:00">5:30pm to 6:30pm</time></p>
           <div class="what">
             <h3>Santa, Mrs Claus and Elf visit</h3>
@@ -547,7 +577,7 @@
           </div>
           <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
         </li>
-        <li class="ev" id="2026-12-23-land-and-sea-1080">
+        <li class="ev" id="2026-12-23-land-and-sea-1080" data-day="2026-12-23" data-r="1080-1200" data-g="1">
           <p class="when"><time datetime="2026-12-23T18:00+10:00">From 6pm</time></p>
           <div class="what">
             <h3>Trivia night</h3>
@@ -557,7 +587,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/own/biz-land-and-sea-1.jpg" srcset="/img/photos/200/own/biz-land-and-sea-1.jpg 1x, /img/photos/300/own/biz-land-and-sea-1.jpg 2x" alt="Land &amp; Sea Brewery" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-23-matsos-eumundi-1080">
+        <li class="ev" id="2026-12-23-matsos-eumundi-1080" data-day="2026-12-23" data-r="1080-1200" data-g="1">
           <p class="when"><time datetime="2026-12-23T18:00+10:00">From 6pm</time></p>
           <div class="what">
             <h3>Trivia night</h3>
@@ -567,7 +597,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%">
         </li>
-        <li class="ev" id="2026-12-23-royal-mail-tewantin-1140">
+        <li class="ev" id="2026-12-23-royal-mail-tewantin-1140" data-day="2026-12-23" data-r="1140-1260" data-g="1">
           <p class="when"><time datetime="2026-12-23T19:00+10:00">From 7pm</time></p>
           <div class="what">
             <h3>Trivia night</h3>
@@ -576,7 +606,7 @@
           </div>
           <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
         </li>
-        <li class="ev" id="2026-12-23-beach-road-4-pines-1260">
+        <li class="ev" id="2026-12-23-beach-road-4-pines-1260" data-day="2026-12-23" data-r="1260-1440" data-g="1">
           <p class="when"><time datetime="2026-12-23T21:00+10:00">From 9pm</time></p>
           <div class="what">
             <h3>Piano bar</h3>
@@ -591,7 +621,7 @@
     <section id="2026-12-24" data-day="2026-12-24" aria-labelledby="h-2026-12-24">
       <h2 class="day" id="h-2026-12-24"><time datetime="2026-12-24">Thursday 24 December</time><span class="vh">: 5 listings</span></h2>
       <ul class="card">
-        <li class="ev" id="2026-12-24-noosa-farmers-market-420">
+        <li class="ev" id="2026-12-24-noosa-farmers-market-420" data-day="2026-12-24" data-r="420-720">
           <p class="when"><time datetime="2026-12-24T07:00+10:00">7am to noon</time></p>
           <div class="what">
             <h3>Christmas farmers market</h3>
@@ -601,7 +631,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/teq/full/teq-142450.jpg" srcset="/img/photos/200/teq/full/teq-142450.jpg 1x, /img/photos/300/teq/full/teq-142450.jpg 2x" alt="Noosa Farmers Market, Noosaville, Queensland" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-24-peregian-beach-hotel-1020">
+        <li class="ev" id="2026-12-24-peregian-beach-hotel-1020" data-day="2026-12-24" data-r="1020-1200" data-g="1">
           <p class="when"><time datetime="2026-12-24T17:00+10:00">From 5pm</time></p>
           <div class="what">
             <h3>Live music: Sari Abbott</h3>
@@ -611,7 +641,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/teq/full/teq-151117.jpg" srcset="/img/photos/200/teq/full/teq-151117.jpg 1x, /img/photos/300/teq/full/teq-151117.jpg 2x" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-24-halse-lodge-bar-1080">
+        <li class="ev" id="2026-12-24-halse-lodge-bar-1080" data-day="2026-12-24" data-r="1080-1200" data-g="1">
           <p class="when"><time datetime="2026-12-24T18:00+10:00">From 6pm</time></p>
           <div class="what">
             <h3>Paddle Battle</h3>
@@ -621,7 +651,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-24-beach-road-4-pines-1140">
+        <li class="ev" id="2026-12-24-beach-road-4-pines-1140" data-day="2026-12-24" data-r="1140-1260" data-g="1">
           <p class="when"><time datetime="2026-12-24T19:00+10:00">From 7pm</time></p>
           <div class="what">
             <h3>Trivia night</h3>
@@ -630,7 +660,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-24-lola-noosa-1140">
+        <li class="ev" id="2026-12-24-lola-noosa-1140" data-day="2026-12-24" data-r="1140-1320" data-g="1">
           <p class="when"><time datetime="2026-12-24T19:00+10:00">From 7pm</time></p>
           <div class="what">
             <h3>Jazz at Lola</h3>
@@ -650,7 +680,7 @@
     <section id="2026-12-26" data-day="2026-12-26" aria-labelledby="h-2026-12-26">
       <h2 class="day" id="h-2026-12-26"><time datetime="2026-12-26">Saturday 26 December</time><span class="vh">: 12 listings</span></h2>
       <ul class="card">
-        <li class="ev" id="2026-12-26-noosa-parkrun-420">
+        <li class="ev" id="2026-12-26-noosa-parkrun-420" data-day="2026-12-26" data-r="420-480" data-g="1">
           <p class="when"><time datetime="2026-12-26T07:00+10:00">From 7am</time></p>
           <div class="what">
             <h3>Free 5 km run or walk</h3>
@@ -659,7 +689,7 @@
           </div>
           <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
         </li>
-        <li class="ev" id="2026-12-26-pomona-country-markets-420">
+        <li class="ev" id="2026-12-26-pomona-country-markets-420" data-day="2026-12-26" data-r="420-720">
           <p class="when"><time datetime="2026-12-26T07:00+10:00">7am to noon</time></p>
           <div class="what">
             <h3>Pomona Country Markets</h3>
@@ -667,7 +697,7 @@
           </div>
           <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg></span>
         </li>
-        <li class="ev" id="2026-12-26-kenilworth-market-480">
+        <li class="ev" id="2026-12-26-kenilworth-market-480" data-day="2026-12-26" data-r="480-780" data-g="1">
           <p class="when"><time datetime="2026-12-26T08:00+10:00">From 8am</time></p>
           <div class="what">
             <h3>Kenilworth Market</h3>
@@ -675,7 +705,7 @@
           </div>
           <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg></span>
         </li>
-        <li class="ev" id="2026-12-26-pomona-distilling-780">
+        <li class="ev" id="2026-12-26-pomona-distilling-780" data-day="2026-12-26" data-r="780-960">
           <p class="when"><time datetime="2026-12-26T13:00+10:00">1pm to 4pm</time></p>
           <div class="what">
             <h3>Live music in the garden bar</h3>
@@ -685,7 +715,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/teq/full/teq-151125.jpg" srcset="/img/photos/200/teq/full/teq-151125.jpg 1x, /img/photos/300/teq/full/teq-151125.jpg 2x" alt="Pomona Distilling Co, Pomona, Queensland" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-26-matsos-eumundi-840">
+        <li class="ev" id="2026-12-26-matsos-eumundi-840" data-day="2026-12-26" data-r="840-1020">
           <p class="when"><time datetime="2026-12-26T14:00+10:00">2pm to 5pm</time></p>
           <div class="what">
             <h3>Live music in the brewpub</h3>
@@ -695,7 +725,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%">
         </li>
-        <li class="ev" id="2026-12-26-the-doonan-840">
+        <li class="ev" id="2026-12-26-the-doonan-840" data-day="2026-12-26" data-r="840-1080">
           <p class="when"><time datetime="2026-12-26T14:00+10:00">2pm to 6pm</time></p>
           <div class="what">
             <h3>Live music in the garden</h3>
@@ -705,7 +735,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/teq/full/teq-157864.jpg" srcset="/img/photos/200/teq/full/teq-157864.jpg 1x, /img/photos/300/teq/full/teq-157864.jpg 2x" alt="The Doonan, Doonan, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-26-peregian-beach-hotel-870">
+        <li class="ev" id="2026-12-26-peregian-beach-hotel-870" data-day="2026-12-26" data-r="870-1050" data-g="1">
           <p class="when"><time datetime="2026-12-26T14:30+10:00">From 2:30pm</time></p>
           <div class="what">
             <h3>Live music</h3>
@@ -715,7 +745,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/teq/full/teq-151117.jpg" srcset="/img/photos/200/teq/full/teq-151117.jpg 1x, /img/photos/300/teq/full/teq-151117.jpg 2x" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-26-halse-lodge-bar-900">
+        <li class="ev" id="2026-12-26-halse-lodge-bar-900" data-day="2026-12-26" data-r="900-1080">
           <p class="when"><time datetime="2026-12-26T15:00+10:00">3pm to 6pm</time></p>
           <div class="what">
             <h3>Live music on the veranda</h3>
@@ -725,7 +755,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-26-beach-road-4-pines-1170">
+        <li class="ev" id="2026-12-26-beach-road-4-pines-1170" data-day="2026-12-26" data-r="1170-1350">
           <p class="when"><time datetime="2026-12-26T19:30+10:00">7:30pm to 10:30pm</time></p>
           <div class="what">
             <h3>Live bands</h3>
@@ -734,7 +764,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-26-noosa-surf-club-1170">
+        <li class="ev" id="2026-12-26-noosa-surf-club-1170" data-day="2026-12-26" data-r="1170-1350" data-g="1">
           <p class="when"><time datetime="2026-12-26T19:30+10:00">From 7:30pm</time></p>
           <div class="what">
             <h3>Saturday night live music</h3>
@@ -743,7 +773,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg" srcset="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg 1x, /img/photos/300/own/sam-noosa-surf-club-1-v3.jpg 2x" alt="Noosa Heads Surf Club" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-26-royal-mail-tewantin-1230">
+        <li class="ev" id="2026-12-26-royal-mail-tewantin-1230" data-day="2026-12-26" data-r="1230-1410" data-g="1">
           <p class="when"><time datetime="2026-12-26T20:30+10:00">From 8:30pm</time></p>
           <div class="what">
             <h3>Live bands</h3>
@@ -752,7 +782,7 @@
           </div>
           <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
         </li>
-        <li class="ev" id="2026-12-26-new-york-minute-1260">
+        <li class="ev" id="2026-12-26-new-york-minute-1260" data-day="2026-12-26" data-r="1260-1440">
           <p class="when"><time datetime="2026-12-26T21:00+10:00">9pm to midnight</time></p>
           <div class="what">
             <h3>DJ night</h3>
@@ -768,7 +798,7 @@
     <section id="2026-12-27" data-day="2026-12-27" aria-labelledby="h-2026-12-27">
       <h2 class="day" id="h-2026-12-27"><time datetime="2026-12-27">Sunday 27 December</time><span class="vh">: 10 listings</span></h2>
       <ul class="card">
-        <li class="ev" id="2026-12-27-noosa-marina-480">
+        <li class="ev" id="2026-12-27-noosa-marina-480" data-day="2026-12-27" data-r="480-840">
           <p class="when"><time datetime="2026-12-27T08:00+10:00">8am to 2pm</time></p>
           <div class="what">
             <h3>Noosa Marina Market</h3>
@@ -777,7 +807,7 @@
           </div>
           <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg></span>
         </li>
-        <li class="ev" id="2026-12-27-the-doonan-750">
+        <li class="ev" id="2026-12-27-the-doonan-750" data-day="2026-12-27" data-r="750-990">
           <p class="when"><time datetime="2026-12-27T12:30+10:00">12:30pm to 4:30pm</time></p>
           <div class="what">
             <h3>Live music in the garden</h3>
@@ -787,7 +817,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/teq/full/teq-157864.jpg" srcset="/img/photos/200/teq/full/teq-157864.jpg 1x, /img/photos/300/teq/full/teq-157864.jpg 2x" alt="The Doonan, Doonan, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-27-pomona-distilling-780">
+        <li class="ev" id="2026-12-27-pomona-distilling-780" data-day="2026-12-27" data-r="780-960">
           <p class="when"><time datetime="2026-12-27T13:00+10:00">1pm to 4pm</time></p>
           <div class="what">
             <h3>Live music in the garden bar</h3>
@@ -797,7 +827,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/teq/full/teq-151125.jpg" srcset="/img/photos/200/teq/full/teq-151125.jpg 1x, /img/photos/300/teq/full/teq-151125.jpg 2x" alt="Pomona Distilling Co, Pomona, Queensland" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-27-royal-mail-tewantin-780">
+        <li class="ev" id="2026-12-27-royal-mail-tewantin-780" data-day="2026-12-27" data-r="780-960">
           <p class="when"><time datetime="2026-12-27T13:00+10:00">1pm to 4pm</time></p>
           <div class="what">
             <h3>Live music in the beer garden</h3>
@@ -806,7 +836,7 @@
           </div>
           <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
         </li>
-        <li class="ev" id="2026-12-27-matsos-eumundi-840">
+        <li class="ev" id="2026-12-27-matsos-eumundi-840" data-day="2026-12-27" data-r="840-1020">
           <p class="when"><time datetime="2026-12-27T14:00+10:00">2pm to 5pm</time></p>
           <div class="what">
             <h3>Live music in the brewpub</h3>
@@ -816,7 +846,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%">
         </li>
-        <li class="ev" id="2026-12-27-noosa-surf-club-840">
+        <li class="ev" id="2026-12-27-noosa-surf-club-840" data-day="2026-12-27" data-r="840-1020">
           <p class="when"><time datetime="2026-12-27T14:00+10:00">2pm to 5pm</time></p>
           <div class="what">
             <h3>Live music</h3>
@@ -825,7 +855,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg" srcset="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg 1x, /img/photos/300/own/sam-noosa-surf-club-1-v3.jpg 2x" alt="Noosa Heads Surf Club" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-27-peregian-beach-hotel-870">
+        <li class="ev" id="2026-12-27-peregian-beach-hotel-870" data-day="2026-12-27" data-r="870-1050" data-g="1">
           <p class="when"><time datetime="2026-12-27T14:30+10:00">From 2:30pm</time></p>
           <div class="what">
             <h3>Live music</h3>
@@ -835,7 +865,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/teq/full/teq-151117.jpg" srcset="/img/photos/200/teq/full/teq-151117.jpg 1x, /img/photos/300/teq/full/teq-151117.jpg 2x" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-27-halse-lodge-bar-900">
+        <li class="ev" id="2026-12-27-halse-lodge-bar-900" data-day="2026-12-27" data-r="900-1080">
           <p class="when"><time datetime="2026-12-27T15:00+10:00">3pm to 6pm</time></p>
           <div class="what">
             <h3>Live music on the veranda</h3>
@@ -845,7 +875,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-27-new-york-minute-1200">
+        <li class="ev" id="2026-12-27-new-york-minute-1200" data-day="2026-12-27" data-r="1200-1380">
           <p class="when"><time datetime="2026-12-27T20:00+10:00">8pm to 11pm</time></p>
           <div class="what">
             <h3>Sunday sessions</h3>
@@ -855,7 +885,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/own/biz-new-york-minute-10.jpg" srcset="/img/photos/200/own/biz-new-york-minute-10.jpg 1x, /img/photos/300/own/biz-new-york-minute-10.jpg 2x" alt="New York Minute" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 45%">
         </li>
-        <li class="ev" id="2026-12-27-beach-road-4-pines-1260">
+        <li class="ev" id="2026-12-27-beach-road-4-pines-1260" data-day="2026-12-27" data-r="1260-1440" data-g="1">
           <p class="when"><time datetime="2026-12-27T21:00+10:00">From 9pm</time></p>
           <div class="what">
             <h3>Piano bar</h3>
@@ -870,7 +900,7 @@
     <section id="2026-12-28" data-day="2026-12-28" aria-labelledby="h-2026-12-28">
       <h2 class="day" id="h-2026-12-28"><time datetime="2026-12-28">Monday 28 December</time><span class="vh">: 1 listing</span></h2>
       <ul class="card">
-        <li class="ev" id="2026-12-28-halse-lodge-bar-840">
+        <li class="ev" id="2026-12-28-halse-lodge-bar-840" data-day="2026-12-28" data-r="840-1260">
           <p class="when"><time datetime="2026-12-28T14:00+10:00">2pm to 9pm</time></p>
           <div class="what">
             <h3>Hospo night</h3>
@@ -886,7 +916,7 @@
     <section id="2026-12-29" data-day="2026-12-29" aria-labelledby="h-2026-12-29">
       <h2 class="day" id="h-2026-12-29"><time datetime="2026-12-29">Tuesday 29 December</time><span class="vh">: 2 listings</span></h2>
       <ul class="card">
-        <li class="ev" id="2026-12-29-imperial-hotel-eumundi-1110">
+        <li class="ev" id="2026-12-29-imperial-hotel-eumundi-1110" data-day="2026-12-29" data-r="1110-1230" data-g="1">
           <p class="when"><time datetime="2026-12-29T18:30+10:00">From 6:30pm</time></p>
           <div class="what">
             <h3>Trivia Tuesday</h3>
@@ -895,7 +925,7 @@
           </div>
           <img class="thumb" src="/img/photos/200/own/jasmin-imperial-hotel-eumundi-1.jpg" srcset="/img/photos/200/own/jasmin-imperial-hotel-eumundi-1.jpg 1x, /img/photos/300/own/jasmin-imperial-hotel-eumundi-1.jpg 2x" alt="Imperial Hotel" width="96" height="96" loading="lazy" decoding="async">
         </li>
-        <li class="ev" id="2026-12-29-beach-road-4-pines-1200">
+        <li class="ev" id="2026-12-29-beach-road-4-pines-1200" data-day="2026-12-29" data-r="1200-1380" data-g="1">
           <p class="when"><time datetime="2026-12-29T20:00+10:00">From 8pm</time></p>
           <div class="what">
             <h3>Caliente Jam</h3>
@@ -913,7 +943,7 @@
         <li class="ev">
           <p class="when"><time datetime="2027-02-20">20 to 21 February 2027</time></p>
           <div class="what">
-            <h3>Noosa Summer Swim</h3>
+            <h3><a href="/festivals/noosa-summer-swim/">Noosa Summer Swim</a></h3>
             <p class="where">Main Beach</p>
             <p class="blurb">Ocean swim races off Main Beach.</p>
             <p class="tix"><a href="https://worldseriesswims.com.au/noosa-summer-swim/" rel="noopener">worldseriesswims.com.au</a></p>
@@ -924,7 +954,7 @@
         <li class="ev">
           <p class="when"><time datetime="2027-02-26">26 February to 7 March 2027</time></p>
           <div class="what">
-            <h3>Noosa Festival of Surfing</h3>
+            <h3><a href="/festivals/noosa-festival-of-surfing/">Noosa Festival of Surfing</a></h3>
             <p class="where">First Point, Main Beach</p>
             <p class="blurb">Ten days of longboarding at First Point.</p>
             <p class="tix"><a href="https://www.noosafestivalofsurfing.com" rel="noopener">noosafestivalofsurfing.com</a></p>
@@ -935,7 +965,7 @@
         <li class="ev">
           <p class="when"><time datetime="2027-05-22">22 May 2027</time></p>
           <div class="what">
-            <h3>Runaway Noosa Marathon</h3>
+            <h3><a href="/festivals/runaway-noosa-marathon/">Runaway Noosa Marathon</a></h3>
             <p class="where">Noosa Heads</p>
             <p class="blurb">Starts and finishes in Noosa Heads.</p>
             <p class="tix"><a href="https://runawaynoosamarathon.com.au" rel="noopener">runawaynoosamarathon.com.au</a></p>
@@ -946,7 +976,7 @@
         <li class="ev">
           <p class="when"><time datetime="2027-06-17">17 to 20 June 2027</time></p>
           <div class="what">
-            <h3>Noosa Food &amp; Wine Festival</h3>
+            <h3><a href="/festivals/noosa-food-and-wine/">Noosa Food &amp; Wine Festival</a></h3>
             <p class="where">Around Noosa</p>
             <p class="blurb">Four days of eating and drinking.</p>
             <p class="tix"><a href="https://noosafoodandwine.com.au" rel="noopener">noosafoodandwine.com.au</a></p>
@@ -1024,12 +1054,15 @@
       <a href="/whats-on/live-music/">Live music</a>
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
+      <a href="/festivals/">Festivals</a>
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
       <a href="/ideas/">Ideas for a day</a>
       <a href="/things-to-do/">Things to do</a>
       <a href="/where-to-eat/">Where to eat</a>
+      <a href="/map/">Map of Noosa</a>
+      <a href="/surf/">Surf guide</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/dog-friendly/">With the dog</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
@@ -1107,6 +1140,7 @@
   });
 })();
 </script>
+<script src="/js/noosa.js?v=54f2d30a" defer data-root="/"></script>
 <script>
 (function () {
   var now = new Date(Date.now() + 10 * 3600 * 1000).toISOString().slice(0, 10);

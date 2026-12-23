@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Noosa App//Festivals//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:noosa-festival-of-surfing-2027-02-26@noosaapp.com.au
+DTSTAMP:20270226T000000Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270308
+SUMMARY:Noosa Festival of Surfing
+LOCATION:First Point\, Main Beach\, Noosa\, Queensland
+DESCRIPTION:Ten days of longboarding at First Point.\nhttps://noosaapp.com.
+ au/festivals/noosa-festival-of-surfing/
+URL:https://noosaapp.com.au/festivals/noosa-festival-of-surfing/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

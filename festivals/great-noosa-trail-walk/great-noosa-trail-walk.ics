@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Noosa App//Festivals//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:great-noosa-trail-walk-2027-10-02@noosaapp.com.au
+DTSTAMP:20271002T000000Z
+DTSTART;VALUE=DATE:20271002
+DTEND;VALUE=DATE:20271005
+SUMMARY:Great Noosa Trail Walk
+LOCATION:Cooroy to Pomona\, Noosa hinterland\, Noosa\, Queensland
+DESCRIPTION:Three days and 56 km of hinterland trails\, town to town.\nhttp
+ s://noosaapp.com.au/festivals/great-noosa-trail-walk/
+URL:https://noosaapp.com.au/festivals/great-noosa-trail-walk/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
