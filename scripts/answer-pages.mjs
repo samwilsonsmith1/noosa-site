@@ -41,7 +41,7 @@ const FIND_SCRIPT = `<script>
   var none = document.getElementById('find-none');
   var plain = function (s) { return s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim(); };
   var groups = [].map.call(document.querySelectorAll('.content section'), function (sec) {
-    return { sec: sec, rows: [].map.call(sec.querySelectorAll('.cols li'), function (li) { return { li: li, text: ' ' + plain(li.textContent) }; }) };
+    return { sec: sec, rows: [].map.call(sec.querySelectorAll('.pv li'), function (li) { return { li: li, text: ' ' + plain(li.querySelector('h3').textContent + ' ' + li.querySelector('.where').textContent) }; }) };
   }).filter(function (g) { return g.rows.length; });
   var run = function () {
     var words = plain(box.value).split(' ').filter(Boolean);
@@ -65,6 +65,28 @@ const FIND_SCRIPT = `<script>
 })();
 </script>
 `;
+
+// Photos or a plain list on /places/. It sits right under its buttons, so a returning visitor's
+// pick is on before the places are drawn. Photos unless they've picked the list.
+const VIEW_SCRIPT = `<script>
+(function () {
+  var root = document.documentElement, box = document.getElementById('view'), KEY = 'noosa-places-view';
+  var show = function (view) {
+    root.classList.toggle('as-list', view === 'list');
+    [].forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', String(b.value === view)); });
+  };
+  var was;
+  try { was = localStorage.getItem(KEY); } catch (e) {}
+  show(was === 'list' ? 'list' : 'photos');
+  box.hidden = false;
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    show(b.value);
+    try { localStorage.setItem(KEY, b.value); } catch (e) {}
+  });
+})();
+</script>`;
 
 // On the ferry page, on the day a list is for: the next ferry from each stop is marked and the ones
 // before it fade. Noosa keeps the one clock all year (UTC+10).
@@ -209,7 +231,27 @@ export const CSS = `${LIST_CSS}
     .ft-s small { display: inline; margin-left: 6px; }
   }
   .content:not(.flow) #find-none, #find-none { margin-top: 14px; white-space: normal; }
-  .finding section.none, .finding .cols li.none { display: none; }
+  .finding section.none, .finding .pv li.none { display: none; }
+  /* Every place: photos, or the same places as a plain list. */
+  .find-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
+  .find-row .find { flex: 1 1 280px; margin: 0; }
+  .view { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #E6EBEC; }
+  .view[hidden] { display: none; }
+  .view button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+  .view button:hover { color: var(--ink); }
+  .view button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; }
+  .view svg { width: 18px; height: 18px; }
+  .tl.pv { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; }
+  .pv .sv { position: absolute; z-index: 1; right: 10px; top: 10px; width: 36px; height: 36px; background: rgba(255,255,255,0.94); }
+  .pv .sv::after { inset: -4px; }
+  .pv .sv svg { width: 18px; height: 18px; }
+  @media (max-width: 899px) { .tl.pv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; } }
+  .as-list .tl.pv { display: block; columns: 2; column-gap: 32px; padding: 6px 24px; background: var(--surface); border-radius: 20px; }
+  .as-list .pv li { display: block; break-inside: avoid; padding: 12px 0; box-shadow: 0 1px 0 var(--hairline); }
+  .as-list .pv li:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  .as-list .pv h3 { margin: 0; }
+  .as-list .pv .ph-w, .as-list .pv .now, .as-list .pv .credit, .as-list .pv .sv { display: none; }
+  @media (max-width: 700px) { .as-list .tl.pv { columns: 1; padding: 4px 18px; } }
   .finding .rv { opacity: 1; transform: none; }
   /* Filters over a long list. */
   .filters { display: flex; flex-direction: column; gap: 8px; margin: 24px 0 0; }
@@ -493,13 +535,13 @@ ${groups
     <p class="f-r"><span class="f-said" role="status"></span><button type="button" class="f-clear" hidden>Clear</button></p>
     <p class="none f-none" hidden>Nothing fits all of those. Take one off and try again.</p>
   </div>`;
-  /** A place as a photo tile. */
-  function placeTile(place) {
+  /** A place as a photo tile; `full` adds its street and town, and a button to save it. */
+  function placeTile(place, full = false) {
     const photo = h.photoFor(place);
     const hours = h.weekOf(place);
-    return `      <li><span class="ph-w"><img src="${esc(photo.small.replace('/copies/200/', `/copies/${photo.most}/`))}" alt="${esc(photo.alt)}" width="400" height="300" loading="lazy" decoding="async"${photo.position ? ` style="object-position: ${esc(photo.position)}"` : ''}></span>
+    return `      <li${full ? ` data-id="${esc(place.id)}"` : ''}><span class="ph-w"><img src="${esc(photo.small.replace('/copies/200/', `/copies/${photo.most}/`))}" alt="${esc(photo.alt)}" width="400" height="300" loading="lazy" decoding="async"${photo.position ? ` style="object-position: ${esc(photo.position)}"` : ''}></span>
         <h3>${nameLink(place)}</h3>
-        <p class="where">${esc([whatOf(place), priceOf(place)].filter(Boolean).join(' · '))}</p>${hours ? `\n        ${h.openLine(hours)}` : ''}${photo.credit ? `\n        <p class="credit">${esc(photo.credit)}</p>` : ''}</li>`;
+        <p class="where">${esc([whatOf(place), priceOf(place), full ? whereOf(place) : ''].filter(Boolean).join(' · '))}</p>${hours ? `\n        ${h.openLine(hours)}` : ''}${photo.credit ? `\n        <p class="credit">${esc(photo.credit)}</p>` : ''}</li>`;
   }
 
   /** One place in a list. `tag` is a small label after the name, `hours` adds its hours line. */
@@ -871,7 +913,11 @@ ${h.appCard(
     const intro = `${h.updatedLine(today)}
   <p class="lead">Every place here has its own page with photos, opening hours where it has them, what's on there and how to get there. For the lists by what you feel like, start with <a href="/things-to-do/">things to do</a>, <a href="/where-to-eat/">where to eat</a>, <a href="/beaches/">beaches</a> or <a href="/walks/">walks</a>.</p>
 
+  <div class="find-row">
   <label class="find"><span class="sr">Find a place by name, street or town</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg><input id="find" type="search" placeholder="Find a place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+  <div class="view" id="view" role="group" aria-label="How the places show" hidden><button type="button" value="photos" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Photos</button><button type="button" value="list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.2 6.5h.01M4.2 12h.01M4.2 17.5h.01"/></svg>List</button></div>
+  </div>
+  ${VIEW_SCRIPT}
   <p class="count" id="find-none" role="status" hidden>Nothing by that name. Try a shorter word, or the street.</p>
 
 ${jump(groups.map((g) => [g.heading, g.cat]))}`;
@@ -881,7 +927,7 @@ ${jump(groups.map((g) => [g.heading, g.cat]))}`;
     section(
       g.cat,
       g.heading,
-      `    <ul class="plain cols">\n${g.rows.map((p) => `      <li><a href="/places/${p.id}/">${esc(p.name)}</a>, ${esc(whereOf(p))}</li>`).join('\n')}\n    </ul>`,
+      `    <ul class="tl pv">\n${g.rows.map((p) => placeTile(p, true)).join('\n')}\n    </ul>`,
     ),
   )
   .join('\n\n')}

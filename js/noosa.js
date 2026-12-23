@@ -285,7 +285,7 @@
     if (words) words.textContent = on ? 'Saved' : 'Save';
   }
   // Rows get their button here, so a page without scripts has no dead buttons on it.
-  $$('.pl[data-id]').forEach((row) => row.append(N.saveButton(row.dataset.id, $('h3 a, h3', row).textContent)));
+  $$('.pl[data-id], .pv [data-id]').forEach((row) => row.append(N.saveButton(row.dataset.id, $('h3 a, h3', row).textContent)));
   $$('.sv[data-save]').forEach((b) => {
     b.hidden = false;
     showSaved(b);
