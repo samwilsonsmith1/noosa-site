@@ -864,6 +864,8 @@ const CSS = `
   .flow > h1 { font-size: clamp(40px, 5.4vw, 60px); }
   .flow .back { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 6px; font-size: 14px; font-weight: 600; text-decoration: none; }
   .updated { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .updated span { display: inline-block; margin-right: 14px; }
+  .updated a { color: inherit; text-underline-offset: 3px; }
   .range { margin: 14px 0 0; font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
   .flow .lead { margin-top: 20px; font-size: 18px; }
   .flow .lead + .lead { margin-top: 10px; }
@@ -1405,6 +1407,18 @@ const footLists = () => `<nav class="fl" aria-label="What's on">
       <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>
     </nav>`;
 
+/** Who makes the site, for search engines. The home page says the same, with the app beside it: change both together. */
+const ORG = {
+  '@type': 'Organization',
+  '@id': `${SITE}/#org`,
+  name: 'Noosa App',
+  url: `${SITE}/`,
+  description: 'The Noosa App is a free local guide to Noosa, Queensland, for iPhone.',
+  logo: `${SITE}/img/icon.png`,
+  email: 'noosaapp@gmail.com',
+  sameAs: [APP_STORE, 'https://www.instagram.com/noosaapp/'],
+};
+
 /**
  * A whole page. `path` is its address ("/whats-on/"), `crumbs` the pages above it as [name, path],
  * `modified` the date its facts were last checked or changed. `hero` is what `heroBlock` takes;
@@ -1430,6 +1444,7 @@ function frame({ path, title, description, ogTitle, ogDescription, type = 'WebPa
         publisher: { '@id': `${SITE}/#org` },
         about: { '@type': 'Place', name: 'Noosa, Queensland, Australia' },
       },
+      ORG,
       {
         '@type': 'BreadcrumbList',
         itemListElement: trail.map(([crumb, to], i) => ({ '@type': 'ListItem', position: i + 1, name: crumb, item: `${SITE}${to}` })),
@@ -1515,7 +1530,7 @@ ${body}
   <div class="foot-in">
     <div class="foot-b">
       <span class="name">noosa</span>
-      <p>A free local guide to Noosa, made by two people who live here.</p>
+      <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
       <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>${foot ? `\n      <p>${esc(foot)}</p>` : ''}
     </div>
     ${footLists()}
@@ -1535,8 +1550,11 @@ function version(path) {
 /** One of the site's own script files (js/), run once the page has been read. */
 const jsTag = (path, more = '') => `<script src="/${path}?v=${version(path)}" defer data-root="/"${more}></script>\n`;
 
-/** The "Updated Monday 21 December 2026" line at the top of a page without a photo. */
-const updatedLine = (date, word = 'Updated') => `  <p class="updated">${word} <time datetime="${date}">${fullDate(date)}</time></p>`;
+/** Who the page is from, in plain words near its top: people land here from a search without ever having heard of the app. */
+const FROM_APP = `From the <a href="/">Noosa App</a>, a free local guide to Noosa`;
+const fromLine = `    <p class="updated">${FROM_APP}</p>\n`;
+/** The "Updated Monday 21 December 2026" line at the top of a page, and who it's from. */
+const updatedLine = (date, word = 'Updated') => `  <p class="updated"><span>${word} <time datetime="${date}">${fullDate(date)}</time></span> <span>${FROM_APP}</span></p>`;
 
 const SCREENS = { today: 'screen-today.jpg', events: 'screen-events.jpg', guide: 'screen-guide.jpg', plan: 'screen-plan.jpg', explore: 'screen-explore.jpg' };
 /** The card at the foot of a page, with the app's own screen peeking up beside it. */
@@ -1695,7 +1713,7 @@ ${appCard(
     name: 'Ideas for a day in Noosa',
     modified,
     hero: { photo: data.heroes.get('/ideas/'), pills: [glassPill("Borrow a local's day")], h1: 'Ideas for a day in Noosa', sub: 'Ready-made days, stop by stop, planned by people who live here.' },
-    intro: `    <p class="lead">${numberWord(guides.length)} days we'd plan for a friend, each with times, places and a note on what to do there. Pick one that suits the weather, keep what you like and skip the rest.</p>\n    <p class="lead"><a href="/plan/">Or plan a day of your own</a></p>`,
+    intro: `${fromLine}    <p class="lead">${numberWord(guides.length)} days we'd plan for a friend, each with times, places and a note on what to do there. Pick one that suits the weather, keep what you like and skip the rest.</p>\n    <p class="lead"><a href="/plan/">Or plan a day of your own</a></p>`,
     content,
     built,
     graph: [
@@ -1803,7 +1821,7 @@ ${appCard(
       h1: esc(g.title),
       sub: esc([`${n} stops`, g.time_span, area].filter(Boolean).join(' · ')),
     },
-    intro: g.summary ? `    <p class="lead">${esc(g.summary)}</p>` : '',
+    intro: `${fromLine}${g.summary ? `    <p class="lead">${esc(g.summary)}</p>` : ''}`,
     rail,
     content,
     script: hasSun ? SUN_SCRIPT : '',
@@ -1993,9 +2011,9 @@ function weekPage({ today, data, built, guides }) {
     total: all.length,
     html: frame({
       path: '/whats-on/',
-      title: "What's on in Noosa this week: live music, markets and trivia",
+      title: "What's on in Noosa today and this week: gigs and markets",
       description:
-        "Every gig, market, trivia night and one-off event we know of in Noosa over the next seven days, day by day, with times and venues. Rebuilt every morning from the Noosa App.",
+        "What's on in Noosa today, tonight and over the next seven days: every gig, market, trivia night and one-off event we know of, with times and venues. Rebuilt every morning by the Noosa App, a free local guide.",
       ogDescription: 'Live music, markets, trivia and one-offs across Noosa, day by day, with times and venues.',
       type: 'CollectionPage',
       name: "What's on in Noosa this week",
@@ -2005,7 +2023,7 @@ function weekPage({ today, data, built, guides }) {
         h1: "What's on in Noosa",
         sub: `This week <span aria-hidden="true">·</span> <time datetime="${today}">${weekSpan(today, lastDay)}</time>`,
       },
-      intro: `    <p class="lead">${all.length === 0 ? 'Nothing is listed for the next seven days yet.' : 'Live music, markets and trivia, from Noosa Heads to the hinterland.'}</p>`,
+      intro: `${fromLine}    <p class="lead">${all.length === 0 ? 'Nothing is listed for the next seven days yet.' : 'Live music, markets and trivia, from Noosa Heads to the hinterland.'}</p>`,
       rail: whatsOnRail('all', days, seasonLinks(today)),
       content,
       script: TODAY_SCRIPT,
@@ -2064,7 +2082,7 @@ function viewPage(view, { today, data, built }) {
       h1: view.h1,
       sub: `This week <span aria-hidden="true">·</span> <time datetime="${today}">${weekSpan(today, lastDay)}</time>`,
     },
-    intro: `    <p class="lead">${lead}</p>`,
+    intro: `${fromLine}    <p class="lead">${lead}</p>`,
     rail: whatsOnRail(view.id, on),
     content,
     script: TODAY_SCRIPT,
@@ -2184,7 +2202,7 @@ ${appCard(
       h1: "Noosa's free holiday bus",
       sub: status,
     },
-    intro: `    <p class="lead">${lead}</p>`,
+    intro: `${fromLine}    <p class="lead">${lead}</p>`,
     rail: 'toc',
     content,
     built,
@@ -2281,7 +2299,7 @@ function nyePage({ today, data, built }) {
       h1: "New Year's Eve in Noosa",
       sub: `<time datetime="${nye}">${fullDate(nye)}</time>`,
     },
-    intro: `    <p class="lead">${lead}</p>`,
+    intro: `${fromLine}    <p class="lead">${lead}</p>`,
     rail: 'toc',
     content,
     built,
@@ -2359,7 +2377,7 @@ function christmasPage({ today, data, built }) {
       h1: "What's open in Noosa on Christmas Day",
       sub: `<time datetime="${xmas}">${fullDate(xmas)}</time>, and Boxing Day`,
     },
-    intro: `    <p class="lead">${lead}</p>`,
+    intro: `${fromLine}    <p class="lead">${lead}</p>`,
     rail: 'toc',
     content,
     built,
@@ -2691,7 +2709,7 @@ if (guides.length >= 3) {
 const waysTo = (place) => ways(place, data.places, (id) => data.areas.get(id)?.name);
 const answers = answerPages(ctx, {
   weekOf: weekOfHours, openLine, version, jsTag, waysTo, onBusLoop, ORDER, BUS,
-  SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, appCard, backPill, esc, safeUrl, list, upFirst, venueLink, ticketWords,
+  SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, fromLine, appCard, backPill, esc, safeUrl, list, upFirst, venueLink, ticketWords,
   photoFor, photoFits, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
   addDays, dayAndDate, fullDate, dateSpan, clock, placeMap: placeMaps(ROOT), dayOf, eventCard, block, guideGrid,
   // A page that no longer has anything to say: its file and its line in the sitemap go.
@@ -2706,7 +2724,7 @@ const answers = answerPages(ctx, {
 // The festivals, a page each, and the surf guide (scripts/festival-pages.mjs).
 {
   const helpers = {
-    SITE, PHOTOS, ROOT, frame, save, updatedLine, appCard, backPill, block, esc, safeUrl, list, venueLink, photoFor, photoFits, placeHref,
+    SITE, PHOTOS, ROOT, frame, save, updatedLine, fromLine, appCard, backPill, block, esc, safeUrl, list, venueLink, photoFor, photoFits, placeHref,
     addDays, fullDate, dateSpan, placeMap: placeMaps(ROOT), PIN_SVG,
     drop: (path) => {
       rmSync(new URL(path.slice(1), ROOT), { recursive: true, force: true });

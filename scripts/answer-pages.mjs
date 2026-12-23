@@ -760,7 +760,7 @@ ${h.appCard(
       page({
         path,
         title: 'Where to eat in Noosa: restaurants, cafes and bars',
-        description: `${all.length} restaurants, cafes, bars and pubs across Noosa Heads, Noosaville, Sunshine Beach, Peregian and the hinterland, each with its own opening hours and a booking link. From the Noosa App, picked by locals.`,
+        description: `${all.length} restaurants, cafes, bars and pubs from Hastings Street to the hinterland, each with its own opening hours, and booking links. From the Noosa App, a free local guide.`,
         name: 'Where to eat in Noosa',
         head,
         intro,
@@ -909,9 +909,14 @@ ${h.appCard(
     };
     const total = everything.length;
 
+    // The short answer to "what should I do in Noosa?", ahead of the long list.
+    const pick = (id, words) => `<a href="/places/${id}/">${words}</a>`;
+    const first = ['coastal-walk', 'main-beach', 'noosa-ferry', 'eumundi-markets'].every((id) => pages.has(id))
+      ? `  <p class="lead">First time here? Do the ${pick('coastal-walk', 'Coastal Walk')} through the national park, swim between the flags at ${pick('main-beach', 'Main Beach')}, take the ${pick('noosa-ferry', 'Noosa Ferry')} along the river, and get to ${pick('eumundi-markets', 'Eumundi Markets')} on a Wednesday or Saturday.</p>\n`
+      : '';
     const head = { h1: `Things to do in Noosa`, sub: `${total} beaches, walks, tours and days out, picked by locals` };
     const intro = `${h.updatedLine(today)}
-  <p class="lead">The beaches and the national park, time on the river, tours and days out. Each one is checked against the operator's own website. For gigs, markets and trivia, see <a href="/whats-on/">what's on this week</a>.</p>
+${first}  <p class="lead">The beaches and the national park, time on the river, tours and days out. Each one is checked against the operator's own website. For gigs, markets and trivia, see <a href="/whats-on/">what's on this week</a>.</p>
 
 ${tools(filters([['', [['open', 'Open now'], ['kids', 'With the kids'], ['rain', 'When it rains'], ['adventure', 'For an adventure'], ['dogs', 'With the dog'], ['book', 'Book online']]]]))}
 
@@ -964,7 +969,7 @@ ${h.appCard(
       page({
         path,
         title: 'Things to do in Noosa: beaches, walks, tours and kids',
-        description: `${total} things to do in and around Noosa, picked by locals: beaches, national park walks, time on the river, tours and day trips, what to do with kids and where to go when it rains. From the Noosa App.`,
+        description: `What to do in Noosa, picked by locals: ${total} beaches, walks, river trips, tours and days out, with kids or in the rain. From the Noosa App, a free local guide.`,
         name: 'Things to do in Noosa',
         head,
         intro,

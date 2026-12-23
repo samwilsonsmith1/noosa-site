@@ -19,6 +19,9 @@ const CSS = `
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
   .steps > li { display: flex; flex-direction: column; gap: 8px; padding: 24px; background: var(--surface); border-radius: 20px; }
   .steps .num { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-bottom: 4px; border-radius: 999px; background: var(--tint); color: var(--laguna); font-size: 15px; font-weight: 600; }
+  .reach { padding: 24px; background: var(--surface); border-radius: 20px; }
+  .reach p { margin: 0; max-width: 40em; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
+  .reach a { font-weight: 600; }
   .steps p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
   .line { display: inline-flex; align-items: center; min-height: 48px; margin-top: 4px; padding: 0 22px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; transition: border-color 0.25s ease, color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .line:hover { border-color: var(--ink); color: var(--ink); }
@@ -66,7 +69,7 @@ const CSS = `
   @keyframes done-in { from { opacity: 0; transform: translateY(12px); } }
   @media screen and (prefers-reduced-motion: no-preference) { .bf .done { animation: done-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; } }
   @media (max-width: 800px) {
-    .steps > li, .bf .fc { padding: 20px 18px; }
+    .steps > li, .reach, .bf .fc { padding: 20px 18px; }
     .ask .pair { grid-template-columns: 1fr; }
   }
 `;
@@ -353,6 +356,15 @@ export function businessPage({ photo, built }, { frame, block, rowsCard }) {
   )}
 
 ${block(
+  'contact',
+  'Get in touch',
+  '',
+  `      <div class="reach">
+        <p>Email <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a> and you'll get Sam or Jasmin, the two locals who make the app. For a listing, a correction or photos, <a href="#form-area">the form</a> is quickest.</p>
+      </div>`,
+)}
+
+${block(
   'rules',
   'A few house rules',
   '',
@@ -379,8 +391,8 @@ ${block(
 
   return frame({
     path: '/business/',
-    title: 'Add or update your business',
-    description: 'Add your Noosa business to the Noosa App, or tell us what to correct in your listing.',
+    title: 'Free listings for Noosa businesses: add or update yours',
+    description: 'List your Noosa business in the Noosa App for free, fix your listing, send photos or ask for cards. Use the form, or email Sam and Jasmin at noosaapp@gmail.com.',
     ogTitle: 'Add or update your business',
     ogDescription: 'Listings in the Noosa App are free. Send us your details, your own photos or a correction.',
     name: 'For businesses',

@@ -368,7 +368,7 @@ export function surfPage(ctx, h) {
       css: SURF_CSS,
       foot: 'First Point photo by Leon Alexandre Schouller on Unsplash.',
       hero: { photo: data.heroes.get(path), pills: [h.backPill('Things to do in Noosa', '/things-to-do/')], h1: 'Surfing in Noosa', sub: 'Every break from First Point to Double Island Point: what it needs, who it suits and what to watch for.' },
-      intro: `  <p class="lead">Six points peel along the headland one after another, the open beaches pick up the rest, and there are two more worth a drive. ${esc(season ?? '')}</p>
+      intro: `${h.fromLine}  <p class="lead">Six points peel along the headland one after another, the open beaches pick up the rest, and there are two more worth a drive. ${esc(season ?? '')}</p>
   <p class="lead">New to it? Main Beach is where the surf schools teach. <a href="/things-to-do/#water">Lessons and board hire</a>.</p>
   <div class="note"><strong>No lifeguards at the points</strong>Nor at Alexandria Bay, Castaways or Marcus. Queensland Parks advises against swimming around the national park. Keep well away from the river mouth and the bar.</div>`,
       rail: 'toc',
