@@ -387,20 +387,24 @@
         };
         d.head.append(s);
       }));
-  const look = $('[data-look]');
-  if (look) {
-    const open = () => need(look.dataset.look).then(() => N.search.open(look), () => (location.href = look.href));
-    look.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      open();
+  // The magnifier in the menu, and the search box on the front page.
+  const looks = $$('[data-look]');
+  if (looks.length) {
+    const src = looks[0].dataset.look;
+    const open = (from) => need(src).then(() => N.search.open(from), () => (location.href = from.href));
+    looks.forEach((look) => {
+      look.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        open(look);
+      });
+      ['pointerenter', 'focus'].forEach((on) => look.addEventListener(on, () => need(src).then(() => N.search.ready(), () => {}), { once: true }));
     });
-    ['pointerenter', 'focus'].forEach((on) => look.addEventListener(on, () => need(look.dataset.look).then(() => N.search.ready(), () => {}), { once: true }));
     d.addEventListener('keydown', (e) => {
       const typing = /^(input|textarea|select)$/i.test(d.activeElement.tagName) || d.querySelector('dialog[open]');
       if (e.key !== '/' || typing || e.metaKey || e.ctrlKey || e.altKey) return;
       e.preventDefault();
-      open();
+      open(looks[0]);
     });
   }
   const shots = $('[data-shots]');

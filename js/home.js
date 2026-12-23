@@ -198,7 +198,7 @@
           const a = el('a', '', p.n);
           a.href = N.href(p);
           h.append(a);
-          li.append(ph, h, el('p', 'where', p.m), el('p', 'now'));
+          li.append(ph, h, el('p', 'where', p.m), el('p', 'now'), N.saveButton(p.i, p.n));
           if (p.cr) li.append(el('p', 'credit', p.cr));
           return li;
         }),

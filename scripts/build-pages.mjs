@@ -2380,6 +2380,17 @@ const IDEAS_START = '<!-- ideas:start (filled in by scripts/build-pages.mjs, twi
 const IDEAS_END = '<!-- ideas:end -->';
 
 /** What's still to come today (or tomorrow, once today is done), for the top of the home page. */
+/** The photo beside what's on: the way to the festivals, with the next one's name and dates. */
+function festCard(data, today) {
+  const next = data.bigEvents
+    .filter((e) => e.id !== 'go-noosa-free-bus' && e.name && e.starts_on && (e.ends_on || e.starts_on) >= today)
+    .sort((a, b) => a.starts_on.localeCompare(b.starts_on))[0];
+  const p = data.heroes.get('/festivals/');
+  if (!next || !p) return '';
+  const words = next.starts_on <= today ? `On now: ${next.name}` : `Next up: ${next.name}, ${dateSpan(next.starts_on, next.ends_on)}`;
+  const credit = creditWords(p.credit);
+  return `  <a class="fest" href="festivals/"><img ${shot(p, heroWidths(p), '(max-width: 899px) 92vw, 480px').attrs} alt="" loading="lazy" decoding="async"><span class="fest-b"><strong>Festivals and big events</strong><span>${esc(words)}</span>${credit ? `<small>${esc(credit)}</small>` : ''}</span></a>`;
+}
 function homeStrip({ today, data, nowMins, weekTotal }) {
   let date = today;
   let all = dayOf(data, today).rows;
@@ -2407,12 +2418,15 @@ function homeStrip({ today, data, nowMins, weekTotal }) {
     </div>
     <p class="rn-sun" hidden><span class="rn-icon" aria-hidden="true"></span><span><b class="rn-time"></b><span class="rn-say"></span></span></p>
   </div>
+  <div class="rn-two">
   <div class="rn">
     <div class="rn-h"><h3>On ${date === today ? 'today' : 'tomorrow'}</h3></div>
     <ul class="onweek-list">
 ${shown.map(line).join('\n') || '        <li><div><strong>Nothing listed</strong><span>Have a look at the rest of the week.</span></div></li>'}
     </ul>
     <p class="rn-all"><a href="whats-on/#${date}">${rows.length > shown.length ? `See all ${rows.length} ${date === today ? 'today' : 'tomorrow'}` : 'What’s on this week'}</a></p>
+  </div>
+${festCard(data, today)}
   </div>
   <div class="rn-open" hidden>
     <div class="rn-h"><h3>Open now</h3><a href="where-to-eat/?f=open">Everywhere to eat that’s open</a></div>
@@ -2427,18 +2441,27 @@ function homeIdeas({ today, data, guides }) {
   if (guides.length < 3) return `${IDEAS_START}\n${IDEAS_END}`;
   const from = (dayNumber(today) + 3) % guides.length;
   const three = [0, 1, 2].map((i) => guides[(from + i) % guides.length]);
+  // One credit under the row where it's the same for all three.
+  const credits = three.map((g) => (g.photo && creditWords(g.photo.credit)) || '');
+  const same = credits.every((c) => c === credits[0]);
+  const card = (g, i) => {
+    const p = g.photo;
+    const pos = p && focusOf(p);
+    return `    <li><a class="day" href="/ideas/${esc(g.id)}/">
+      <div class="g-p">${p ? `<img ${shot(p, CARD_WIDTHS, CARD_SIZES).attrs} alt="" loading="lazy" decoding="async"${pos ? ` style="object-position: ${pos}"` : ''}>` : icon('pin')}</div>
+      <h3>${esc(g.title)}</h3>
+      <p>${esc([`${g.stops.length} stops`, g.time_span].filter(Boolean).join(' · '))}</p>${!same && credits[i] ? `\n      <small>${esc(credits[i])}</small>` : ''}
+    </a></li>`;
+  };
   return `${IDEAS_START}
 <section class="wrap ideas" aria-labelledby="ideas-title">
   <div class="ideas-head">
-    <div>
-      <span class="eyebrow">Borrow a local's day</span>
-      <h2 id="ideas-title">Ideas for a day</h2>
-    </div>
-    <a class="btn-line" href="/ideas/">All ${guides.length} ideas</a>
+    <h2 id="ideas-title">Borrow a local’s day</h2>
+    <a class="btn-line" href="/ideas/" aria-label="All ${guides.length} ideas for a day">All ${guides.length}</a>
   </div>
-  <ul class="guides three">
-${three.map((g) => guideCard(g, data)).join('\n')}
-  </ul>
+  <ul class="days">
+${three.map(card).join('\n')}
+  </ul>${same && credits[0] ? `\n  <p class="ways-credit">${esc(credits[0].replace(/^Photo /, 'Photos '))}</p>` : ''}
 </section>
 ${IDEAS_END}`;
 }

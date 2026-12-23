@@ -168,10 +168,9 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ic { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   :focus-visible { outline: 2px solid var(--laguna); outline-offset: 2px; }
-  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
   /* Hero */
-  .hero { position: relative; height: 100vh; height: 100svh; min-height: 680px; border-radius: 0 0 32px 32px; overflow: hidden; background: #6E8F9B url(video/hero-wide.jpg) center / cover; color: #fff; }
+  .hero { position: relative; height: 90vh; height: 90svh; min-height: 620px; border-radius: 0 0 32px 32px; overflow: hidden; background: #6E8F9B url(video/hero-wide.jpg) center / cover; color: #fff; }
   .hero.tall { background-image: url(video/hero-tall.jpg); }
   @media (max-width: 760px) { .hero { background-image: url(video/hero-tall.jpg); } }
   .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -225,25 +224,21 @@
   .stuck .menu { background: rgba(31,45,53,0.06); -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink); }
   .hero-in { position: absolute; z-index: 2; left: 0; right: 0; bottom: 72px; }
   .hero-text { max-width: 820px; display: flex; flex-direction: column; gap: 20px; }
-  .badge { align-self: flex-start; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: 14px; font-weight: 600; }
   h1 { margin: 0; font-size: clamp(44px, min(6.2vw, 9.5vh), 92px); line-height: 1.02; font-weight: 300; letter-spacing: -0.04em; text-wrap: balance; }
-  .hero p.sub { margin: 0; font-size: 20px; line-height: 1.5; max-width: 620px; }
-  .signup { display: flex; align-items: center; gap: 6px; padding: 6px; background: #fff; border-radius: 999px; max-width: 520px; }
-  .signup input[type=email] { flex: 1; min-width: 0; min-height: 48px; border: 0; background: transparent; padding: 0 18px; font: inherit; font-size: 16px; color: var(--ink); border-radius: 999px; }
-  .signup input[type=email]:focus { outline: 2px solid var(--laguna); outline-offset: 0; }
+  .find { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 540px; min-height: 64px; padding: 6px 6px 6px 22px; border-radius: 64px; background: #fff; color: var(--muted); font-size: 17px; text-decoration: none; }
+  .find:hover { color: var(--muted); }
+  .find .ic { color: var(--ink); }
+  .find span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .find b { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 52px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 600; transition: background-color 0.25s ease; }
+  .find:hover b { background: #2B3C46; }
+  .hero-text .glass { align-self: flex-start; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; background: var(--ink); color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; white-space: nowrap; text-decoration: none; }
   .btn { transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .btn:hover { background: #2B3C46; color: #fff; }
   .pill:active, .menu:active { transform: scale(0.96); transition-duration: 0.3s, 0.3s, 0.3s, 0.09s; }
   .btn:active, .glass:active { transform: scale(0.96); transition-duration: 0.25s, 0.09s; }
   .get { align-self: flex-start; }
-  .end .get { align-self: center; margin-top: 8px; }
-  .end .scan-in { margin-top: 12px; }
   .btn:disabled { opacity: 0.6; cursor: default; }
-  .note { margin: 0; font-size: 15px; color: rgba(255,255,255,0.88); }
-  .note.err { color: #fff; font-weight: 600; }
-  .thanks { display: flex; align-items: center; gap: 10px; margin: 0; padding: 14px 20px; border-radius: 999px; background: rgba(255,255,255,0.18); font-weight: 600; align-self: flex-start; }
-  .thanks[hidden], .signup[hidden], .note[hidden] { display: none; }
   .hero-tools { position: absolute; z-index: 2; right: 24px; bottom: 44px; display: flex; align-items: center; gap: 8px; }
   .glass { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: rgba(20,32,38,0.32); color: #fff; font: inherit; font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer; }
   .glass { transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
@@ -252,64 +247,60 @@
   .glass[hidden] { display: none; }
   .credit { position: absolute; z-index: 2; right: 24px; bottom: 16px; margin: 0; font-size: 12px; color: rgba(255,255,255,0.85); text-align: right; }
 
-  /* The story: the phone stays put while the chapters change */
-  .story { position: relative; height: 660vh; }
-  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; max-width: 1320px; margin: 0 auto; padding: 0 48px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); grid-template-areas: "text phone side"; column-gap: 72px; align-items: center; }
-  .ch { display: contents; }
-  .chapters { grid-area: side; justify-self: start; display: flex; flex-direction: column; gap: 14px; }
-  .chapters h2 { margin: 0; }
-  .chapters .chips { flex-direction: column; align-items: flex-start; gap: 6px; }
   .eyebrow { font-size: 14px; font-weight: 600; color: var(--laguna); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .chip { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background .3s, color .3s, border-color .3s, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
-  .chip:hover { border-color: var(--ink); }
-  .chip:active { transform: scale(0.96); transition-duration: .3s, .3s, .3s, 0.09s; }
-  .chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .dashes { display: none; }
-  .txt { grid-area: text; align-self: center; justify-self: end; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 14px; opacity: 0; transform: translateY(16px); transition: opacity .18s ease, transform .3s ease; pointer-events: none; }
-  .txt.is-past { transform: translateY(-16px); }
-  .txt.is-on { opacity: 1; transform: none; pointer-events: auto; transition: opacity .45s ease .16s, transform .6s cubic-bezier(.2,.7,.2,1) .16s; }
-  .num { font-size: 14px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
   h2 { margin: 0; font-size: 40px; line-height: 1.12; font-weight: 500; letter-spacing: -0.03em; }
-  .txt p { margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-soft); }
-  .frame { grid-area: phone; align-self: center; justify-self: center; padding: 10px; border: 1px solid var(--border); background: var(--surface); border-radius: 56px; }
-  .size { height: min(calc(100vh - 100px), 820px); height: min(calc(100svh - 100px), 820px); aspect-ratio: 782 / 1700; }
-  .js .story:not(.stacked) .stage { padding-top: 76px; }
-  .js .story:not(.stacked) .size { height: min(calc(100vh - 176px), 820px); height: min(calc(100svh - 176px), 820px); }
-  .scr { grid-area: phone; align-self: center; justify-self: center; position: relative; opacity: 0; transform: translateY(28px) scale(.97); transition: opacity .3s ease, transform .45s ease; }
-  .scr.is-past { transform: translateY(-28px) scale(.97); }
-  .scr.is-on { opacity: 1; transform: none; transition: opacity .5s ease .08s, transform .65s cubic-bezier(.2,.7,.2,1) .08s; }
-  .scr img.shot { width: 100%; height: 100%; object-fit: cover; border-radius: 46px; background: var(--hairline); }
-  .callout { position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; }
-  .callout .ic { color: var(--laguna); }
-  .callout .faint { font-weight: 500; color: var(--muted); }
-  .callout.ink { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .callout.ink .faint, .callout.ink .ic { color: #CFE0E6; }
 
-  /* Stacked chapters: Reduce Motion, and before the script runs */
-  .story.stacked { height: auto; padding: 96px 0 0; }
-  .story.stacked .stage { position: static; height: auto; display: block; }
-  .story.stacked .frame, .story.stacked .chips { display: none; }
-  .story.stacked .chapters { margin: 0 0 8px; }
-  .story.stacked .chapters h2 { font-size: 36px; }
-  .story.stacked .ch { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; column-gap: 88px; padding: 48px 0; border-bottom: 1px solid var(--border); }
-  .story.stacked .ch:last-child { border-bottom: 0; }
-  .story.stacked .txt, .story.stacked .scr { grid-area: auto; opacity: 1; transform: none; transition: none; pointer-events: auto; }
-  .story.stacked .txt { justify-self: start; max-width: 470px; }
-  .story.stacked .scr { padding: 10px; border: 1px solid var(--border); background: var(--surface); border-radius: 52px; }
-  .story.stacked .size { height: 560px; }
-  .story.stacked .scr img.shot { border-radius: 40px; }
+  /* The app: one panel, and the phone's seven screens a tap apart */
+  #app { margin-top: 96px; scroll-margin-top: 90px; }
+  .pk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px 48px; overflow: hidden; padding: 56px 64px; border-radius: 28px; background: var(--ink); color: #fff; }
+  .pk-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.38; }
+  .pk-text { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; max-width: 460px; }
+  .pk-text > img { border-radius: 14px; }
+  .pk-text h2 { font-size: clamp(34px, 4.4vw, 56px); font-weight: 400; line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
+  .pk-text p { margin: 0; font-size: 18px; line-height: 1.55; }
+  .pk .btn { background: #fff; color: var(--ink); }
+  .pk .btn:hover { background: #E9EEF0; color: var(--ink); }
+  .pk .scan-in { color: #fff; }
+  .pk :focus-visible { outline-color: #fff; }
+  .pk-show { position: relative; display: flex; align-items: center; gap: 20px; }
+  .pk-phone { display: grid; }
+  .pk-phone figure { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0s 0.35s; }
+  .pk-phone figure.on { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .pk-phone img { width: 256px; height: 556px; padding: 7px; border-radius: 42px; background: #fff; object-fit: cover; }
+  .pk-phone figcaption { margin-top: 14px; font-size: 15px; font-weight: 600; text-align: center; }
+  .pk-go { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 48px; background: rgba(255,255,255,0.16); color: #fff; cursor: pointer; transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .pk-go:hover { background: rgba(255,255,255,0.28); }
+  .pk-go:active { transform: scale(0.92); }
+  .pk-go[hidden] { display: none; }
+  .pk-credit { position: absolute; left: 24px; bottom: 14px; margin: 0; font-size: 11px; color: rgba(255,255,255,0.8); }
+  @media (max-width: 899px) {
+    #app { margin-top: 64px; }
+    .pk { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 32px 20px 48px; border-radius: 24px; }
+    .pk-text { padding: 0 8px; }
+    .pk-text p { font-size: 16px; }
+    .pk-show { justify-content: center; gap: 8px; }
+    .pk-credit { left: 20px; right: 20px; }
+    .pk-phone img { width: min(200px, 56vw); height: auto; aspect-ratio: 256 / 556; padding: 6px; border-radius: 34px; }
+  }
 
-  /* Between phone and computer widths */
-  @media (min-width: 761px) and (max-width: 1180px) {
-    .stage { grid-template-columns: minmax(0,1fr) auto; grid-template-rows: 1fr 1fr; grid-template-areas: "side phone" "text phone"; column-gap: 56px; }
-    .chapters { align-self: end; margin-bottom: 28px; }
-    .chapters .chips { flex-direction: row; flex-wrap: wrap; }
-    .txt { justify-self: start; align-self: start; }
+  @media (max-width: 374px) {
+    .pk-text { padding: 0; }
+    .pk .btn { padding: 0 16px; font-size: 15px; gap: 8px; }
   }
 
   /* On in Noosa: the strip under the hero. Its contents are built by scripts/build-pages.mjs. */
-  section.onweek { margin-top: 48px; }
+  section.onweek { margin-top: 80px; }
+  .rn-two { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; margin-top: 28px; }
+  .fest { position: relative; display: flex; align-items: flex-end; min-height: 300px; overflow: hidden; border-radius: 20px; background: var(--ph); color: #fff; text-decoration: none; transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .fest:hover { color: #fff; }
+  .fest:active { transform: scale(0.985); transition-duration: 0.09s; }
+  .fest img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .fest:hover img { transform: scale(1.035); }
+  .fest::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(to bottom, rgba(31,45,53,0), rgba(31,45,53,0.55) 50%, rgba(31,45,53,0.85)); }
+  .fest-b { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; padding: 28px; }
+  .fest-b strong { font-size: 26px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.2; }
+  .fest-b span { font-size: 15px; line-height: 1.45; }
+  .fest-b small { margin-top: 6px; font-size: 11px; color: rgba(255,255,255,0.85); }
   .rn-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
   .rn-top h2 { margin-top: 6px; }
   .rn-sun { display: flex; align-items: center; gap: 12px; margin: 0 0 2px; font-size: 15px; line-height: 1.4; color: var(--ink-soft); }
@@ -317,7 +308,7 @@
   .rn-sun b { display: block; font-size: 17px; font-weight: 600; color: var(--ink); }
   .rn-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 44px; background: var(--surface); color: var(--laguna); }
   .rn-icon svg { width: 24px; height: 24px; }
-  .rn { margin-top: 28px; padding: 28px 32px; background: var(--surface); border-radius: 20px; }
+  .rn { padding: 28px 32px; background: var(--surface); border-radius: 20px; }
   .rn-h h3 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
   .rn-open { margin-top: 40px; }
   .rn > .rn-h { align-items: center; margin-bottom: 22px; }
@@ -339,8 +330,14 @@
   .tl h3 { margin: 10px 0 0; font-size: 16px; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
   .tl h3 a { color: inherit; text-decoration: none; }
   .tl h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+  .sv { position: absolute; top: 10px; right: 10px; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 40px; background: #fff; color: var(--ink-soft); cursor: pointer; transition: color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .sv::after { content: ""; position: absolute; inset: -4px; }
+  .sv:hover { color: var(--laguna); }
+  .sv:active { transform: scale(0.9); }
+  .sv[aria-pressed="true"] { color: var(--laguna); }
+  .sv[aria-pressed="true"] svg { fill: currentColor; }
   .tl .where { margin: 1px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
-  .tl .credit { position: static; margin: 4px 0 0; font-size: 11px; line-height: 1.4; color: var(--muted); }
+  .tl .credit { position: static; margin: 4px 0 0; text-align: left; font-size: 11px; line-height: 1.4; color: var(--muted); }
   .now { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
   .now b { font-weight: 600; color: var(--ink); }
   .now b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 8px; background: var(--knob); }
@@ -349,10 +346,12 @@
   .live { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; }
   .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
   @media (prefers-reduced-motion: no-preference) {
+    .sv.pop svg { animation: pop 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    @keyframes pop { from { transform: scale(0.5); } }
     .now.on b::before { animation: live 2.6s ease-out infinite; }
     @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(94,154,106,0.45); } 70%, 100% { box-shadow: 0 0 0 7px rgba(94,154,106,0); } }
   }
-  .onweek-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; margin: 0; padding: 0; list-style: none; }
+  .onweek-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none; }
   .onweek-list li { position: relative; display: flex; align-items: center; gap: 18px; min-width: 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
   .onweek-list li > div { min-width: 0; }
   .onweek-list .thumb { flex: none; display: block; width: 88px; height: 88px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
@@ -367,9 +366,14 @@
   .onweek-list strong a::after { content: ""; position: absolute; inset: -8px; border-radius: 20px; }
   .onweek-list li:hover strong a { text-decoration: underline; text-decoration-thickness: 1px; }
   .onweek-list small { margin-top: 2px; font-size: 11px; line-height: 1.4; color: var(--muted); }
+  @media (max-width: 899px) { .rn-two { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
   @media (max-width: 760px) {
-    section.onweek { margin-top: 32px; }
-    .rn { margin-top: 20px; padding: 22px 20px; }
+    section.onweek { margin-top: 56px; }
+    .rn-two { margin-top: 20px; }
+    .rn { padding: 22px 20px; }
+    .fest { min-height: 240px; }
+    .fest-b { padding: 20px; }
+    .fest-b strong { font-size: 22px; }
     .rn-days { flex: 1 0 100%; margin-top: 8px; }
     .rn-days button { flex: 1 1 auto; padding: 0 6px; font-size: 14px; }
     .rn-all a { display: flex; justify-content: center; }
@@ -384,84 +388,61 @@
   }
 
   /* Ideas for a day: three guides. Its contents are built by scripts/build-pages.mjs. */
-  section.ideas { margin-top: 72px; }
+  section.ideas { margin-top: 80px; }
   section.ideas:empty { display: none; }
-  /* Four ways into the lists: tall photos with their names on the fade. */
-  section.ways { margin-top: 72px; }
-  .ways-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-  .way { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 20px; background: var(--ph); color: #fff; text-decoration: none; transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  /* Five ways into the lists: photos with their names on the fade. */
+  section.ways { margin-top: 56px; }
+  .ways-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .way { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 20px; background: var(--ph); color: #fff; text-decoration: none; transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
   .way:hover { color: #fff; }
   .way:active { transform: scale(0.985); transition-duration: 0.09s; }
   .way img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .way:hover img { transform: scale(1.035); }
   .way::after { content: ""; position: absolute; inset: 38% 0 0; background: linear-gradient(to bottom, rgba(31,45,53,0), rgba(31,45,53,0.5) 55%, rgba(31,45,53,0.8)); }
-  .way-b { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; display: flex; flex-direction: column; gap: 2px; }
+  .way-b { position: absolute; left: 18px; right: 14px; bottom: 16px; z-index: 1; display: flex; align-items: center; gap: 10px; }
   .way-b strong { font-size: 19px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
-  .way-b span { font-size: 13.5px; line-height: 1.4; color: rgba(255,255,255,0.88); }
   .ways-more { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
   .ways-more a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--border, #D5DDE0); border-radius: 44px; background: #fff; color: var(--ink); font-size: 15px; font-weight: 500; text-decoration: none; transition: border-color 0.25s ease; }
   .ways-more a:hover { border-color: #8FA0A6; }
   .ways-more a.on { background: var(--ink); border-color: var(--ink); color: #fff; }
   .ways-credit { margin: 10px 0 0; font-size: 11px; color: var(--muted); }
   @media (max-width: 899px) {
-    section.ways { margin-top: 48px; }
+    section.ways { margin-top: 36px; }
     .ways-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .way-b { left: 14px; right: 14px; bottom: 12px; }
-    .way-b strong { font-size: 17px; }
-    .way-b span { font-size: 12.5px; }
+    .way-b { left: 12px; right: 8px; gap: 7px; }
+    .way-b svg { width: 19px; height: 19px; }
+    .way-b strong { font-size: 15.5px; }
+    .way { aspect-ratio: 1 / 1; }
+    .ways-grid > li:last-child { grid-column: 1 / -1; }
+    .ways-grid > li:last-child .way { aspect-ratio: 2 / 1; }
   }
+  @media (min-width: 900px) and (max-width: 1160px) { .way-b { left: 12px; right: 8px; gap: 7px; } .way-b strong { font-size: 16px; } }
+  @media (min-width: 600px) and (max-width: 899px) { .way { aspect-ratio: 3 / 2; } .ways-grid > li:last-child .way { aspect-ratio: 3 / 1; } }
   .ideas-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
   .ideas-head > div { display: flex; flex-direction: column; gap: 8px; }
   .ideas-head h2 { font-size: 32px; }
   .ideas-head .btn-line { flex: none; }
   h3 { margin: 0; font-weight: 600; }
-  .guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-  .guides > li:nth-child(3n+1) { grid-column: 1 / -1; }
-  .g { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--surface); border-radius: 20px; color: inherit; text-decoration: none; }
-  .g { transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
-  .g:hover { color: inherit; }
-  .g:active { transform: scale(0.985); transition-duration: 0.09s; }
-  .g-p { aspect-ratio: 1 / 1; overflow: hidden; background: var(--ph); color: var(--knob); display: flex; align-items: center; justify-content: center; }
-  .guides > li:nth-child(3n+1) .g-p { aspect-ratio: 16 / 10; }
+  .g-p { overflow: hidden; background: var(--ph); color: var(--knob); display: flex; align-items: center; justify-content: center; }
   .g-p img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .g-p svg { width: 28px; height: 28px; }
-  .g:hover .g-p img { transform: scale(1.035); }
-  .g-b { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
-  .g-o { font-size: 12px; font-weight: 600; color: var(--laguna); }
-  .g-t { font-size: 16px; line-height: 1.3; }
-  .g-s { display: none; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
-  .g-m { margin-top: auto; padding-top: 6px; font-size: 12px; color: var(--muted); }
-  .g-c { font-size: 11px; color: var(--muted); }
-  .guides > li:nth-child(3n+1) .g-b { gap: 6px; padding: 16px 18px 18px; }
-  .guides > li:nth-child(3n+1) .g-o { font-size: 13px; }
-  .guides > li:nth-child(3n+1) .g-t { font-size: 20px; letter-spacing: -0.015em; }
-  .guides > li:nth-child(3n+1) .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
-  @media (min-width: 700px) {
-    .guides { gap: 20px; }
-    .guides > li:nth-child(3n+1) { grid-column: auto; }
-    .g-p, .guides > li:nth-child(3n+1) .g-p { aspect-ratio: 5 / 4; }
-    .g-b, .guides > li:nth-child(3n+1) .g-b { gap: 6px; padding: 18px 20px 20px; }
-    .g-o, .guides > li:nth-child(3n+1) .g-o { font-size: 13px; }
-    .g-t, .guides > li:nth-child(3n+1) .g-t { font-size: 20px; letter-spacing: -0.015em; }
-    .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-    .g-m, .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
-    .g-c { font-size: 11.5px; }
-    .guides.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  @media (min-width: 700px) and (max-width: 999px) {
-    .guides.three { gap: 12px; }
-    .guides.three .g-s { display: none; }
-    .guides.three .g-b, .guides.three > li:nth-child(3n+1) .g-b { padding: 14px 16px 16px; }
-    .guides.three .g-t, .guides.three > li:nth-child(3n+1) .g-t { font-size: 17px; }
-  }
-  @media (min-width: 1000px) {
-    .guides { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .day { display: block; color: inherit; text-decoration: none; }
+  .day:hover { color: inherit; }
+  .day .g-p { aspect-ratio: 4 / 3; border-radius: 20px; }
+  .day:hover .g-p img { transform: scale(1.035); }
+  .day h3 { margin-top: 14px; font-size: 20px; line-height: 1.3; letter-spacing: -0.015em; }
+  .day p { margin: 2px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .day small { display: block; margin-top: 4px; font-size: 11px; line-height: 1.4; color: var(--muted); }
+  @media (max-width: 699px) {
+    .days { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .day .g-p { aspect-ratio: 16 / 10; }
+    .day h3 { margin-top: 10px; font-size: 18px; }
   }
   @media (max-width: 760px) {
-    section.ideas { margin-top: 48px; }
+    section.ideas { margin-top: 56px; }
     .ideas-head { margin-bottom: 16px; }
-    .ideas-head h2 { font-size: 26px; }
+    .ideas-head h2 { font-size: 24px; }
     .ideas-head .btn-line { min-height: 44px; padding: 0 18px; }
   }
 
@@ -489,25 +470,23 @@
   .biz { display: flex; flex-wrap: wrap; background: var(--surface); border-radius: 20px; overflow: hidden; margin-top: 96px; scroll-margin-top: 100px; }
   .biz-photo { flex: 1 1 360px; min-height: 340px; background: #8FB2BD url(img/sunshine-beach.jpg) center / cover; }
   .biz-text { flex: 1 1 420px; padding: 48px; display: flex; flex-direction: column; gap: 16px; justify-content: center; }
-  .biz-text h2, .end h2 { font-size: 30px; letter-spacing: -0.025em; }
+  .biz-text h2 { font-size: 30px; letter-spacing: -0.025em; }
   .biz-text p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
   .btn-line { align-self: flex-start; min-height: 48px; padding: 0 22px; border: 1px solid var(--border-strong); border-radius: 999px; display: inline-flex; align-items: center; color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; }
   .btn-line { transition: border-color 0.25s ease, color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .btn-line:hover { border-color: var(--ink); color: var(--ink); }
   .btn-line:active { transform: scale(0.96); transition-duration: 0.25s, 0.25s, 0.09s; }
   .fl a { transition: color 0.2s ease; }
-  .faq { margin-top: 16px; background: var(--surface); border-radius: 20px; padding: 48px; scroll-margin-top: 100px; }
-  .faq h2 { font-size: 30px; letter-spacing: -0.025em; margin-bottom: 28px; }
-  .faq dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 28px 48px; }
-  .faq dt { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
-  .faq dd { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
-  .end { margin-top: 16px; background: var(--surface); border-radius: 20px; padding: 64px 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; scroll-margin-top: 100px; }
-  .end img { width: 64px; height: 64px; border-radius: 15px; }
-  .end p { margin: 0; font-size: 17px; color: var(--ink-soft); max-width: 520px; line-height: 1.6; }
-  .end .signup { width: 100%; border: 1px solid var(--border-strong); margin-top: 8px; }
-  .end .note { color: var(--muted); font-size: 15px; }
-  .end .note.err { color: var(--error); }
-  .end .thanks { background: var(--bg); color: var(--ink); align-self: center; }
+  .faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px 64px; margin-top: 96px; scroll-margin-top: 100px; }
+  .faq h2 { font-size: 40px; }
+  .faq > div > p { margin: 12px 0 0; font-size: 16px; color: var(--muted); }
+  .faq details { border-bottom: 1px solid var(--border); }
+  .faq details:first-child { border-top: 1px solid var(--border); }
+  .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 10px 0; font-size: 17px; font-weight: 600; line-height: 1.4; list-style: none; cursor: pointer; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ""; flex: none; width: 14px; height: 14px; margin-right: 4px; background: linear-gradient(currentColor, currentColor) center / 14px 1.7px no-repeat, linear-gradient(currentColor, currentColor) center / 1.7px 14px no-repeat; transition: transform 0.3s ease; }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { margin: 0; padding: 0 40px 20px 0; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
   footer { padding-top: 96px; }
   .foot { padding-bottom: 56px; }
   .foot-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding-top: 36px; border-top: 1px solid var(--border); }
@@ -532,48 +511,18 @@
     .hero-in { bottom: 64px; }
     .hero-text { gap: 14px; }
     h1 { font-size: 44px; }
-    .hero p.sub { font-size: 17px; }
-    .signup { flex-direction: column; align-items: stretch; border-radius: 28px; max-width: none; }
-    .signup .btn { width: 100%; }
-    .signup input[type=email] { min-height: 52px; }
+    .find { min-height: 58px; padding-left: 18px; gap: 10px; font-size: 16px; }
+    .find b { min-height: 46px; padding: 0 20px; font-size: 15px; }
     .hero-tools { top: 76px; right: 20px; bottom: auto; }
     .hero-tools .glass:not(.round) { display: none; }
     .credit { left: 20px; right: 20px; text-align: left; }
-    .story { height: 560vh; }
-    .stage { padding: 16px; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto; grid-template-areas: "side" "phone" "text"; align-content: center; row-gap: 18px; }
-    .chapters { align-self: auto; justify-self: stretch; margin: 0; gap: 10px; }
-    .chapters .eyebrow, .chips { display: none; }
-    .dashes { display: flex; align-items: center; gap: 10px; }
-    .dashes .bars { flex: 1; display: flex; gap: 4px; }
-    .dashes .bars span { flex: 1; height: 3px; border-radius: 2px; background: var(--border); transition: background .3s; }
-    .dashes .bars span.on { background: var(--ink); }
-    .dashes .count { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 96px; text-align: right; }
-    .frame { border-radius: 40px; padding: 7px; }
-    .size, .js .story:not(.stacked) .size { height: min(60vh, 560px); height: min(60svh, 560px); }
-    .js .story:not(.stacked) .stage { padding-top: 72px; }
-    .scr img.shot { border-radius: 33px; }
-    .txt { max-width: none; gap: 6px; align-self: start; justify-self: stretch; text-align: center; align-items: center; }
-    .txt .num { display: none; }
     h2 { font-size: 24px; letter-spacing: -0.02em; }
-    .txt p { font-size: 15px; line-height: 1.55; }
-    .callout { bottom: -16px; font-size: 13px; padding: 10px 14px; }
-    .story.stacked .dashes { display: none; }
-    .story.stacked { padding-top: 64px; }
-    .story.stacked .stage { padding: 0 16px; }
-    .story.stacked .chapters .eyebrow { display: block; }
-    .story.stacked .chapters h2 { font-size: 28px; }
-    .story.stacked .ch { grid-template-columns: minmax(0,1fr); row-gap: 28px; padding: 40px 0; }
-    .story.stacked .txt { text-align: left; align-items: flex-start; }
-    .story.stacked .txt .num { display: block; }
-    .story.stacked .scr { justify-self: center; border-radius: 38px; padding: 7px; }
-    .story.stacked .size { height: 460px; }
-    .story.stacked .scr img.shot { border-radius: 31px; }
     :root { --gut: 20px; }
     .biz { margin-top: 64px; }
-    .biz-text, .end, .faq { padding: 28px; }
-    .faq h2 { font-size: 26px; margin-bottom: 20px; }
-    .biz-text h2, .end h2 { font-size: 26px; }
-    .end .signup { border-radius: 28px; }
+    .biz-text { padding: 28px; }
+    .faq { grid-template-columns: minmax(0, 1fr); margin-top: 64px; }
+    .faq h2 { font-size: 26px; }
+    .biz-text h2 { font-size: 26px; }
     footer { padding-top: 64px; }
   }
 
@@ -620,20 +569,19 @@
   <div class="fade"></div>
   <div class="hero-in wrap">
   <div class="hero-text">
-    <span class="badge">Free for iPhone</span>
     <h1>The best of Noosa, right now.</h1>
-    <p class="sub">What's on today, what's coming up, and the places locals love, picked for this moment and in one calm app.</p>
-    <a class="btn get" href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">
-      <svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>
-      Download on the App Store
+    <a class="find" href="places/" data-look="js/search.js">
+      <svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <span>Beaches, coffee, gigs</span>
+      <b>Search</b>
     </a>
-    <p class="note">No account, no sign-up.</p>
+    <a class="glass" href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">
+      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>
+      Get the app, free for iPhone
+    </a>
   </div>
   </div>
   <div class="hero-tools">
-    <a class="glass" href="#story">See how it works
-      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
-    </a>
     <button class="glass round" id="hero-pause" type="button" aria-label="Pause the video" hidden>
       <svg id="hero-pause-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
     </button>
@@ -642,6 +590,30 @@
 </header>
 
 <main>
+<section class="wrap ways" aria-labelledby="ways-title">
+  <div class="ideas-head">
+    <h2 id="ways-title">What are you after?</h2>
+    <a class="btn-line" href="places/">Every place</a>
+  </div>
+  <ul class="ways-grid">
+    <li><a class="way" href="beaches/"><img src="img/p/teq-full-teq-141226-800.jpg" srcset="img/p/teq-full-teq-141226-800.jpg 800w, img/p/teq-full-teq-141226-1400.jpg 1400w" sizes="(max-width: 899px) 60vw, 400px" alt="" width="800" height="533" loading="lazy" decoding="async" style="object-position: 46% 50%"><span class="way-b"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2 0 2-2 5-2s3 2 5 2 2-2 5-2 3 2 5 2"></path><path d="M2 13c2 0 2-2 5-2s3 2 5 2 2-2 5-2 3 2 5 2"></path><path d="M2 18c2 0 2-2 5-2s3 2 5 2 2-2 5-2 3 2 5 2"></path></svg><strong>Beaches</strong></span></a></li>
+    <li><a class="way" href="where-to-eat/"><img src="img/p/teq-full-teq-160498-800.jpg" srcset="img/p/teq-full-teq-160498-800.jpg 800w, img/p/teq-full-teq-160498-1400.jpg 1400w" sizes="(max-width: 899px) 60vw, 400px" alt="" width="800" height="533" loading="lazy" decoding="async" style="object-position: 42% 50%"><span class="way-b"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3"></path><path d="M17 21v-7M17 14h-3V8c0-3 1.5-5 3-5z"></path></svg><strong>Where to eat</strong></span></a></li>
+    <li><a class="way" href="things-to-do/"><img src="img/p/teq-full-teq-154898-800.jpg" srcset="img/p/teq-full-teq-154898-800.jpg 800w, img/p/teq-full-teq-154898-1400.jpg 1400w" sizes="(max-width: 899px) 60vw, 400px" alt="" width="800" height="533" loading="lazy" decoding="async" style="object-position: 68% 50%"><span class="way-b"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg><strong>Things to do</strong></span></a></li>
+    <li><a class="way" href="walks/"><img src="img/p/teq-full-teq-151133-800.jpg" srcset="img/p/teq-full-teq-151133-800.jpg 800w, img/p/teq-full-teq-151133-1400.jpg 1400w" sizes="(max-width: 899px) 60vw, 400px" alt="" width="800" height="533" loading="lazy" decoding="async" style="object-position: 36% 50%"><span class="way-b"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-11 4 7 2-3 6 7z"></path></svg><strong>Walks and views</strong></span></a></li>
+    <li><a class="way" href="whats-on/markets/"><img src="img/p/teq-full-teq-157865-800.jpg" srcset="img/p/teq-full-teq-157865-800.jpg 800w, img/p/teq-full-teq-157865-1400.jpg 1400w" sizes="(max-width: 899px) 60vw, 400px" alt="" width="800" height="533" loading="lazy" decoding="async" style="object-position: 50% 50%"><span class="way-b"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.5 11h-13z"></path><path d="M8 9l3-6M16 9l-3-6"></path></svg><strong>Markets</strong></span></a></li>
+  </ul>
+  <p class="ways-credit">Photos courtesy of Tourism and Events Queensland</p>
+  <ul class="ways-more" aria-label="More ways in">
+    <li><a class="on" href="plan/">Plan a day</a></li>
+    <li><a href="with-kids/">With the kids</a></li>
+    <li><a href="dog-friendly/">With the dog</a></li>
+    <li><a href="rainy-day/">When it rains</a></li>
+    <li><a href="sunset/">Sunset spots</a></li>
+    <li><a href="surf/">Surf</a></li>
+    <li><a href="ferry-times/">Ferry times</a></li>
+    <li><a href="around/">Area by area</a></li>
+  </ul>
+</section>
 <!-- on-in-noosa:start (filled in by scripts/build-pages.mjs, twice a day: don't edit between these two lines) -->
 <section class="wrap onweek" aria-labelledby="onweek-title">
   <div class="rn-top">
@@ -666,32 +638,6 @@
   </div>
 </section>
 <!-- on-in-noosa:end -->
-<section class="wrap ways" aria-labelledby="ways-title">
-  <div class="ideas-head">
-    <div>
-      <span class="eyebrow">Start here</span>
-      <h2 id="ways-title">What are you after?</h2>
-    </div>
-    <a class="btn-line" href="places/">Every place</a>
-  </div>
-  <ul class="ways-grid">
-    <li><a class="way" href="things-to-do/"><img src="img/p/teq-full-teq-154898-800.jpg" srcset="img/p/teq-full-teq-154898-800.jpg 800w, img/p/teq-full-teq-154898-1400.jpg 1400w" sizes="(max-width: 760px) 70vw, 520px" alt="" width="800" height="533" loading="lazy" decoding="async" style="object-position: 68% 50%"><span class="way-b"><strong>Things to do</strong><span>Tours, days out and rainy days</span></span></a></li>
-    <li><a class="way" href="where-to-eat/"><img src="img/p/teq-full-teq-160498-800.jpg" srcset="img/p/teq-full-teq-160498-800.jpg 800w, img/p/teq-full-teq-160498-1400.jpg 1400w" sizes="(max-width: 760px) 70vw, 520px" alt="" width="800" height="533" loading="lazy" decoding="async" style="object-position: 42% 50%"><span class="way-b"><strong>Where to eat</strong><span>By area, with their own hours</span></span></a></li>
-    <li><a class="way" href="beaches/"><img src="img/p/teq-full-teq-141226-800.jpg" srcset="img/p/teq-full-teq-141226-800.jpg 800w, img/p/teq-full-teq-141226-1400.jpg 1400w" sizes="(max-width: 760px) 70vw, 520px" alt="" width="800" height="533" loading="lazy" decoding="async" style="object-position: 46% 50%"><span class="way-b"><strong>Beaches</strong><span>The patrolled ones first</span></span></a></li>
-    <li><a class="way" href="walks/"><img src="img/p/teq-full-teq-151133-800.jpg" srcset="img/p/teq-full-teq-151133-800.jpg 800w, img/p/teq-full-teq-151133-1400.jpg 1400w" sizes="(max-width: 760px) 70vw, 520px" alt="" width="800" height="533" loading="lazy" decoding="async" style="object-position: 36% 50%"><span class="way-b"><strong>Walks and views</strong><span>The Coastal Walk and more</span></span></a></li>
-  </ul>
-  <p class="ways-credit">Photos courtesy of Tourism and Events Queensland</p>
-  <ul class="ways-more" aria-label="More ways in">
-    <li><a class="on" href="plan/">Plan a day</a></li>
-    <li><a href="with-kids/">With the kids</a></li>
-    <li><a href="dog-friendly/">With the dog</a></li>
-    <li><a href="rainy-day/">When it rains</a></li>
-    <li><a href="sunset/">Sunset spots</a></li>
-    <li><a href="surf/">Surf</a></li>
-    <li><a href="ferry-times/">Ferry times</a></li>
-    <li><a href="around/">Area by area</a></li>
-  </ul>
-</section>
 <!-- ideas:start (filled in by scripts/build-pages.mjs, twice a day: don't edit between these two lines) -->
 <section class="wrap ideas" aria-labelledby="ideas-title">
   <div class="ideas-head">
@@ -735,133 +681,52 @@
   </ul>
 </section>
 <!-- ideas:end -->
-<section id="story" class="story stacked" aria-labelledby="story-title">
-  <div class="stage">
-    <div class="chapters">
-      <span class="eyebrow">How it works</span>
-      <h2 id="story-title">What visitors ask a local, in one calm app.</h2>
-      <ul class="chips" aria-label="Chapters">
-        <li><button class="chip" type="button" data-jump="0">Today</button></li>
-        <li><button class="chip" type="button" data-jump="1">What's on</button></li>
-        <li><button class="chip" type="button" data-jump="2">Explore</button></li>
-        <li><button class="chip" type="button" data-jump="3">Map</button></li>
-        <li><button class="chip" type="button" data-jump="4">A local's day</button></li>
-        <li><button class="chip" type="button" data-jump="5">Plan</button></li>
-        <li><button class="chip" type="button" data-jump="6">Save for later</button></li>
-      </ul>
-      <div class="dashes" aria-hidden="true">
-        <div class="bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        <span class="count">1 of 7</span>
-      </div>
+<section id="app" class="wrap" aria-labelledby="app-title">
+  <div class="pk">
+    <img class="pk-bg" src="img/p/teq-full-teq-138689-1400.jpg" srcset="img/p/teq-full-teq-138689-800.jpg 800w, img/p/teq-full-teq-138689-1400.jpg 1400w, img/p/teq-full-teq-138689-2000.jpg 2000w" sizes="(max-width: 1200px) 100vw, 1104px" alt="" width="1400" height="933" loading="lazy" decoding="async">
+    <div class="pk-text">
+      <img src="img/icon.png" alt="" width="60" height="60" loading="lazy">
+      <h2 id="app-title">Take Noosa with you.</h2>
+      <p>The tide, tonight’s music and a plan for each day of your trip. Free for iPhone, no account.</p>
+      <a class="btn get" href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">
+        <svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>
+        Download on the App Store
+      </a>
+      <div class="scan-in"><img src="img/qr-app.svg" alt="A code to scan for the Noosa App on the App Store" width="84" height="84" loading="lazy" decoding="async"><span>On a computer?<br>Point your phone’s camera at this.</span></div>
     </div>
-
-    <div class="frame" aria-hidden="true"><div class="size"></div></div>
-
-    <article class="ch">
-      <div class="txt">
-        <span class="num">01 · Today</span>
-        <h2>Today, at a glance.</h2>
-        <p>The tide, sunset, water and surf for right now, with a few ideas that suit them. A glassy morning gets different ideas to a hot arvo.</p>
+    <div class="pk-show" role="group" aria-label="Screens from the app">
+      <button class="pk-go back" type="button" aria-label="Previous screen" hidden><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      <div class="pk-phone">
+        <figure class="on"><img src="img/screen-today.jpg" srcset="img/screen-today-440.jpg 440w, img/screen-today.jpg 782w" sizes="270px" width="782" height="1700" alt="The Today screen over Main Beach: 24 degrees and sunny, with low tide, sunset, water and surf below" loading="lazy" decoding="async"><figcaption>Today, at a glance</figcaption></figure>
+        <figure><img src="img/screen-events.jpg" srcset="img/screen-events-440.jpg 440w, img/screen-events.jpg 782w" sizes="270px" width="782" height="1700" alt="Big events: the Noosa Summer Swim, Festival of Surfing, Runaway Noosa Marathon and Noosa Food and Wine Festival" loading="lazy" decoding="async"><figcaption>What’s on, all year</figcaption></figure>
+        <figure><img src="img/screen-explore.jpg" srcset="img/screen-explore-440.jpg 440w, img/screen-explore.jpg 782w" sizes="270px" width="782" height="1700" alt="Explore showing beaches: Tea Tree Bay, Main Beach, Little Cove and Noosa Spit" loading="lazy" decoding="async"><figcaption>Places worth your time</figcaption></figure>
+        <figure><img src="img/app-map.jpg" width="600" height="1300" alt="The map: places from the North Shore to Sunshine Beach as round pins and groups" loading="lazy" decoding="async"><figcaption>All on one map</figcaption></figure>
+        <figure><img src="img/screen-guide.jpg" srcset="img/screen-guide-440.jpg 440w, img/screen-guide.jpg 782w" sizes="270px" width="782" height="1700" alt="The River and sunset guide: five stops from 2:30pm till dinner" loading="lazy" decoding="async"><figcaption>Borrow a local’s day</figcaption></figure>
+        <figure><img src="img/screen-plan.jpg" srcset="img/screen-plan-440.jpg 440w, img/screen-plan.jpg 782w" sizes="270px" width="782" height="1700" alt="A day in the plan: Little Cove at 7am, Noosa Botanic Gardens, lunch at the Apollonian Hotel, Lake Cootharaba, then sunset on Mount Tinbeerwah" loading="lazy" decoding="async"><figcaption>A plan for each day</figcaption></figure>
+        <figure><img src="img/screen-saved.jpg" srcset="img/screen-saved-440.jpg 440w, img/screen-saved.jpg 782w" sizes="270px" width="782" height="1700" alt="Saved for later on the Plan: Boiling Pot, Granite Bay and Sunshine Beach" loading="lazy" decoding="async"><figcaption>Saved for later</figcaption></figure>
       </div>
-      <div class="scr">
-        <div class="size"><img class="shot" src="img/screen-today.jpg" srcset="img/screen-today-440.jpg 440w, img/screen-today.jpg 782w" sizes="(max-width: 760px) 270px, 380px" width="782" height="1700" alt="The Today screen over Main Beach: 24 degrees and sunny, 'The Saturday market at Pomona', with low tide, sunset, water and surf below" loading="lazy"></div>
-        <span class="callout">
-          <svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10c2 0 2-2 5-2s3 2 5 2 2-2 5-2 3 2 5 2"></path><path d="M2 16c2 0 2-2 5-2s3 2 5 2 2-2 5-2 3 2 5 2"></path></svg>
-          Low tide 12:08pm <span class="faint">· sunset 6:08pm</span>
-        </span>
-      </div>
-    </article>
-
-    <article class="ch">
-      <div class="txt">
-        <span class="num">02 · What's on</span>
-        <h2>On today, and all year.</h2>
-        <p>Live music, markets and trivia this week, and Noosa's big festivals through the year. Checked with the venues every week.</p>
-      </div>
-      <div class="scr">
-        <div class="size"><img class="shot" src="img/screen-events.jpg" srcset="img/screen-events-440.jpg 440w, img/screen-events.jpg 782w" sizes="(max-width: 760px) 270px, 380px" width="782" height="1700" alt="Big events: the Noosa Summer Swim, Festival of Surfing, Runaway Noosa Marathon and Noosa Food and Wine Festival" loading="lazy"></div>
-        <span class="callout">
-          <svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
-          Noosa Summer Swim <span class="faint">· 20–21 Feb</span>
-        </span>
-      </div>
-    </article>
-
-    <article class="ch">
-      <div class="txt">
-        <span class="num">03 · Explore</span>
-        <h2>Places worth your time.</h2>
-        <p>Beaches, national park walks, cafes, restaurants and hinterland days, with what suits this time of day first. Every one picked by locals.</p>
-      </div>
-      <div class="scr">
-        <div class="size"><img class="shot" src="img/screen-explore.jpg" srcset="img/screen-explore-440.jpg 440w, img/screen-explore.jpg 782w" sizes="(max-width: 760px) 270px, 380px" width="782" height="1700" alt="Explore showing beaches: Tea Tree Bay, Main Beach, Little Cove and Noosa Spit" loading="lazy"></div>
-        <span class="callout">
-          <svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"></path></svg>
-          Filter by kind, area or open now
-        </span>
-      </div>
-    </article>
-
-    <article class="ch">
-      <div class="txt">
-        <span class="num">04 · Map</span>
-        <h2>The best of Noosa on one map.</h2>
-        <p>The places worth knowing, pinned from Tewantin to Sunshine Beach. Tap a pin to see what it is and how far.</p>
-      </div>
-      <div class="scr">
-        <div class="size"><img class="shot" src="img/app-map.jpg" alt="The map: places from the North Shore to Sunshine Beach as round pins and groups, with filter chips over the top" loading="lazy"></div>
-        <span class="callout">
-          <svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"></path><path d="M9 4v14M15 6v14"></path></svg>
-          Tap a pin to see how far
-        </span>
-      </div>
-    </article>
-
-    <article class="ch">
-      <div class="txt">
-        <span class="num">05 · Borrow a local's day</span>
-        <h2>Borrow a local's day.</h2>
-        <p>Ready-made days, timed to the tide and the sunset. Add the lot in one tap, then keep what you like and skip the rest.</p>
-      </div>
-      <div class="scr">
-        <div class="size"><img class="shot" src="img/screen-guide.jpg" srcset="img/screen-guide-440.jpg 440w, img/screen-guide.jpg 782w" sizes="(max-width: 760px) 270px, 380px" width="782" height="1700" alt="The River and sunset guide: five stops from 2:30pm till dinner, starting with the sandbanks off the Spit" loading="lazy"></div>
-        <span class="callout">Good this arvo</span>
-      </div>
-    </article>
-
-    <article class="ch">
-      <div class="txt">
-        <span class="num">06 · Plan</span>
-        <h2>A plan for each day of your trip.</h2>
-        <p>Pick a day and a time for anything you add. Each day gets a little map of where you're headed, and a reminder before each stop if you want one.</p>
-      </div>
-      <div class="scr">
-        <div class="size"><img class="shot" src="img/screen-plan.jpg" srcset="img/screen-plan-440.jpg 440w, img/screen-plan.jpg 782w" sizes="(max-width: 760px) 270px, 380px" width="782" height="1700" alt="A day in the plan: Little Cove at 7am, Noosa Botanic Gardens, lunch at the Apollonian Hotel, Lake Cootharaba, then sunset on Mount Tinbeerwah" loading="lazy"></div>
-        <span class="callout">
-          <svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
-          Reminder 30 min before
-        </span>
-      </div>
-    </article>
-
-    <article class="ch">
-      <div class="txt">
-        <span class="num">07 · Save for later</span>
-        <h2>Not sure when? Save it.</h2>
-        <p>Tap the bookmark and it waits on your Plan till you pick a day. Your plan and saved places stay on your phone, no account needed.</p>
-      </div>
-      <div class="scr">
-        <div class="size"><img class="shot" src="img/screen-saved.jpg" srcset="img/screen-saved-440.jpg 440w, img/screen-saved.jpg 782w" sizes="(max-width: 760px) 270px, 380px" width="782" height="1700" alt="Saved for later on the Plan: Boiling Pot, Granite Bay and Sunshine Beach" loading="lazy"></div>
-        <span class="callout ink">
-          <svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-          Saved for later, on your Plan <span class="faint">· Undo</span>
-        </span>
-      </div>
-    </article>
+      <button class="pk-go next" type="button" aria-label="Next screen" hidden><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+    </div>
+    <p class="pk-credit">Photo courtesy of Tourism and Events Queensland</p>
   </div>
 </section>
 
 <div class="wrap">
+  <section id="faq" class="faq" aria-labelledby="faq-title">
+    <div>
+      <h2 id="faq-title">Good to know</h2>
+      <p>Something else? <a href="mailto:noosaapp@gmail.com">Send us a note</a></p>
+    </div>
+    <div>
+      <details><summary>What is the Noosa App?</summary><p>A free local guide to Noosa, Queensland, for iPhone. It reads the tide, the weather and the time of day, then shows what's good right now: beaches, walks, cafes, gigs and markets, with a plan for each day of your trip.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. It's free to download, with no account or sign-up. Your plan and saved places stay on your phone.</p></details>
+      <details><summary>Where does it cover?</summary><p>Noosa Heads, Noosaville, Tewantin, Sunshine Beach and Peregian, plus day trips to the hinterland, the Everglades, the North Shore and Coolum. About 200 places, each one picked by locals.</p></details>
+      <details><summary>Who made it?</summary><p>Sam Wilson-Smith and Jasmin Haidenthaler, co-founders who call Noosa home. It's what we'd tell a friend visiting for the week.</p></details>
+      <details><summary>Does it work without signal?</summary><p>Yes. It keeps a saved copy of the weather and the places, so it still works on the beach or out in the national park.</p></details>
+      <details><summary>Is it on Android?</summary><p>Not yet. It's on iPhone for now, from the App Store.</p></details>
+    </div>
+  </section>
+
   <section id="business" class="biz" aria-labelledby="biz-title">
     <div class="biz-photo" role="img" aria-label="Sunshine Beach from above"></div>
     <div class="biz-text">
@@ -869,47 +734,6 @@
       <p>Send us your details, your own photos or a correction, and we'll check it before it goes in. Listings are free.</p>
       <a class="btn-line" href="business/">For businesses</a>
     </div>
-  </section>
-
-  <section id="faq" class="faq" aria-labelledby="faq-title">
-    <h2 id="faq-title">Good to know</h2>
-    <dl>
-      <div>
-        <dt>What is the Noosa App?</dt>
-        <dd>A free local guide to Noosa, Queensland, for iPhone. It reads the tide, the weather and the time of day, then shows what's good right now: beaches, walks, cafes, gigs and markets, with a plan for each day of your trip.</dd>
-      </div>
-      <div>
-        <dt>Is it free?</dt>
-        <dd>Yes. It's free to download, with no account or sign-up. Your plan and saved places stay on your phone.</dd>
-      </div>
-      <div>
-        <dt>Where does it cover?</dt>
-        <dd>Noosa Heads, Noosaville, Tewantin, Sunshine Beach and Peregian, plus day trips to the hinterland, the Everglades, the North Shore and Coolum. About 200 places, each one picked by locals.</dd>
-      </div>
-      <div>
-        <dt>Who made it?</dt>
-        <dd>Sam Wilson-Smith and Jasmin Haidenthaler, co-founders who call Noosa home. It's what we'd tell a friend visiting for the week.</dd>
-      </div>
-      <div>
-        <dt>Does it work without signal?</dt>
-        <dd>Yes. It keeps a saved copy of the weather and the places, so it still works on the beach or out in the national park.</dd>
-      </div>
-      <div>
-        <dt>Is it on Android?</dt>
-        <dd>Not yet. It's on iPhone for now, from the App Store.</dd>
-      </div>
-    </dl>
-  </section>
-
-  <section id="join" class="end" aria-labelledby="join-title">
-    <img src="img/icon.png" alt="">
-    <h2 id="join-title">Get the Noosa App.</h2>
-    <p>Free for iPhone, on the App Store now.</p>
-    <a class="btn get" href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">
-      <svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>
-      Download on the App Store
-    </a>
-    <div class="scan-in"><img src="img/qr-app.svg" alt="A code to scan for the Noosa App on the App Store" width="84" height="84" loading="lazy" decoding="async"><span>On a computer?<br>Point your phone’s camera at this.</span></div>
   </section>
 
   <footer class="foot">
@@ -955,7 +779,7 @@
   if (w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if ('IntersectionObserver' in w) {
     var fold = w.innerHeight * 0.92;
-    var parts = [].filter.call(d.querySelectorAll('.onweek-card, .ideas-head, .guides > li, .ways-grid > li, .biz, .faq, .end, .foot-in'), function (el) {
+    var parts = [].filter.call(d.querySelectorAll('.ideas-head, .days > li, .ways-grid > li, .biz, .faq, .pk, .foot-in'), function (el) {
       return el.getBoundingClientRect().top > fold;
     });
     var io = new IntersectionObserver(function (entries) {
@@ -1013,74 +837,33 @@
   });
 })();
 
-// The story: the phone stays put and the screens change chapter by chapter as you scroll.
-// Without the script, or with Reduce Motion, the chapters stay stacked one after another.
+// The app's screens, one tap apart. Without this the first one simply stays.
 (function () {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var story = document.getElementById('story'), title = document.getElementById('story-title');
-  var txts = story.querySelectorAll('.txt'), scrs = story.querySelectorAll('.scr');
-  var chips = story.querySelectorAll('.chip'), bars = story.querySelectorAll('.dashes .bars span');
-  var count = story.querySelector('.dashes .count'), n = txts.length, idx = -1;
-  story.classList.remove('stacked');
-  title.textContent = 'How it works';
-  title.classList.add('sr');
-  function show(next) {
-    if (next === idx) return;
-    idx = next;
-    for (var i = 0; i < n; i++) {
-      var pos = i === idx ? 'is-on' : (i < idx ? 'is-past' : 'is-next');
-      txts[i].className = 'txt ' + pos;
-      scrs[i].className = 'scr ' + pos;
-      txts[i].setAttribute('aria-hidden', i === idx ? 'false' : 'true');
-      chips[i].classList.toggle('on', i === idx);
-      if (i === idx) chips[i].setAttribute('aria-current', 'step'); else chips[i].removeAttribute('aria-current');
-      bars[i].classList.toggle('on', i <= idx);
-    }
-    count.textContent = (idx + 1) + ' of ' + n;
+  var show = document.querySelector('.pk-show');
+  if (!show) return;
+  var figs = show.querySelectorAll('figure'), at = 0;
+  function go(by) {
+    figs[at].classList.remove('on');
+    at = (at + by + figs.length) % figs.length;
+    figs[at].classList.add('on');
+    [1, -1].forEach(function (n) { figs[(at + n + figs.length) % figs.length].firstElementChild.loading = 'eager'; });
+    if (window.Noosa && window.Noosa.say) window.Noosa.say(figs[at].textContent.trim() + ', screen ' + (at + 1) + ' of ' + figs.length);
   }
-  function measure() {
-    var r = story.getBoundingClientRect(), vh = window.innerHeight;
-    var p = -r.top / Math.max(1, r.height - vh);
-    show(Math.max(0, Math.min(n - 1, Math.floor(p * n))));
-  }
-  // On a phone one flick could run through several screens (Sam, 14 Nov 2026). While the phone
-  // is pinned, each swipe moves one screen, and past the first or last it carries on down the
-  // page. CSS scroll snapping held Safari on the first screen, so this is done by hand.
-  function chapterAt(i) {
-    var top = story.getBoundingClientRect().top + window.scrollY, span = story.offsetHeight - window.innerHeight;
-    if (i < 0) return top - window.innerHeight * 0.6;
-    if (i >= n) return top + span + window.innerHeight * 0.4;
-    return top + ((i + 0.5) / n) * span;
-  }
-  if (window.matchMedia('(pointer: coarse)').matches) {
-    var startY = null, held = false;
-    story.addEventListener('touchstart', function (e) {
-      var r = story.getBoundingClientRect();
-      held = r.top <= 1 && r.bottom >= window.innerHeight - 1;
-      startY = e.touches[0].clientY;
-    }, { passive: true });
-    story.addEventListener('touchmove', function (e) { if (held) e.preventDefault(); }, { passive: false });
-    story.addEventListener('touchend', function (e) {
-      if (!held || startY === null) return;
-      var dy = startY - e.changedTouches[0].clientY;
-      startY = null;
-      if (Math.abs(dy) < 24) return;
-      window.scrollTo({ top: chapterAt(idx + (dy > 0 ? 1 : -1)), behavior: 'smooth' });
-    });
-  }
-  window.addEventListener('scroll', measure, { passive: true });
-  window.addEventListener('resize', measure);
-  chips.forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      window.scrollTo({ top: chapterAt(Number(chip.getAttribute('data-jump'))), behavior: 'smooth' });
-    });
+  [['.back', -1], ['.next', 1]].forEach(function (b) {
+    var button = show.querySelector(b[0]);
+    button.hidden = false;
+    button.addEventListener('click', function () { go(b[1]); });
   });
-  measure();
-  // Fetch every screen once the page has loaded, so none appears half drawn mid-scroll.
-  function preload() { story.querySelectorAll('img.shot').forEach(function (img) { img.loading = 'eager'; }); }
-  if (document.readyState === 'complete') preload(); else window.addEventListener('load', preload);
+  // A swipe on the phone does the same.
+  var x = null, y = 0;
+  show.addEventListener('touchstart', function (e) { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  show.addEventListener('touchend', function (e) {
+    if (x === null) return;
+    var dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+    x = null;
+    if (Math.abs(dx) > 36 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(dx < 0 ? 1 : -1);
+  });
 })();
-
 </script>
 </body>
 </html>
