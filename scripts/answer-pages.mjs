@@ -1037,9 +1037,12 @@ ${HOW}`;
     const figure = (p, i) => {
       const size = p.sizes.includes(400) ? 400 : 300;
       const src = p.url.replace(h.PHOTOS, `${h.PHOTOS}copies/${size}/`);
-      const caption = [String(p.caption ?? '').trim(), creditWords(p.credit)].filter(Boolean).join(' · ');
+      const words = String(p.caption ?? '').trim();
+      // A free photo's credit links to the photo and its licence, as the licence asks (scripts/free-photos.mjs).
+      const credit = p.source ? `<a href="${esc(p.source)}" rel="noopener">Photo: ${esc(p.by)}</a>, <a href="${esc(p.licenceUrl)}" rel="license noopener">${esc(p.licence)}</a>, cropped` : esc(creditWords(p.credit) ?? '');
+      const caption = [esc(p.pictured ? `Pictured: ${words}` : words), credit].filter(Boolean).join(' · ');
       const focus = p.focus && Number.isFinite(Number(p.focus.x)) && Number.isFinite(Number(p.focus.y)) ? ` style="object-position: ${pct(p.focus.x)} ${pct(p.focus.y)}"` : '';
-      return `    <figure><img src="${esc(src)}" alt="${esc(String(p.caption ?? '').trim() || place.name)}" width="400" height="300"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${focus}>${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`;
+      return `    <figure><img src="${esc(src)}" alt="${esc(String(p.caption ?? '').trim() || place.name)}" width="400" height="300"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${focus}>${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
     };
     // Every photo we hold of it, for the full-screen look (js/photos.js): the biggest small copy of each,
     // which the build always keeps (scripts/own-photos.mjs).
@@ -1261,7 +1264,8 @@ ${h.appCard(
       description: about || undefined,
       url: site ?? url,
       mainEntityOfPage: `${url}#page`,
-      image: picked.map((p) => p.url.replace(h.PHOTOS, `${h.PHOTOS}copies/${p.sizes.includes(400) ? 400 : 300}/`)),
+      // Not a photo that only shows the spot it's in.
+      image: picked.every((p) => p.pictured) ? undefined : picked.filter((p) => !p.pictured).map((p) => p.url.replace(h.PHOTOS, `${h.PHOTOS}copies/${p.sizes.includes(400) ? 400 : 300}/`)),
       address: { '@type': 'PostalAddress', streetAddress: place.locality || undefined, addressLocality: areaName(place.area) || undefined, addressRegion: 'QLD', addressCountry: 'AU' },
       geo: pin ? { '@type': 'GeoCoordinates', latitude: Number(place.lat), longitude: Number(place.lng) } : undefined,
       telephone: phone,

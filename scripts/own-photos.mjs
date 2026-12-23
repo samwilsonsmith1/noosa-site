@@ -12,6 +12,8 @@
 // copy at https://noosaapp.com.au/img/photos/<size>/<path> (src/lib/photoSizes.ts in the app's
 // repo). So the biggest copy of every published photo is kept, used on a page or not, and the
 // folder's name and layout must not change.
+//
+// img/photos/<size>/free/ is different: those files only exist here (scripts/free-photos.mjs).
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const DIR = 'img/photos/';
@@ -96,7 +98,8 @@ export function ownPhotos({ PHOTOS, SITE, ROOT }) {
       ? readdirSync(root, { recursive: true, withFileTypes: true })
           .filter((e) => e.isFile())
           .map((e) => `${e.parentPath}/${e.name}`.replaceAll('//', '/').split(`/${DIR}`)[1])
-          .filter((copy) => !keep.has(copy))
+          // free/ holds the website's own files (scripts/free-photos.mjs), which Supabase doesn't have.
+          .filter((copy) => !keep.has(copy) && !/^\d+\/free\//.test(copy))
       : [];
     for (const copy of gone) rmSync(fileOf(copy));
 
