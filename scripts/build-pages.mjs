@@ -16,17 +16,20 @@
 //   new-years-eve/         what's on that night, late hours and getting home
 //   christmas-day/         what's open on Christmas Day and Boxing Day
 //   how-we-check/          who makes the guide and how the facts are checked
+//   business/              For businesses: how a listing works and the form (scripts/business-page.mjs)
 //   things-to-do/, where-to-eat/, beaches/, walks/, places/ and a page a place
 //                          (all in scripts/answer-pages.mjs, called from here)
 //   img/p/                 web-sized copies of the big photos those pages lead with
 // and the "On in Noosa" and "Ideas for a day" strips between their marker comments on the
 // home page, plus each page's line in sitemap.xml. The workflow
 // .github/workflows/build-pages.yml runs it twice a day and publishes the site. Nothing else
-// on the hand-written pages (home, business, privacy, terms) is touched.
+// on the hand-written pages (home, privacy, terms) is touched.
 //
 // How the pages look (the app's own look: misty grey, white cards, ink text, Manrope, photos
-// doing the talking) is all in CSS and `frame` below. The home and business pages are written
-// by hand with the same header, colours and footer links: change those there too.
+// doing the talking) is all in CSS and `frame` below, and so is how they move: the menu that
+// stays put as the page scrolls, and the small motion at the end of CSS and in SITE_SCRIPT
+// (a little everywhere, never a lot anywhere, none of it with Reduce Motion). The home page is
+// written by hand with the same menu, colours, motion and footer links: change those there too.
 //
 // Rules these pages keep (the same ones the app keeps):
 // - Every fact is written into the HTML. Nothing is fetched in the browser, so search
@@ -520,6 +523,17 @@ const HERO = {
   '/new-years-eve/': 'teq/full/teq-140038.jpg', // Little Cove at dusk
   '/christmas-day/': 'own/jasmin-christmas-on-hastings-1.jpg', // the lights on Hastings Street
   '/ideas/': 'teq/full/teq-138689.jpg', // the national park headland from above
+  '/business/': 'teq/full/teq-160484.jpg', // Main Beach and Hastings Street from over the bay
+  // The list pages in scripts/answer-pages.mjs.
+  '/things-to-do/': 'teq/full/teq-154898.jpg', // the boardwalk along Main Beach
+  '/where-to-eat/': 'teq/full/teq-160498.jpg', // the river mouth and the Spit at golden hour
+  '/beaches/': 'teq/full/teq-141226.jpg', // the path down to the beach in the national park
+  '/walks/': 'teq/full/teq-151133.jpg', // a headland track
+  '/places/': 'teq/full/teq-160479.jpg', // the river's sandbanks at sunset
+  // Shared with another page until more big photos are on hand (none can be fetched before 28 Dec 2026).
+  '/ferry-times/': 'teq/full/teq-160480.jpg', // the river after sunset
+  '/404.html': 'teq/full/teq-138689.jpg', // the national park headland from above
+  '/dog-friendly/': 'teq/full/teq-160498.jpg', // the Spit, with the dog beach on its river side
 };
 // A guide's cover where the app's own choice is one this website can't show (a bundled photo),
 // and the wide photo for a guide whose cover is tall. Both must be one of its stops' own photos.
@@ -689,13 +703,19 @@ const icon = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 const KIND_ICON = { 'live-music': 'music', market: 'basket', trivia: 'question', workshop: 'book', active: 'active' };
 
+// Manrope comes from the site itself (fonts/, the variable font, SIL Open Font License), so
+// a page's words don't wait on another server.
 const CSS = `
+  @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-latin.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
   :root { --bg: #F3F5F5; --surface: #FFFFFF; --ink: #1F2D35; --ink-soft: #3B4950; --muted: #5D6A71; --hairline: #E1E6E8; --border: #D5DDE0; --line: #CFD8DB; --knob: #8FA0A6; --laguna: #3F6E82; --ph: #E9EEF0; --tint: #E6EFF2; --gut: 48px; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-  a { color: var(--laguna); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a { color: var(--laguna); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color 0.2s ease, text-decoration-color 0.2s ease; }
+  a, button, label { -webkit-tap-highlight-color: transparent; }
+  ::selection { background: rgba(63,110,130,0.2); }
   a:hover { color: #2F5566; }
   :focus-visible { outline: 2px solid var(--laguna); outline-offset: 3px; border-radius: 6px; }
   [hidden] { display: none !important; }
@@ -703,10 +723,18 @@ const CSS = `
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--gut); }
 
-  .top { position: relative; z-index: 6; }
+  .top { position: relative; z-index: 20; }
   .top.over { position: absolute; left: 0; right: 0; top: 0; }
+  /* With scripts on, the menu stays put as the page scrolls: over the photo at first, then on a
+     bar of the page's own grey once the words reach it (the app's pages do the same). */
+  .js { --stick: 76px; }
+  .js .top { position: sticky; top: 0; }
+  .js .top.over { position: fixed; }
+  .top { transition: background-color 0.3s ease, box-shadow 0.3s ease, -webkit-backdrop-filter 0.3s ease, backdrop-filter 0.3s ease; }
+  .top.stuck { background-color: rgba(243,245,245,0.84); -webkit-backdrop-filter: saturate(1.6) blur(20px); backdrop-filter: saturate(1.6) blur(20px); box-shadow: inset 0 -1px 0 rgba(31,45,53,0.07); }
   .top .wrap { position: relative; display: flex; align-items: center; gap: 8px; min-height: 76px; }
   .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; text-decoration: none; color: var(--ink); }
+  .brand, .nav a, .pill, .menu { transition: color 0.3s ease, background-color 0.3s ease, opacity 0.3s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .brand:hover { color: var(--ink); }
   .brand img { width: 36px; height: 36px; border-radius: 9px; }
   .brand span { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
@@ -716,13 +744,24 @@ const CSS = `
   .nav a[aria-current] { color: var(--ink); font-weight: 600; }
   .pill { margin-left: 6px; padding: 0 20px; font-weight: 600; white-space: nowrap; color: #fff; background: var(--ink); }
   .pill:hover { color: #fff; background: #2B3C46; }
+  /* On a computer, Get the app also offers a code to scan with the phone. Never on a touch screen. */
+  .get-w { position: relative; display: inline-flex; margin-left: 6px; }
+  .get-w .pill { margin-left: 0; }
+  .scan, .scan-in { display: none; }
+  @media (hover: hover) and (pointer: fine) and (min-width: 801px) {
+    .scan { position: absolute; top: calc(100% + 10px); right: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 168px; padding: 14px 14px 12px; background: #fff; border: 1px solid var(--hairline); border-radius: 18px; font-size: 12.5px; font-weight: 500; line-height: 1.35; color: var(--ink-soft); text-align: center; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s 0.18s; pointer-events: none; }
+    .scan img { display: block; width: 132px; height: 132px; }
+    .get-w:hover .scan, .get-w:focus-within .scan { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+    .scan-in { display: flex; align-items: center; gap: 14px; font-size: 14px; line-height: 1.45; color: var(--muted); text-align: left; }
+    .scan-in img { display: block; flex: none; width: 84px; height: 84px; padding: 6px; background: #fff; border: 1px solid var(--hairline); border-radius: 14px; }
+  }
   .menu { display: none; width: 44px; height: 44px; margin-left: 4px; padding: 0; border: 0; border-radius: 999px; background: rgba(31,45,53,0.06); color: var(--ink); cursor: pointer; align-items: center; justify-content: center; }
   .menu svg { width: 22px; height: 22px; }
-  .over .brand, .over .brand:hover, .over .nav a, .over .menu { color: #fff; }
-  .over .nav a { opacity: 0.9; }
-  .over .nav a:hover, .over .nav a[aria-current] { opacity: 1; }
-  .over .pill, .over .menu { background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-  .over .pill:hover { background: rgba(255,255,255,0.28); }
+  .over:not(.stuck) .brand, .over:not(.stuck) .brand:hover, .over:not(.stuck) .nav a, .over:not(.stuck) .menu { color: #fff; }
+  .over:not(.stuck) .nav a { opacity: 0.9; }
+  .over:not(.stuck) .nav a:hover, .over:not(.stuck) .nav a[aria-current] { opacity: 1; }
+  .over:not(.stuck) .pill, .over:not(.stuck) .menu { background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .over:not(.stuck) .pill:hover { background: rgba(255,255,255,0.28); }
 
   .hero { position: relative; height: clamp(460px, 64vh, 640px); overflow: hidden; border-radius: 0 0 32px 32px; background: #22323A; color: #fff; }
   .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -735,6 +774,7 @@ const CSS = `
   .pills { display: flex; flex-wrap: wrap; gap: 8px; }
   .glass { display: inline-flex; align-items: center; gap: 0; min-height: 36px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
   a.glass { gap: 6px; min-height: 44px; padding: 0 16px 0 10px; }
+  a.glass { transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   a.glass:hover { color: #fff; background: rgba(255,255,255,0.28); }
   .glass svg { width: 18px; height: 18px; }
   h1 { margin: 0; font-weight: 300; letter-spacing: -0.035em; line-height: 1.04; }
@@ -750,16 +790,18 @@ const CSS = `
   .page { padding-top: 56px; padding-bottom: 96px; display: flex; flex-direction: column; }
   .intro { order: 1; margin-bottom: 36px; }
   .intro:empty { display: none; }
-  .lead { margin: 0; max-width: 42em; font-size: 19px; line-height: 1.6; color: var(--ink-soft); }
+  .lead { margin: 0; max-width: 42em; font-size: 19px; line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; }
   .lead + .lead { margin-top: 12px; }
   .rail, .rail-in { display: contents; }
   .content { order: 9; min-width: 0; }
   .content:not(.flow) > * + * { margin-top: 56px; }
-  section { scroll-margin-top: 92px; }
+  section { scroll-margin-top: calc(92px + var(--stick, 0px)); }
   .rl { display: none; }
   .rg ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .rg a { display: flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: 999px; font-size: 15px; font-weight: 500; color: var(--ink-soft); text-decoration: none; }
+  .rg a { transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .rg a:hover { border-color: var(--ink); color: var(--ink); }
+  .rg.week .d, .rg.week .n { transition: color 0.25s ease; }
   .rg.kinds { order: 2; margin-bottom: 6px; }
   .rg.kinds ul { flex-wrap: nowrap; gap: 0; max-width: 460px; padding: 4px; background: var(--surface); border-radius: 999px; }
   .rg.kinds li { flex: 1 1 auto; }
@@ -769,7 +811,7 @@ const CSS = `
   .rg.season ul { gap: 0 20px; padding: 0 4px; }
   .rg.season a { padding: 0; border: 0; font-size: 14px; font-weight: 600; color: var(--laguna); }
   .rg .lg { display: none; }
-  .rg.week { order: 4; position: sticky; top: 0; z-index: 4; margin: 0 calc(-1 * var(--gut)) 24px; padding: 8px var(--gut); background: rgba(243,245,245,0.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .rg.week { order: 4; position: sticky; top: var(--stick, 0px); z-index: 4; margin: 0 calc(-1 * var(--gut)) 24px; padding: 8px var(--gut); background: rgba(243,245,245,0.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   .rg.week ul { flex-wrap: nowrap; gap: 4px; }
   .rg.week li { flex: 1 1 0; min-width: 0; }
   .rg.week a { flex-direction: column; justify-content: center; min-height: 54px; padding: 0; border: 0; border-radius: 14px; }
@@ -813,15 +855,16 @@ const CSS = `
   .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
   .count { margin: 0; font-size: 14px; color: var(--muted); white-space: nowrap; }
   .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-  .more svg { width: 18px; height: 18px; }
-  .text { margin: 0 0 14px; max-width: 44em; font-size: 16px; line-height: 1.65; color: var(--ink-soft); }
+  .more svg { width: 18px; height: 18px; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .more:hover svg { transform: translateX(3px); }
+  .text { margin: 0 0 14px; max-width: 44em; font-size: 16px; line-height: 1.65; color: var(--ink-soft); text-wrap: pretty; }
   .text:last-child { margin-bottom: 0; }
   .card + .text, .rows + .text, .facts + .text { margin-top: 14px; }
 
   .card, .rows, .facts { margin: 0; padding: 4px 24px; list-style: none; background: var(--surface); border-radius: 20px; }
-  .ev { display: grid; grid-template-columns: 128px minmax(0, 1fr) 96px; column-gap: 20px; align-items: start; padding: 20px 0; border-top: 1px solid var(--hairline); scroll-margin-top: 92px; }
+  .ev { display: grid; grid-template-columns: 128px minmax(0, 1fr) 96px; column-gap: 20px; align-items: start; padding: 20px 0; border-top: 1px solid var(--hairline); scroll-margin-top: calc(92px + var(--stick, 0px)); }
   .ev:first-child { border-top: 0; }
-  .when { margin: 2px 0 0; font-size: 15px; line-height: 1.45; font-weight: 600; }
+  .when { margin: 2px 0 0; font-size: 15px; line-height: 1.45; font-weight: 600; font-variant-numeric: tabular-nums; }
   h3 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
   .ev h3 a { color: inherit; text-decoration: none; }
   .ev h3 a:hover { color: var(--laguna); }
@@ -831,7 +874,7 @@ const CSS = `
   .where a, .at a, .rows strong a { color: inherit; text-decoration-color: var(--line); }
   .where a:hover, .at a:hover, .rows strong a:hover { color: var(--laguna); text-decoration-color: currentColor; }
   .kind { color: var(--muted); }
-  .blurb { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+  .blurb { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
   .tix { margin: 10px 0 0; font-size: 14px; font-weight: 600; }
   .credit { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
@@ -852,6 +895,7 @@ const CSS = `
   .guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
   .guides > li:nth-child(3n+1) { grid-column: 1 / -1; }
   .g { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--surface); border-radius: 20px; color: inherit; text-decoration: none; }
+  .g { transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
   .g:hover { color: inherit; }
   .g-p { aspect-ratio: 1 / 1; overflow: hidden; background: var(--ph); color: var(--knob); display: flex; align-items: center; justify-content: center; }
   .guides > li:nth-child(3n+1) .g-p { aspect-ratio: 16 / 10; }
@@ -893,7 +937,13 @@ const CSS = `
   .app p { margin: 0; max-width: 30em; font-size: 16px; color: var(--ink-soft); }
   .app .small { font-size: 13px; color: var(--muted); }
   .btn { display: inline-flex; align-items: center; min-height: 50px; margin-top: 4px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; }
+  .btn { transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .btn:hover { background: #2B3C46; color: #fff; }
+  .pill:active, .btn:active, .menu:active, a.glass:active, .rg a:active { transform: scale(0.96); transition-duration: 0.3s, 0.3s, 0.3s, 0.09s; }
+  .btn:active, a.glass:active { transition-duration: 0.25s, 0.09s; }
+  .rg a:active { transition-duration: 0.25s, 0.25s, 0.25s, 0.09s; }
+  .g:active { transform: scale(0.985); transition-duration: 0.09s; }
+  .fl a { transition: color 0.2s ease; }
   .app-s { align-self: center; width: 216px; height: 236px; margin-top: 28px; overflow: hidden; border: 6px solid var(--ink); border-bottom: 0; border-radius: 34px 34px 0 0; background: var(--bg); }
   .app-s img { display: block; width: 100%; height: auto; }
 
@@ -908,11 +958,12 @@ const CSS = `
 
   @media (max-width: 800px) {
     :root { --gut: 20px; }
+    .js { --stick: 64px; }
     .top .wrap { min-height: 64px; }
     .js .menu { display: inline-flex; }
     .js .nav { display: none; position: absolute; right: var(--gut); top: 60px; z-index: 8; min-width: 232px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; background: var(--surface); border-radius: 20px; box-shadow: 0 6px 24px rgba(31,45,53,0.08); }
-    .js .open .nav { display: flex; }
-    .js .nav a, .js .over .nav a { min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; color: var(--ink); opacity: 1; }
+    .js .open .nav { display: flex; transform-origin: top right; animation: menu-in 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .js .nav a, .js .over .nav a, .js .over:not(.stuck) .nav a { min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; color: var(--ink); opacity: 1; }
     .js .nav a[aria-current] { background: var(--bg); }
     html:not(.js) .top .wrap { flex-wrap: wrap; padding-top: 10px; }
     html:not(.js) .nav { order: 3; flex-wrap: wrap; width: 100%; }
@@ -981,8 +1032,8 @@ const CSS = `
     .railed > .intro { grid-column: 2; grid-row: 1; }
     .railed > .rail { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: stretch; }
     .railed > .content { grid-column: 2; grid-row: 2; }
-    .rail-in { display: flex; flex-direction: column; gap: 28px; position: sticky; top: 28px; }
-    section, .ev { scroll-margin-top: 28px; }
+    .rail-in { display: flex; flex-direction: column; gap: 28px; position: sticky; top: calc(28px + var(--stick, 0px)); }
+    section, .ev { scroll-margin-top: calc(28px + var(--stick, 0px)); }
     .rl { display: block; margin: 0 0 6px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
     .rg, .rg.kinds, .rg.season, .rg.week, .rg.facts { position: static; margin: 0; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
     .rg.toc { display: block; }
@@ -1001,36 +1052,109 @@ const CSS = `
     .rg.facts dl > div { grid-template-columns: minmax(0, 1fr); row-gap: 0; padding: 12px 0; }
     .rg.facts dt { font-size: 13px; }
   }
+
+  /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
+     (a page with none is whole and still), and none of it runs with Reduce Motion. */
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes settle { from { transform: scale(1.05); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes breathe { 50% { background-color: #F1F4F5; } }
+  @keyframes arrive { from { opacity: 0.3; } }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* One page to the next: the menu holds still, the page changes softly underneath. */
+    @view-transition { navigation: auto; }
+    .top { view-transition-name: site-top; }
+    .rg.kinds a[aria-current] { view-transition-name: kinds-on; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; animation-timing-function: ease; }
+    ::view-transition-group(kinds-on) { animation-duration: 0.36s; animation-timing-function: cubic-bezier(0.3, 1.2, 0.5, 1); }
+    /* The top of a page settles in: the photo eases back a touch, the words rise one after another. */
+    .js .hero > img, .js .hero > picture img { animation: settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .js .hero .wrap > *, .js .head > *, .js .flow > .back, .js .flow > .updated, .js .flow > h1, .js .flow > .range, .js .flow > .lead { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .js .hero .wrap > :nth-child(1), .js .head > :nth-child(1) { animation-delay: 0.08s; }
+    .js .hero .wrap > :nth-child(2), .js .head > :nth-child(2), .js .flow > h1 { animation-delay: 0.16s; }
+    .js .hero .wrap > :nth-child(3), .js .head > :nth-child(3), .js .flow > .range, .js .flow > .lead { animation-delay: 0.24s; }
+    .js .hero .wrap > :nth-child(n+4), .js .head > :nth-child(n+4) { animation-delay: 0.32s; }
+    .js .hero .cap { animation: fade 0.9s ease 0.5s both; }
+    /* Further down, each part comes up as it's scrolled to (scripts add .rv to what starts out of view). */
+    .rv { opacity: 0; transform: translateY(18px); }
+    .rv.in { opacity: 1; transform: none; transition: opacity 0.6s ease var(--d, 0s), transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s); }
+    .stop.rv .st-l::after { transform: scale(0); }
+    .stop.rv.in .st-l::after { transform: none; transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--d, 0s) + 0.18s); }
+    .app.rv .app-s { transform: translateY(28px); }
+    .app.rv.in .app-s { transform: none; transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--d, 0s) + 0.12s); }
+    /* A photo still on its way breathes softly, then comes in over it. */
+    img.wait { animation: breathe 1.8s ease-in-out infinite; }
+    img.came { animation: arrive 0.5s ease both; }
+    .g-p img.wait { animation: none; opacity: 0; }
+    .g-p img.came { animation: fade 0.6s ease both; }
+    .g-p:has(img.wait) { animation: breathe 1.8s ease-in-out infinite; }
+  }
 `;
 
-// The menu on small screens, and the rail's "you are here". The page is complete without it.
+// The menu on a phone, the menu's bar, "you are here" in the list down the side, and the small
+// motion: parts that come up as they're scrolled to, photos that come in once they've loaded.
+// None of the motion runs with Reduce Motion, and nothing in view when the page opens is ever hidden.
 const SITE_SCRIPT = `<script>
 (function () {
-  var d = document, top = d.querySelector('.top'), b = d.querySelector('.menu');
+  var d = document, w = window, top = d.querySelector('.top'), b = d.querySelector('.menu');
+  var still = !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function shut() { top.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
   if (top && b) {
     b.addEventListener('click', function () { var o = top.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
     d.addEventListener('click', function (e) { if (top.classList.contains('open') && !top.contains(e.target)) shut(); });
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && top.classList.contains('open')) { shut(); b.focus(); } });
   }
+  // The menu stays put. Over a photo it takes its bar as the page's words reach it, elsewhere as soon as the page moves.
+  var words = d.querySelector('.hero .wrap > :first-child');
   var links = [].slice.call(d.querySelectorAll('.rg a[href^="#"]'));
-  if (!links.length) return;
   var secs = links.map(function (a) { return d.getElementById(a.getAttribute('href').slice(1)); });
   var busy = false;
   function mark() {
     busy = false;
+    var bar = top ? top.offsetHeight : 0;
+    if (top) top.classList.toggle('stuck', words ? words.getBoundingClientRect().top < bar + 8 : w.scrollY > 4);
+    if (!links.length) return;
     var at = -1, first = -1;
     for (var i = 0; i < links.length; i++) {
       if (!secs[i] || secs[i].hidden) continue;
       if (first < 0) first = i;
-      if (secs[i].getBoundingClientRect().top <= 160) at = i;
+      if (secs[i].getBoundingClientRect().top <= 160 + bar) at = i;
     }
     if (at < 0) at = first;
     links.forEach(function (a, i) { a.classList.toggle('on', i === at); });
   }
-  window.addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
-  window.addEventListener('resize', mark);
+  w.addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
+  w.addEventListener('resize', mark);
   mark();
+  if (still) return;
+  // Parts further down come up as they're scrolled to.
+  if ('IntersectionObserver' in w) {
+    var fold = w.innerHeight * 0.92;
+    var parts = [].filter.call(d.querySelectorAll('.guides > li, .stop, .steps > li, .content > section, .content > .app, .flow > section, .flow > .app, .foot-in'), function (el) {
+      if (el.tagName === 'SECTION' && el.querySelector('.guides, .stops, .steps')) return false;
+      return el.getBoundingClientRect().top > fold;
+    });
+    var io = new IntersectionObserver(function (entries) {
+      var n = 0;
+      entries.forEach(function (e) {
+        var past = e.boundingClientRect.bottom < 0;
+        if (!e.isIntersecting && !past) return;
+        if (!past) e.target.style.setProperty('--d', Math.min(n++, 5) * 0.07 + 's');
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    parts.forEach(function (el) { el.classList.add('rv'); io.observe(el); });
+  }
+  // A photo still on its way breathes softly, then comes in.
+  [].forEach.call(d.querySelectorAll('img[loading="lazy"]'), function (img) {
+    if (img.complete) return;
+    img.classList.add('wait');
+    function end(ok) { img.classList.remove('wait'); if (ok) img.classList.add('came'); }
+    img.addEventListener('load', function () { end(true); }, { once: true });
+    img.addEventListener('error', function () { end(false); }, { once: true });
+  });
 })();
 </script>
 `;
@@ -1127,7 +1251,8 @@ const updatedPill = (date, word = 'Updated') => `${word} <time datetime="${date}
 
 /** The "On this page" list for a page of words, from its section headings. */
 function tocOf(content) {
-  const items = [...content.matchAll(/<section id="([^"]+)"[^>]*>\s*(?:<div class="sh">\s*)?<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, label]) => [id, label.replace(/<[^>]+>/g, '').trim()]);
+  // A section's heading is its line in the list, or the shorter `data-toc` where it gives one.
+  const items = [...content.matchAll(/<section id="([^"]+)"(?: data-toc="([^"]*)")?[^>]*>\s*(?:<div class="sh">\s*)?<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, short, label]) => [id, short || label.replace(/<[^>]+>/g, '').trim()]);
   if (items.length < 3) return '';
   return `<nav class="rg toc" aria-label="On this page">
         <p class="rl">On this page</p>
@@ -1221,9 +1346,7 @@ ${content}
 <meta name="theme-color" content="#F3F5F5">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap">
+<link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className = 'js';</script>
 <script type="application/ld+json">
 ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
@@ -1245,7 +1368,7 @@ ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
       <a href="/">The app</a>
       <a href="/business/">For businesses</a>
     </nav>
-    <a class="pill" href="${APP_STORE}">Get the app</a>
+    <span class="get-w"><a class="pill" href="${APP_STORE}">Get the app</a><span class="scan" aria-hidden="true"><img src="/img/qr-app.svg" alt="" width="132" height="132" loading="lazy" decoding="async"><span>Point your phone’s camera here</span></span></span>
     <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">${icon('menu')}</button>
   </div>
 </header>
@@ -1270,6 +1393,8 @@ ${body}
       <a href="/ideas/">Ideas for a day</a>
       <a href="/things-to-do/">Things to do</a>
       <a href="/where-to-eat/">Where to eat</a>
+      <a href="/ferry-times/">Ferry times</a>
+      <a href="/dog-friendly/">With the dog</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/how-we-check/">How we check</a>
     </nav>
@@ -1300,8 +1425,9 @@ const appCard = (heading, words, small, screen = 'today') => `    <div class="ap
         <p>${words}</p>
         <a class="btn" href="${APP_STORE}">Get the Noosa App</a>
         <p class="small">${small}</p>
+        <div class="scan-in"><img src="/img/qr-app.svg" alt="A code to scan for the Noosa App on the App Store" width="84" height="84" loading="lazy" decoding="async"><span>On a computer?<br>Point your phone’s camera at this.</span></div>
       </div>
-      <div class="app-s" aria-hidden="true"><img src="/img/${SCREENS[screen]}" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
+      <div class="app-s" aria-hidden="true"><img src="/img/${SCREENS[screen]}" srcset="/img/${SCREENS[screen].replace('.jpg', '-440.jpg')} 440w, /img/${SCREENS[screen]} 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>`;
 
 /** A listing's small photo, or a quiet tile with a line icon where we have none of our own. */
@@ -2178,10 +2304,9 @@ function homeStrip({ today, data, nowMins, weekTotal }) {
 <section class="wrap onweek" aria-labelledby="onweek-title">
   <div class="onweek-card">
     <div class="onweek-head">
-      <span class="eyebrow">Updated <time datetime="${today}">${dayAndDate(today)}</time></span>
+      <span class="eyebrow"><time datetime="${date}">${dayAndDate(date)}</time></span>
       <h2 id="onweek-title">On in Noosa ${date === today ? 'today' : 'tomorrow'}</h2>
-      <p>${all.length === 0 ? `Nothing listed for ${dayAndDate(date)} yet.` : `${all.length} on ${dayAndDate(date)}, ${weekTotal} over the next seven days.`}</p>
-      <a class="btn-line" href="whats-on/">See what's on this week</a>
+${all.length === 0 ? `      <p>Nothing listed yet.</p>\n` : ''}      <a class="btn-line" href="whats-on/">See what's on this week</a>
       <p class="onweek-more"><a href="whats-on/live-music/">Live music</a> · <a href="whats-on/markets/">Markets</a> · <a href="whats-on/trivia/">Trivia</a></p>
     </div>
 ${shown.length ? `    <ul class="onweek-list">\n${shown.map(line).join('\n')}\n    </ul>\n` : ''}  </div>
@@ -2305,6 +2430,46 @@ save('/free-holiday-bus/', busPage(ctx), today);
 save('/new-years-eve/', nyePage(ctx), today);
 save('/christmas-day/', christmasPage(ctx), today);
 save('/how-we-check/', howPage(ctx), today);
+// The page a wrong address gets (GitHub Pages serves 404.html from the site's root for any of them):
+// the same frame, kept out of search and the sitemap, with ways back in.
+{
+  const page = frame({
+    path: '/404.html',
+    title: 'Page not found',
+    description: 'That page isn’t on noosaapp.com.au. Here’s where to go from here.',
+    name: 'Page not found',
+    modified: today,
+    built: ctx.built,
+    hero: { photo: data.heroes.get('/404.html'), h1: 'That page isn’t here', sub: 'It may have moved, or the place may have left the app.' },
+    intro: `  <p class="lead">Try one of these, or head <a href="/">back to the start</a>.</p>
+  <ul class="ways-out">
+    <li><a href="/whats-on/">What’s on this week</a></li>
+    <li><a href="/things-to-do/">Things to do</a></li>
+    <li><a href="/where-to-eat/">Where to eat</a></li>
+    <li><a href="/beaches/">Beaches</a></li>
+    <li><a href="/walks/">Walks and views</a></li>
+    <li><a href="/ideas/">Ideas for a day</a></li>
+    <li><a href="/places/">Every place</a></li>
+  </ul>`,
+    content: '',
+    css: `  .ways-out { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 80px; padding: 0; list-style: none; }
+  .ways-out a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; border: 1px solid var(--border); color: var(--ink-soft); font-size: 15px; font-weight: 500; text-decoration: none; }
+  .ways-out a:hover { border-color: var(--ink); color: var(--ink); }
+`,
+  })
+    .replace(/<link rel="canonical"[^>]*>\n/, '<meta name="robots" content="noindex">\n')
+    .replace(/<meta name="apple-itunes-app"[^>]*>\n/, `<meta name="apple-itunes-app" content="app-id=${APP_ID}">\n`)
+    .replace(/<meta property="og:url"[^>]*>\n/, '')
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, '');
+  const file = new URL('404.html', ROOT);
+  const html = own(page);
+  const old = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const undated = (text) => text.replace(/<!-- built \d{4}-\d{2}-\d{2} -->/, '');
+  if (undated(old) !== undated(html)) writeFileSync(file, html);
+}
+// For businesses: its words and form are in scripts/business-page.mjs, in the same frame as the rest.
+const { businessPage } = await import('./business-page.mjs');
+save('/business/', businessPage({ photo: data.heroes.get('/business/'), built: ctx.built }, { frame, block, rowsCard }), today);
 
 if (guides.length >= 3) {
   save('/ideas/', ideasPage(guides, ctx), today);
@@ -2322,9 +2487,16 @@ if (guides.length >= 3) {
 
 // Things to do, where to eat, beaches, walks and a page a place (scripts/answer-pages.mjs).
 const answers = answerPages(ctx, {
-  SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, appCard, esc, safeUrl, list, upFirst, venueLink, ticketWords,
+  SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, appCard, backPill, esc, safeUrl, list, upFirst, venueLink, ticketWords,
   photoFor, photoFits, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
-  addDays, dayAndDate, dateSpan,
+  addDays, dayAndDate, dateSpan, clock,
+  // A page that no longer has anything to say: its file and its line in the sitemap go.
+  drop: (path) => {
+    const dir = new URL(`${path.slice(1)}`, ROOT);
+    if (!existsSync(new URL('index.html', dir))) return;
+    rmSync(dir, { recursive: true });
+    dropFromSitemap(path);
+  },
 });
 
 // The home page: only what sits between its marker lines.
