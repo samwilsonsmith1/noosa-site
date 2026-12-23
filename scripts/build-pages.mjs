@@ -2388,14 +2388,14 @@ function homeStrip({ today, data, nowMins, weekTotal }) {
     date = addDays(today, 1);
     all = rows = dayOf(data, date).rows;
   }
-  // Four, the ones we have a photo for first, in the order they start. js/home.js picks the same way.
-  const named = (place) => (placeHref(place) ? `<a href="${placeHref(place).slice(1)}">${esc(place.name)}</a>` : `<span>${esc(place.name)}</span>`);
-  const pictured = (r) => !!photoFor(r.place, r.event);
-  const picks = [...rows.filter(pictured), ...rows.filter((r) => !pictured(r))].slice(0, 4);
-  const shown = rows.filter((r) => picks.includes(r));
+  // Four with a photo, in the order they start; one without only if there's nothing else. js/home.js picks the same way.
+  const pictured = rows.filter((r) => photoFor(r.place, r.event));
+  const near = (r) => /^Pictured/.test(photoFor(r.place, r.event).credit ?? '');
+  const best = [...pictured.filter((r) => !near(r)), ...pictured.filter(near)].slice(0, 4);
+  const shown = best.length ? rows.filter((r) => best.includes(r)) : rows.slice(0, 4);
   const line = (r) => {
     const photo = photoFor(r.place, r.event);
-    return `        <li>${thumbOf(photo && { ...photo, alt: '' }, 'calendar', 88)}<div><span class="t">${esc(upFirst(timesWords(r.event, r.ranges)))}</span>${r.event.title === r.place.name ? `<strong>${named(r.place)}</strong>` : `<strong>${esc(r.event.title)}</strong>${named(r.place)}`}${photo?.credit ? `<small>${esc(photo.credit)}</small>` : ''}</div></li>`;
+    return `        <li>${thumbOf(photo && { ...photo, alt: '' }, 'calendar', 88)}<div><span class="t">${esc(upFirst(timesWords(r.event, r.ranges)))}</span><strong><a href="whats-on/#${date}-${r.place.id}-${r.ranges[0][0]}">${esc(r.event.title)}</a></strong>${r.event.title === r.place.name ? '' : `<span>${esc(r.place.name)}</span>`}${photo?.credit ? `<small>${esc(photo.credit)}</small>` : ''}</div></li>`;
   };
   // js/home.js brings it to life: the time, the sun, what's on now and what's open.
   return `${STRIP_START}
@@ -2408,10 +2408,11 @@ function homeStrip({ today, data, nowMins, weekTotal }) {
     <p class="rn-sun" hidden><span class="rn-icon" aria-hidden="true"></span><span><b class="rn-time"></b><span class="rn-say"></span></span></p>
   </div>
   <div class="rn">
-    <div class="rn-h"><h3>On ${date === today ? 'today' : 'tomorrow'}</h3><a href="whats-on/#${date}">${rows.length > 4 ? `See all ${rows.length}` : "What's on this week"}</a></div>
+    <div class="rn-h"><h3>On ${date === today ? 'today' : 'tomorrow'}</h3></div>
     <ul class="onweek-list">
 ${shown.map(line).join('\n') || '        <li><div><strong>Nothing listed</strong><span>Have a look at the rest of the week.</span></div></li>'}
     </ul>
+    <p class="rn-all"><a href="whats-on/#${date}">${rows.length > shown.length ? `See all ${rows.length} ${date === today ? 'today' : 'tomorrow'}` : 'What’s on this week'}</a></p>
   </div>
   <div class="rn-open" hidden>
     <div class="rn-h"><h3>Open now</h3><a href="where-to-eat/?f=open">Everywhere to eat that’s open</a></div>

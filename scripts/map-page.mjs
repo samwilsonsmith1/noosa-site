@@ -310,7 +310,8 @@ export function mapPages(ctx, h) {
     .sort((a, b) => Number(!!h.photoFor(b)) - Number(!!h.photoFor(a)) || (a.sort ?? 0) - (b.sort ?? 0))
     .map(row);
   const on = {};
-  for (const date of [today, h.addDays(today, 1)]) {
+  // Today and the next three days: the home page's switch (js/home.js).
+  for (const date of [0, 1, 2, 3].map((n) => h.addDays(today, n))) {
     on[date] = h.dayOf(data, date).rows.flatMap((r) => {
       // A gig's photo of music there, when it isn't the photo the place itself goes by.
       const its = pathOf(h.photoFor(r.place, r.event));

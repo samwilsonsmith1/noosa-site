@@ -354,10 +354,10 @@
       }));
   N.open = (p, now) => N.status(p.h, p.s, now);
   /** A place's photo as a tile or a small square, or its kind's icon. */
-  N.photo = (p, big) => {
+  N.photo = (p, big, credited) => {
     if (!p.p) return undefined;
-    // A small square has no room for a credit, so a photo that must carry one (scripts/free-photos.mjs) stays out of it.
-    if (!big && /^Pictured|CC BY/.test(p.cr || '')) return undefined;
+    // A photo that must carry its credit (scripts/free-photos.mjs) stays out of a small square, unless the credit is beside it.
+    if (!big && !credited && /^Pictured|CC BY/.test(p.cr || '')) return undefined;
     const img = el('img');
     img.src = N.at(`img/photos/${big ? p.l || 400 : 200}/${p.p}`);
     if (!big) img.srcset = `${N.at(`img/photos/200/${p.p}`)} 1x, ${N.at(`img/photos/300/${p.p}`)} 2x`;

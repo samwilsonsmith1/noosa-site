@@ -442,8 +442,9 @@ export function answerPages(ctx, h) {
 
   const pages = new Map(places.filter((p) => /^[a-z0-9-]+$/.test(p.id) && h.photoFor(p)).map((p) => [p.id, p]));
   const pathOf = (place) => (pages.has(place.id) ? `/places/${place.id}/` : undefined);
-  /** With a page first, then the app's own order. */
-  const pagesFirst = (rows) => [...rows].sort((a, b) => Number(pages.has(b.id)) - Number(pages.has(a.id)) || (a.sort ?? 0) - (b.sort ?? 0));
+  /** A photo of the place itself first, then one of the spot it's in, then none; the app's own order within each. */
+  const shows = (p) => (!pages.has(p.id) ? 0 : /^Pictured/.test(h.photoFor(p).credit ?? '') ? 1 : 2);
+  const pagesFirst = (rows) => [...rows].sort((a, b) => shows(b) - shows(a) || (a.sort ?? 0) - (b.sort ?? 0));
 
   // ---------------------------------------------------------------- hours in words
 
