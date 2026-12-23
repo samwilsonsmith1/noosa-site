@@ -84,6 +84,7 @@ const SEASON_LEAD_DAYS = 45;
 const BUS = {
   source: 'https://www.noosa.qld.gov.au/Community/Transport-and-roads/Go-Noosa-Transport/Go-Noosa-Holidays',
   read: '2026-12-20',
+  stopsRead: '2026-12-23', // the stops, in scripts/rides.json: from Translink's page for route 065
   from: '2026-12-09',
   to: '2027-01-26',
   nye: '2026-12-31',
@@ -92,6 +93,8 @@ const BUS = {
   surfClubCarPark: { shutFrom: '2026-12-23', reopens: '2027-01-05' },
   junctionParking: { from: '2026-12-09', to: '2027-01-26' },
 };
+
+const BUS_STOPS = JSON.parse(readFileSync(new URL('./rides.json', import.meta.url), 'utf8')).bus.stops;
 
 // When the "How we check" page's words last changed.
 const HOW_UPDATED = '2026-12-21';
@@ -2100,7 +2103,15 @@ ${block(
   'The loop and its stops',
   '',
   `      <p class="text">The bus runs one way, clockwise: Noosa Drive, Weyba Road, Noosa Parade, then Hastings Street. Council has planned two temporary stops for the summer: one at the AFL Grounds, where the Sunday farmers market is held, and one near The J in Noosa Junction, on the Post Office side.</p>
-      <p class="text">Council's page has a map of the route.</p>`,
+      ${
+    state === 'after'
+      ? `<p class="text">Council's page has a map of the route.</p>`
+      : `<ol class="plain">
+${BUS_STOPS.map((s) => `        <li><strong>${esc(s.name)}</strong>, ${esc(s.road)}</li>`).join('\n')}
+      </ol>
+      <p class="acts"><a class="btn" href="/map/?show=bus">See the stops on the map</a></p>
+      <p class="count">The stops are Translink's own list for route 065, clockwise, read on ${fullDate(BUS.stopsRead)}.</p>`
+  }`,
 )}
 
 ${block(
@@ -2604,6 +2615,7 @@ for (const g of guides) {
 const photos = await makePhotos();
 
 const ctx = { today, data, built: today, guides };
+const weekOfHours = openWeeks({ daysOf, minutesOf, addDays, today });
 
 const week = weekPage(ctx);
 if (week.total < 5) throw new Error(`Only ${week.total} listings in the next ${DAYS_SHOWN} days. Nothing was written.`);
@@ -2671,7 +2683,6 @@ if (guides.length >= 3) {
 
 // Things to do, where to eat, beaches, walks and a page a place (scripts/answer-pages.mjs).
 const waysTo = (place) => ways(place, data.places, (id) => data.areas.get(id)?.name);
-const weekOfHours = openWeeks({ daysOf, minutesOf, addDays, today });
 const answers = answerPages(ctx, {
   weekOf: weekOfHours, openLine, version, jsTag, waysTo, onBusLoop, ORDER, BUS,
   SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, appCard, backPill, esc, safeUrl, list, upFirst, venueLink, ticketWords,
@@ -2735,7 +2746,7 @@ const extra = [
 
 // The map, the saved list and the files they read (scripts/map-page.mjs).
 const onMap = mapPages(ctx, {
-  weekOf: weekOfHours, version, jsTag, own, LIST_CSS, waysTo, bookFile, ORDER, usualTime,
+  weekOf: weekOfHours, version, jsTag, own, LIST_CSS, waysTo, bookFile, ORDER, usualTime, BUS, ferry: answers.ferry,
   PHOTOS, ROOT, frame, save, dropFromSitemap, block, appCard, esc, safeUrl, list, venueLink, photoFor, placeHref, whereOf, dayOf, addDays, timesWords, extra,
 });
 

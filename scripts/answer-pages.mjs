@@ -1484,6 +1484,7 @@ ${fares.map((f) => `      <li>${esc(f)}</li>`).join('\n')}
     <h2 id="h-stops">The ${t.stops.length} stops</h2>
     <p class="text">${list(t.stops.map((s) => `${esc(s.name)}${s.area && s.area !== s.name ? ` in ${esc(s.area)}` : ''}`))}.</p>${ferry.description ? `\n    <p class="text">${esc(ferry.description)}</p>` : ''}
     <p class="text">More on the ${about}${site ? `, or see ${theirs}` : ''}.</p>
+    <p class="acts"><a class="btn" href="/map/?show=ferry">See the stops on the map</a></p>
   </section>
 
 ${HOW}
@@ -1610,5 +1611,5 @@ ${h.appCard(
     writeFileSync(sitemap, xml);
   }
 
-  return { pages: written.length, places: pages.size, removed: gone.map((d) => d.name) };
+  return { ferry: { FERRY, ferryTimes, ferryDay, callsAt }, pages: written.length, places: pages.size, removed: gone.map((d) => d.name) };
 }
