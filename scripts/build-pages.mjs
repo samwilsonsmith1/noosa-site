@@ -541,6 +541,14 @@ const HERO = {
   '/festivals/': 'teq/full/teq-159111.jpg', // Main Beach and Hastings Street from above
   '/surf/': 'teq/full/teq-138689.jpg', // the national park headland, with the points along it
   '/dog-friendly/': 'teq/full/teq-160498.jpg', // the Spit, with the dog beach on its river side
+  // The pages in scripts/pick-pages.mjs. An area with no line here opens on three small photos of its own.
+  '/around/': 'teq/full/teq-159111.jpg', // Main Beach and Hastings Street from above
+  '/around/noosa-heads/': 'teq/full/teq-160484.jpg', // Main Beach from over the bay
+  '/around/noosaville/': 'teq/full/teq-160489.jpg', // the river at sunset
+  '/around/hinterland/': 'teq/full/teq-151134.jpg', // from Mount Tinbeerwah
+  '/around/north-shore/': 'teq/full/teq-160485.jpg', // Double Island Point's sand
+  '/with-kids/': 'teq/full/teq-154898.jpg', // the boardwalk along Main Beach
+  '/sunset/': 'own/dad-main-beach-1.jpg', // Main Beach at dusk
 };
 // A guide's cover where the app's own choice is one this website can't show (a bundled photo),
 // and the wide photo for a guide whose cover is tall. Both must be one of its stops' own photos.
@@ -2587,7 +2595,7 @@ const answers = answerPages(ctx, {
   weekOf: weekOfHours, openLine, version, jsTag,
   SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, appCard, backPill, esc, safeUrl, list, upFirst, venueLink, ticketWords,
   photoFor, photoFits, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
-  addDays, dayAndDate, fullDate, dateSpan, clock, placeMap: placeMaps(ROOT),
+  addDays, dayAndDate, fullDate, dateSpan, clock, placeMap: placeMaps(ROOT), dayOf, eventCard, block, guideGrid,
   // A page that no longer has anything to say: its file and its line in the sitemap go.
   drop: (path) => {
     const dir = new URL(`${path.slice(1)}`, ROOT);

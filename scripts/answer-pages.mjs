@@ -28,6 +28,7 @@
 // - Words about a place are its own `blurb` and `description`, which are checked against the
 //   venue's own site. Nothing is added to them here.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { pickPages } from './pick-pages.mjs';
 import { SURF_BREAKS } from './surf-words.mjs';
 
 const EAT = ['restaurants', 'cafes', 'bars'];
@@ -649,7 +650,7 @@ ${inner}
   /** A whole page, through build-pages.mjs's own frame. */
   // A list page gives `head` and `intro` and gets the photo across the top, like the pages in
   // build-pages.mjs (its photo is in HERO there); a place's own page comes whole, in a plain column.
-  const page = ({ path, title, description, name, crumbs = [], type = 'CollectionPage', head, intro = '', main, ld, script = '' }) =>
+  const page = ({ path, title, description, name, crumbs = [], type = 'CollectionPage', head, intro = '', main, ld, script = '', css = '', rail = 'toc' }) =>
     head
       ? h.frame({
           path,
@@ -660,10 +661,10 @@ ${inner}
           type,
           modified: today,
           built,
-          css: CSS,
+          css: CSS + css,
           hero: { photo: data.heroes.get(path), pills: head.back ? [h.backPill(...head.back)] : [], h1: head.h1, sub: head.sub },
           intro,
-          rail: 'toc',
+          rail,
           content: `${main}${ld ? ldScript(ld) : ''}`,
           script,
         })
@@ -1533,6 +1534,9 @@ ${h.appCard(
   // Two single-question pages. Each goes, with its line in the sitemap, if its facts ever do.
   for (const [path, wrote] of [['/ferry-times/', ferryPage()], ['/dog-friendly/', dogsPage()]]) if (!wrote) h.drop(path);
   for (const place of pages.values()) placePage(place);
+  // A page for each area, with the kids, when it rains, sunset (scripts/pick-pages.mjs), and plan a day.
+  const kit = { places, pages, EAT, INDOORS, SWIM_NOTES, AREA_ORDER, placeCard, tools, jump, section, HOW, itemList, page, put, nameLink, pagesFirst, areaName, inWords };
+  pickPages(ctx, h, kit);
 
   // A place that's gone, or has lost its photos, loses its page and its line in the sitemap.
   const dir = new URL('places/', h.ROOT);
