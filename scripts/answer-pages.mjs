@@ -10,7 +10,11 @@
 //   walks/            walks and lookouts by area
 //   places/           every place that has a page, by kind
 //   places/<id>/      one page a place: photos, hours, bookings, what's on there, how to get there
-// and takes away the page of a place that is no longer published.
+//   ferry-times/      the Noosa Ferry's own timetable for today, tomorrow and the days after
+//   dog-friendly/     the places tagged `dogs` in the app, in their own words
+// and takes away the page of a place that is no longer published. The four lists, the two
+// single-question pages and the places list have a photo across the top (HERO in
+// build-pages.mjs); a place's own page is a plain column.
 //
 // Rules, on top of the ones at the head of build-pages.mjs:
 // - A place only gets a page when it has a photo of our own that these pages may show
@@ -27,6 +31,62 @@ import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'no
 
 const EAT = ['restaurants', 'cafes', 'bars'];
 const CAMPAIGN = 'guide_web';
+
+// The find box on /places/: type a name, a street or a town and the lists narrow to it.
+const FIND_SCRIPT = `<script>
+(function () {
+  var box = document.getElementById('find');
+  if (!box) return;
+  var none = document.getElementById('find-none');
+  var plain = function (s) { return s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim(); };
+  var groups = [].map.call(document.querySelectorAll('.content section'), function (sec) {
+    return { sec: sec, rows: [].map.call(sec.querySelectorAll('.cols li'), function (li) { return { li: li, text: ' ' + plain(li.textContent) }; }) };
+  }).filter(function (g) { return g.rows.length; });
+  var run = function () {
+    var words = plain(box.value).split(' ').filter(Boolean);
+    var on = words.length > 0, found = 0;
+    document.body.classList.toggle('finding', on);
+    groups.forEach(function (g) {
+      var here = 0;
+      g.rows.forEach(function (r) {
+        var hit = words.every(function (w) { return r.text.indexOf(' ' + w) >= 0; });
+        r.li.classList.toggle('none', on && !hit);
+        if (hit) here++;
+      });
+      g.sec.classList.toggle('none', on && here === 0);
+      found += here;
+    });
+    none.hidden = !on || found > 0;
+  };
+  box.addEventListener('input', run);
+  box.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); box.blur(); } });
+  run();
+})();
+</script>
+`;
+
+// On the ferry page, on the day a list is for: the next ferry from each stop is marked and the ones
+// before it fade. Noosa keeps the one clock all year (UTC+10).
+const FERRY_SCRIPT = `<script>
+(function () {
+  var now = new Date(Date.now() + 36e6);
+  var day = now.toISOString().slice(0, 10);
+  var mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  [].forEach.call(document.querySelectorAll('section[data-day="' + day + '"]'), function (sec) {
+    var any = false;
+    [].forEach.call(sec.querySelectorAll('.ft li:not(.arr) .times'), function (row) {
+      var next;
+      [].forEach.call(row.querySelectorAll('time[data-m]'), function (t) {
+        if (+t.getAttribute('data-m') < mins) t.className = 'gone';
+        else if (!next) { next = t; t.className = 'next'; t.setAttribute('aria-label', t.textContent + ', the next ferry'); any = true; }
+      });
+    });
+    var note = sec.querySelector('.ft-now');
+    if (note && any) note.hidden = false;
+  });
+})();
+</script>
+`;
 
 // The areas in the order a visitor meets them, and what to call the far ones.
 const AREA_ORDER = ['noosa-heads', 'noosaville', 'sunshine-beach', 'peregian', 'tewantin', 'north-shore', 'everglades', 'hinterland', 'coolum'];
@@ -91,6 +151,41 @@ const CSS = `
   .pl .tag { margin-left: 2px; vertical-align: 1px; }
   .tag.quiet { background: var(--bg); color: var(--muted); }
   .more { margin: 12px 0 0; font-size: 15px; font-weight: 600; }
+  .content:not(.flow) h2 + .count { margin: -8px 0 14px; white-space: normal; }
+  .content:not(.flow) .tag { display: inline-flex; padding: 3px 10px; background: var(--tint); color: var(--laguna); font-size: 13px; }
+  /* The ferry's times: a stop a line, every departure beside it. */
+  .way-h { margin: 22px 0 10px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .ft { margin: 0; padding: 4px 20px; background: var(--surface); border-radius: 18px; list-style: none; }
+  .ft li { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 6px 16px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--hairline); }
+  .ft li:first-child { border-top: 0; }
+  .ft-s { font-size: 15px; font-weight: 600; }
+  .ft-s small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+  .ft-s .kind { font-weight: 400; color: var(--muted); }
+  .content:not(.flow) .ft-now { margin: 0 0 14px; white-space: normal; }
+  .ft .times { display: flex; flex-wrap: wrap; gap: 4px 2px; margin-left: -9px; font-variant-numeric: tabular-nums; }
+  .ft time { padding: 3px 9px; border-radius: 999px; font-size: 14.5px; color: var(--ink-soft); white-space: nowrap; }
+  .ft .arr time { color: var(--muted); }
+  .ft time.gone { color: var(--muted); opacity: 0.55; }
+  .ft time.next { background: var(--ink); color: #fff; font-weight: 600; }
+  .ft-days dt { white-space: nowrap; }
+  @media (max-width: 560px) {
+    .ft { padding: 2px 16px; }
+    .ft li { grid-template-columns: minmax(0, 1fr); }
+    .ft-s small { display: inline; margin-left: 6px; }
+  }
+  /* The find box on the places list: only with scripts on, as it filters the list in the browser. */
+  .find { display: none; }
+  .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
+  .find svg { position: absolute; left: 18px; pointer-events: none; }
+  .find input { width: 100%; min-height: 50px; padding: 0 20px 0 46px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; transition: border-color 0.2s ease; }
+  .find input::placeholder { color: var(--muted); }
+  .find input:focus { outline: none; border-color: var(--ink); }
+  .content:not(.flow) #find-none, #find-none { margin-top: 14px; white-space: normal; }
+  .finding section.none, .finding .cols li.none { display: none; }
+  .finding .rv { opacity: 1; transform: none; }
+  .intro .jump { margin-top: 20px; }
+  .intro .note { max-width: 42em; margin-top: 16px; }
+  @media (min-width: 1000px) { .railed .intro .jump { display: none; } }
   .meta { margin: 10px 0 0; font-size: 18px; color: var(--ink-soft); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
   .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 28px 0 0; }
@@ -275,7 +370,7 @@ export function answerPages(ctx, h) {
   const names = (rows) => list(rows.map(nameLink));
 
   /** One place in a list. `tag` is a small label after the name, `hours` adds its hours line. */
-  function placeRow(place, { tag, hours = false, quiet = false } = {}) {
+  function placeRow(place, { tag, hours = false, quiet = false, more } = {}) {
     const photo = pages.has(place.id) ? h.photoFor(place) : undefined;
     const open = hours ? hoursShort(place) : undefined;
     const book = hours ? safeUrl(place.booking_url) : undefined;
@@ -283,7 +378,7 @@ export function answerPages(ctx, h) {
     return `      <li class="pl${photo ? '' : ' nopic'}">
         <div class="what">
           <h3>${nameLink(place)}${tag ? ` <span class="tag${quiet ? ' quiet' : ''}">${esc(tag)}</span>` : ''}</h3>
-          <p class="where">${metaOf(place)}</p>${place.blurb ? `\n          <p class="blurb">${esc(place.blurb)}</p>` : ''}${facts.length ? `\n          <p class="hours">${facts.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${photo?.credit ? `\n          <p class="credit">${esc(photo.credit)}</p>` : ''}
+          <p class="where">${metaOf(place)}</p>${place.blurb ? `\n          <p class="blurb">${esc(place.blurb)}</p>` : ''}${facts.length ? `\n          <p class="hours">${facts.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${more ? `\n          <p class="hours">${esc(more)}</p>` : ''}${photo?.credit ? `\n          <p class="credit">${esc(photo.credit)}</p>` : ''}
         </div>${
           photo
             ? `\n        <img class="thumb" src="${esc(photo.small)}" srcset="${esc(photo.small)} 1x, ${esc(photo.sharp)} 2x" alt="${esc(photo.alt)}" width="104" height="104" loading="lazy" decoding="async"${photo.position ? ` style="object-position: ${esc(photo.position)}"` : ''}>`
@@ -293,7 +388,7 @@ export function answerPages(ctx, h) {
   }
   const placeCard = (rows, options) => `    <ul class="card">\n${rows.map((p) => placeRow(p, typeof options === 'function' ? options(p) : options)).join('\n')}\n    </ul>`;
   const jump = (links) => `  <ul class="jump" aria-label="On this page">\n${links.map(([name, id]) => `    <li><a href="#${id}">${esc(name)}</a></li>`).join('\n')}\n  </ul>`;
-  const section = (id, heading, inner, count) => `  <section id="${id}" aria-labelledby="h-${id}">
+  const section = (id, heading, inner, count, short) => `  <section id="${id}"${short ? ` data-toc="${esc(short)}"` : ''} aria-labelledby="h-${id}">
     <h2 id="h-${id}">${esc(heading)}</h2>${count ? `\n    <p class="count">${esc(count)}</p>` : ''}
 ${inner}
   </section>`;
@@ -316,8 +411,27 @@ ${inner}
   const ldScript = (ld) => `\n<script type="application/ld+json">\n${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}\n</script>`;
 
   /** A whole page, through build-pages.mjs's own frame. */
-  const page = ({ path, title, description, name, crumbs = [], type = 'CollectionPage', main, ld }) =>
-    h.frame({ path, title, description, name, crumbs, type, modified: today, built, css: CSS, main: `${main}${ld ? ldScript(ld) : ''}` });
+  // A list page gives `head` and `intro` and gets the photo across the top, like the pages in
+  // build-pages.mjs (its photo is in HERO there); a place's own page comes whole, in a plain column.
+  const page = ({ path, title, description, name, crumbs = [], type = 'CollectionPage', head, intro = '', main, ld, script = '' }) =>
+    head
+      ? h.frame({
+          path,
+          title,
+          description,
+          name,
+          crumbs,
+          type,
+          modified: today,
+          built,
+          css: CSS,
+          hero: { photo: data.heroes.get(path), pills: head.back ? [h.backPill(...head.back)] : [], h1: head.h1, sub: head.sub },
+          intro,
+          rail: 'toc',
+          content: `${main}${ld ? ldScript(ld) : ''}`,
+          script,
+        })
+      : h.frame({ path, title, description, name, crumbs, type, modified: today, built, css: CSS, main: `${main}${ld ? ldScript(ld) : ''}` });
 
   const written = [];
   const put = (path, html) => {
@@ -342,18 +456,17 @@ ${inner}
       ['With the dog', 'Places that welcome dogs, in their own words', tagged('dogs')],
     ].filter(([, , rows]) => rows.length > 0);
 
-    const main = `${h.updatedLine(today)}
-  <h1>Where to eat in Noosa</h1>
-  <p class="range">${n('restaurants')} restaurants, ${n('cafes')} cafes and ${n('bars')} bars and pubs, by area</p>
+    const head = { h1: `Where to eat in Noosa`, sub: `${n('restaurants')} restaurants, ${n('cafes')} cafes and ${n('bars')} bars and pubs, by area` };
+    const intro = `${h.updatedLine(today)}
   <p class="lead">Every place to eat and drink in the Noosa App, from Hastings Street to the hinterland pubs, with its own opening hours and a booking link where it takes bookings online. Two locals picked them, and listings are free.</p>
   <p class="lead">The $ signs are ours, against places of the same kind: $ is cheaper than most, $$$$ is top end.</p>
 
-${jump(areas.map((id) => [areaName(id), `in-${id}`]))}
+${jump(areas.map((id) => [areaName(id), `in-${id}`]))}`;
 
-${areas
+    const main = `${areas
   .map((id) => {
     const rows = inArea(id);
-    return section(`in-${id}`, `Where to eat ${inWords(id)}`, placeCard(rows, { hours: true }), `${rows.length} ${rows.length === 1 ? 'place' : 'places'}`);
+    return section(`in-${id}`, `Where to eat ${inWords(id)}`, placeCard(rows, { hours: true }), `${rows.length} ${rows.length === 1 ? 'place' : 'places'}`, areaName(id));
   })
   .join('\n\n')}
 
@@ -377,9 +490,11 @@ ${h.appCard(
       path,
       page({
         path,
-        title: 'Where to eat in Noosa: restaurants, cafes and bars by area, with hours',
+        title: 'Where to eat in Noosa: restaurants, cafes and bars',
         description: `${all.length} restaurants, cafes, bars and pubs across Noosa Heads, Noosaville, Sunshine Beach, Peregian and the hinterland, each with its own opening hours and a booking link. From the Noosa App, picked by locals.`,
         name: 'Where to eat in Noosa',
+        head,
+        intro,
         main,
         ld: itemList(path, areas.flatMap(inArea)),
       }),
@@ -404,22 +519,20 @@ ${h.appCard(
       .filter(Boolean)
       .join(' ');
 
-    const main = `  <a class="back" href="/things-to-do/">‹ Things to do in Noosa</a>
-${h.updatedLine(today)}
-  <h1>Noosa's beaches</h1>
-  <p class="range">${all.length} beaches and bays, patrolled ones first</p>
+    const head = { back: ['Things to do in Noosa', '/things-to-do/'], h1: `Noosa's beaches`, sub: `${all.length} beaches and bays, patrolled ones first` };
+    const intro = `${h.updatedLine(today)}
   <p class="lead">${esc(lead)}</p>
   <div class="note"><strong>Before you swim</strong>${SWIM_NOTES.patrolled.text} With no lifeguards on, swimming isn’t advised. <a href="${BEACHSAFE}" rel="noopener">Check today's conditions on Beachsafe</a>.</div>
 
-${jump([['With lifeguards', 'patrolled'], ['No lifeguards', 'unpatrolled'], ...(dogs.length ? [['With the dog', 'dogs']] : [])])}
+${jump([['With lifeguards', 'patrolled'], ['No lifeguards', 'unpatrolled'], ...(dogs.length ? [['With the dog', 'dogs']] : [])])}`;
 
-${section('patrolled', 'Beaches with lifeguards', placeCard(flagged, tagOf), 'Swim between the red and yellow flags, while the lifeguards are on.')}
+    const main = `${section('patrolled', 'Beaches with lifeguards', placeCard(flagged, tagOf), 'Swim between the red and yellow flags, while the lifeguards are on.', 'With lifeguards')}
 
-${section('unpatrolled', 'Beaches and bays with no lifeguards', placeCard(rest, tagOf), 'For a walk, the view or the surf. Swimming isn’t advised.')}
+${section('unpatrolled', 'Beaches and bays with no lifeguards', placeCard(rest, tagOf), 'For a walk, the view or the surf. Swimming isn’t advised.', 'No lifeguards')}
 ${
   dogs.length
     ? `
-  <section id="dogs" aria-labelledby="h-dogs">
+  <section id="dogs" data-toc="With the dog" aria-labelledby="h-dogs">
     <h2 id="h-dogs">Beaches with the dog</h2>
     <p class="text">${names(dogs)} ${dogs.length === 1 ? 'has a dog area' : 'have dog areas'} on Noosa Council's list. Each one's page says which part. Dogs aren't allowed in the national park or between the flags.</p>
   </section>
@@ -438,10 +551,12 @@ ${h.appCard(
       path,
       page({
         path,
-        title: 'Noosa beaches: which are patrolled, the national park bays and where dogs can go',
+        title: 'Noosa beaches: patrolled beaches, bays and dog areas',
         description: `${all.length} beaches and bays around Noosa, from Main Beach to Peregian and the national park. Which have lifeguards, what each is like and where dogs can go. From the Noosa App, picked by locals.`,
         name: "Noosa's beaches",
         crumbs: [['Things to do in Noosa', '/things-to-do/']],
+        head,
+        intro,
         main,
         ld: itemList(path, [...flagged, ...rest]),
       }),
@@ -456,19 +571,17 @@ ${h.appCard(
     const areas = [...new Set(all.map((p) => p.area))].sort((a, b) => areaRank(a) - areaRank(b));
     const inArea = (id) => pagesFirst(all.filter((p) => p.area === id));
 
-    const main = `  <a class="back" href="/things-to-do/">‹ Things to do in Noosa</a>
-${h.updatedLine(today)}
-  <h1>Walks and lookouts in Noosa</h1>
-  <p class="range">${all.length} walks, lookouts and bush tracks, by area</p>
+    const head = { back: ['Things to do in Noosa', '/things-to-do/'], h1: `Walks and lookouts in Noosa`, sub: `${all.length} walks, lookouts and bush tracks, by area` };
+    const intro = `${h.updatedLine(today)}
   <p class="lead">From the Coastal Walk in Noosa National Park to the hinterland's summit climbs and the great walks that take days. Distances, times and track notes come from Queensland Parks' and Noosa Council's own pages.</p>
   <p class="lead">Queensland Parks closes tracks after heavy rain, so check its park alerts before a longer walk. Dogs aren't allowed in national parks.</p>
 
-${jump(areas.map((id) => [areaName(id), `in-${id}`]))}
+${jump(areas.map((id) => [areaName(id), `in-${id}`]))}`;
 
-${areas
+    const main = `${areas
   .map((id) => {
     const rows = inArea(id);
-    return section(`in-${id}`, `Walks and lookouts ${inWords(id)}`, placeCard(rows, (p) => (p.kind && p.kind !== 'Walk' ? { tag: p.kind, quiet: true } : {})), `${rows.length} ${rows.length === 1 ? 'place' : 'places'}`);
+    return section(`in-${id}`, `Walks and lookouts ${inWords(id)}`, placeCard(rows, (p) => (p.kind && p.kind !== 'Walk' ? { tag: p.kind, quiet: true } : {})), `${rows.length} ${rows.length === 1 ? 'place' : 'places'}`, areaName(id));
   })
   .join('\n\n')}
 
@@ -484,10 +597,12 @@ ${h.appCard(
       path,
       page({
         path,
-        title: 'Noosa walks and lookouts: the Coastal Walk, the national park and the hinterland',
+        title: 'Noosa walks and lookouts: the Coastal Walk and more',
         description: `${all.length} walks, lookouts and bush tracks in and around Noosa, by area, from the Coastal Walk to Mount Tinbeerwah and the great walks. What each is like and where it starts. From the Noosa App.`,
         name: 'Walks and lookouts in Noosa',
         crumbs: [['Things to do in Noosa', '/things-to-do/']],
+        head,
+        intro,
         main,
         ld: itemList(path, areas.flatMap(inArea)),
       }),
@@ -521,15 +636,14 @@ ${h.appCard(
     };
     const total = everything.length;
 
-    const main = `${h.updatedLine(today)}
-  <h1>Things to do in Noosa</h1>
-  <p class="range">${total} beaches, walks, tours and days out, picked by locals</p>
+    const head = { h1: `Things to do in Noosa`, sub: `${total} beaches, walks, tours and days out, picked by locals` };
+    const intro = `${h.updatedLine(today)}
   <p class="lead">Everything to do in the Noosa App that isn't a meal: the beaches and the national park, time on the river, tours and day trips, what to do with kids and where to go when it rains. Each one is checked against the operator's own website.</p>
   <p class="lead">Looking for a gig, a market or trivia? <a href="/whats-on/">What's on in Noosa this week</a> is rebuilt every morning. Hungry? <a href="/where-to-eat/">Where to eat in Noosa</a>.</p>
 
-${jump([['Beaches', 'beaches'], ['Walks and lookouts', 'walks'], ...shown.map((g) => [g.name, g.id]), ['Quick answers', 'quick']])}
+${jump([['Beaches', 'beaches'], ['Walks and lookouts', 'walks'], ...shown.map((g) => [g.name, g.id]), ['Quick answers', 'quick']])}`;
 
-${section(
+    const main = `${section(
   'beaches',
   'Beaches',
   `${placeCard(beaches.slice(0, 5), (p) => (p.patrol ? { tag: SWIM_NOTES[p.patrol].title, quiet: p.patrol !== 'patrolled' } : {}))}
@@ -554,7 +668,7 @@ ${quick.map(([dt, rows]) => `      <div><dt>${esc(dt)}</dt><dd>${names(rows)}.</
 ${
   big.length
     ? `
-  <section id="big" aria-labelledby="h-big">
+  <section id="big" data-toc="Big events" aria-labelledby="h-big">
     <h2 id="h-big">Big events coming up</h2>
     <ul class="plain">
 ${big.map(bigLine).join('\n')}
@@ -575,9 +689,11 @@ ${h.appCard(
       path,
       page({
         path,
-        title: 'Things to do in Noosa: beaches, walks, tours, kids and rainy days',
+        title: 'Things to do in Noosa: beaches, walks, tours and kids',
         description: `${total} things to do in and around Noosa, picked by locals: beaches, national park walks, time on the river, tours and day trips, what to do with kids and where to go when it rains. From the Noosa App.`,
         name: 'Things to do in Noosa',
+        head,
+        intro,
         main,
         ld: itemList(path, [...beaches.slice(0, 5), ...walks.slice(0, 5), ...shown.flatMap((g) => g.rows)]),
       }),
@@ -609,14 +725,16 @@ ${h.appCard(
   function indexPage() {
     const path = '/places/';
     const groups = INDEX.map(([cat, heading]) => ({ cat, heading, rows: [...pages.values()].filter((p) => p.category === cat).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.rows.length > 0);
-    const main = `${h.updatedLine(today)}
-  <h1>Places in the Noosa App</h1>
-  <p class="range">${pages.size} places with a page of their own</p>
+    const head = { h1: `Places in the Noosa App`, sub: `${pages.size} places with a page of their own` };
+    const intro = `${h.updatedLine(today)}
   <p class="lead">Every place here has its own page with photos, opening hours where it has them, what's on there and how to get there. For the lists by what you feel like, start with <a href="/things-to-do/">things to do</a>, <a href="/where-to-eat/">where to eat</a>, <a href="/beaches/">beaches</a> or <a href="/walks/">walks</a>.</p>
 
-${jump(groups.map((g) => [g.heading, g.cat]))}
+  <label class="find"><span class="sr">Find a place by name, street or town</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg><input id="find" type="search" placeholder="Find a place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+  <p class="count" id="find-none" role="status" hidden>Nothing by that name. Try a shorter word, or the street.</p>
 
-${groups
+${jump(groups.map((g) => [g.heading, g.cat]))}`;
+
+    const main = `${groups
   .map((g) =>
     section(
       g.cat,
@@ -631,11 +749,14 @@ ${HOW}`;
       path,
       page({
         path,
-        title: 'Places in the Noosa App: every beach, walk, cafe, restaurant and tour',
+        title: 'Places in Noosa: every beach, walk, cafe and tour',
         description: `${pages.size} places in and around Noosa with a page of their own: photos, opening hours, what's on there and how to get there. From the Noosa App, picked by locals.`,
         name: 'Places in the Noosa App',
+        head,
+        intro,
         main,
         ld: itemList(path, groups.flatMap((g) => g.rows)),
+        script: FIND_SCRIPT,
       }),
     );
   }
@@ -685,6 +806,7 @@ ${HOW}`;
     const hours = (place.hours ?? '').trim();
     const week = hoursLines(hours);
     if (week) fact('Open', week.map((l) => `${esc(l.days)}: ${esc(l.words === 'Closed' ? 'closed' : l.words)}`).join('<br>'));
+    else if (place.id === FERRY && ferryTimes()) fact('Times', `<a href="/ferry-times/">Today’s ferry times</a>`);
     else if (/^see timetable$/i.test(hours)) fact('Times', site ? `<a href="${esc(h.venueLink(site, place.id, CAMPAIGN))}" rel="noopener">See their timetable</a>` : 'See their timetable');
     else if (hours && !/\d/.test(hours)) fact('Open', esc(hours));
     const holidays = holidayLines(place);
@@ -871,6 +993,234 @@ ${h.appCard(
     );
   }
 
+  // ---------------------------------------------------------------- ferry times
+
+  // The Noosa Ferry's timetable, as the app keeps it in `places.timetable` (copied off the ferry's own
+  // page by the app's scripts/ferry-timetable.mjs). The rules are the app's src/lib/ferry.ts: a date
+  // their page lists has its own times, any other day the usual ones, and none on Christmas Day.
+  const FERRY = 'noosa-ferry';
+  function ferryTimes() {
+    const ferry = data.places.get(FERRY);
+    const t = ferry?.timetable;
+    const runs = (day) => Array.isArray(day?.toHastings) && Array.isArray(day?.toTewantin);
+    return ferry && ferry.published !== false && Array.isArray(t?.stops) && t.stops.length > 1 && runs(t.usual) ? { ferry, t } : undefined;
+  }
+  function ferryDay(t, date) {
+    const listed = (t.days ?? []).find((d) => d.date === date && Array.isArray(d.toHastings) && Array.isArray(d.toTewantin));
+    if (!listed && date.endsWith('-12-25')) return { toHastings: [], toTewantin: [], note: '', changed: true, closed: true };
+    const day = listed ?? t.usual;
+    return { ...day, changed: !!listed, closed: day.toHastings.length === 0 && day.toTewantin.length === 0 };
+  }
+  const HHMM = /^([01]?\d|2[0-3]):([0-5]\d)$/;
+  const minsOf = (time) => {
+    const m = HHMM.exec(time ?? '');
+    return m ? Number(m[1]) * 60 + Number(m[2]) : undefined;
+  };
+  /** The minutes a ferry is at a stop one way, earliest first. */
+  const callsAt = (day, stop, way) =>
+    day[way]
+      .map((run) => minsOf(Array.isArray(run) ? run[stop] : undefined))
+      .filter((m) => m !== undefined)
+      .sort((a, b) => a - b);
+
+  function ferryPage() {
+    const path = '/ferry-times/';
+    const found = ferryTimes();
+    if (!found) return false;
+    const { ferry, t } = found;
+    const last = t.stops.length - 1;
+    const ends = { toHastings: t.stops[last].name, toTewantin: t.stops[0].area || t.stops[0].name };
+    const site = safeUrl(t.source) ?? safeUrl(ferry.website);
+    const theirs = site ? `<a href="${esc(site)}" rel="noopener">the ferry’s own timetable</a>` : 'the ferry’s own timetable';
+    const stamp = (date, m) => `${date}T${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}+10:00`;
+
+    // One way on one day: each stop with every time a ferry leaves it, then when it gets in.
+    const wayCard = (day, date, way) => {
+      const order = way === 'toHastings' ? t.stops.map((_, i) => i) : t.stops.map((_, i) => last - i);
+      const rows = order
+        .map((stop, at) => {
+          const times = callsAt(day, stop, way);
+          if (times.length === 0) return '';
+          const end = at === order.length - 1;
+          const s = t.stops[stop];
+          return `      <li${end ? ' class="arr"' : ''}>
+        <span class="ft-s">${end ? '<span class="kind">Gets to</span> ' : ''}${esc(s.name)}${s.area && s.area !== s.name ? ` <small>${esc(s.area)}</small>` : ''}</span>
+        <span class="times">${times.map((m) => `<time datetime="${stamp(date, m)}" data-m="${m}">${esc(h.clock(m))}</time>`).join(' ')}</span>
+      </li>`;
+        })
+        .filter(Boolean);
+      return rows.length ? `    <h3 class="way-h">Towards ${esc(ends[way])}</h3>\n    <ul class="ft">\n${rows.join('\n')}\n    </ul>` : '';
+    };
+    const dayBlock = (id, date, short) => {
+      const day = ferryDay(t, date);
+      const said = (day.note ?? '').trim();
+      const body = day.closed
+        ? `    <p class="text">No ferries on ${esc(h.dayAndDate(date))}.${said ? ` The ferry’s page says: “${esc(said)}”` : ''}</p>`
+        : `    <p class="count">${
+            day.changed
+              ? `The ferry’s own times for this date.${said ? ` ${esc(said)}` : ''}`
+              : 'The ferry’s usual times. It adds runs on busy days and drops them in rough weather, so check its page before you head down.'
+          }</p>
+    <p class="count ft-now" hidden>The next ferry from each stop is marked. The ones before it have gone.</p>
+${wayCard(day, date, 'toHastings')}
+${wayCard(day, date, 'toTewantin')}`;
+      return `  <section id="${id}" data-toc="${short}" data-day="${date}" aria-labelledby="h-${id}">
+    <h2 id="h-${id}">${esc(h.dayAndDate(date))}</h2>
+${body}
+  </section>`;
+    };
+
+    // The days after tomorrow, in a line each.
+    const ahead = [2, 3, 4, 5, 6].map((n) => {
+      const date = h.addDays(today, n);
+      const day = ferryDay(t, date);
+      const first = callsAt(day, 0, 'toHastings')[0];
+      const back = callsAt(day, last, 'toTewantin').at(-1);
+      const words = day.closed
+        ? 'No ferries.'
+        : [
+            first !== undefined ? `First ferry from ${esc(t.stops[0].name)} at ${esc(h.clock(first))}` : '',
+            back !== undefined ? `${first !== undefined ? 'last' : 'Last'} from ${esc(t.stops[last].name)} at ${esc(h.clock(back))}` : '',
+          ]
+            .filter(Boolean)
+            .join(', ') + `. ${day.changed ? 'Its own times for the day.' : 'Usual times.'}`;
+      return `      <div><dt><time datetime="${date}">${esc(h.dayAndDate(date))}</time></dt><dd>${words}</dd></div>`;
+    });
+
+    const checked = /^\d{4}-\d{2}-\d{2}$/.test(t.checked ?? '') ? t.checked : undefined;
+    const stale = checked ? h.addDays(checked, 14) < today : true;
+    const fares = (t.fares ?? []).filter((f) => typeof f === 'string' && f.trim());
+    const about = pathOf(ferry) ? `<a href="${pathOf(ferry)}">${esc(ferry.name)}</a>` : esc(ferry.name);
+
+    const head = { back: ['Things to do in Noosa', '/things-to-do/'], h1: 'Noosa Ferry times', sub: `Every stop from ${ends.toTewantin} to ${ends.toHastings}, today and tomorrow` };
+    const intro = `${h.updatedLine(today)}
+  <p class="lead">The Noosa Ferry runs along the river between ${esc(t.stops[0].name)} in ${esc(t.stops[0].area)} and ${esc(t.stops[last].name)} in ${esc(t.stops[last].area)}, with ${t.stops.length - 2} stops on the way. These times are from ${theirs}${checked ? `, checked ${esc(h.dayAndDate(checked))}` : ''}.${stale ? ' They may have changed since, so check its page before you go.' : ''}</p>
+
+${jump([['Today', 'today'], ['Tomorrow', 'tomorrow'], ['The days after', 'ahead'], ...(fares.length ? [['Fares', 'fares']] : []), ['Stops', 'stops']])}`;
+
+    const main = `${dayBlock('today', today, 'Today')}
+
+${dayBlock('tomorrow', h.addDays(today, 1), 'Tomorrow')}
+
+  <section id="ahead" aria-labelledby="h-ahead">
+    <h2 id="h-ahead">The days after</h2>
+    <dl class="facts ft-days">
+${ahead.join('\n')}
+    </dl>
+  </section>
+${
+  fares.length
+    ? `
+  <section id="fares" data-toc="Fares" aria-labelledby="h-fares">
+    <h2 id="h-fares">Fares and tickets</h2>
+    <ul class="plain">
+${fares.map((f) => `      <li>${esc(f)}</li>`).join('\n')}
+    </ul>
+    <p class="count">From the ferry’s page${checked ? `, as read on ${esc(h.dayAndDate(checked))}` : ''}.</p>
+  </section>
+`
+    : ''
+}
+  <section id="stops" data-toc="Stops" aria-labelledby="h-stops">
+    <h2 id="h-stops">The ${t.stops.length} stops</h2>
+    <p class="text">${list(t.stops.map((s) => `${esc(s.name)}${s.area && s.area !== s.name ? ` in ${esc(s.area)}` : ''}`))}.</p>${ferry.description ? `\n    <p class="text">${esc(ferry.description)}</p>` : ''}
+    <p class="text">More on the ${about}${site ? `, or see ${theirs}` : ''}.</p>
+  </section>
+
+${HOW}
+
+${h.appCard(
+  'The next ferry from your stop',
+  'The Noosa App shows the next ferry from the stop you pick, and puts the right departure beside a ferry ride in your plan. Free, no account.',
+  'iPhone and iPad only for now. On Android, this page has the times.',
+  'plan',
+)}`;
+
+    put(
+      path,
+      page({
+        path,
+        title: 'Noosa Ferry times today: timetable, stops and fares',
+        description: `Today's and tomorrow's Noosa Ferry times from every stop between ${ends.toTewantin} and ${ends.toHastings}, with fares and how to pay. From the ferry's own timetable, by the Noosa App.`,
+        name: 'Noosa Ferry times',
+        type: 'WebPage',
+        crumbs: [['Things to do in Noosa', '/things-to-do/']],
+        head,
+        intro,
+        main,
+        script: FERRY_SCRIPT,
+      }),
+    );
+    return true;
+  }
+
+  // ---------------------------------------------------------------- with the dog
+
+  /** What a place's own words say about dogs: the sentences of its description that name them. */
+  const dogWords = (place) =>
+    (place.description ?? '')
+      .split(/(?<=[.!?])\s+/)
+      .filter((sentence) => /\bdogs?\b/i.test(sentence))
+      .join(' ');
+
+  function dogsPage() {
+    const path = '/dog-friendly/';
+    // The app's own rule (its search): tagged from Noosa Council's dog areas page or the venue's own
+    // words, and never a place whose words say no dogs.
+    const all = pagesFirst(places.filter((p) => ((p.tags ?? []).includes('dogs') || /\bdog\b/i.test(p.kind ?? '')) && !/\bno dogs\b/i.test(`${p.blurb ?? ''} ${p.description ?? ''}`)));
+    if (all.length < 3) return false;
+    const groups = [
+      ['beaches', 'Beaches with a dog area', 'Beaches', all.filter((p) => p.category === 'beaches'), 'From Noosa Council’s list of dog areas. Go by the signs at each beach access.'],
+      ['eat', 'Eating and drinking with the dog', 'Eating and drinking', all.filter((p) => EAT.includes(p.category)), 'Each venue’s own word, so ask when you book.'],
+      ['out', 'Out and about with the dog', 'Out and about', all.filter((p) => p.category !== 'beaches' && !EAT.includes(p.category)), ''],
+    ].filter((g) => g[3].length > 0);
+    const ferry = ferryTimes()?.ferry;
+    const aboard = ferry && /dogs are welcome on board/i.test(ferry.description ?? '');
+
+    const head = { back: ['Things to do in Noosa', '/things-to-do/'], h1: 'Noosa with the dog', sub: `${all.length} beaches, cafes and days out where dogs are welcome` };
+    const intro = `${h.updatedLine(today)}
+  <p class="lead">Where a dog is welcome around Noosa: the beaches with a dog area on Noosa Council’s list, and the venues, gardens and boats whose own words say yes.</p>
+  <div class="note"><strong>Before you go</strong>Dogs aren’t allowed in the national park or between the flags on a patrolled beach. Dog areas start and stop at the signs, so check them at each beach access.</div>
+
+${jump(groups.map((g) => [g[2], g[0]]))}`;
+
+    const main = `${groups.map(([id, heading, short, rows, count]) => section(id, heading, placeCard(rows, (p) => ({ more: dogWords(p) || undefined })), count, short)).join('\n\n')}
+${
+  aboard
+    ? `
+  <section aria-labelledby="h-aboard">
+    <h2 id="h-aboard">On the ferry</h2>
+    <p class="text">Dogs are welcome on board the ${nameLink(ferry)}. <a href="/ferry-times/">Today’s ferry times</a>.</p>
+  </section>
+`
+    : ''
+}
+${HOW}
+
+${h.appCard(
+  'Find it in the app',
+  'Search dogs in the Noosa App for every dog friendly beach and venue, with each one on the map. Free, no account.',
+  'iPhone and iPad only for now. On Android, this page has the full list.',
+  'explore',
+)}`;
+
+    put(
+      path,
+      page({
+        path,
+        title: 'Dog friendly Noosa: beaches, cafes and days out',
+        description: `${all.length} places around Noosa where dogs are welcome: the off-lead beach on the Spit, the beaches with a dog area on Noosa Council's list, and dog friendly venues. From the Noosa App, picked by locals.`,
+        name: 'Noosa with the dog',
+        crumbs: [['Things to do in Noosa', '/things-to-do/']],
+        head,
+        intro,
+        main,
+        ld: itemList(path, all),
+      }),
+    );
+    return true;
+  }
+
   // ---------------------------------------------------------------- write, and tidy away
 
   toDoPage();
@@ -878,6 +1228,8 @@ ${h.appCard(
   beachesPage();
   walksPage();
   indexPage();
+  // Two single-question pages. Each goes, with its line in the sitemap, if its facts ever do.
+  for (const [path, wrote] of [['/ferry-times/', ferryPage()], ['/dog-friendly/', dogsPage()]]) if (!wrote) h.drop(path);
   for (const place of pages.values()) placePage(place);
 
   // A place that's gone, or has lost its photos, loses its page and its line in the sitemap.
