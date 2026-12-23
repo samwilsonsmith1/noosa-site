@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://noosaapp.com.au/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://noosaapp.com.au/business/</loc><lastmod>2026-11-20</lastmod></url>
+  <url><loc>https://noosaapp.com.au/business/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://noosaapp.com.au/privacy/</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://noosaapp.com.au/terms/</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://noosaapp.com.au/whats-on/</loc><lastmod>2026-12-23</lastmod></url>
@@ -166,4 +166,6 @@
   <url><loc>https://noosaapp.com.au/ideas/hinterland-loop/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://noosaapp.com.au/ideas/conondales-day/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://noosaapp.com.au/ideas/family-day/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://noosaapp.com.au/ferry-times/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://noosaapp.com.au/dog-friendly/</loc><lastmod>2026-12-23</lastmod></url>
 </urlset>
