@@ -45,6 +45,11 @@ Times and hours on these pages come from each venue's own website or Noosa Counc
 - [Places in the Noosa App](https://noosaapp.com.au/places/): a page for each place, at https://noosaapp.com.au/places/<place>/, with photos, opening hours, bookings, what's on there and how to get there
 - [Map of Noosa](https://noosaapp.com.au/map/): about 200 places on one map, with filters for what's open now, what's on today, food, beaches and walks
 - [Surfing in Noosa](https://noosaapp.com.au/surf/): every break from First Point to Double Island Point, what swell and wind each one needs, who it suits, what to watch for, and surf etiquette
+- [Around Noosa, area by area](https://noosaapp.com.au/around/): a page each for Noosa Heads, Noosaville, Tewantin, Sunshine Beach, Peregian, Coolum, the hinterland, the Everglades and the North Shore, with where to eat, what to do and what's on there
+- [Noosa with the kids](https://noosaapp.com.au/with-kids/): beaches with lifeguards, playgrounds, days out and places to eat
+- [Noosa when it rains](https://noosaapp.com.au/rainy-day/): galleries, spas, the cinema, bookshops and long lunches
+- [Where to watch the sunset in Noosa](https://noosaapp.com.au/sunset/): the spots, sunset times for the days ahead, and tables with a view
+- [Plan a day in Noosa](https://noosaapp.com.au/plan/): pick the day, who's coming and what kind of day, and get one put together stop by stop from places open at the time
 
 Opening hours on these pages are each venue's own. Price signs ($ to $$$$) are the Noosa App's own guide, against places of the same kind. Swimming notes follow Noosa Council's list of patrolled beaches.
 

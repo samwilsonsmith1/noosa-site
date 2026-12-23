@@ -12,7 +12,7 @@ const EAT = ['restaurants', 'cafes', 'bars'];
 const WHERE = { 'noosa-heads': 'noosa', noosaville: 'noosa', tewantin: 'noosa', 'sunshine-beach': 'coast', peregian: 'coast', coolum: 'coast', hinterland: 'hinterland', everglades: 'hinterland' };
 // On, in or over the water, up in the air, or the best part of a day on the road.
 const WATER = /kayak|paddle|boat|surf|jet ski|efoil|pontoon|fishing|whale|gondola|cruise|water park|lake/i;
-const TOO_BIG = /great walk|day trip|day tours|market bus|balloon|scenic flight|skydive|drinks tour|horse|fishing|welcome to country|parkrun|abseil|golf course|forest walks|creek|heritage|rock pools|backpackers|butcher|sports|playground and pool/i;
+const TOO_BIG = /great walk|day trip|day tours|market bus|balloon|scenic flight|skydive|drinks tour|horse|fishing|welcome to country|parkrun|abseil|golf course|forest walks|creek|heritage|rock pools|backpackers|butcher|sports|playground and pool|cooking/i;
 
 const CSS = `
   .head .sub { max-width: 34em; }
@@ -31,10 +31,10 @@ const CSS = `
   .pd-t h2 { margin: 0; }
   .pd-t button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .pd-l { margin: 0; padding: 0; list-style: none; }
-  .pd-s { position: relative; display: grid; grid-template-columns: 78px minmax(0, 1fr); padding-bottom: 28px; }
-  .pd-s::before { content: ""; position: absolute; left: 66px; top: 12px; bottom: -12px; width: 1.5px; background: var(--line); }
+  .pd-s { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); padding-bottom: 28px; }
+  .pd-s::before { content: ""; position: absolute; left: 84px; top: 12px; bottom: -12px; width: 1.5px; background: var(--line); }
   .pd-s:last-child::before { display: none; }
-  .pd-s::after { content: ""; position: absolute; left: 62px; top: 8px; width: 9.5px; height: 9.5px; border-radius: 10px; background: var(--laguna); box-shadow: 0 0 0 4px var(--bg); }
+  .pd-s::after { content: ""; position: absolute; left: 80px; top: 8px; width: 9.5px; height: 9.5px; border-radius: 10px; background: var(--laguna); box-shadow: 0 0 0 4px var(--bg); }
   .pd-h { padding-top: 1px; font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.01em; }
   .pd-h small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
   .pd-b { position: relative; margin-left: 10px; display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 0; overflow: hidden; background: var(--surface); border-radius: 22px; }
@@ -56,10 +56,10 @@ const CSS = `
   .pd-a svg { width: 17px; height: 17px; }
   .pd-b .sv { position: absolute; right: 12px; top: 10px; }
   .pd-e { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 16px; color: var(--ink-soft); }
-  .pd-do { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0 88px; }
+  .pd-do { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0 106px; }
   .pd-do .btn { min-height: 48px; margin: 0; padding: 0 20px; font-size: 15px; border: 1px solid var(--ink); font-family: inherit; cursor: pointer; }
-  .pd-u { margin: 14px 0 0 88px; font-size: 14px; line-height: 1.55; color: var(--muted); }
-  .pd-on { margin: 26px 0 0 88px; }
+  .pd-u { margin: 14px 0 0 106px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+  .pd-on { margin: 26px 0 0 106px; }
   .pd-on h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
   .pd-on ul { margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
   .pd-on li { padding: 4px 0; }
@@ -115,6 +115,8 @@ export function planPage(ctx, h, kit) {
     const where = WHERE[p.area];
     if (!where || p.category === 'stays' || TOO_BIG.test(kind) || Array.isArray(p.stops) && /great/i.test(p.name)) return undefined;
     if (/4WD only|high clearance|not advised|walkers' camps/i.test(p.conditions_hint ?? '')) return undefined;
+    // A theatre is only open for its shows.
+    if (/show times/i.test(p.hours ?? '') && !/cinema/i.test(kind)) return undefined;
     if (p.category === 'whats-on' && !market && !inside) return undefined;
     if (!eat && p.price_level === 4) return undefined;
     // What it is, as the planner's slots ask for it.
@@ -130,8 +132,8 @@ export function planPage(ctx, h, kit) {
     else if (p.category === 'walks') g.push(/lookout/i.test(kind) ? 'look' : 'walk');
     else if (market) g.push('market');
     else {
-      if (inside) g.push('inside');
-      else if (/spa\b|bath/i.test(kind)) g.push('spa');
+      if (/spa\b|bath/i.test(kind)) g.push('spa');
+      else if (inside) g.push('inside');
       else if (/playground|water play/i.test(kind)) g.push('play');
       else if (/sunset spot/i.test(kind)) g.push('grass');
       else if (/ferry|garden|marina|lake|mini golf|family day out|gondola|cruise/i.test(kind)) g.push('easy');
@@ -186,10 +188,10 @@ export function planPage(ctx, h, kit) {
     page({
       path,
       title: 'Plan a day in Noosa',
-      description: 'Say who’s coming and what kind of day you’re after, and get a day in Noosa: breakfast, a beach or a walk, lunch, the arvo and dinner, each one open when you get there. Swap what you like, then save or share it.',
+      description: 'Say who’s coming and what kind of day you’re after, and get a day in Noosa: breakfast, a beach or a walk, lunch, the arvo and dinner, timed to when places are open. Swap what you like, then save or share it.',
       name: 'Plan a day in Noosa',
       crumbs: [['Ideas for a day', '/ideas/']],
-      head: { h1: 'Plan a day in Noosa', sub: 'Say who’s coming and what you’re after. You get a day that works, with everything open when you get there.' },
+      head: { h1: 'Plan a day in Noosa', sub: 'Say who’s coming and what you’re after. You get a day that works, timed to when places are open.' },
       intro: '',
       rail: '',
       main: `  <div class="pd-w" id="plan" data-more="map/plan.json?v=${h.version('map/plan.json')}">

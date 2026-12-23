@@ -71,14 +71,16 @@
       if (pick.kind === 'wet') return [{ ...breakfast, at: 525 }, { id: 'm', at: 615, takes: ['inside'], say: 'Morning' }, { ...lunch, at: 735 }, { id: 'a', at: 855, takes: ['inside', 'easy'], say: 'Arvo' }, { id: 't', at: 960, takes: ['treat'], say: 'A treat' }, tea];
       return [
         { ...breakfast, at: 480 },
-        { id: 'm', at: 555, takes: pick.kind === 'out' ? ['walk', 'easy', 'active'] : ['beach', 'market', 'play'], say: 'Morning' },
+        { id: 'm', at: 555, takes: pick.kind === 'out' ? ['active', 'walk', 'easy'] : ['beach', 'market', 'play'], say: 'Morning' },
         { ...lunch, at: 720 },
-        { id: 'a', at: 825, takes: pick.kind === 'out' ? ['active', 'easy', 'play'] : ['play', 'easy'], say: 'Arvo' },
+        { id: 'a', at: 825, takes: pick.kind === 'out' ? ['easy', 'play'] : ['play', 'easy'], say: 'Arvo' },
         { id: 't', at: 945, takes: ['treat', 'play'], say: 'A treat' },
         tea,
       ];
     }
     if (pick.kind === 'wet') {
+      // A dog still wants its walk.
+      if (pick.who === 'dog') return [{ ...breakfast, at: 540 }, { id: 'm', at: 630, takes: ['beach'], say: 'A wet walk' }, lunch, { id: 'a', at: 870, takes: ['easy', 'beach'], say: 'Arvo' }, { ...dinner, at: 1110 }];
       return [{ ...breakfast, at: 540 }, { id: 'm', at: 630, takes: ['inside', 'spa'], say: 'Morning' }, lunch, { id: 'a', at: 870, takes: ['spa', 'inside'], say: 'Arvo' }, { ...dinner, at: 1110 }];
     }
     if (pick.kind === 'out') {
@@ -122,11 +124,17 @@
   let all = [];
   let by = new Map();
 
+  const christmas = () => pick.day.slice(5) === '12-25';
   function fits(p, slot, at) {
     const { p: base } = p;
+    // On Christmas Day only places that have said they're open that very day.
+    if (christmas() && !['beach', 'walk', 'look', 'grass', 'sunset'].some((g) => p.g.includes(g)) && !(base.s && base.s[pick.day])) return false;
     if (!p.g.some((g) => slot.takes.includes(g))) return false;
     if (pick.who === 'kids' && !p.k) return false;
-    if (pick.who === 'dog' && !p.d && !slot.meal && slot.id !== 's' && pick.kind !== 'wet') return false;
+    if (pick.who === 'dog' && !p.d && !slot.meal && slot.id !== 's') return false;
+    // The lessons, tours and long rides are for the morning.
+    if (p.g.includes('active') && 'em'.includes(p.t || ' ') && !'em'.includes(slot.id)) return false;
+    if (pick.where === 'hinterland' && p.g.includes('beach')) return false;
     if (pick.who === 'dog' && !slot.meal && slot.id === 's' && !p.d && !p.g.includes('grass')) return false;
     if (slot.id === 's' && p.r) return false;
     // Its own hours, that very day; a meal only while they serve it.
@@ -135,7 +143,7 @@
     if (slot.meal && p.m && (slot.meal !== 'b' || p.m.b) && !during(rangesOn(p.m[slot.meal]), at, at + 15)) return false;
     if (slot.meal && !base.h && !p.m) return false;
     if (p.g.includes('market') && !base.h) return false;
-    if (p.f && (at < 600 || at > 960 || pick.day.slice(5) === '12-25')) return false;
+    if (p.f && (at < 600 || at > 960)) return false;
     // No dearer than most with kids.
     if (pick.who === 'kids' && p.e > 3) return false;
     return true;
@@ -146,11 +154,12 @@
     if (p.g.includes('market')) s += 4;
     const suits = { e: 'em', b: 'em', m: 'emx', l: 'lx', a: 'ax', s: 's', d: 's', t: 'al' }[slot.id];
     if (p.t && suits.includes(p.t)) s += 2;
-    if (p.w === pick.where) s += 6;
+    if (p.w === pick.where) s += 7.5;
     else if (p.w !== 'noosa') s -= 20;
     if (p.a === 'coolum') s -= 1.5;
     if (p.v && (slot.id === 'l' || slot.id === 'd')) s += 0.7;
     if (pick.who === 'kids' && p.k === 2) s += 2.5;
+    if (pick.who === 'kids' && slot.meal && p.e > 2) s -= 2;
     if (pick.who === 'dog' && p.d) s += 4;
     if (N.saved.has(p.i)) s += 5;
     if (last) s -= Math.min(km(last.p, p.p), 40) * (pick.where === 'hinterland' ? 0.22 : 0.5);
@@ -173,7 +182,7 @@
       }
       const away = passed.get(slot.id) || [];
       const kept = [...own.values()];
-      const can = all.filter((p) => !used.includes(p) && !kept.includes(p.i) && fits(p, slot, slot.at));
+      const can = all.filter((p) => !used.includes(p) && !(p.g.includes('spa') && used.some((u) => u.g.includes('spa'))) && !kept.includes(p.i) && fits(p, slot, slot.at));
       const fresh = can.filter((p) => !away.includes(p.i));
       const last = used.at(-1);
       const best = fresh.map((p) => [score(p, slot, last, used), p]).sort((a, b) => b[0] - a[0])[0];
@@ -326,9 +335,9 @@
     const list = el('ol', 'pd-l');
     list.append(...day.map((d, i) => card(d, i, day, fresh || d.slot.id === focus)));
     out.replaceChildren(title, list);
-    if (day.length < 3) {
+    if (day.length < 3 || christmas()) {
       const e = el('p', 'pd-e');
-      if (pick.day.slice(5) === '12-25') e.append('Most places are shut on Christmas Day. ', link('See who’s open', N.at('christmas-day/')), '.');
+      if (christmas()) e.append('Most places are shut on Christmas Day. ', link('See who’s open', N.at('christmas-day/')), '.');
       else if (pick.day === N.now().date) e.append('There’s not much of today left. ', button('Plan tomorrow', 'pd-tm', () => $(`button[value="${dates[1]}"]`, form).click()));
       else e.append('Not much fits all of those. Try another day, or another part of Noosa.');
       list.before(e);

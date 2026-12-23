@@ -987,7 +987,12 @@
       hold();
       const first = all.find((p) => p.i === wanted.get('place'));
       filter(!first && !!mode);
-      if (only && list.length) show(around(list), { most: 15.5 });
+      if (only && list.length) {
+        // Room round the edge, clear of the buttons.
+        const b = around(list);
+        const [w, h] = [(b.x1 - b.x0) * 0.12, (b.y1 - b.y0) * 0.12];
+        show({ x0: b.x0 - w, x1: b.x1 + w, y0: b.y0 - h, y1: b.y1 + h }, { most: 15.5 });
+      }
       if (first) pick(first, { from: 'list', quietly: true });
       page.classList.add('ready');
       requestAnimationFrame(() => requestAnimationFrame(() => (ready = true)));

@@ -992,7 +992,8 @@ const CSS = `
     html:not(.js) .top .wrap { flex-wrap: wrap; padding-top: 10px; }
     html:not(.js) .nav { order: 3; flex-wrap: wrap; width: 100%; }
   }
-  @media (max-width: 350px) { .brand span { font-size: 20px; } .top .pill { padding: 0 11px; font-size: 14px; } }
+  @media (max-width: 389px) { .top .pill { padding: 0 13px; font-size: 14px; } }
+  @media (max-width: 374px) { .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .top .pill { padding: 0 11px; font-size: 14px; } }
 
   @media (max-width: 800px) {
     :root { --gut: 20px; }
@@ -1663,7 +1664,7 @@ ${appCard(
     name: 'Ideas for a day in Noosa',
     modified,
     hero: { photo: data.heroes.get('/ideas/'), pills: [glassPill("Borrow a local's day")], h1: 'Ideas for a day in Noosa', sub: 'Ready-made days, stop by stop, planned by people who live here.' },
-    intro: `    <p class="lead">${numberWord(guides.length)} days we'd plan for a friend, each with times, places and a note on what to do there. Pick one that suits the weather, keep what you like and skip the rest.</p>`,
+    intro: `    <p class="lead">${numberWord(guides.length)} days we'd plan for a friend, each with times, places and a note on what to do there. Pick one that suits the weather, keep what you like and skip the rest.</p>\n    <p class="lead"><a href="/plan/">Or plan a day of your own</a></p>`,
     content,
     built,
     graph: [
