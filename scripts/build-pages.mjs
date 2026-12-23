@@ -61,6 +61,7 @@ import { fileURLToPath } from 'node:url';
 import { answerPages, LIST_CSS, PIN_SVG } from './answer-pages.mjs';
 import { mapPages, openLine, openWeeks } from './map-page.mjs';
 import { placeMaps } from './place-map.mjs';
+import { bookFile, onBusLoop, ORDER, usualTime, ways } from './trip-data.mjs';
 import { festivalPages, surfPage } from './festival-pages.mjs';
 import { ownPhotos } from './own-photos.mjs';
 import { lendPhotos } from './free-photos.mjs';
@@ -902,6 +903,7 @@ const CSS = `
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
   .rows > li:first-child { border-top: 0; }
@@ -936,6 +938,7 @@ const CSS = `
   .guides > li:nth-child(3n+1) .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
 
+  .borrow { margin: 0 0 22px; }
   .stops { margin: 0; padding: 0; list-style: none; }
   .stop { display: grid; grid-template-columns: 22px minmax(0, 1fr); }
   .st-t { grid-column: 2; grid-row: 1; margin: 0 0 6px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--laguna); }
@@ -1011,9 +1014,11 @@ const CSS = `
     .flow > section, .flow > .app { margin-top: 48px; }
     h2 { font-size: 23px; }
     .card, .rows, .facts { padding: 2px 18px; }
+    .none { padding: 18px; }
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
+    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -1099,9 +1104,27 @@ const CSS = `
   .sv[aria-pressed="true"] { color: var(--laguna); }
   .sv[aria-pressed="true"] svg { fill: currentColor; }
   .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved svg { display: none; }
+  @media (min-width: 1001px) and (max-width: 1360px) {
+    .nav.mine a[href="/business/"] { display: none; }
+    .nav.both .nav-saved .w { display: none; }
+    .nav.both .nav-saved svg { display: block; }
+    .nav.both .nav-saved .n { margin-left: 4px; }
+  }
   .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
+  .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .ev-p { position: relative; display: block; }
+  .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .plus::after { content: ""; position: absolute; inset: -5px; }
+  .plus:hover { background: var(--tint); }
+  .plus:active { transform: scale(0.9); }
+  .plus .tick, .plus.in .add { display: none; }
+  .plus.in .tick { display: inline; }
+  .plus.in { background: var(--ink); color: #fff; }
   .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
   .ev.over { opacity: 0.55; }
+  .ev.over .plus { display: none; }
   .ev.over .live { background: var(--ph); color: var(--muted); }
 
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
@@ -1490,7 +1513,7 @@ ${body}
     ${footLists()}
   </div>
 </footer>
-${SITE_SCRIPT}${jsTag('js/noosa.js')}${script}</body>
+${SITE_SCRIPT}${jsTag('js/noosa.js', ` data-trip="js/trip.js?v=${version('js/trip.js')}"`)}${script}</body>
 </html>
 `;
 }
@@ -1502,7 +1525,7 @@ function version(path) {
   return versions.get(path);
 }
 /** One of the site's own script files (js/), run once the page has been read. */
-const jsTag = (path) => `<script src="/${path}?v=${version(path)}" defer data-root="/"></script>\n`;
+const jsTag = (path, more = '') => `<script src="/${path}?v=${version(path)}" defer data-root="/"${more}></script>\n`;
 
 /** The "Updated Monday 21 December 2026" line at the top of a page without a photo. */
 const updatedLine = (date, word = 'Updated') => `  <p class="updated">${word} <time datetime="${date}">${fullDate(date)}</time></p>`;
@@ -1718,6 +1741,12 @@ function guidePage(g, guides, { data, built }) {
 ${facts.map(([k, v]) => `          <div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('\n')}
         </dl>
       </div>`;
+  // Each stop for js/trip.js: the place, its time or its minutes from the sun, and what it's for.
+  const borrow = g.stops.map((s) => {
+    const sun = s.sun === 'sunrise' || s.sun === 'sunset' ? s.sun : undefined;
+    const title = String(s.title ?? '').trim();
+    return [s.place.id, sun ? Number(s.offset) || 0 : minutesOf(String(s.time ?? '')) ?? 600, sun ? sun.slice(3, 4) : '', title && title !== s.place.name ? title : ''];
+  });
   const at = guides.indexOf(g);
   const others = guides.filter((o) => o !== g);
   const content = `    <section id="day" aria-labelledby="h-day">
@@ -1725,6 +1754,7 @@ ${facts.map(([k, v]) => `          <div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).
         <h2 id="h-day">The day, stop by stop</h2>
         <p class="count">${n} stops</p>
       </div>
+      <p class="borrow"><a class="btn" href="/plan/" data-borrow="${esc(JSON.stringify(borrow))}" data-name="${esc(g.title)}">Borrow this day</a></p>
       <ol class="stops">
 ${g.stops.map(stop).join('\n')}
       </ol>
@@ -1744,8 +1774,8 @@ ${block(
 ${ideasStrip(others, data, at % Math.max(1, others.length), 'More ideas for a day', others.length + 1)}
 
 ${appCard(
-  'Add this day to your plan',
-  `In the Noosa App, one tap adds ${n === 1 ? 'this stop' : `all ${n} stops`} to your plan for the day you pick, beside today's tide, surf and sunset. Free, no account.`,
+  'Take this day with you',
+  "In the Noosa App your day sits beside today's tide, surf and sunset, with a nudge before each stop if you want one. Free, no account.",
   'iPhone and iPad only for now. On Android, this page has every stop.',
   'guide',
 )}`;
@@ -1854,7 +1884,7 @@ ${VIEWS.map((v) => `          <li><a href="${v.path}"${v.id === current ? ' aria
 ${days
   .map(
     (d) =>
-      `          <li><a href="#${d.date}" data-day="${d.date}"><span class="d">${DAY_NAMES[weekday(d.date)].slice(0, 3)}</span><span class="n">${utc(d.date).getUTCDate()}</span><span class="c">${d.rows.length}<span class="vh"> listed</span></span></a></li>`,
+      `          <li><a href="#${d.date}" data-day="${d.date}"><span class="d">${DAY_NAMES[weekday(d.date)].slice(0, 3)}</span><span class="n">${utc(d.date).getUTCDate()}</span><span class="c">${d.rows.length || ''}<span class="vh">${d.rows.length ? '' : '0'} listed</span></span></a></li>`,
   )
   .join('\n')}
         </ul>
@@ -1872,11 +1902,32 @@ ${season.map(([label, href, short]) => `          <li><a href="${href}">${short 
   return `${kinds}${week}${summer}`;
 }
 
-function daySection(d, thing) {
+/** Christmas Day on the week's list: who's open, by their own hours for that very day, as rows like any other day's. */
+function christmasRows(date, data) {
+  const from = (h) => weekOfHours(h.place)?.special?.[date]?.[0]?.[0] ?? 720;
+  const open = holidayHours(data, date).open.filter((h) => h.named).sort((a, b) => from(a) - from(b));
+  if (!open.length) return undefined;
+  const row = ({ place, words }) => {
+    const photo = photoFor(place);
+    const town = data.areas.get(place.area)?.name;
+    return `        <li class="ev">
+          <p class="when">${esc(upFirst(words))}</p>
+          <div class="what">
+            <h3>${placeHref(place) ? `<a href="${placeHref(place)}">${esc(place.name)}</a>` : placeName(place)}</h3>${town ? `\n            <p class="where">${esc(town)}</p>` : ''}${place.blurb ? `\n            <p class="blurb">${esc(place.blurb)}</p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
+          </div>
+          ${thumbOf(photo, 'pin')}
+        </li>`;
+  };
+  return `      <p class="text day-n">Most places shut for the day. These are open, by their own hours. <a href="/christmas-day/">More on Christmas Day</a>.</p>
+      <ul class="card">\n${open.map(row).join('\n')}\n      </ul>`;
+}
+
+function daySection(d, thing, data) {
   const n = d.rows.length;
+  const xmas = n === 0 && data && isChristmasDay(d.date) ? christmasRows(d.date, data) : undefined;
   return `    <section id="${d.date}" data-day="${d.date}" aria-labelledby="h-${d.date}">
       <h2 class="day" id="h-${d.date}"><time datetime="${d.date}">${dayAndDate(d.date)}</time><span class="vh">: ${n === 0 ? `no ${thing.many}` : count(n, thing)}</span></h2>
-${n === 0 ? `      <p class="none">${isChristmasDay(d.date) ? 'A quiet one. See <a href="/christmas-day/">what\'s open on Christmas Day</a>.' : 'Nothing listed yet.'}</p>` : eventCard(d.rows)}
+${xmas ? xmas : n === 0 ? `      <p class="none">${isChristmasDay(d.date) ? 'A quiet one. See <a href="/christmas-day/">what\'s open on Christmas Day</a>.' : 'Nothing listed yet.'}</p>` : eventCard(d.rows)}
     </section>`;
 }
 
@@ -1914,7 +1965,7 @@ function weekPage({ today, data, built, guides }) {
   const festBlock = (id, heading, rows) => (rows.length ? block(id, heading, '', `      <ul class="card">\n${rows.map((e) => festRow(e, data)).join('\n')}\n      </ul>`) : '');
 
   const content = [
-    days.map((d) => daySection(d, THING)).join('\n\n'),
+    days.map((d) => daySection(d, THING, data)).join('\n\n'),
     festBlock('festivals-on', 'Festivals on this week', fest.on),
     festBlock('festivals', 'Coming up', fest.next),
     ideasStrip(guides, data, dayNumber(today) % Math.max(1, guides.length), 'Ideas for a day', guides.length, true),
@@ -2619,9 +2670,10 @@ if (guides.length >= 3) {
 }
 
 // Things to do, where to eat, beaches, walks and a page a place (scripts/answer-pages.mjs).
+const waysTo = (place) => ways(place, data.places, (id) => data.areas.get(id)?.name);
 const weekOfHours = openWeeks({ daysOf, minutesOf, addDays, today });
 const answers = answerPages(ctx, {
-  weekOf: weekOfHours, openLine, version, jsTag,
+  weekOf: weekOfHours, openLine, version, jsTag, waysTo, onBusLoop, ORDER, BUS,
   SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, appCard, backPill, esc, safeUrl, list, upFirst, venueLink, ticketWords,
   photoFor, photoFits, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
   addDays, dayAndDate, fullDate, dateSpan, clock, placeMap: placeMaps(ROOT), dayOf, eventCard, block, guideGrid,
@@ -2683,7 +2735,7 @@ const extra = [
 
 // The map, the saved list and the files they read (scripts/map-page.mjs).
 const onMap = mapPages(ctx, {
-  weekOf: weekOfHours, version, jsTag, own, LIST_CSS,
+  weekOf: weekOfHours, version, jsTag, own, LIST_CSS, waysTo, bookFile, ORDER, usualTime,
   PHOTOS, ROOT, frame, save, dropFromSitemap, block, appCard, esc, safeUrl, list, venueLink, photoFor, placeHref, whereOf, dayOf, addDays, timesWords, extra,
 });
 

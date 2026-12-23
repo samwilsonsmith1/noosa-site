@@ -24,6 +24,14 @@ const CSS = `
   .line:hover { border-color: var(--ink); color: var(--ink); }
   .line:active { transform: scale(0.96); transition-duration: 0.25s, 0.25s, 0.09s; }
 
+  /* Ask for cards: a button that opens a small form. It works with no mail app and, as a plain fold, with no scripts to open it. */
+  .ask > summary { cursor: pointer; list-style: none; }
+  .ask > summary::-webkit-details-marker { display: none; }
+  .ask[open] > summary { display: none; }
+  .ask .bf .fc { margin: 4px 0 0; }
+  .ask .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .ask .bf .fc > label:first-of-type { margin-top: 0; }
+  .ask .bf select { height: 48px; }
   .bf { max-width: 640px; }
   .bf .fc { margin: 0 0 12px; padding: 24px; background: var(--surface); border-radius: 20px; }
   .bf .hint { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
@@ -59,6 +67,7 @@ const CSS = `
   @media screen and (prefers-reduced-motion: no-preference) { .bf .done { animation: done-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; } }
   @media (max-width: 800px) {
     .steps > li, .bf .fc { padding: 20px 18px; }
+    .ask .pair { grid-template-columns: 1fr; }
   }
 `;
 
@@ -133,7 +142,100 @@ const FORM = `      <div class="bf">
         </div>
       </div>`;
 
+// The cards go through the same form function as a listing, marked so nobody takes them for one.
+const CARDS = `      <details class="ask" id="ask">
+        <summary class="line">Ask for cards</summary>
+        <div class="bf">
+          <form class="fc" id="cards-form" novalidate>
+            <label for="c_business">Business name</label>
+            <input type="text" id="c_business" name="business" required maxlength="100" autocomplete="organization">
+
+            <label for="c_where">Where to drop them</label>
+            <input type="text" id="c_where" name="where" required maxlength="300" autocomplete="street-address" placeholder="Street and suburb">
+
+            <label for="c_many">About how many</label>
+            <select id="c_many" name="many">
+              <option>A handful</option>
+              <option selected>About 50</option>
+              <option>About 100</option>
+              <option>More than 100</option>
+            </select>
+
+            <div class="pair">
+              <div>
+                <label for="c_name">Your name</label>
+                <input type="text" id="c_name" name="contact" required maxlength="120" autocomplete="name">
+              </div>
+              <div>
+                <label for="c_email">Email</label>
+                <input type="email" id="c_email" name="email" required maxlength="200" autocomplete="email">
+              </div>
+            </div>
+
+            <div class="trap" aria-hidden="true">
+              <label for="c_fax">Leave this empty</label>
+              <input type="text" id="c_fax" name="company_fax" tabindex="-1" autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn send">Send</button>
+            <p class="message" role="status" aria-live="polite"></p>
+            <p class="small">Or email <a href="mailto:noosaapp@gmail.com?subject=Cards%20for%20our%20front%20desk">noosaapp@gmail.com</a>. We use your details only to get the cards to you. See our <a href="/privacy/">privacy policy</a>.</p>
+          </form>
+          <div class="fc done" id="cards-done" tabindex="-1" hidden>
+            <h3>Thanks, that's with us</h3>
+            <p>We'll email you to sort out a time to drop them in.</p>
+          </div>
+        </div>
+      </details>`;
+
 const SCRIPT = `<script>
+(function () {
+  // Ask for cards.
+  var d = document;
+  var ask = d.getElementById('ask');
+  var form = d.getElementById('cards-form');
+  if (!form) return;
+  var message = form.querySelector('.message');
+  var send = form.querySelector('.send');
+  ask.addEventListener('toggle', function () { if (ask.open) form.elements.business.focus(); });
+  function fail(text, field) {
+    message.textContent = text;
+    message.className = 'message error';
+    if (field) field.focus();
+  }
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    message.textContent = '';
+    var empty = [f.business, f.where, f.contact, f.email].find(function (x) { return !x.value.trim(); });
+    if (empty) return fail(form.querySelector('label[for=' + empty.id + ']').textContent + ' is missing.', empty);
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(f.email.value.trim())) return fail('That email doesn\\u2019t look right.', f.email);
+    var data = new FormData();
+    data.append('kind', 'new');
+    data.append('business_name', 'Cards for ' + f.business.value.trim());
+    data.append('details', 'CARDS REQUEST, not a listing.\\nHow many: ' + f.many.value + '\\nWhere: ' + f.where.value.trim());
+    data.append('contact_name', f.contact.value.trim());
+    data.append('email', f.email.value.trim());
+    data.append('relationship', 'Other');
+    data.append('company_fax', f.company_fax.value);
+    send.disabled = true;
+    send.textContent = 'Sending\\u2026';
+    try {
+      var res = await fetch('${ENDPOINT}', { method: 'POST', body: data });
+      var body = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(body.error || '');
+      form.hidden = true;
+      var done = d.getElementById('cards-done');
+      done.hidden = false;
+      done.focus();
+    } catch (err) {
+      fail((err && !(err instanceof TypeError) && err.message) || 'That didn\\u2019t send. Please try again, or email us at noosaapp@gmail.com.');
+    } finally {
+      send.disabled = false;
+      send.textContent = 'Send';
+    }
+  });
+})();
 (function () {
   var ENDPOINT = '${ENDPOINT}';
   var MAX_PHOTOS = 6;
@@ -265,7 +367,7 @@ ${block(
   'cards',
   'Cards for your front desk',
   "Hotels, cafes and shops can hand guests a small card with a QR code to the app. Free, and we'll drop them in.",
-  '      <a class="line" href="mailto:noosaapp@gmail.com?subject=Cards%20for%20our%20front%20desk">Ask for cards</a>',
+  CARDS,
 )}
 
 ${block(

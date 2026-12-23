@@ -5,6 +5,7 @@
 //   map/index.html    the map: a page around js/map.js, which draws it in the browser
 //   map/places.json   every published place, with its week of hours, for the map, the saved list
 //                     and the home page's "open now"; and what's on where, today and tomorrow
+//   map/book.json     how each place takes bookings, and what can be ordered ahead (js/trip.js)
 //   map/search.json   what search finds besides places: this week's listings, guides, festivals, pages
 //   map/walks.json    the tracks of the walks (the app's `route` and `stops`)
 //   saved/index.html  the visitor's own list, kept in their browser, or one shared in a link
@@ -145,8 +146,11 @@ const CSS = `
   .mp-b .now { margin: 6px 0 0; }
   .mp-gig { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: var(--laguna); }
   .mp-w { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
-  .mp-a { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .mp-a { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
   .mp-a .btn { min-height: 44px; margin: 0; padding: 0 18px; font-size: 14.5px; }
+  .mp-a .btn { border: 1px solid var(--ink); font-family: inherit; cursor: pointer; }
+  .mp-a .btn.line { background: none; border-color: var(--line); color: var(--ink); }
+  .mp-a .btn.line:hover { border-color: var(--ink); }
   .mp-a .sv { margin-left: auto; }
   .mp-x { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 36px; background: rgba(255,255,255,0.92); color: var(--ink); cursor: pointer; }
   .mp-x::after { content: ""; position: absolute; inset: -4px; }
@@ -302,6 +306,11 @@ export function mapPages(ctx, h) {
       h: hours?.week,
       s: hours?.special,
       r: p.trail_place_id && data.places.get(p.trail_place_id)?.route ? p.trail_place_id : undefined,
+      // For the sheets (js/trip.js): the area, Google's id for it where its listing is where you go, the tour's start, and when people mostly go.
+      a: area || undefined,
+      g: /destination_place_id=([^&]+)/.exec(h.waysTo(p)?.google ?? '')?.[1],
+      v: p.meet_place_id && data.places.has(p.meet_place_id) ? p.meet_place_id : undefined,
+      t: h.usualTime(p),
       k: [area, ...(p.tags ?? []), p.patrol === 'patrolled' ? 'patrolled' : ''].filter(Boolean).join(' ') || undefined,
     };
   };
@@ -330,6 +339,7 @@ export function mapPages(ctx, h) {
     if (!existsSync(to) || readFileSync(to, 'utf8') !== text) writeFileSync(to, text);
   };
   file('map/places.json', { places: rows, on });
+  file('map/book.json', { book: h.bookFile(places, h), order: h.ORDER });
 
   // What search finds besides places (js/search.js): the week's listings, the guides, the festivals and
   // the site's own pages. `extra` lines are [title, a line under it, address, words it also answers to, photo].

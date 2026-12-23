@@ -311,7 +311,10 @@
   .rn { padding: 28px 32px; background: var(--surface); border-radius: 20px; }
   .rn-h h3 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
   .rn-open { margin-top: 40px; }
-  .rn > .rn-h { align-items: center; margin-bottom: 22px; }
+  /* The days keep to one spot whichever is picked: beside the heading where there's room for the longest, else always under it. */
+  .rn > .rn-h { flex-wrap: nowrap; align-items: center; margin-bottom: 22px; }
+  .rn > .rn-h h3 { white-space: nowrap; }
+  @media (max-width: 1240px) { .rn > .rn-h { flex-direction: column; align-items: stretch; gap: 14px; } .rn-days button { flex: 1 1 auto; } }
   .rn-days { display: flex; padding: 4px; border-radius: 48px; background: var(--bg); }
   .rn-days button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 44px; background: none; color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 0.25s ease, color 0.25s ease; }
   .rn-days button:hover { color: var(--ink); }
@@ -344,6 +347,15 @@
   .now.on b { color: #3E6B47; }
   .now.on b::before { background: #5E9A6A; }
   .live { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; }
+  .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
+  .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .nav-saved svg { display: none; }
+  @media (min-width: 1001px) and (max-width: 1360px) {
+    .nav.mine a[href="/business/"] { display: none; }
+    .nav.both .nav-saved .w { display: none; }
+    .nav.both .nav-saved svg { display: block; }
+    .nav.both .nav-saved .n { margin-left: 4px; }
+  }
   .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
   @media (prefers-reduced-motion: no-preference) {
     .sv.pop svg { animation: pop 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
@@ -374,7 +386,6 @@
     .fest { min-height: 240px; }
     .fest-b { padding: 20px; }
     .fest-b strong { font-size: 22px; }
-    .rn-days { flex: 1 0 100%; margin-top: 8px; }
     .rn-days button { flex: 1 1 auto; padding: 0 6px; font-size: 14px; }
     .rn-all a { display: flex; justify-content: center; }
     .rn-open { margin-top: 32px; }

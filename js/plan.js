@@ -12,6 +12,8 @@
   const dayOf = (date) => new Date(`${date}T00:00:00Z`).getUTCDay();
   const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const SWAP = svg('M4 8h13l-3.500-3.500M20 16H7l3.500 3.500');
+  const WAY = svg('M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z');
+  const CLOCK = svg('M12 7.500V12l3 2M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17z');
   const OFF = svg('M6 6l12 12M18 6L6 18');
 
   // ---------------------------------------------------------------- the picks
@@ -22,28 +24,52 @@
   const allowed = (name) => $$(`button[data-q="${name}"]`, form).map((b) => b.value);
   const pick = Object.fromEntries(Object.entries(DEFAULT).map(([k, v]) => [k, allowed(k).includes(asked.get(k)) ? asked.get(k) : v]));
   const dates = [0, 1, 2, 3, 4, 5, 6].map((n) => N.addDays(now.date, n));
-  // From lunchtime on, the day to plan is tomorrow.
-  pick.day = dates.includes(asked.get('day')) ? asked.get('day') : now.mins < 660 ? dates[0] : dates[1];
+  const wanted = /^\d{4}-\d\d-\d\d$/.test(asked.get('day') || '') && asked.get('day') >= now.date ? asked.get('day') : undefined;
+  // Someone else's day, from the link they sent: shown as theirs until it's kept.
+  let theirs = wanted
+    ? (asked.get('x') || '').split(',').map((s) => s.split('.')).filter(([id, t]) => /^[a-z0-9-]{2,60}$/.test(id) && t >= 0 && t < 1440).map(([i, t]) => ({ i, d: wanted, t: Number(t) }))
+    : [];
+  // Days further off that have something on them.
+  for (const day of [...N.days.all().map((s) => s.d), ...(theirs.length ? [wanted] : [])]) if (!dates.includes(day)) dates.push(day);
+  dates.sort();
+  // The nearest day with something on it; else today, or tomorrow from lunchtime on.
+  const next = N.days.all()[0];
+  pick.day = dates.includes(wanted) ? wanted : next && !asked.get('who') ? next.d : now.mins < 660 ? dates[0] : dates[1];
+  /** The stops on the day showing that aren't suggestions: the visitor's own, or the ones they were sent. */
+  const mine = () => (theirs.length && theirs[0].d === pick.day ? theirs : N.days.on(pick.day)).filter((s) => base.has(s.i));
+  let base = new Map(); // every place, by id
+  let fill = false; // suggestions round the stops they already have
   let turn = Math.max(0, Math.min(99, parseInt(asked.get('n'), 10) || 0));
   // Where the day in the address was changed by hand: slot -> place, or '' for taken out.
   const own = new Map((asked.get('s') || '').split(',').map((s) => s.split('.')).filter(([slot, id]) => slot && id !== undefined && /^[a-z0-9-]*$/.test(id)));
+  fill = own.size > 0;
   const passed = new Map(); // slot -> places already swapped away
 
   $('[data-days]', form).append(
     ...dates.map((date, i) => {
-      const b = el('button', 'f', i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : `${DAYS[dayOf(date)].slice(0, 3)} ${Number(date.slice(8))}`);
+      const b = el('button', 'f', i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : i > 6 ? N.shortDay(date) : `${DAYS[dayOf(date)].slice(0, 3)} ${Number(date.slice(8))}`);
       b.type = 'button';
       b.dataset.q = 'day';
       b.value = date;
+      b.append(el('i', 'has'));
       return b;
     }),
   );
   const chips = $$('button[data-q]', form);
-  const showPicks = () => chips.forEach((c) => c.setAttribute('aria-pressed', String(pick[c.dataset.q] === c.value)));
+  const showPicks = () =>
+    chips.forEach((c) => {
+      c.setAttribute('aria-pressed', String(pick[c.dataset.q] === c.value));
+      if (c.dataset.q !== 'day') return;
+      const n = N.days.on(c.value).length;
+      c.classList.toggle('some', n > 0);
+      if (n) c.setAttribute('aria-label', `${c.textContent}, ${n} in your plan`);
+      else c.removeAttribute('aria-label');
+    });
   chips.forEach((c) =>
     c.addEventListener('click', () => {
       if (pick[c.dataset.q] === c.value) return;
       pick[c.dataset.q] = c.value;
+      fill = c.dataset.q !== 'day';
       own.clear();
       passed.clear();
       turn = 0;
@@ -170,8 +196,18 @@
   }
   /** The day: [{ slot, at, p }]. */
   function plan() {
-    const day = [];
+    const set = mine().map((s) => {
+      const b = base.get(s.i);
+      return { mine: true, at: s.t, say: s.n, slot: { id: `x-${s.i}`, at: s.t, say: '' }, p: by.get(s.i) || { i: s.i, g: [], p: b } };
+    });
+    set.sort((a, b) => a.at - b.at);
+    if (set.length && !fill) return set;
+    const eats = (d) => ['restaurants', 'cafes', 'bars'].includes(d.p.p.c);
+    const meals = { b: [330, 645], l: [660, 900], d: [1020, 1290] };
+    const day = [...set];
     for (const slot of slots()) {
+      // Something of theirs already has that time, or that meal.
+      if (set.some((d) => Math.abs(d.at - slot.at) < 70 || (slot.meal && eats(d) && d.at >= meals[slot.meal][0] && d.at < meals[slot.meal][1]))) continue;
       if (own.get(slot.id) === '') continue;
       if (pick.day === N.now().date && slot.at < N.now().mins + 10) continue;
       const used = day.map((d) => d.p);
@@ -184,11 +220,11 @@
       const kept = [...own.values()];
       const can = all.filter((p) => !used.includes(p) && !(p.g.includes('spa') && used.some((u) => u.g.includes('spa'))) && !kept.includes(p.i) && fits(p, slot, slot.at));
       const fresh = can.filter((p) => !away.includes(p.i));
-      const last = used.at(-1);
+      const last = day.filter((d) => d.at <= slot.at).sort((a, b) => a.at - b.at).map((d) => d.p).at(-1);
       const best = fresh.map((p) => [score(p, slot, last, used), p]).sort((a, b) => b[0] - a[0])[0];
       if (best && best[0] > -6) day.push({ slot, at: slot.at, p: best[1], more: can.length > 1 });
     }
-    return day;
+    return day.sort((a, b) => a.at - b.at);
   }
   const options = (slot, day) => all.filter((p) => !day.some((d) => d.p === p) && fits(p, slot, slot.at) && score(p, slot, undefined, []) > -8);
 
@@ -201,15 +237,24 @@
     if (out2) a.rel = 'noopener';
     return a;
   };
+  const bookLink = (words, d) => {
+    const a = link(words, d.p.b, true);
+    a.dataset.book = d.p.i;
+    if (!['restaurants', 'cafes', 'bars'].includes(d.p.p.c)) a.dataset.tour = '';
+    a.dataset.day = pick.day;
+    if (d.slot.meal) a.dataset.meal = { b: 'breakfast', l: 'lunch', d: 'dinner' }[d.slot.meal];
+    return a;
+  };
   function note(d) {
     const { p, slot } = d;
     const b = p.p;
     const line = el('p', 'pd-n');
+    if (/^Booked/.test(d.say || '')) return undefined;
     if (p.g.includes('beach')) line.textContent = p.z === 1 ? 'Patrolled beach. Swim between the flags, while the lifeguards are on.' : 'No lifeguards here, so go for the walk and the view.';
     else if (p.f) line.append(link('Check the ferry times', N.at('ferry-times/')));
-    else if (slot.meal && p.b) line.append(link('Book a table', p.b, true));
-    else if (p.q) line.append(p.b ? link('Book ahead', p.b, true) : 'Book ahead');
-    else if (p.b) line.append(link('Book online', p.b, true));
+    else if (slot.meal && p.b) line.append(bookLink('Book a table', d));
+    else if (p.q) line.append(p.b ? bookLink('Book ahead', d) : 'Book ahead');
+    else if (p.b) line.append(bookLink('Book online', d));
     else if (!b.h && p.g.some((g) => ['easy', 'inside', 'spa', 'active', 'treat'].includes(g)) && p.g.indexOf('grass') < 0 && !/Garden|Lake|Marina/.test(b.m)) line.textContent = 'Check their hours before you go.';
     if (pick.who === 'dog' && slot.meal && !p.d) line.append(line.childNodes.length ? ', and ask about the dog' : 'Ask them about the dog first.');
     return line.childNodes.length ? line : undefined;
@@ -226,7 +271,7 @@
     li.style.setProperty('--i', i);
     li.dataset.slot = slot.id;
     const when = el('div', 'pd-h', N.time(d.at));
-    when.append(el('small', '', slot.say));
+    if (slot.say) when.append(el('small', '', slot.say));
     const body = el('div', 'pd-b');
     const img = N.photo(b, true);
     if (img) {
@@ -244,11 +289,29 @@
     const facts = [openWords(d), far].filter(Boolean).join(' · ');
     if (facts) x.append(el('p', 'pd-m', facts));
     if (b.b) x.append(el('p', 'pd-i', b.b));
+    if (d.say && d.say !== b.n) x.append(el('p', 'pd-n', d.say));
     const n = note(d);
     if (n) x.append(n);
     if (b.cr && img) x.append(el('p', 'credit', b.cr));
     const acts = el('div', 'pd-a');
-    if (options(slot, day).length) {
+    const act = (icon, words, label, f) => {
+      const x2 = el('button');
+      x2.type = 'button';
+      x2.innerHTML = `${icon}<span>${words}</span>`;
+      x2.setAttribute('aria-label', label);
+      if (f) x2.addEventListener('click', f);
+      return x2;
+    };
+    const way = N.directions(el('a'), b, base.get(b.v));
+    way.innerHTML = `${WAY}<span>Directions</span>`;
+    if (d.mine) {
+      if (d.p.p.c && !theirs.length) {
+        const move = act(CLOCK, 'Change', `Change the day or time for ${b.n}`);
+        move.dataset.add = b.i;
+        move.dataset.name = b.n;
+        acts.append(move);
+      }
+    } else if (options(slot, day).length) {
       const swap = el('button');
       swap.type = 'button';
       swap.innerHTML = `${SWAP}<span>Swap</span>`;
@@ -261,20 +324,32 @@
     off.innerHTML = `${OFF}<span>Take out</span>`;
     off.setAttribute('aria-label', `Take ${b.n} out`);
     off.addEventListener('click', () => {
+      if (d.mine) {
+        if (theirs.length) theirs = theirs.filter((s) => s.i !== b.i);
+        else {
+          quiet = true;
+          N.days.remove([b.i]);
+          quiet = false;
+        }
+        draw(false, undefined, `${b.n} taken out`);
+        showPicks();
+        return;
+      }
       keep(day);
       own.set(slot.id, '');
       draw(false, undefined, `${b.n} taken out`);
       const next = $('.pd-a button', out) || $('.pd-t button', out);
       if (next) next.focus({ preventScroll: true });
     });
-    acts.append(off);
+    acts.append(way, off);
     x.append(acts);
     body.append(x, N.saveButton(b.i, b.n));
     li.append(when, body);
     return li;
   }
   /** Holds every stop as it is, so changing one leaves the rest alone. */
-  const keep = (day) => day.forEach((d) => own.set(d.slot.id, d.p.i));
+  const keep = (day) => day.forEach((d) => d.mine || own.set(d.slot.id, d.p.i));
+  let quiet = false; // our own change to the plan, already drawn
   function change(slot, d, day) {
     keep(day);
     const away = passed.get(slot.id) || [];
@@ -305,6 +380,15 @@
     const slotsNow = slots();
     full.set('s', slotsNow.map((s) => { const d = day.find((o) => o.slot.id === s.id); return `${s.id}.${d ? d.p.i : ''}`; }).join(','));
     if (own.size) q.set('s', full.get('s'));
+    const set = day.filter((d) => d.mine).map((d) => `${d.p.i}.${d.at}`).join(',');
+    if (set) {
+      full.set('x', set);
+      if (theirs.length) q.set('x', set);
+      if (day.every((d) => d.mine)) {
+        full.delete('s');
+        for (const at of [q, full]) ['who', 'kind', 'where'].forEach((k) => at.delete(k));
+      }
+    }
     try {
       history.replaceState(null, '', `${location.pathname}?${decodeURIComponent(q)}`);
     } catch { /* a page shown inside another can't change its address */ }
@@ -321,9 +405,13 @@
     const url = address(day);
     const title = el('div', 'pd-t');
     const at = new Date(`${pick.day}T00:00:00Z`);
-    const h2 = el('h2', '', `${KIND[pick.kind]} ${WHERE[pick.where]} ${WHO[pick.who]}`);
+    const set = day.filter((d) => d.mine);
+    const extra = day.length - set.length;
+    // Who's coming and what kind of day only matter once there's something to suggest.
+    $$('.pd-q', form).forEach((q, i) => (q.hidden = i > 0 && set.length > 0 && !fill));
+    const h2 = el('h2', '', set.length ? `${theirs.length ? 'A plan for' : 'Your'} ${DAYS[dayOf(pick.day)]} ${at.getUTCDate()}` : `${KIND[pick.kind]} ${WHERE[pick.where]} ${WHO[pick.who]}`);
     title.append(h2);
-    if (day.length) {
+    if (extra) {
       title.append(button('Show me another', '', () => {
         own.clear();
         passed.clear();
@@ -335,7 +423,7 @@
     const list = el('ol', 'pd-l');
     list.append(...day.map((d, i) => card(d, i, day, fresh || d.slot.id === focus)));
     out.replaceChildren(title, list);
-    if (day.length < 3 || christmas()) {
+    if (set.length ? christmas() : day.length < 3 || christmas()) {
       const e = el('p', 'pd-e');
       if (christmas()) e.append('Most places are shut on Christmas Day. ', link('See who’s open', N.at('christmas-day/')), '.');
       else if (pick.day === N.now().date) e.append('There’s not much of today left. ', button('Plan tomorrow', 'pd-tm', () => $(`button[value="${dates[1]}"]`, form).click()));
@@ -346,12 +434,26 @@
     if (day.length) {
       const acts = el('div', 'pd-do');
       const ids = day.map((d) => d.p.i);
-      const saveAll = button('Save them all', 'btn', () => {
-        N.saved.set([...ids, ...N.saved.all().filter((id) => !ids.includes(id))]);
-        saveAll.textContent = 'Saved';
-        N.say('All saved');
+      // Suggestions become theirs, at the times shown.
+      const keepAll = button(theirs.length ? 'Keep this plan' : set.length ? 'Keep these too' : 'Keep this day', 'btn', () => {
+        const kept = mine();
+        const list = day.map((d) => ({ i: d.p.i, d: pick.day, t: d.at, n: (kept.find((s) => s.i === d.p.i) || {}).n }));
+        theirs = [];
+        own.clear();
+        fill = false;
+        quiet = true;
+        N.days.put(list);
+        quiet = false;
+        showPicks();
+        draw(false, undefined, 'It’s in your plan');
+        N.toast('It’s in your plan');
       });
-      if (ids.every((id) => N.saved.has(id))) saveAll.textContent = 'Saved';
+      const fillIn = button('Fill in the rest', 'btn', () => {
+        fill = true;
+        turn = 0;
+        draw(true, undefined, 'Suggestions added round your stops');
+      });
+      const first = extra || theirs.length ? keepAll : day.length < 7 && !christmas() && !(pick.day === N.now().date && N.now().mins > 1080) ? fillIn : undefined;
       const share = button(navigator.share ? 'Send it to someone' : 'Copy the link', 'btn line', async () => {
         const words = `${h2.textContent}, ${DAYS[dayOf(pick.day)]} ${at.getUTCDate()}`;
         try {
@@ -376,7 +478,10 @@
       });
       const onMap = link('See it on the map', N.at(`map/?ids=${ids.join(',')}`));
       onMap.className = 'btn line';
-      acts.append(saveAll, share, onMap, button('Print', 'btn line pd-print', () => window.print()));
+      if (first) acts.append(first);
+      acts.append(share, onMap);
+      if (set.length && !extra && !theirs.length) acts.append(button('Add to calendar', 'btn line', () => calendar(day)));
+      acts.append(button('Print', 'btn line pd-print', () => window.print()));
       out.append(acts, el('p', 'pd-u', 'Times are a guide, and distances are straight lines. Hours come from each venue’s own website, so ring ahead if it matters.'));
       alsoOn(day);
     }
@@ -385,6 +490,19 @@
       if (b) b.focus({ preventScroll: true });
     }
     if (said) N.say(said);
+  }
+  /** The day as a calendar file, an hour a stop. Noosa is ten hours ahead of UTC all year. */
+  function calendar(day) {
+    const from = Date.parse(`${pick.day}T00:00:00Z`) - 36e6;
+    const stamp = (mins) => `${new Date(from + mins * 6e4).toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`;
+    const safe = (s) => String(s || '').replace(/([\\,;])/g, '\\$1').replace(/\s+/g, ' ');
+    const made = `${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`;
+    const events = day.map((d) => ['BEGIN:VEVENT', `UID:${pick.day}-${d.p.i}@noosaapp.com.au`, `DTSTAMP:${made}`, `DTSTART:${stamp(d.at)}`, `DTEND:${stamp(d.at + 60)}`, `SUMMARY:${safe(d.p.p.n)}`, ...(d.say ? [`DESCRIPTION:${safe(d.say)}`] : []), `LOCATION:${safe(d.p.p.m.split(' · ').pop())}`, `GEO:${d.p.p.y};${d.p.p.x}`, 'END:VEVENT'].join('\r\n'));
+    const a = el('a');
+    a.href = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Noosa App//Plan a day//EN', ...events, 'END:VCALENDAR', ''].join('\r\n')], { type: 'text/calendar' }));
+    a.download = `noosa-${pick.day}.ics`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
   /** What's on that day, from the week's listings, under the plan. */
   let week;
@@ -413,10 +531,17 @@
   out.append(el('p', 'pd-e', 'Putting your day together'));
   Promise.all([N.places(), fetch(N.at(box.dataset.more)).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))]).then(
     ([file, more]) => {
-      const base = new Map(file.places.map((p) => [p.i, p]));
+      base = new Map(file.places.map((p) => [p.i, p]));
       all = more.filter((p) => base.has(p.i)).map((p) => Object.assign(p, { p: base.get(p.i) }));
       by = new Map(all.map((p) => [p.i, p]));
+      showPicks();
       draw(true);
+      // A stop moved, booked or taken out in a sheet, or in another tab.
+      N.days.onChange(() => {
+        if (quiet) return;
+        showPicks();
+        draw(false);
+      });
     },
     () => out.replaceChildren(el('p', 'pd-e', 'The planner didn’t load. Check your connection and try again.')),
   );

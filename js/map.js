@@ -765,10 +765,13 @@
       if (!p.u) a.rel = 'noopener';
       acts.append(a);
     }
-    const dir = el('a', 'btn line', 'Directions');
-    dir.href = `https://maps.apple.com/?daddr=${p.y},${p.x}&q=${encodeURIComponent(p.n)}`;
-    dir.rel = 'noopener';
-    acts.append(dir, N.saveButton(p.i, p.n));
+    const dir = N.directions(el('a', 'btn line', 'Directions'), p, p.v && all.find((o) => o.i === p.v));
+    const add = el('button', 'btn line');
+    add.type = 'button';
+    add.dataset.add = p.i;
+    add.dataset.name = p.n;
+    add.append(el('span', 'add-w', N.days.get(p.i) ? 'In your plan' : 'Add to plan'));
+    acts.append(dir, add, N.saveButton(p.i, p.n));
     b.append(acts);
     if (deck.length > 1) {
       const at = deck.indexOf(p);

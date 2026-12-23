@@ -110,8 +110,8 @@
     // Christmas Day has next to nothing on, so it's who's open: only places with their own hours for that very day.
     if (date.slice(5) === '12-25' && !list.length) {
       const open = data.places.filter((p) => p.p && p.u && p.s && (p.s[date] || []).length && !/^Pictured/.test(p.cr || ''));
-      head = 'Open on Christmas Day';
-      picks = open.slice(0, 4).map((p) => ({ pic: p, t: el('span', 't', p.s[date].map((r) => `${cap(N.clock(r[0]))} to ${r[2] ? 'late' : N.clock(r[1])}`).join(', ')), title: p.n, where: p.m, to: p.u }));
+      head = 'Christmas Day';
+      picks = open.slice(0, 4).map((p) => ({ pic: p, t: el('span', 't', p.s[date].map((r) => `${cap(N.clock(r[0]))} to ${r[2] ? 'late' : N.clock(r[1])}`).join(', ')), title: p.n, where: p.m.split(' · ').pop(), to: p.u }));
       more = ['Everything open on Christmas Day', 'christmas-day/'];
     }
     $('.rn-h h3', box).textContent = head;
