@@ -94,9 +94,11 @@ ${rows.map((p) => `    <li>${img(h.photoFor(p))}<a href="/places/${p.id}/">${esc
   const areas = AREA_ORDER.filter((id) => data.areas.has(id) && inArea(id).some((p) => pages.has(p.id)) && (inArea(id).length >= 6 || inArea(id).filter((p) => pages.has(p.id)).length >= 3));
   const areaPath = (id) => `/around/${id}/`;
   // Of the place itself, not of a venue: a beach, a lookout or a park first.
+  const itself = (p) => !/^Pictured/.test(h.photoFor(p)?.credit ?? '');
   const scenes = (id) =>
     SCENIC.flatMap((c) => pagesFirst(inArea(id).filter((p) => p.category === c && pages.has(p.id) && (c !== 'things-to-do' || !p.price_level))))
       .concat(pagesFirst(inArea(id).filter((p) => p.category === 'things-to-do' && p.price_level && pages.has(p.id))))
+      .filter(itself)
       .slice(0, 3);
   const theArea = (id) => ({ everglades: 'the Everglades', hinterland: 'the hinterland', 'north-shore': 'the North Shore' })[id] ?? areaName(id);
   const blurbOf = (id) => String(data.areas.get(id)?.blurb ?? '').trim().replace(/\.?$/, '.');

@@ -581,6 +581,7 @@
   let list = []; // the ones the chips and the find box leave
   let pins = []; // what's on the map: { e, x, y, of: [places] }
   let grouped = ''; // what the pins were last grouped for
+  let only; // a planned day's places, when it sent some
   let picked;
   let picks; // the words typed, when any
   const PIN = 46; // closer than this on the screen and two become one
@@ -828,10 +829,11 @@
     saved: (p) => N.saved.has(p.i),
   };
   function filter(move) {
+    if (only && (mode || find.value)) only = undefined;
     const typed = plain(find.value).split(' ').filter(Boolean);
     picks = typed.length ? new Set(typed) : undefined;
     const fits = FITS[mode] || ((p) => !mode || kindOf(p) === mode || p.c === mode);
-    list = all.filter((p) => fits(p) && typed.every((t) => p.q.includes(` ${t}`)));
+    list = all.filter((p) => (only ? only.has(p.i) : fits(p)) && typed.every((t) => p.q.includes(` ${t}`)));
     if (picked && !list.includes(picked)) pick(undefined);
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.m === mode)));
     setPins(true);
@@ -961,6 +963,9 @@
 
   let onDays = {};
   const wanted = new URLSearchParams(location.search);
+  // A planned day (js/plan.js) sends its own places: just those, till a chip or a word is used.
+  const day = (wanted.get('ids') || '').split(',').filter((id) => /^[a-z0-9-]+$/.test(id));
+  if (day.length) only = new Set(day);
   Promise.all([fetch(N.at(page.dataset.ground)).then((r) => (r.ok ? r.json() : Promise.reject(r.status))), N.places(), document.fonts ? document.fonts.load('600 12px Manrope').catch(() => {}) : undefined])
     .then(([ground, places]) => {
       build(ground);
@@ -982,6 +987,7 @@
       hold();
       const first = all.find((p) => p.i === wanted.get('place'));
       filter(!first && !!mode);
+      if (only && list.length) show(around(list), { most: 15.5 });
       if (first) pick(first, { from: 'list', quietly: true });
       page.classList.add('ready');
       requestAnimationFrame(() => requestAnimationFrame(() => (ready = true)));

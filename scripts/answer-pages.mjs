@@ -29,6 +29,7 @@
 //   venue's own site. Nothing is added to them here.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { pickPages } from './pick-pages.mjs';
+import { planPage } from './plan-page.mjs';
 import { SURF_BREAKS } from './surf-words.mjs';
 
 const EAT = ['restaurants', 'cafes', 'bars'];
@@ -1049,7 +1050,7 @@ ${HOW}`;
     const all = [...picked, ...mine.filter((p) => !picked.includes(p))].map((p) => ({
       u: p.url.replace(h.PHOTOS, `img/photos/${Math.max(...p.sizes)}/`),
       a: String(p.caption ?? '').trim() || undefined,
-      c: [String(p.caption ?? '').trim(), creditWords(p.credit)].filter(Boolean).join(' · ') || undefined,
+      c: [`${p.pictured ? 'Pictured: ' : ''}${String(p.caption ?? '').trim()}`, creditWords(p.credit)].filter(Boolean).join(' · ') || undefined,
     }));
     const gallery = `  <div class="gallery${picked.length === 1 ? ' one' : picked.length === 2 ? ' two' : ''}" data-shots="js/photos.js?v=${h.version('js/photos.js')}" data-name="${esc(place.name)}" data-all="${esc(JSON.stringify(all))}">\n${picked.map(figure).join('\n')}\n  </div>`;
 
@@ -1541,6 +1542,7 @@ ${h.appCard(
   // A page for each area, with the kids, when it rains, sunset (scripts/pick-pages.mjs), and plan a day.
   const kit = { places, pages, EAT, INDOORS, SWIM_NOTES, AREA_ORDER, placeCard, tools, jump, section, HOW, itemList, page, put, nameLink, pagesFirst, areaName, inWords };
   pickPages(ctx, h, kit);
+  planPage(ctx, h, kit);
 
   // A place that's gone, or has lost its photos, loses its page and its line in the sitemap.
   const dir = new URL('places/', h.ROOT);
