@@ -45,6 +45,19 @@
       }
     },
     {
+      "@type": "Organization",
+      "@id": "https://noosaapp.com.au/#org",
+      "name": "Noosa App",
+      "url": "https://noosaapp.com.au/",
+      "description": "The Noosa App is a free local guide to Noosa, Queensland, for iPhone.",
+      "logo": "https://noosaapp.com.au/img/icon.png",
+      "email": "noosaapp@gmail.com",
+      "sameAs": [
+        "https://apps.apple.com/app/noosa-app-local-guide/id6828637417",
+        "https://www.instagram.com/noosaapp/"
+      ]
+    },
+    {
       "@type": "BreadcrumbList",
       "itemListElement": [
         {
@@ -203,6 +216,8 @@
   .flow > h1 { font-size: clamp(40px, 5.4vw, 60px); }
   .flow .back { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 6px; font-size: 14px; font-weight: 600; text-decoration: none; }
   .updated { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .updated span { display: inline-block; margin-right: 14px; }
+  .updated a { color: inherit; text-underline-offset: 3px; }
   .range { margin: 14px 0 0; font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
   .flow .lead { margin-top: 20px; font-size: 18px; }
   .flow .lead + .lead { margin-top: 10px; }
@@ -249,6 +264,7 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
   .rows > li:first-child { border-top: 0; }
@@ -283,6 +299,7 @@
   .guides > li:nth-child(3n+1) .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
 
+  .borrow { margin: 0 0 22px; }
   .stops { margin: 0; padding: 0; list-style: none; }
   .stop { display: grid; grid-template-columns: 22px minmax(0, 1fr); }
   .st-t { grid-column: 2; grid-row: 1; margin: 0 0 6px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--laguna); }
@@ -358,9 +375,11 @@
     .flow > section, .flow > .app { margin-top: 48px; }
     h2 { font-size: 23px; }
     .card, .rows, .facts { padding: 2px 18px; }
+    .none { padding: 18px; }
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
+    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -446,9 +465,27 @@
   .sv[aria-pressed="true"] { color: var(--laguna); }
   .sv[aria-pressed="true"] svg { fill: currentColor; }
   .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved svg { display: none; }
+  @media (min-width: 1001px) and (max-width: 1360px) {
+    .nav.mine a[href="/business/"] { display: none; }
+    .nav.both .nav-saved .w { display: none; }
+    .nav.both .nav-saved svg { display: block; }
+    .nav.both .nav-saved .n { margin-left: 4px; }
+  }
   .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
+  .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .ev-p { position: relative; display: block; }
+  .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .plus::after { content: ""; position: absolute; inset: -5px; }
+  .plus:hover { background: var(--tint); }
+  .plus:active { transform: scale(0.9); }
+  .plus .tick, .plus.in .add { display: none; }
+  .plus.in .tick { display: inline; }
+  .plus.in { background: var(--ink); color: #fff; }
   .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
   .ev.over { opacity: 0.55; }
+  .ev.over .plus { display: none; }
   .ev.over .live { background: var(--ph); color: var(--muted); }
 
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
@@ -681,9 +718,25 @@
   .pp .chips + .about { margin-top: 18px; }
   .pp .note { margin-top: 20px; }
   .pp-b > section { margin-top: 44px; }
-  .pp .acts { margin: 0 0 14px; gap: 8px; }
-  .pp .acts .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; margin: 0; padding: 0 18px; font-size: 15px; white-space: nowrap; }
-  .pp .acts.three .btn:first-child { flex-basis: 100%; }
+  .pp .acts { display: block; margin: 0 0 14px; }
+  .pp .acts .btn { width: 100%; justify-content: center; min-height: 52px; margin: 0; padding: 0 18px; font-size: 16px; white-space: nowrap; }
+  .act-r { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+  .act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 72px; padding: 10px 4px; border-radius: 18px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .act:hover { background: var(--tint); color: var(--ink); }
+  .act:active { transform: scale(0.96); }
+  .act svg { width: 22px; height: 22px; color: var(--laguna); }
+  .here { margin: 6px 0 0; font-size: 16px; color: var(--ink-soft); }
+  .here b { font-weight: 600; color: var(--ink); }
+  .bus { margin: 2px 4px 0; font-size: 14.5px; }
+  .order { margin-top: 14px; padding: 18px 20px 8px; background: var(--surface); border-radius: 20px; }
+  .order h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .order > p { margin: 4px 0 6px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .order ul { margin: 0; padding: 0; list-style: none; }
+  .order li + li { border-top: 1px solid var(--hairline); }
+  .order li a { display: block; padding: 12px 24px 12px 0; color: var(--ink); text-decoration: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238FA0A6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3l5 5-5 5'/%3E%3C/svg%3E") no-repeat right center; }
+  .order li strong { display: block; font-size: 15px; font-weight: 600; }
+  .order li span { font-size: 13.5px; color: var(--muted); }
+  .order li a:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .pp .facts { margin-top: 14px; padding: 4px 20px; }
   .pp .facts > div { grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
   .pp .facts dt, .pp .facts dd { font-size: 14.5px; }
@@ -779,8 +832,8 @@
   <p class="about">A cafe and roastery inside Belmondos Organic Market at 59 Rene Street, Noosaville, with two certified Q Graders on the team. Stock up on beans for home and try some of the world&#39;s most exceptional coffees from the pour-over menu. If you&#39;re passionate about coffee or want to hone your latte art, book a barista course.</p>
   </div>
   <aside class="pp-s" id="know" aria-label="Good to know">
-  <p class="acts"><a class="btn" href="https://clandestino.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=clandestino" rel="noopener">Visit their website</a>
-    <a class="btn line" href="https://maps.apple.com/?daddr=-26.417678,153.043779&amp;q=Clandestino%20Coffee" rel="noopener">Directions</a></p>
+  <div class="acts"><a class="btn" href="/plan/" data-add="clandestino" data-name="Clandestino Coffee"><span class="add-w">Add to plan</span></a>
+    <div class="act-r"><a class="act" href="https://www.google.com/maps/dir/?api=1&amp;destination=Clandestino%20Coffee%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJSWSjVslok2sRHN6LPiGkYXk" data-apple="https://maps.apple.com/?daddr=-26.417678,153.043779&amp;q=Clandestino%20Coffee" data-go="Clandestino Coffee" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a><a class="act" href="tel:1300656022"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg><span>Call</span></a><a class="act" href="https://clandestino.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=clandestino" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/></svg><span>Website</span></a></div></div>
     <a class="pm" href="/map/?place=clandestino" aria-label="Clandestino Coffee on the map">
       <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="640" height="420" fill="#F1F4F1"/><path fill="#E3ECDD" fill-rule="evenodd" d="M62 195L73 201L81 202L94 195L101 198L103 189L72 183L66 185z"/><path fill="#D3E3CC" fill-rule="evenodd" d="M-8 -8L-8 428L7 428L75 -8z"/><path fill="#BFDDE8" fill-rule="evenodd" d="M648 -8L648 428L438 428L431 422L394 376L388 376L408 400L428 428L648 428L648 -8z"/><path fill="none" stroke="#DCE3E5" stroke-width="6.2" d="M426 307L426 314L428 325L424 328L420 327L417 325L417 323L426 307M427 253L431 264L431 270L431 275L426 292L426 307M593 266L586 280L584 287L584 294L588 301L593 307L600 310L606 312L616 312L624 310L630 306L636 297M636 297L637 286M643 288L636 297M637 286L634 280L634 277L637 272L640 270M640 270L655 250M640 270L647 269L649 271M649 288L643 288M477 131L481 128L485 127L488 128L490 129L492 133L491 138L488 141L483 142L482 142L478 139L477 136L477 131M490 16L490 12L493 11L497 11L499 14L498 18L495 20L491 19L490 16M534 8L534 4L534 1L536 -2L541 -3L543 -3L548 -2L550 4L550 8L550 10L545 13L540 13L535 11L534 8M334 5L310 165L379 176M206 429L215 411L219 405L227 400L264 391M195 39L192 41L190 41L187 37L187 34L189 33L193 33M193 33L195 28L199 4M257 50L199 41L195 39M108 172L138 172L149 176L155 183L159 190L162 209M568 14L565 14L559 12L548 12M550 4L555 4L565 11L568 14M568 14L685 81M40 358L36 365L31 399L28 416L29 425M100 243L60 246L56 250L55 254L47 304L48 311L55 316L77 320L80 319L85 316L88 307M95 112L136 104L147 103L159 102L171 104M67 390L75 384L80 377L81 364M479 130L479 124L474 104L472 88L472 64L476 42L483 28L490 16M492 19L489 25L481 41L477 51L475 65L475 79L476 97L480 116L483 124L485 127M488 141L504 169L521 189L548 212L563 230L579 253L586 262L595 269L608 274L618 277M495 11L511 1L514 -1L520 -1L529 0L535 -1M534 8L524 3L515 3L504 9L499 14M538 -3L543 -15M548 -11L548 -2M635 284L618 277M618 277L628 276L637 272M119 -74L95 82L94 102L95 112L107 156L108 172L107 191L100 236L100 243L103 253L125 288L131 310L132 332L125 374L122 385L88 435M265 -4L269 -4L304 0L393 14L399 17L401 19M401 19L402 27L367 253M263 -18L265 -4L265 4L234 201L234 213L235 217L237 223L241 228L245 233L251 235L257 237L274 239L367 253M367 253L379 253L396 256L413 257L427 253L433 250L439 244L446 235L451 224L461 152L464 146L467 142L477 134M479 140L471 143L467 148L465 153L453 228L451 234L445 243L433 254L423 258L417 260L406 260L379 257L367 253M364 10L371 -32M100 417L74 398L62 386L56 383L35 379M131 310L155 304L173 305L182 306L189 309"/><path fill="none" stroke="#DCE3E5" stroke-width="9.5" d="M652 2L646 3L640 1L635 -2L632 -6L628 -15M547 555L619 415M619 415L631 375L636 364L640 356L647 349L653 346M652 366L633 390L619 415"/><path fill="none" stroke="#FFFFFF" stroke-width="4.2" d="M426 307L426 314L428 325L424 328L420 327L417 325L417 323L426 307M427 253L431 264L431 270L431 275L426 292L426 307M593 266L586 280L584 287L584 294L588 301L593 307L600 310L606 312L616 312L624 310L630 306L636 297M636 297L637 286M643 288L636 297M637 286L634 280L634 277L637 272L640 270M640 270L655 250M640 270L647 269L649 271M649 288L643 288M477 131L481 128L485 127L488 128L490 129L492 133L491 138L488 141L483 142L482 142L478 139L477 136L477 131M490 16L490 12L493 11L497 11L499 14L498 18L495 20L491 19L490 16M534 8L534 4L534 1L536 -2L541 -3L543 -3L548 -2L550 4L550 8L550 10L545 13L540 13L535 11L534 8M334 5L310 165L379 176M206 429L215 411L219 405L227 400L264 391M195 39L192 41L190 41L187 37L187 34L189 33L193 33M193 33L195 28L199 4M257 50L199 41L195 39M108 172L138 172L149 176L155 183L159 190L162 209M568 14L565 14L559 12L548 12M550 4L555 4L565 11L568 14M568 14L685 81M40 358L36 365L31 399L28 416L29 425M100 243L60 246L56 250L55 254L47 304L48 311L55 316L77 320L80 319L85 316L88 307M95 112L136 104L147 103L159 102L171 104M67 390L75 384L80 377L81 364M479 130L479 124L474 104L472 88L472 64L476 42L483 28L490 16M492 19L489 25L481 41L477 51L475 65L475 79L476 97L480 116L483 124L485 127M488 141L504 169L521 189L548 212L563 230L579 253L586 262L595 269L608 274L618 277M495 11L511 1L514 -1L520 -1L529 0L535 -1M534 8L524 3L515 3L504 9L499 14M538 -3L543 -15M548 -11L548 -2M635 284L618 277M618 277L628 276L637 272M119 -74L95 82L94 102L95 112L107 156L108 172L107 191L100 236L100 243L103 253L125 288L131 310L132 332L125 374L122 385L88 435M265 -4L269 -4L304 0L393 14L399 17L401 19M401 19L402 27L367 253M263 -18L265 -4L265 4L234 201L234 213L235 217L237 223L241 228L245 233L251 235L257 237L274 239L367 253M367 253L379 253L396 256L413 257L427 253L433 250L439 244L446 235L451 224L461 152L464 146L467 142L477 134M479 140L471 143L467 148L465 153L453 228L451 234L445 243L433 254L423 258L417 260L406 260L379 257L367 253M364 10L371 -32M100 417L74 398L62 386L56 383L35 379M131 310L155 304L173 305L182 306L189 309"/><path fill="none" stroke="#FFFFFF" stroke-width="7.5" d="M652 2L646 3L640 1L635 -2L632 -6L628 -15M547 555L619 415M619 415L631 375L636 364L640 356L647 349L653 346M652 366L633 390L619 415"/><g class="pm-n"><text transform="translate(385 140) rotate(-81.2)" dy=".34em">Production Street</text><text transform="translate(249 103) rotate(-81.1)" dy=".34em">Rene Street</text><text transform="translate(322 85) rotate(-81.5)" dy=".34em">Action Street</text><text transform="translate(545 216) rotate(48.5)" dy=".34em">Hofmann Drive</text></g></svg>
       <span class="pm-pin" style="left: 50.0%; top: 50.0%; --c: #A9623F"><svg viewBox="0 0 38 46" width="38" height="46" aria-hidden="true"><path d="M19 44.2c-1.200 0-2.100-1-3-2.300-1.700-2.500-3.900-4.700-6.400-6.500A17.200 17.200 0 1 1 28.400 35.400c-2.500 1.800-4.700 4-6.400 6.500-.9 1.300-1.800 2.300-3 2.300z"/><circle cx="19" cy="21" r="5"/></svg></span>
@@ -909,7 +962,7 @@
   <div class="foot-in">
     <div class="foot-b">
       <span class="name">noosa</span>
-      <p>A free local guide to Noosa, made by two people who live here.</p>
+      <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
       <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>
     </div>
     <nav class="fl" aria-label="What's on">
@@ -921,6 +974,7 @@
       <a href="/festivals/">Festivals</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
+      <a href="/bus-times/">Bus times</a>
     </nav>
     <nav class="fl" aria-label="Find a place">
       <p>Find a place</p>
@@ -1014,6 +1068,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=76866e4d" defer data-root="/"></script>
+<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>

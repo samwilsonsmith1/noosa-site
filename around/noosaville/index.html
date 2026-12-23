@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noosaville: what to do and where to eat · Noosa App</title>
-<meta name="description" content="Noosaville, The river, the terrace and boat hire: 1 walk, 12 places to eat and drink and 23 things to do, picked by locals, with what’s on this week. From the Noosa App.">
+<meta name="description" content="Noosaville: The river, the terrace and boat hire. 1 walk, 12 places to eat and drink and 23 things to do, picked by locals, with what’s on this week. From the Noosa App.">
 <link rel="canonical" href="https://noosaapp.com.au/around/noosaville/">
 <meta name="apple-itunes-app" content="app-id=6828637417, app-argument=https://noosaapp.com.au/around/noosaville/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosa App">
 <meta property="og:locale" content="en_AU">
 <meta property="og:title" content="Noosaville">
-<meta property="og:description" content="Noosaville, The river, the terrace and boat hire: 1 walk, 12 places to eat and drink and 23 things to do, picked by locals, with what’s on this week. From the Noosa App.">
+<meta property="og:description" content="Noosaville: The river, the terrace and boat hire. 1 walk, 12 places to eat and drink and 23 things to do, picked by locals, with what’s on this week. From the Noosa App.">
 <meta property="og:image" content="https://noosaapp.com.au/img/p/teq-full-teq-160489-1400.jpg">
 <meta property="og:image:alt" content="Noosa River at sunset, Noosa, Queensland">
 <meta property="og:url" content="https://noosaapp.com.au/around/noosaville/">
@@ -30,7 +30,7 @@
       "@id": "https://noosaapp.com.au/around/noosaville/#page",
       "url": "https://noosaapp.com.au/around/noosaville/",
       "name": "Noosaville",
-      "description": "Noosaville, The river, the terrace and boat hire: 1 walk, 12 places to eat and drink and 23 things to do, picked by locals, with what’s on this week. From the Noosa App.",
+      "description": "Noosaville: The river, the terrace and boat hire. 1 walk, 12 places to eat and drink and 23 things to do, picked by locals, with what’s on this week. From the Noosa App.",
       "inLanguage": "en-AU",
       "dateModified": "2026-12-23",
       "isPartOf": {
@@ -43,6 +43,19 @@
         "@type": "Place",
         "name": "Noosa, Queensland, Australia"
       }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://noosaapp.com.au/#org",
+      "name": "Noosa App",
+      "url": "https://noosaapp.com.au/",
+      "description": "The Noosa App is a free local guide to Noosa, Queensland, for iPhone.",
+      "logo": "https://noosaapp.com.au/img/icon.png",
+      "email": "noosaapp@gmail.com",
+      "sameAs": [
+        "https://apps.apple.com/app/noosa-app-local-guide/id6828637417",
+        "https://www.instagram.com/noosaapp/"
+      ]
     },
     {
       "@type": "BreadcrumbList",
@@ -203,6 +216,8 @@
   .flow > h1 { font-size: clamp(40px, 5.4vw, 60px); }
   .flow .back { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 6px; font-size: 14px; font-weight: 600; text-decoration: none; }
   .updated { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .updated span { display: inline-block; margin-right: 14px; }
+  .updated a { color: inherit; text-underline-offset: 3px; }
   .range { margin: 14px 0 0; font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
   .flow .lead { margin-top: 20px; font-size: 18px; }
   .flow .lead + .lead { margin-top: 10px; }
@@ -249,6 +264,7 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
   .rows > li:first-child { border-top: 0; }
@@ -283,6 +299,7 @@
   .guides > li:nth-child(3n+1) .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
 
+  .borrow { margin: 0 0 22px; }
   .stops { margin: 0; padding: 0; list-style: none; }
   .stop { display: grid; grid-template-columns: 22px minmax(0, 1fr); }
   .st-t { grid-column: 2; grid-row: 1; margin: 0 0 6px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--laguna); }
@@ -358,9 +375,11 @@
     .flow > section, .flow > .app { margin-top: 48px; }
     h2 { font-size: 23px; }
     .card, .rows, .facts { padding: 2px 18px; }
+    .none { padding: 18px; }
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
+    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -446,9 +465,27 @@
   .sv[aria-pressed="true"] { color: var(--laguna); }
   .sv[aria-pressed="true"] svg { fill: currentColor; }
   .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved svg { display: none; }
+  @media (min-width: 1001px) and (max-width: 1360px) {
+    .nav.mine a[href="/business/"] { display: none; }
+    .nav.both .nav-saved .w { display: none; }
+    .nav.both .nav-saved svg { display: block; }
+    .nav.both .nav-saved .n { margin-left: 4px; }
+  }
   .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
+  .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .ev-p { position: relative; display: block; }
+  .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .plus::after { content: ""; position: absolute; inset: -5px; }
+  .plus:hover { background: var(--tint); }
+  .plus:active { transform: scale(0.9); }
+  .plus .tick, .plus.in .add { display: none; }
+  .plus.in .tick { display: inline; }
+  .plus.in { background: var(--ink); color: #fff; }
   .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
   .ev.over { opacity: 0.55; }
+  .ev.over .plus { display: none; }
   .ev.over .live { background: var(--ph); color: var(--muted); }
 
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
@@ -681,9 +718,25 @@
   .pp .chips + .about { margin-top: 18px; }
   .pp .note { margin-top: 20px; }
   .pp-b > section { margin-top: 44px; }
-  .pp .acts { margin: 0 0 14px; gap: 8px; }
-  .pp .acts .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; margin: 0; padding: 0 18px; font-size: 15px; white-space: nowrap; }
-  .pp .acts.three .btn:first-child { flex-basis: 100%; }
+  .pp .acts { display: block; margin: 0 0 14px; }
+  .pp .acts .btn { width: 100%; justify-content: center; min-height: 52px; margin: 0; padding: 0 18px; font-size: 16px; white-space: nowrap; }
+  .act-r { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+  .act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 72px; padding: 10px 4px; border-radius: 18px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .act:hover { background: var(--tint); color: var(--ink); }
+  .act:active { transform: scale(0.96); }
+  .act svg { width: 22px; height: 22px; color: var(--laguna); }
+  .here { margin: 6px 0 0; font-size: 16px; color: var(--ink-soft); }
+  .here b { font-weight: 600; color: var(--ink); }
+  .bus { margin: 2px 4px 0; font-size: 14.5px; }
+  .order { margin-top: 14px; padding: 18px 20px 8px; background: var(--surface); border-radius: 20px; }
+  .order h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .order > p { margin: 4px 0 6px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .order ul { margin: 0; padding: 0; list-style: none; }
+  .order li + li { border-top: 1px solid var(--hairline); }
+  .order li a { display: block; padding: 12px 24px 12px 0; color: var(--ink); text-decoration: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238FA0A6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3l5 5-5 5'/%3E%3C/svg%3E") no-repeat right center; }
+  .order li strong { display: block; font-size: 15px; font-weight: 600; }
+  .order li span { font-size: 13.5px; color: var(--muted); }
+  .order li a:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .pp .facts { margin-top: 14px; padding: 4px 20px; }
   .pp .facts > div { grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
   .pp .facts dt, .pp .facts dd { font-size: 14.5px; }
@@ -803,7 +856,7 @@
 
 <main class="wrap page railed">
   <div class="intro">
-  <p class="updated">Updated <time datetime="2026-12-23">Wednesday 23 December 2026</time></p>
+  <p class="updated"><span>Updated <time datetime="2026-12-23">Wednesday 23 December 2026</time></span> <span>From the <a href="/">Noosa App</a>, a free local guide to Noosa</span></p>
   <p class="lead">The river, the terrace and boat hire.</p>
 
   <ul class="jump" aria-label="On this page">
@@ -914,7 +967,7 @@
           <p class="where">Modern Australian · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Noosa Sound, Noosaville</p>
           <p class="now" data-h='[[[720,1320,1]],[],[],[[720,1320,1]],[[720,1320,1]],[[720,1350,1]],[[720,1350,1]]]' data-x='{"2026-12-25":[]}' hidden></p>
           <p class="blurb">On the river. Book a table for sunset.</p>
-          <p class="hours">Open Wed to Sun noon till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=21455&amp;restref=21455&amp;lang=en-AU" rel="noopener">Book online</a></p>
+          <p class="hours">Open Wed to Sun noon till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=21455&amp;restref=21455&amp;lang=en-AU" rel="noopener" data-book="rickys">Book a table</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-151097.jpg" alt="Rickys River Bar, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -925,7 +978,7 @@
           <p class="where">Seafood · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Terrace, Noosaville</p>
           <p class="now" data-h='[[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1320,1]],[[360,1320,1]]]' hidden></p>
           <p class="blurb">Floating restaurant with a sunset bar upstairs.</p>
-          <p class="hours">Open every day 6am till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.noosaboathouse.com.au/book-a-table" rel="noopener">Book online</a></p>
+          <p class="hours">Open every day 6am till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.noosaboathouse.com.au/book-a-table" rel="noopener" data-book="noosa-boathouse">Book a table</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-143419.jpg" alt="Noosa Boathouse, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -936,7 +989,7 @@
           <p class="where">Asian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Weyba Rd, Noosaville</p>
           <p class="now" data-h='[[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[1020,1245]],[[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]]]' hidden></p>
           <p class="blurb">Loud, fun and made for sharing plates.</p>
-          <p class="hours">Open Thu to Mon noon to 2:30pm and 5pm to 8:45pm; Tue and Wed 5pm to 8:45pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.sevenrooms.com/explore/sumyungguys/reservations/create/search/" rel="noopener">Book online</a></p>
+          <p class="hours">Open Thu to Mon noon to 2:30pm and 5pm to 8:45pm; Tue and Wed 5pm to 8:45pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.sevenrooms.com/explore/sumyungguys/reservations/create/search/" rel="noopener" data-book="sum-yung-guys">Book a table</a></p>
           <p class="credit">Photo: Sum Yung Guys</p>
         </div>
         <img class="thumb" src="/img/photos/400/own/biz-sum-yung-guys-1.jpg" alt="Sum Yung Guys" width="400" height="300" loading="lazy" decoding="async">
@@ -958,7 +1011,7 @@
           <p class="where">Club · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Terrace, Noosaville</p>
           <p class="now" data-h='[[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1350,1]],[[660,1350,1]]]' data-x='{"2026-12-25":[]}' hidden></p>
           <p class="blurb">Relaxed club deck on the river. Sunset drinks, big views.</p>
-          <p class="hours">Open every day 11am till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=69785516-5866-401f-981d-e9983069c3db&amp;venueid=9699" rel="noopener">Book online</a></p>
+          <p class="hours">Open every day 11am till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=69785516-5866-401f-981d-e9983069c3db&amp;venueid=9699" rel="noopener" data-book="noosa-yacht-club">Book a table</a></p>
         </div>
         <img class="thumb" src="/img/photos/400/own/sam-noosa-yacht-club-2-v2.jpg" alt="Noosa Yacht and Rowing Club" width="400" height="300" loading="lazy" decoding="async">
       </li>
@@ -968,7 +1021,7 @@
           <p class="where">Brewery · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosaville</p>
           <p class="now" data-h='[[[720,1260,1]],[],[[720,1260,1]],[[720,1260,1]],[[720,1260,1]],[[720,1320,1]],[[720,1320,1]]]' data-x='{"2026-12-22":[[690,1260,1]],"2026-12-23":[[690,1260,1]],"2026-12-24":[[690,1260,1]],"2026-12-25":[],"2026-12-26":[[690,1320,1]],"2026-12-27":[[690,1260,1]],"2026-12-28":[[690,1260,1]],"2026-12-29":[[690,1260,1]],"2026-12-30":[[690,1260,1]],"2026-12-31":[[690,1260,1]],"2027-01-01":[[690,1320,1]],"2027-01-02":[[690,1320,1]],"2027-01-03":[[690,1260,1]],"2027-01-04":[[690,1260,1]],"2027-01-05":[[690,1260,1]],"2027-01-06":[[690,1260,1]],"2027-01-07":[[690,1260,1]],"2027-01-08":[[690,1320,1]],"2027-01-09":[[690,1320,1]],"2027-01-10":[[690,1260,1]],"2027-01-11":[[690,1260,1]],"2027-01-12":[[690,1260,1]],"2027-01-13":[[690,1260,1]]}' hidden></p>
           <p class="blurb">Noosa&#39;s local brewery. Tasting paddles and a casual feed.</p>
-          <p class="hours">Open Tue to Sun noon till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=d4599abf-ef39-4378-96cf-d620f0a02816&amp;venueid=5700" rel="noopener">Book online</a></p>
+          <p class="hours">Open Tue to Sun noon till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=d4599abf-ef39-4378-96cf-d620f0a02816&amp;venueid=5700" rel="noopener" data-book="land-and-sea">Book a table</a></p>
           <p class="credit">Photo: Land &amp; Sea Brewery</p>
         </div>
         <img class="thumb" src="/img/photos/400/own/biz-land-and-sea-1.jpg" alt="Land &amp; Sea Brewery" width="400" height="300" loading="lazy" decoding="async">
@@ -989,7 +1042,7 @@
           <p class="where">Brewery · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosaville</p>
           <p class="now" data-h='[[[720,1260,1]],[],[],[],[[1020,1290,1]],[[1020,1320,1]],[[720,1320,1]]]' hidden></p>
           <p class="blurb">Local craft brewery in Noosaville, with its own beer brewed on site.</p>
-          <p class="hours">Open Thu and Fri 5pm till late; Sat and Sun noon till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=136004&amp;restref=136004&amp;lang=en-AU" rel="noopener">Book online</a></p>
+          <p class="hours">Open Thu and Fri 5pm till late; Sat and Sun noon till late <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=136004&amp;restref=136004&amp;lang=en-AU" rel="noopener" data-book="boiling-pot-brewery">Book a table</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-151049.jpg" alt="Boiling Pot Brewing Co, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1018,7 +1071,7 @@
           <p class="where">Brewery taproom · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Rene St, Noosaville</p>
           <p class="now" data-h='[[[660,1110]],[],[],[[660,1110]],[[660,1110]],[[660,1230]],[[660,1110]]]' data-x='{"2026-12-25":[],"2026-12-26":[]}' hidden></p>
           <p class="blurb">A brewery taproom in Noosaville&#39;s back streets, with a seasonal menu, Friday music and brewery tours.</p>
-          <p class="hours">Open Wed, Thu, Sat and Sun 11am to 6:30pm; Fri 11am to 8:30pm <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=8b72497e-8c09-4809-9b7c-4057d4e73165&amp;venueid=5108" rel="noopener">Book online</a></p>
+          <p class="hours">Open Wed, Thu, Sat and Sun 11am to 6:30pm; Fri 11am to 8:30pm <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=8b72497e-8c09-4809-9b7c-4057d4e73165&amp;venueid=5108" rel="noopener" data-book="heads-of-noosa-brewing">Book a table</a></p>
           <p class="credit">Photo: Kgbo, CC BY-SA 4.0, cropped</p>
         </div>
         <img class="thumb" src="/img/photos/400/free/heads-of-noosa.jpg" alt="The taproom entrance in 2021" width="400" height="300" loading="lazy" decoding="async">
@@ -1073,7 +1126,7 @@
           <h3><a href="/places/noosa-oceanrider/">Noosa Oceanrider</a></h3>
           <p class="where">Whale watching · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Gympie Terrace, Noosaville</p>
           <p class="blurb">A fast boat out past the headland to the humpbacks, June to October. The rest of the year it&#39;s dolphins, turtles and rays.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/noosaoceanrider/?full-items=yes&amp;flow=1738438" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/noosaoceanrider/?full-items=yes&amp;flow=1738438" rel="noopener" data-book="noosa-oceanrider" data-tour>Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-153357.jpg" alt="Noosa Oceanrider, Noosa, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1125,7 +1178,7 @@
           <h3><a href="/places/by-earth-and-ocean/">By Earth and Ocean</a></h3>
           <p class="where">Kayak tour · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Lake Weyba Drive, Noosaville</p>
           <p class="blurb">Kayak Lake Weyba and Weyba Creek from the end of Lake Weyba Drive, with stingrays in the shallows. Bike and eBike tours too.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663449/by-earth-ocean" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663449/by-earth-ocean" rel="noopener" data-book="by-earth-and-ocean" data-tour>Book online</a></p>
           <p class="credit">Photo: By Earth and Ocean</p>
         </div>
         <img class="thumb" src="/img/photos/400/own/biz-by-earth-and-ocean-1.jpg" alt="By Earth and Ocean" width="400" height="300" loading="lazy" decoding="async">
@@ -1135,7 +1188,7 @@
           <h3><a href="/places/noosa-watersports/">Noosa Watersports</a></h3>
           <p class="where">Jet ski tours · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Terrace, Noosaville</p>
           <p class="blurb">Jet skis on the river: follow a guide, or loop the river circuit on your own. The hire company says the circuit needs no licence.</p>
-          <p class="hours"><a href="https://fareharbor.com/embeds/book/noosawatersports/" rel="noopener">Book online</a></p>
+          <p class="hours"><a href="https://fareharbor.com/embeds/book/noosawatersports/" rel="noopener" data-book="noosa-watersports" data-tour>Book online</a></p>
           <p class="credit">Photo: Noosa Watersports</p>
         </div>
         <img class="thumb" src="/img/photos/400/own/biz-noosa-watersports-1.jpg" alt="Noosa Watersports" width="400" height="300" loading="lazy" decoding="async">
@@ -1156,7 +1209,7 @@
           <p class="where">Boat and jet ski hire · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Gympie Tce, Noosaville</p>
           <p class="now" data-h='[[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]]]' hidden></p>
           <p class="blurb">Barbecue pontoons, bowriders, a jet ski circuit, kayaks and paddleboards on Gympie Tce, with a riverside cafe for coffee first.</p>
-          <p class="hours">Open every day 7:30am to 6pm <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/tboathire/" rel="noopener">Book online</a></p>
+          <p class="hours">Open every day 7:30am to 6pm <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/tboathire/" rel="noopener" data-book="terrace-marina" data-tour>Book online</a></p>
         </div>
         <img class="thumb" src="/img/photos/400/own/jasmin-terrace-marina-1.jpg" alt="Terrace Marina" width="400" height="300" loading="lazy" decoding="async">
       </li>
@@ -1206,7 +1259,7 @@
           <h3><a href="/places/salt-air/">Salt Air</a></h3>
           <p class="where">Scenic flight · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Noosa Aerodrome, Noosaville</p>
           <p class="blurb">See the river mouth, the headland and the Everglades from a helicopter. Ten minutes over Noosa, or up to Double Island Point.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://saltairaviationnoosa.rezdy.com/" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://saltairaviationnoosa.rezdy.com/" rel="noopener" data-book="salt-air" data-tour>Book online</a></p>
           <p class="credit">Pictured: Noosa Spit and the Noosa River mouth, Noosa Heads, Queensland. Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-160498.jpg" alt="Noosa Spit and the Noosa River mouth, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1232,7 +1285,7 @@
           <p class="where">eFoil lessons · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Tce, Noosaville</p>
           <p class="now" data-h='[[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]]]' hidden></p>
           <p class="blurb">Learn to ride an electric hydrofoil board on the flat water of the river, with a coach beside you, from Gympie Tce.</p>
-          <p class="hours">Open every day 7am to 5pm <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/fliteschoolnoosa/" rel="noopener">Book online</a></p>
+          <p class="hours">Open every day 7am to 5pm <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/fliteschoolnoosa/" rel="noopener" data-book="fliteschool-noosa" data-tour>Book online</a></p>
         </div>
       </li>
       <li class="pl nopic" data-id="noosa-bluewater-charters" data-t="things-to-do p3 book">
@@ -1240,7 +1293,7 @@
           <h3><a href="https://noosabluefishing.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-bluewater-charters" rel="noopener">Noosa Bluewater Charters</a></h3>
           <p class="where">Fishing charter · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Tce, Noosaville</p>
           <p class="blurb">Skippered reef and game fishing off Noosa on five, seven or nine hour trips, with gear and bait supplied and your catch cleaned.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/noosabluefishing/" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/noosabluefishing/" rel="noopener" data-book="noosa-bluewater-charters" data-tour>Book online</a></p>
         </div>
       </li>
       <li class="pl nopic" data-id="noosa-mini-golf" data-t="things-to-do p1 kids">
@@ -1557,7 +1610,7 @@
   <div class="foot-in">
     <div class="foot-b">
       <span class="name">noosa</span>
-      <p>A free local guide to Noosa, made by two people who live here.</p>
+      <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
       <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>
     </div>
     <nav class="fl" aria-label="What's on">
@@ -1569,6 +1622,7 @@
       <a href="/festivals/">Festivals</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
+      <a href="/bus-times/">Bus times</a>
     </nav>
     <nav class="fl" aria-label="Find a place">
       <p>Find a place</p>
@@ -1662,6 +1716,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=76866e4d" defer data-root="/"></script>
+<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>

@@ -45,6 +45,19 @@
       }
     },
     {
+      "@type": "Organization",
+      "@id": "https://noosaapp.com.au/#org",
+      "name": "Noosa App",
+      "url": "https://noosaapp.com.au/",
+      "description": "The Noosa App is a free local guide to Noosa, Queensland, for iPhone.",
+      "logo": "https://noosaapp.com.au/img/icon.png",
+      "email": "noosaapp@gmail.com",
+      "sameAs": [
+        "https://apps.apple.com/app/noosa-app-local-guide/id6828637417",
+        "https://www.instagram.com/noosaapp/"
+      ]
+    },
+    {
       "@type": "BreadcrumbList",
       "itemListElement": [
         {
@@ -203,6 +216,8 @@
   .flow > h1 { font-size: clamp(40px, 5.4vw, 60px); }
   .flow .back { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 6px; font-size: 14px; font-weight: 600; text-decoration: none; }
   .updated { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .updated span { display: inline-block; margin-right: 14px; }
+  .updated a { color: inherit; text-underline-offset: 3px; }
   .range { margin: 14px 0 0; font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
   .flow .lead { margin-top: 20px; font-size: 18px; }
   .flow .lead + .lead { margin-top: 10px; }
@@ -249,6 +264,7 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
   .rows > li:first-child { border-top: 0; }
@@ -283,6 +299,7 @@
   .guides > li:nth-child(3n+1) .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
 
+  .borrow { margin: 0 0 22px; }
   .stops { margin: 0; padding: 0; list-style: none; }
   .stop { display: grid; grid-template-columns: 22px minmax(0, 1fr); }
   .st-t { grid-column: 2; grid-row: 1; margin: 0 0 6px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--laguna); }
@@ -358,9 +375,11 @@
     .flow > section, .flow > .app { margin-top: 48px; }
     h2 { font-size: 23px; }
     .card, .rows, .facts { padding: 2px 18px; }
+    .none { padding: 18px; }
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
+    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -446,9 +465,27 @@
   .sv[aria-pressed="true"] { color: var(--laguna); }
   .sv[aria-pressed="true"] svg { fill: currentColor; }
   .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved svg { display: none; }
+  @media (min-width: 1001px) and (max-width: 1360px) {
+    .nav.mine a[href="/business/"] { display: none; }
+    .nav.both .nav-saved .w { display: none; }
+    .nav.both .nav-saved svg { display: block; }
+    .nav.both .nav-saved .n { margin-left: 4px; }
+  }
   .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
+  .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .ev-p { position: relative; display: block; }
+  .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .plus::after { content: ""; position: absolute; inset: -5px; }
+  .plus:hover { background: var(--tint); }
+  .plus:active { transform: scale(0.9); }
+  .plus .tick, .plus.in .add { display: none; }
+  .plus.in .tick { display: inline; }
+  .plus.in { background: var(--ink); color: #fff; }
   .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
   .ev.over { opacity: 0.55; }
+  .ev.over .plus { display: none; }
   .ev.over .live { background: var(--ph); color: var(--muted); }
 
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
@@ -681,9 +718,25 @@
   .pp .chips + .about { margin-top: 18px; }
   .pp .note { margin-top: 20px; }
   .pp-b > section { margin-top: 44px; }
-  .pp .acts { margin: 0 0 14px; gap: 8px; }
-  .pp .acts .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; margin: 0; padding: 0 18px; font-size: 15px; white-space: nowrap; }
-  .pp .acts.three .btn:first-child { flex-basis: 100%; }
+  .pp .acts { display: block; margin: 0 0 14px; }
+  .pp .acts .btn { width: 100%; justify-content: center; min-height: 52px; margin: 0; padding: 0 18px; font-size: 16px; white-space: nowrap; }
+  .act-r { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+  .act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 72px; padding: 10px 4px; border-radius: 18px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .act:hover { background: var(--tint); color: var(--ink); }
+  .act:active { transform: scale(0.96); }
+  .act svg { width: 22px; height: 22px; color: var(--laguna); }
+  .here { margin: 6px 0 0; font-size: 16px; color: var(--ink-soft); }
+  .here b { font-weight: 600; color: var(--ink); }
+  .bus { margin: 2px 4px 0; font-size: 14.5px; }
+  .order { margin-top: 14px; padding: 18px 20px 8px; background: var(--surface); border-radius: 20px; }
+  .order h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .order > p { margin: 4px 0 6px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .order ul { margin: 0; padding: 0; list-style: none; }
+  .order li + li { border-top: 1px solid var(--hairline); }
+  .order li a { display: block; padding: 12px 24px 12px 0; color: var(--ink); text-decoration: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238FA0A6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3l5 5-5 5'/%3E%3C/svg%3E") no-repeat right center; }
+  .order li strong { display: block; font-size: 15px; font-weight: 600; }
+  .order li span { font-size: 13.5px; color: var(--muted); }
+  .order li a:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .pp .facts { margin-top: 14px; padding: 4px 20px; }
   .pp .facts > div { grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
   .pp .facts dt, .pp .facts dd { font-size: 14.5px; }
@@ -777,14 +830,15 @@
   <p class="about">A heritage-listed guesthouse built in the 1880s at 2 Halse Lane, renovated with its old character kept. Choose a light-filled shared dorm or a private suite. Main Beach, Hastings Street and the river are a short walk away, and the bar and restaurant are right there.</p>
   </div>
   <aside class="pp-s" id="know" aria-label="Good to know">
-  <p class="acts"><a class="btn" href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=halse-lodge" rel="noopener">Visit their website</a>
-    <a class="btn line" href="https://maps.apple.com/?daddr=-26.388751,153.092421&amp;q=Halse%20Lodge" rel="noopener">Directions</a></p>
+  <div class="acts"><a class="btn" href="/plan/" data-add="halse-lodge" data-name="Halse Lodge"><span class="add-w">Add to plan</span></a>
+    <div class="act-r"><a class="act" href="https://www.google.com/maps/dir/?api=1&amp;destination=Halse%20Lodge%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJu-Y_JqRpk2sRWVicsMztguc" data-apple="https://maps.apple.com/?daddr=-26.388751,153.092421&amp;q=Halse%20Lodge" data-go="Halse Lodge" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a><a class="act" href="tel:0755413333"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg><span>Call</span></a><a class="act" href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=halse-lodge" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/></svg><span>Website</span></a></div></div>
     <a class="pm" href="/map/?place=halse-lodge" aria-label="Halse Lodge on the map">
       <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="640" height="420" fill="#F1F4F1"/><path fill="#E3ECDD" fill-rule="evenodd" d="M123 38L105 30L85 18L66 37L142 49L143 43zM57 73L12 81L-1 71L-8 72L-8 109L-3 116L-4 127L-7 133L-5 136L2 142L7 142L15 130L27 128L46 119L51 109zM76 173L90 195L99 189L103 185L107 175L107 165L102 155zM179 180L197 190L212 207L210 208L212 210L214 220L214 236L211 246L196 268L198 275L226 270L251 240L264 214L270 214L272 195z"/><path fill="#D3E3CC" fill-rule="evenodd" d="M475 352L463 428L648 428L648 -8L632 -8L609 143L594 140L547 34L540 25L525 31L481 317L469 322L468 328L469 343z"/><path fill="#BFDDE8" fill-rule="evenodd" d="M38 -8L137 40L309 89L349 90L363 80L406 30L407 11L416 -8L648 -8L648 428L648 -8zM648 428L648 -8L648 428z"/><path fill="#BFDDE8" fill-rule="evenodd" d="M-8 428L-8 373L29 369L91 352L151 316L167 294L184 282L201 260L210 246L214 236L214 227L212 210L197 190L169 174L131 149L120 136L93 124L56 116L46 119L27 128L15 130L9 141L5 143L-5 136L-7 133L-4 127L-3 116L-8 109zM51 247L66 229L134 195L146 195L157 198L167 210L174 224L174 240L167 264L159 277L137 290L75 315L63 316L54 309L51 292L49 269zM13 270L-8 276L-8 297L15 289L29 295L32 304L35 315L32 324L25 331L-8 341L-8 179L60 143L77 138L80 139L89 143L102 155L105 159L108 171L107 175L103 185L99 189L45 222L36 232L32 247L25 260z"/><path fill="#ECEAE1" fill-rule="evenodd" d="M182 53L307 90L326 93L355 94L365 83L366 81L383 68L406 30L404 24L334 47L286 54L239 49L181 34L112 1L94 -8L15 -8L53 0L105 30L123 38z"/><path fill="none" stroke="#8FA88C" stroke-width="1.6" stroke-dasharray="4 4" d="M421 389L436 426L437 442M439 307L449 326L445 333L444 342L447 352L456 367L461 373L466 374L469 372L470 358L484 343L483 338M481 338L478 333L477 324L481 295L481 290L462 267M528 322L505 303L483 280M576 326L580 330L582 335L583 353L585 366L594 389L590 418L587 423L589 438M576 326L583 324L587 317L587 307L595 302L602 305L618 304L635 314L648 313M653 73L619 50"/><path fill="none" stroke="#DCE3E5" stroke-width="6.2" d="M528 -11L545 12L555 18L562 20L568 27M411 141L409 136L409 132L440 77L446 67L453 60L462 60L498 63M282 413L264 531M54 391L46 449M483 280L476 274L450 244L442 233L436 223L435 217L434 209L435 203L441 193L465 174L473 166L475 163L473 153M-21 44L-6 66L10 78L14 79L19 79L23 78L30 72M30 72L29 70L30 66L34 63L54 64L57 67L52 69L33 74L30 72M250 353L223 524M282 195L294 197L300 200M568 27L600 104L604 109M130 442L49 424M453 -6L459 -4L468 1L477 9L481 16L495 45L498 60L496 95L488 107L481 108L471 106L442 98L429 97M555 18L567 -2L575 -12M331 249L331 239L339 206L345 184L347 177L353 158L354 146L353 140L348 131L344 128M-39 328L-1 318L14 312M53 401L73 404L128 391M604 109L606 109L608 107L619 50L620 38L617 31L613 27L609 26L593 23L577 22L570 24L568 27M271 309L259 310L246 315L242 317L237 324L237 328L238 330L250 353M473 153L449 149L417 146L412 143L411 141M581 436L583 403L584 383L573 340L569 328L559 320L548 316L542 316L534 319L528 322L512 331L508 331M-62 273L-5 255L2 247L8 240M83 244L46 176M83 244L129 219L142 215L149 218L153 230L152 245L149 255L144 260L134 268L87 287L77 288L74 287L70 284L69 279L66 255L69 253L73 249L83 244"/><path fill="none" stroke="#DCE3E5" stroke-width="8.0" d="M339 128L340 127L342 125L343 125L345 127L344 128L342 130L339 128M267 115L259 111L239 104L176 85L57 67M275 116L317 126L338 128L339 128M-40 218L28 184L72 165M72 165L61 173L47 180L25 189L-38 222M72 165L102 147L115 143L129 143L138 144L152 149L162 155L174 165L182 169L214 177L229 180M343 125L361 101L417 35L424 23L430 6L434 1L444 -3L486 -14"/><path fill="none" stroke="#DCE3E5" stroke-width="9.5" d="M190 428L195 427L198 429M229 180L231 180L234 180L235 182L235 185L233 187L229 186L228 183L229 180M268 122L266 119L267 115L270 113L274 114L276 118L274 122L271 123L268 122M275 193L277 190L279 189L282 191L282 193L281 195L278 196L275 195L275 193M193 427L192 415L189 339L191 321L198 305L204 299L241 270L249 261L260 247L265 238L278 207L279 196M279 189L271 123M256 190L242 189L236 188L234 187M235 182L241 185L256 190M275 193L266 192L256 190"/><path fill="none" stroke="#FFFFFF" stroke-width="4.2" d="M528 -11L545 12L555 18L562 20L568 27M411 141L409 136L409 132L440 77L446 67L453 60L462 60L498 63M282 413L264 531M54 391L46 449M483 280L476 274L450 244L442 233L436 223L435 217L434 209L435 203L441 193L465 174L473 166L475 163L473 153M-21 44L-6 66L10 78L14 79L19 79L23 78L30 72M30 72L29 70L30 66L34 63L54 64L57 67L52 69L33 74L30 72M250 353L223 524M282 195L294 197L300 200M568 27L600 104L604 109M130 442L49 424M453 -6L459 -4L468 1L477 9L481 16L495 45L498 60L496 95L488 107L481 108L471 106L442 98L429 97M555 18L567 -2L575 -12M331 249L331 239L339 206L345 184L347 177L353 158L354 146L353 140L348 131L344 128M-39 328L-1 318L14 312M53 401L73 404L128 391M604 109L606 109L608 107L619 50L620 38L617 31L613 27L609 26L593 23L577 22L570 24L568 27M271 309L259 310L246 315L242 317L237 324L237 328L238 330L250 353M473 153L449 149L417 146L412 143L411 141M581 436L583 403L584 383L573 340L569 328L559 320L548 316L542 316L534 319L528 322L512 331L508 331M-62 273L-5 255L2 247L8 240M83 244L46 176M83 244L129 219L142 215L149 218L153 230L152 245L149 255L144 260L134 268L87 287L77 288L74 287L70 284L69 279L66 255L69 253L73 249L83 244"/><path fill="none" stroke="#FFFFFF" stroke-width="6.0" d="M339 128L340 127L342 125L343 125L345 127L344 128L342 130L339 128M267 115L259 111L239 104L176 85L57 67M275 116L317 126L338 128L339 128M-40 218L28 184L72 165M72 165L61 173L47 180L25 189L-38 222M72 165L102 147L115 143L129 143L138 144L152 149L162 155L174 165L182 169L214 177L229 180M343 125L361 101L417 35L424 23L430 6L434 1L444 -3L486 -14"/><path fill="none" stroke="#FFFFFF" stroke-width="7.5" d="M190 428L195 427L198 429M229 180L231 180L234 180L235 182L235 185L233 187L229 186L228 183L229 180M268 122L266 119L267 115L270 113L274 114L276 118L274 122L271 123L268 122M275 193L277 190L279 189L282 191L282 193L281 195L278 196L275 195L275 193M193 427L192 415L189 339L191 321L198 305L204 299L241 270L249 261L260 247L265 238L278 207L279 196M279 189L271 123M256 190L242 189L236 188L234 187M235 182L241 185L256 190M275 193L266 192L256 190"/><g class="pm-n"><text transform="translate(148 85) rotate(11.5)" dy=".34em">Hastings Street</text><text transform="translate(383 74) rotate(-51.3)" dy=".34em">Park Road</text></g></svg>
       <span class="pm-pin" style="left: 50.0%; top: 50.0%; --c: #85725D"><svg viewBox="0 0 38 46" width="38" height="46" aria-hidden="true"><path d="M19 44.2c-1.200 0-2.100-1-3-2.300-1.700-2.500-3.900-4.700-6.400-6.500A17.200 17.200 0 1 1 28.400 35.400c-2.500 1.800-4.700 4-6.400 6.500-.9 1.300-1.800 2.300-3 2.300z"/><circle cx="19" cy="21" r="5"/></svg></span>
       <span class="pm-go">Open the map</span>
     </a>
     <p class="pm-o"><span>Halse Ln, Noosa Heads</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
+    <p class="bus"><a href="/free-holiday-bus/">The free holiday bus passes by</a></p>
     <dl class="facts">
       <div><dt>Phone</dt><dd><a href="tel:0755413333">07 5541 3333</a></dd></div>
       <div><dt>Best time</dt><dd>Any time</dd></div>
@@ -869,7 +923,7 @@
   <div class="foot-in">
     <div class="foot-b">
       <span class="name">noosa</span>
-      <p>A free local guide to Noosa, made by two people who live here.</p>
+      <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
       <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>
     </div>
     <nav class="fl" aria-label="What's on">
@@ -881,6 +935,7 @@
       <a href="/festivals/">Festivals</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
+      <a href="/bus-times/">Bus times</a>
     </nav>
     <nav class="fl" aria-label="Find a place">
       <p>Find a place</p>
@@ -974,6 +1029,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=76866e4d" defer data-root="/"></script>
+<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>

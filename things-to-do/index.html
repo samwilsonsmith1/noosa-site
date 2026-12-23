@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Things to do in Noosa: beaches, walks, tours and kids · Noosa App</title>
-<meta name="description" content="127 things to do in and around Noosa, picked by locals: beaches, national park walks, time on the river, tours and day trips, what to do with kids and where to go when it rains. From the Noosa App.">
+<meta name="description" content="What to do in Noosa, picked by locals: 127 beaches, walks, river trips, tours and days out, with kids or in the rain. From the Noosa App, a free local guide.">
 <link rel="canonical" href="https://noosaapp.com.au/things-to-do/">
 <meta name="apple-itunes-app" content="app-id=6828637417, app-argument=https://noosaapp.com.au/things-to-do/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosa App">
 <meta property="og:locale" content="en_AU">
 <meta property="og:title" content="Things to do in Noosa">
-<meta property="og:description" content="127 things to do in and around Noosa, picked by locals: beaches, national park walks, time on the river, tours and day trips, what to do with kids and where to go when it rains. From the Noosa App.">
+<meta property="og:description" content="What to do in Noosa, picked by locals: 127 beaches, walks, river trips, tours and days out, with kids or in the rain. From the Noosa App, a free local guide.">
 <meta property="og:image" content="https://noosaapp.com.au/img/p/teq-full-teq-154898-1400.jpg">
 <meta property="og:image:alt" content="Noosa Boardwalk, Noosa Heads, Queensland">
 <meta property="og:url" content="https://noosaapp.com.au/things-to-do/">
@@ -30,7 +30,7 @@
       "@id": "https://noosaapp.com.au/things-to-do/#page",
       "url": "https://noosaapp.com.au/things-to-do/",
       "name": "Things to do in Noosa",
-      "description": "127 things to do in and around Noosa, picked by locals: beaches, national park walks, time on the river, tours and day trips, what to do with kids and where to go when it rains. From the Noosa App.",
+      "description": "What to do in Noosa, picked by locals: 127 beaches, walks, river trips, tours and days out, with kids or in the rain. From the Noosa App, a free local guide.",
       "inLanguage": "en-AU",
       "dateModified": "2026-12-23",
       "isPartOf": {
@@ -43,6 +43,19 @@
         "@type": "Place",
         "name": "Noosa, Queensland, Australia"
       }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://noosaapp.com.au/#org",
+      "name": "Noosa App",
+      "url": "https://noosaapp.com.au/",
+      "description": "The Noosa App is a free local guide to Noosa, Queensland, for iPhone.",
+      "logo": "https://noosaapp.com.au/img/icon.png",
+      "email": "noosaapp@gmail.com",
+      "sameAs": [
+        "https://apps.apple.com/app/noosa-app-local-guide/id6828637417",
+        "https://www.instagram.com/noosaapp/"
+      ]
     },
     {
       "@type": "BreadcrumbList",
@@ -197,6 +210,8 @@
   .flow > h1 { font-size: clamp(40px, 5.4vw, 60px); }
   .flow .back { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 6px; font-size: 14px; font-weight: 600; text-decoration: none; }
   .updated { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .updated span { display: inline-block; margin-right: 14px; }
+  .updated a { color: inherit; text-underline-offset: 3px; }
   .range { margin: 14px 0 0; font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
   .flow .lead { margin-top: 20px; font-size: 18px; }
   .flow .lead + .lead { margin-top: 10px; }
@@ -243,6 +258,7 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
   .rows > li:first-child { border-top: 0; }
@@ -277,6 +293,7 @@
   .guides > li:nth-child(3n+1) .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
 
+  .borrow { margin: 0 0 22px; }
   .stops { margin: 0; padding: 0; list-style: none; }
   .stop { display: grid; grid-template-columns: 22px minmax(0, 1fr); }
   .st-t { grid-column: 2; grid-row: 1; margin: 0 0 6px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--laguna); }
@@ -352,9 +369,11 @@
     .flow > section, .flow > .app { margin-top: 48px; }
     h2 { font-size: 23px; }
     .card, .rows, .facts { padding: 2px 18px; }
+    .none { padding: 18px; }
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
+    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -440,9 +459,27 @@
   .sv[aria-pressed="true"] { color: var(--laguna); }
   .sv[aria-pressed="true"] svg { fill: currentColor; }
   .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved svg { display: none; }
+  @media (min-width: 1001px) and (max-width: 1360px) {
+    .nav.mine a[href="/business/"] { display: none; }
+    .nav.both .nav-saved .w { display: none; }
+    .nav.both .nav-saved svg { display: block; }
+    .nav.both .nav-saved .n { margin-left: 4px; }
+  }
   .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
+  .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .ev-p { position: relative; display: block; }
+  .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .plus::after { content: ""; position: absolute; inset: -5px; }
+  .plus:hover { background: var(--tint); }
+  .plus:active { transform: scale(0.9); }
+  .plus .tick, .plus.in .add { display: none; }
+  .plus.in .tick { display: inline; }
+  .plus.in { background: var(--ink); color: #fff; }
   .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
   .ev.over { opacity: 0.55; }
+  .ev.over .plus { display: none; }
   .ev.over .live { background: var(--ph); color: var(--muted); }
 
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
@@ -675,9 +712,25 @@
   .pp .chips + .about { margin-top: 18px; }
   .pp .note { margin-top: 20px; }
   .pp-b > section { margin-top: 44px; }
-  .pp .acts { margin: 0 0 14px; gap: 8px; }
-  .pp .acts .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; margin: 0; padding: 0 18px; font-size: 15px; white-space: nowrap; }
-  .pp .acts.three .btn:first-child { flex-basis: 100%; }
+  .pp .acts { display: block; margin: 0 0 14px; }
+  .pp .acts .btn { width: 100%; justify-content: center; min-height: 52px; margin: 0; padding: 0 18px; font-size: 16px; white-space: nowrap; }
+  .act-r { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+  .act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 72px; padding: 10px 4px; border-radius: 18px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .act:hover { background: var(--tint); color: var(--ink); }
+  .act:active { transform: scale(0.96); }
+  .act svg { width: 22px; height: 22px; color: var(--laguna); }
+  .here { margin: 6px 0 0; font-size: 16px; color: var(--ink-soft); }
+  .here b { font-weight: 600; color: var(--ink); }
+  .bus { margin: 2px 4px 0; font-size: 14.5px; }
+  .order { margin-top: 14px; padding: 18px 20px 8px; background: var(--surface); border-radius: 20px; }
+  .order h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .order > p { margin: 4px 0 6px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .order ul { margin: 0; padding: 0; list-style: none; }
+  .order li + li { border-top: 1px solid var(--hairline); }
+  .order li a { display: block; padding: 12px 24px 12px 0; color: var(--ink); text-decoration: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238FA0A6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3l5 5-5 5'/%3E%3C/svg%3E") no-repeat right center; }
+  .order li strong { display: block; font-size: 15px; font-weight: 600; }
+  .order li span { font-size: 13.5px; color: var(--muted); }
+  .order li a:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .pp .facts { margin-top: 14px; padding: 4px 20px; }
   .pp .facts > div { grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
   .pp .facts dt, .pp .facts dd { font-size: 14.5px; }
@@ -762,7 +815,8 @@
 
 <main class="wrap page railed">
   <div class="intro">
-  <p class="updated">Updated <time datetime="2026-12-23">Wednesday 23 December 2026</time></p>
+  <p class="updated"><span>Updated <time datetime="2026-12-23">Wednesday 23 December 2026</time></span> <span>From the <a href="/">Noosa App</a>, a free local guide to Noosa</span></p>
+  <p class="lead">First time here? Do the <a href="/places/coastal-walk/">Coastal Walk</a> through the national park, swim between the flags at <a href="/places/main-beach/">Main Beach</a>, take the <a href="/places/noosa-ferry/">Noosa Ferry</a> along the river, and get to <a href="/places/eumundi-markets/">Eumundi Markets</a> on a Wednesday or Saturday.</p>
   <p class="lead">The beaches and the national park, time on the river, tours and days out. Each one is checked against the operator's own website. For gigs, markets and trivia, see <a href="/whats-on/">what's on this week</a>.</p>
 
 <div class="tools has-f">
@@ -1222,7 +1276,7 @@
           <h3><a href="/places/noosa-oceanrider/">Noosa Oceanrider</a></h3>
           <p class="where">Whale watching · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Gympie Terrace, Noosaville</p>
           <p class="blurb">A fast boat out past the headland to the humpbacks, June to October. The rest of the year it&#39;s dolphins, turtles and rays.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/noosaoceanrider/?full-items=yes&amp;flow=1738438" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/noosaoceanrider/?full-items=yes&amp;flow=1738438" rel="noopener" data-book="noosa-oceanrider" data-tour>Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-153357.jpg" alt="Noosa Oceanrider, Noosa, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1253,7 +1307,7 @@
           <h3><a href="/places/go-ride-a-wave/">Go Ride a Wave</a></h3>
           <p class="where">Surf school · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Spit, Noosa Heads</p>
           <p class="blurb">Beginner lessons on soft boards near the river mouth, or hire one and have a go yourself.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/gorideawavegoldcoast/?full-items=yes&amp;flow=1523918" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/gorideawavegoldcoast/?full-items=yes&amp;flow=1523918" rel="noopener" data-book="go-ride-a-wave" data-tour>Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-153134.jpg" alt="Go Ride a Wave, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1263,7 +1317,7 @@
           <h3><a href="/places/kanu-kapers/">Kanu Kapers</a></h3>
           <p class="where">Kayak hire · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Elanda Point</p>
           <p class="blurb">Join a guided paddle into the Everglades, or hire a kayak and go at your own pace.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://kka.rezdy.com/catalog/663/kayak-tours" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://kka.rezdy.com/catalog/663/kayak-tours" rel="noopener" data-book="kanu-kapers" data-tour>Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-153326.jpg" alt="Noosa Everglades, Great Sandy National Park, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1283,7 +1337,7 @@
           <h3><a href="/places/noosa-kayak-tours/">Noosa Kayak Tours</a></h3>
           <p class="where">Kayak tour · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Weyba Esplanade, Noosa Heads</p>
           <p class="blurb">Two-hour paddle through the waterways behind Noosa Heads, guided or on your own. Rays and birds, sometimes dolphins.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663400/hidden-waterways-kayak-tours" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663400/hidden-waterways-kayak-tours" rel="noopener" data-book="noosa-kayak-tours" data-tour>Book online</a></p>
           <p class="credit">Photo: Epic Ocean Adventures</p>
         </div>
         <img class="thumb" src="/img/photos/400/own/biz-noosa-kayak-tours-1.jpg" alt="Noosa Kayak Tours" width="400" height="300" loading="lazy" decoding="async">
@@ -1293,7 +1347,7 @@
           <h3><a href="/places/by-earth-and-ocean/">By Earth and Ocean</a></h3>
           <p class="where">Kayak tour · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Lake Weyba Drive, Noosaville</p>
           <p class="blurb">Kayak Lake Weyba and Weyba Creek from the end of Lake Weyba Drive, with stingrays in the shallows. Bike and eBike tours too.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663449/by-earth-ocean" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663449/by-earth-ocean" rel="noopener" data-book="by-earth-and-ocean" data-tour>Book online</a></p>
           <p class="credit">Photo: By Earth and Ocean</p>
         </div>
         <img class="thumb" src="/img/photos/400/own/biz-by-earth-and-ocean-1.jpg" alt="By Earth and Ocean" width="400" height="300" loading="lazy" decoding="async">
@@ -1303,7 +1357,7 @@
           <h3><a href="/places/noosa-watersports/">Noosa Watersports</a></h3>
           <p class="where">Jet ski tours · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Terrace, Noosaville</p>
           <p class="blurb">Jet skis on the river: follow a guide, or loop the river circuit on your own. The hire company says the circuit needs no licence.</p>
-          <p class="hours"><a href="https://fareharbor.com/embeds/book/noosawatersports/" rel="noopener">Book online</a></p>
+          <p class="hours"><a href="https://fareharbor.com/embeds/book/noosawatersports/" rel="noopener" data-book="noosa-watersports" data-tour>Book online</a></p>
           <p class="credit">Photo: Noosa Watersports</p>
         </div>
         <img class="thumb" src="/img/photos/400/own/biz-noosa-watersports-1.jpg" alt="Noosa Watersports" width="400" height="300" loading="lazy" decoding="async">
@@ -1324,7 +1378,7 @@
           <p class="where">Boat and jet ski hire · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Gympie Tce, Noosaville</p>
           <p class="now" data-h='[[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]],[[450,1080]]]' hidden></p>
           <p class="blurb">Barbecue pontoons, bowriders, a jet ski circuit, kayaks and paddleboards on Gympie Tce, with a riverside cafe for coffee first.</p>
-          <p class="hours">Open every day 7:30am to 6pm <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/tboathire/" rel="noopener">Book online</a></p>
+          <p class="hours">Open every day 7:30am to 6pm <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/tboathire/" rel="noopener" data-book="terrace-marina" data-tour>Book online</a></p>
         </div>
         <img class="thumb" src="/img/photos/400/own/jasmin-terrace-marina-1.jpg" alt="Terrace Marina" width="400" height="300" loading="lazy" decoding="async">
       </li>
@@ -1373,7 +1427,7 @@
           <h3><a href="/places/noosa-queen/">Noosa Queen</a></h3>
           <p class="where">River cruise · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Noosa Marina, Tewantin</p>
           <p class="blurb">A family-run river boat since 1970, with a sunset cruise to Lake Cooroibah every day and a seafood lunch cruise four days a week.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/noosaqueen/" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/noosaqueen/" rel="noopener" data-book="noosa-queen" data-tour>Book online</a></p>
           <p class="credit">Pictured: Noosa Marina, where it leaves from. Photo: Kgbo, CC BY-SA 4.0, cropped</p>
         </div>
         <img class="thumb" src="/img/photos/400/free/noosa-marina-2.jpg" alt="Noosa Marina, where it leaves from" width="400" height="300" loading="lazy" decoding="async">
@@ -1394,7 +1448,7 @@
           <h3><a href="/places/luxury-boat-hire-noosa/">Luxury Boat Hire Noosa</a></h3>
           <p class="where">Pontoon hire · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Noosa Marina, Tewantin</p>
           <p class="blurb">Self-drive pontoons for 4 to 16 people at Noosa Marina in Tewantin, each with a barbecue, a pizza oven and a toilet on board.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663547/luxury-boat-hire-noosa" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663547/luxury-boat-hire-noosa" rel="noopener" data-book="luxury-boat-hire-noosa" data-tour>Book online</a></p>
           <p class="credit">Pictured: Noosa Marina, where you pick up the boat. Photo: Kgbo, CC BY-SA 4.0, cropped</p>
         </div>
         <img class="thumb" src="/img/photos/400/free/noosa-marina.jpg" alt="Noosa Marina, where you pick up the boat" width="400" height="300" loading="lazy" decoding="async">
@@ -1404,7 +1458,7 @@
           <h3><a href="https://www.deepseafishingco.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=deep-sea-fishing-co" rel="noopener">Deep Sea Fishing Co</a></h3>
           <p class="where">Fishing charter · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Noosa Marina, Tewantin</p>
           <p class="blurb">Head out to the reefs off Noosa for snapper, pearl perch and sweetlip. Gear and bait are sorted, and they clean your catch to take home.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/deepseafishingco/" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/deepseafishingco/" rel="noopener" data-book="deep-sea-fishing-co" data-tour>Book online</a></p>
         </div>
       </li>
       <li class="pl nopic" data-id="fliteschool-noosa" data-t="things-to-do p3 water adventure book">
@@ -1413,7 +1467,7 @@
           <p class="where">eFoil lessons · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Tce, Noosaville</p>
           <p class="now" data-h='[[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]]]' hidden></p>
           <p class="blurb">Learn to ride an electric hydrofoil board on the flat water of the river, with a coach beside you, from Gympie Tce.</p>
-          <p class="hours">Open every day 7am to 5pm <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/fliteschoolnoosa/" rel="noopener">Book online</a></p>
+          <p class="hours">Open every day 7am to 5pm <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/fliteschoolnoosa/" rel="noopener" data-book="fliteschool-noosa" data-tour>Book online</a></p>
         </div>
       </li>
       <li class="pl nopic" data-id="noosa-bluewater-charters" data-t="things-to-do p3 book">
@@ -1421,7 +1475,7 @@
           <h3><a href="https://noosabluefishing.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-bluewater-charters" rel="noopener">Noosa Bluewater Charters</a></h3>
           <p class="where">Fishing charter · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Tce, Noosaville</p>
           <p class="blurb">Skippered reef and game fishing off Noosa on five, seven or nine hour trips, with gear and bait supplied and your catch cleaned.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/noosabluefishing/" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/noosabluefishing/" rel="noopener" data-book="noosa-bluewater-charters" data-tour>Book online</a></p>
         </div>
       </li>
       <li class="pl nopic" data-id="noosa-longboards" data-t="things-to-do p2">
@@ -1455,7 +1509,7 @@
           <h3><a href="/places/north-shore-fat-bike-ride/">North Shore fat bike ride</a></h3>
           <p class="where">Fat bike beach ride · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Teewah Beach</p>
           <p class="blurb">A self-guided ride on an electric fat bike from Noosaville, over the river on the car ferry and up the North Shore&#39;s firm sand.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663449/by-earth-ocean" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663449/by-earth-ocean" rel="noopener" data-book="north-shore-fat-bike-ride" data-tour>Book online</a></p>
           <p class="credit">Photo: By Earth and Ocean</p>
         </div>
         <img class="thumb" src="/img/photos/400/own/biz-north-shore-fat-bike-ride-1.jpg" alt="North Shore fat bike ride" width="400" height="300" loading="lazy" decoding="async">
@@ -1465,7 +1519,7 @@
           <h3><a href="/places/summit-to-sea-ebike-tour/">Summit to Sea eBike tour</a></h3>
           <p class="where">eBike tour · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Mount Tinbeerwah</p>
           <p class="blurb">Get driven up Mount Tinbeerwah, take in the view, then ride an eBike mostly downhill on sealed paths to the Noosa River.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663449/by-earth-ocean" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663449/by-earth-ocean" rel="noopener" data-book="summit-to-sea-ebike-tour" data-tour>Book online</a></p>
           <p class="credit">Photo: By Earth and Ocean</p>
         </div>
         <img class="thumb" src="/img/photos/400/own/biz-summit-to-sea-ebike-tour-1.jpg" alt="Summit to Sea eBike tour" width="400" height="300" loading="lazy" decoding="async">
@@ -1511,7 +1565,7 @@
           <h3><a href="/places/equathon/">Equathon Horse Riding</a></h3>
           <p class="where">Horse riding · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Teewah Beach, North Shore</p>
           <p class="blurb">Ride a horse along the empty sand at Teewah, one of the few beaches around where you can. Private rides, an hour or two.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/equathon/" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/equathon/" rel="noopener" data-book="equathon" data-tour>Book online</a></p>
           <p class="credit">Photo: Equathon</p>
         </div>
         <img class="thumb" src="/img/photos/400/own/biz-equathon-1.jpg" alt="Equathon Horse Riding" width="400" height="300" loading="lazy" decoding="async">
@@ -1521,7 +1575,7 @@
           <h3><a href="/places/sunshine-coast-ballooning/">Sunshine Coast Ballooning</a></h3>
           <p class="where">Hot air balloon · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Cooroy</p>
           <p class="blurb">Float over the hinterland at sunrise, then breakfast and bubbles once you&#39;re down. Meet in Cooroy before dawn.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://scbptyptd.rezdy.com/" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://scbptyptd.rezdy.com/" rel="noopener" data-book="sunshine-coast-ballooning" data-tour>Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-153394.jpg" alt="Sunshine Coast Ballooning, Noosa Hinterland, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1541,7 +1595,7 @@
           <h3><a href="/places/salt-air/">Salt Air</a></h3>
           <p class="where">Scenic flight · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Noosa Aerodrome, Noosaville</p>
           <p class="blurb">See the river mouth, the headland and the Everglades from a helicopter. Ten minutes over Noosa, or up to Double Island Point.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://saltairaviationnoosa.rezdy.com/" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://saltairaviationnoosa.rezdy.com/" rel="noopener" data-book="salt-air" data-tour>Book online</a></p>
           <p class="credit">Pictured: Noosa Spit and the Noosa River mouth, Noosa Heads, Queensland. Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-160498.jpg" alt="Noosa Spit and the Noosa River mouth, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1551,7 +1605,7 @@
           <h3><a href="/places/grabrock-sunset-abseil/">Grabrock sunset abseil</a></h3>
           <p class="where">Sunset abseil · Mount Tinbeerwah</p>
           <p class="blurb">A guided sunset abseil down 40 to 50 m cliffs on Mount Tinbeerwah, gear and training included.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://kka.rezdy.com/634507/grab-rock-sunset-abseil-tour" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://kka.rezdy.com/634507/grab-rock-sunset-abseil-tour" rel="noopener" data-book="grabrock-sunset-abseil" data-tour>Book online</a></p>
           <p class="credit">Pictured: Mount Tinbeerwah, Tewantin National Park, Queensland. Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-151134.jpg" alt="Mount Tinbeerwah, Tewantin National Park, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 62%">
@@ -1578,7 +1632,7 @@
           <h3><a href="/places/everglades-eco-safaris/">Everglades Eco Safaris</a></h3>
           <p class="where">Tour · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Boreen Point</p>
           <p class="blurb">Cruise up into the Everglades with a guide, with a canoe paddle on the longer trips.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/evergladesecosafaris/" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/evergladesecosafaris/" rel="noopener" data-book="everglades-eco-safaris" data-tour>Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-143638.jpg" alt="Elanda Point, Noosa Everglades, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1588,7 +1642,7 @@
           <h3><a href="/places/epic-ocean-adventures/">Epic Ocean Adventures</a></h3>
           <p class="where">Tour · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · North Shore ferry, Tewantin</p>
           <p class="blurb">Drive up the North Shore beach in a 4WD, with surf lessons on the long, gentle wave at Double Island Point.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663399/epic-ocean-adventures" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663399/epic-ocean-adventures" rel="noopener" data-book="epic-ocean-adventures" data-tour>Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-160482.jpg" alt="Double Island Point, Great Sandy National Park, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1618,7 +1672,7 @@
           <h3><a href="/places/kgari-day-tour-noosa/">K&#39;gari Day Tour, Noosa to Noosa</a></h3>
           <p class="where">Day trip to K&#39;gari · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · K&#39;gari, pickup in Noosa</p>
           <p class="blurb">Guided 4WD day on K&#39;gari with Australian Tours and Cruises, ferry and park fees included. Back in Noosa by early evening.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://australiantourscruises.rezdy.com/645775/k-gari-day-tour-noosa-to-noosa" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://australiantourscruises.rezdy.com/645775/k-gari-day-tour-noosa-to-noosa" rel="noopener" data-book="kgari-day-tour-noosa" data-tour>Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-144305.jpg" alt="K&#39;gari (Fraser Island), Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1628,7 +1682,7 @@
           <h3><a href="/places/tewantin-emtb-tour/">Noosa eMTB tour</a></h3>
           <p class="where">eMTB tour · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Wooroi day-use area, Tewantin</p>
           <p class="blurb">A private guided ride on electric mountain bikes through the rainforest singletrack of Tewantin National Park.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/364789/e-mountain-bike-tour-fun-trails-exploring-a-national-park-am" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/364789/e-mountain-bike-tour-fun-trails-exploring-a-national-park-am" rel="noopener" data-book="tewantin-emtb-tour" data-tour>Book online</a></p>
           <p class="credit">Photo: By Earth and Ocean</p>
         </div>
         <img class="thumb" src="/img/photos/400/own/biz-tewantin-emtb-tour-1.jpg" alt="Noosa eMTB tour" width="400" height="300" loading="lazy" decoding="async">
@@ -1648,7 +1702,7 @@
           <h3><a href="/places/hinterland-drinks-tour/">Hinterland drinks tour</a></h3>
           <p class="where">Drinks tour · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hinterland, pickup in Noosa</p>
           <p class="blurb">A day tasting gin, wine and craft beer around the hinterland, with lunch at a distillery. Creative Tours picks you up in Noosa and does the driving.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663448/creative-tours" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663448/creative-tours" rel="noopener" data-book="hinterland-drinks-tour" data-tour>Book online</a></p>
           <p class="credit">Pictured: Mapleton Falls lookout, Mapleton Falls National Park, Queensland. Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-154679.jpg" alt="Mapleton Falls lookout, Mapleton Falls National Park, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1658,7 +1712,7 @@
           <h3><a href="/places/sunny-jeeps/">Sunny Jeeps</a></h3>
           <p class="where">Jeep tour · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Picks up from your accommodation</p>
           <p class="blurb">Your own Jeep and guide for the day: up the North Shore beach to Double Island Point, or into the rainforest at Booloumba Creek.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663398/sunny-jeeps" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663398/sunny-jeeps" rel="noopener" data-book="sunny-jeeps" data-tour>Book online</a></p>
           <p class="credit">Pictured: Noosa North Shore, Queensland. Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-133026.jpg" alt="Noosa North Shore, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1668,7 +1722,7 @@
           <h3><a href="/places/coast-to-hinterland-tours/">Coast to Hinterland Tours</a></h3>
           <p class="where">Market bus and day tours · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Picks up from your accommodation</p>
           <p class="blurb">A minibus to the Eumundi Markets and back every Wednesday and Saturday, picking up around Noosa, with no parking to find.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663548/coast-to-hinterland-tours" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663548/coast-to-hinterland-tours" rel="noopener" data-book="coast-to-hinterland-tours" data-tour>Book online</a></p>
           <p class="credit">Pictured: Eumundi Markets, Eumundi, Queensland. Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-157867.jpg" alt="Eumundi Markets, Eumundi, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1678,7 +1732,7 @@
           <h3><a href="/places/joels-journeys/">Joel&#39;s Journeys</a></h3>
           <p class="where">Small-group day tours · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Picks up from your accommodation</p>
           <p class="blurb">Small-group day tours from Noosa into the hinterland, the Everglades and the Mary Valley, with pick-up from where you&#39;re staying.</p>
-          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663549/joels-journeys" rel="noopener">Book online</a></p>
+          <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://noosaapp.rezdy.com/catalog/663549/joels-journeys" rel="noopener" data-book="joels-journeys" data-tour>Book online</a></p>
           <p class="credit">Pictured: Noosa Everglades, Great Sandy National Park, Queensland. Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-153328.jpg" alt="Noosa Everglades, Great Sandy National Park, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -1723,7 +1777,7 @@
           <p class="where">Family day out · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Yandina</p>
           <p class="now" data-h='[[[540,1020]],[[540,1020]],[[540,1020]],[[540,1020]],[[540,1020]],[[540,1020]],[[540,1020]]]' data-x='{"2026-12-25":[]}' hidden></p>
           <p class="blurb">Free to wander, with a little ginger train, a puppet boat ride, a live bee show and ginger everything. An easy morning with kids.</p>
-          <p class="hours">Open every day 9am to 5pm <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/thegingerfactory/?full-items=yes" rel="noopener">Book online</a></p>
+          <p class="hours">Open every day 9am to 5pm <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/thegingerfactory/?full-items=yes" rel="noopener" data-book="ginger-factory" data-tour>Book online</a></p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-153893.jpg" alt="The Ginger Factory, Yandina, Queensland" width="400" height="300" loading="lazy" decoding="async">
@@ -2631,7 +2685,7 @@
   <div class="foot-in">
     <div class="foot-b">
       <span class="name">noosa</span>
-      <p>A free local guide to Noosa, made by two people who live here.</p>
+      <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
       <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>
     </div>
     <nav class="fl" aria-label="What's on">
@@ -2643,6 +2697,7 @@
       <a href="/festivals/">Festivals</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
+      <a href="/bus-times/">Bus times</a>
     </nav>
     <nav class="fl" aria-label="Find a place">
       <p>Find a place</p>
@@ -2736,6 +2791,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=76866e4d" defer data-root="/"></script>
+<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>

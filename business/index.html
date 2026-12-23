@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Add or update your business · Noosa App</title>
-<meta name="description" content="Add your Noosa business to the Noosa App, or tell us what to correct in your listing.">
+<title>Free listings for Noosa businesses: add or update yours · Noosa App</title>
+<meta name="description" content="List your Noosa business in the Noosa App for free, fix your listing, send photos or ask for cards. Use the form, or email Sam and Jasmin at noosaapp@gmail.com.">
 <link rel="canonical" href="https://noosaapp.com.au/business/">
 <meta name="apple-itunes-app" content="app-id=6828637417, app-argument=https://noosaapp.com.au/business/">
 <meta property="og:type" content="website">
@@ -30,7 +30,7 @@
       "@id": "https://noosaapp.com.au/business/#page",
       "url": "https://noosaapp.com.au/business/",
       "name": "For businesses",
-      "description": "Add your Noosa business to the Noosa App, or tell us what to correct in your listing.",
+      "description": "List your Noosa business in the Noosa App for free, fix your listing, send photos or ask for cards. Use the form, or email Sam and Jasmin at noosaapp@gmail.com.",
       "inLanguage": "en-AU",
       "dateModified": "2026-12-23",
       "isPartOf": {
@@ -43,6 +43,19 @@
         "@type": "Place",
         "name": "Noosa, Queensland, Australia"
       }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://noosaapp.com.au/#org",
+      "name": "Noosa App",
+      "url": "https://noosaapp.com.au/",
+      "description": "The Noosa App is a free local guide to Noosa, Queensland, for iPhone.",
+      "logo": "https://noosaapp.com.au/img/icon.png",
+      "email": "noosaapp@gmail.com",
+      "sameAs": [
+        "https://apps.apple.com/app/noosa-app-local-guide/id6828637417",
+        "https://www.instagram.com/noosaapp/"
+      ]
     },
     {
       "@type": "BreadcrumbList",
@@ -197,6 +210,8 @@
   .flow > h1 { font-size: clamp(40px, 5.4vw, 60px); }
   .flow .back { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 6px; font-size: 14px; font-weight: 600; text-decoration: none; }
   .updated { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .updated span { display: inline-block; margin-right: 14px; }
+  .updated a { color: inherit; text-underline-offset: 3px; }
   .range { margin: 14px 0 0; font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
   .flow .lead { margin-top: 20px; font-size: 18px; }
   .flow .lead + .lead { margin-top: 10px; }
@@ -243,6 +258,7 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
   .rows > li:first-child { border-top: 0; }
@@ -277,6 +293,7 @@
   .guides > li:nth-child(3n+1) .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
 
+  .borrow { margin: 0 0 22px; }
   .stops { margin: 0; padding: 0; list-style: none; }
   .stop { display: grid; grid-template-columns: 22px minmax(0, 1fr); }
   .st-t { grid-column: 2; grid-row: 1; margin: 0 0 6px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--laguna); }
@@ -352,9 +369,11 @@
     .flow > section, .flow > .app { margin-top: 48px; }
     h2 { font-size: 23px; }
     .card, .rows, .facts { padding: 2px 18px; }
+    .none { padding: 18px; }
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
+    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -440,9 +459,27 @@
   .sv[aria-pressed="true"] { color: var(--laguna); }
   .sv[aria-pressed="true"] svg { fill: currentColor; }
   .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved svg { display: none; }
+  @media (min-width: 1001px) and (max-width: 1360px) {
+    .nav.mine a[href="/business/"] { display: none; }
+    .nav.both .nav-saved .w { display: none; }
+    .nav.both .nav-saved svg { display: block; }
+    .nav.both .nav-saved .n { margin-left: 4px; }
+  }
   .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
+  .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .ev-p { position: relative; display: block; }
+  .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .plus::after { content: ""; position: absolute; inset: -5px; }
+  .plus:hover { background: var(--tint); }
+  .plus:active { transform: scale(0.9); }
+  .plus .tick, .plus.in .add { display: none; }
+  .plus.in .tick { display: inline; }
+  .plus.in { background: var(--ink); color: #fff; }
   .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
   .ev.over { opacity: 0.55; }
+  .ev.over .plus { display: none; }
   .ev.over .live { background: var(--ph); color: var(--muted); }
 
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
@@ -491,11 +528,22 @@
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
   .steps > li { display: flex; flex-direction: column; gap: 8px; padding: 24px; background: var(--surface); border-radius: 20px; }
   .steps .num { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-bottom: 4px; border-radius: 999px; background: var(--tint); color: var(--laguna); font-size: 15px; font-weight: 600; }
+  .reach { padding: 24px; background: var(--surface); border-radius: 20px; }
+  .reach p { margin: 0; max-width: 40em; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
+  .reach a { font-weight: 600; }
   .steps p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
   .line { display: inline-flex; align-items: center; min-height: 48px; margin-top: 4px; padding: 0 22px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; transition: border-color 0.25s ease, color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .line:hover { border-color: var(--ink); color: var(--ink); }
   .line:active { transform: scale(0.96); transition-duration: 0.25s, 0.25s, 0.09s; }
 
+  /* Ask for cards: a button that opens a small form. It works with no mail app and, as a plain fold, with no scripts to open it. */
+  .ask > summary { cursor: pointer; list-style: none; }
+  .ask > summary::-webkit-details-marker { display: none; }
+  .ask[open] > summary { display: none; }
+  .ask .bf .fc { margin: 4px 0 0; }
+  .ask .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .ask .bf .fc > label:first-of-type { margin-top: 0; }
+  .ask .bf select { height: 48px; }
   .bf { max-width: 640px; }
   .bf .fc { margin: 0 0 12px; padding: 24px; background: var(--surface); border-radius: 20px; }
   .bf .hint { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
@@ -530,7 +578,8 @@
   @keyframes done-in { from { opacity: 0; transform: translateY(12px); } }
   @media screen and (prefers-reduced-motion: no-preference) { .bf .done { animation: done-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; } }
   @media (max-width: 800px) {
-    .steps > li, .bf .fc { padding: 20px 18px; }
+    .steps > li, .reach, .bf .fc { padding: 20px 18px; }
+    .ask .pair { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -574,6 +623,7 @@
         <p class="rl">On this page</p>
         <ul>
           <li><a href="#how">How it works</a></li>
+          <li><a href="#contact">Get in touch</a></li>
           <li><a href="#rules">A few house rules</a></li>
           <li><a href="#cards">Cards for your front desk</a></li>
           <li><a href="#form-area">Add or update your business</a></li>
@@ -591,6 +641,13 @@
       </ol>
     </section>
 
+    <section id="contact" aria-labelledby="h-contact">
+      <h2 id="h-contact">Get in touch</h2>
+      <div class="reach">
+        <p>Email <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a> and you'll get Sam or Jasmin, the two locals who make the app. For a listing, a correction or photos, <a href="#form-area">the form</a> is quickest.</p>
+      </div>
+    </section>
+
     <section id="rules" aria-labelledby="h-rules">
       <h2 id="h-rules">A few house rules</h2>
       <ul class="rows">
@@ -603,7 +660,50 @@
     <section id="cards" aria-labelledby="h-cards">
       <h2 id="h-cards">Cards for your front desk</h2>
       <p class="text">Hotels, cafes and shops can hand guests a small card with a QR code to the app. Free, and we'll drop them in.</p>
-      <a class="line" href="mailto:noosaapp@gmail.com?subject=Cards%20for%20our%20front%20desk">Ask for cards</a>
+      <details class="ask" id="ask">
+        <summary class="line">Ask for cards</summary>
+        <div class="bf">
+          <form class="fc" id="cards-form" novalidate>
+            <label for="c_business">Business name</label>
+            <input type="text" id="c_business" name="business" required maxlength="100" autocomplete="organization">
+
+            <label for="c_where">Where to drop them</label>
+            <input type="text" id="c_where" name="where" required maxlength="300" autocomplete="street-address" placeholder="Street and suburb">
+
+            <label for="c_many">About how many</label>
+            <select id="c_many" name="many">
+              <option>A handful</option>
+              <option selected>About 50</option>
+              <option>About 100</option>
+              <option>More than 100</option>
+            </select>
+
+            <div class="pair">
+              <div>
+                <label for="c_name">Your name</label>
+                <input type="text" id="c_name" name="contact" required maxlength="120" autocomplete="name">
+              </div>
+              <div>
+                <label for="c_email">Email</label>
+                <input type="email" id="c_email" name="email" required maxlength="200" autocomplete="email">
+              </div>
+            </div>
+
+            <div class="trap" aria-hidden="true">
+              <label for="c_fax">Leave this empty</label>
+              <input type="text" id="c_fax" name="company_fax" tabindex="-1" autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn send">Send</button>
+            <p class="message" role="status" aria-live="polite"></p>
+            <p class="small">Or email <a href="mailto:noosaapp@gmail.com?subject=Cards%20for%20our%20front%20desk">noosaapp@gmail.com</a>. We use your details only to get the cards to you. See our <a href="/privacy/">privacy policy</a>.</p>
+          </form>
+          <div class="fc done" id="cards-done" tabindex="-1" hidden>
+            <h3>Thanks, that's with us</h3>
+            <p>We'll email you to sort out a time to drop them in.</p>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section id="form-area" aria-labelledby="h-form-area">
@@ -687,7 +787,7 @@
   <div class="foot-in">
     <div class="foot-b">
       <span class="name">noosa</span>
-      <p>A free local guide to Noosa, made by two people who live here.</p>
+      <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
       <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>
     </div>
     <nav class="fl" aria-label="What's on">
@@ -699,6 +799,7 @@
       <a href="/festivals/">Festivals</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
+      <a href="/bus-times/">Bus times</a>
     </nav>
     <nav class="fl" aria-label="Find a place">
       <p>Find a place</p>
@@ -792,8 +893,55 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=76866e4d" defer data-root="/"></script>
+<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 <script>
+(function () {
+  // Ask for cards.
+  var d = document;
+  var ask = d.getElementById('ask');
+  var form = d.getElementById('cards-form');
+  if (!form) return;
+  var message = form.querySelector('.message');
+  var send = form.querySelector('.send');
+  ask.addEventListener('toggle', function () { if (ask.open) form.elements.business.focus(); });
+  function fail(text, field) {
+    message.textContent = text;
+    message.className = 'message error';
+    if (field) field.focus();
+  }
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    message.textContent = '';
+    var empty = [f.business, f.where, f.contact, f.email].find(function (x) { return !x.value.trim(); });
+    if (empty) return fail(form.querySelector('label[for=' + empty.id + ']').textContent + ' is missing.', empty);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) return fail('That email doesn\u2019t look right.', f.email);
+    var data = new FormData();
+    data.append('kind', 'new');
+    data.append('business_name', 'Cards for ' + f.business.value.trim());
+    data.append('details', 'CARDS REQUEST, not a listing.\nHow many: ' + f.many.value + '\nWhere: ' + f.where.value.trim());
+    data.append('contact_name', f.contact.value.trim());
+    data.append('email', f.email.value.trim());
+    data.append('relationship', 'Other');
+    data.append('company_fax', f.company_fax.value);
+    send.disabled = true;
+    send.textContent = 'Sending\u2026';
+    try {
+      var res = await fetch('https://umktkwggbjhwotnvafjo.supabase.co/functions/v1/submit-business', { method: 'POST', body: data });
+      var body = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(body.error || '');
+      form.hidden = true;
+      var done = d.getElementById('cards-done');
+      done.hidden = false;
+      done.focus();
+    } catch (err) {
+      fail((err && !(err instanceof TypeError) && err.message) || 'That didn\u2019t send. Please try again, or email us at noosaapp@gmail.com.');
+    } finally {
+      send.disabled = false;
+      send.textContent = 'Send';
+    }
+  });
+})();
 (function () {
   var ENDPOINT = 'https://umktkwggbjhwotnvafjo.supabase.co/functions/v1/submit-business';
   var MAX_PHOTOS = 6;

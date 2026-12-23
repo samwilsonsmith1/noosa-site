@@ -45,6 +45,19 @@
       }
     },
     {
+      "@type": "Organization",
+      "@id": "https://noosaapp.com.au/#org",
+      "name": "Noosa App",
+      "url": "https://noosaapp.com.au/",
+      "description": "The Noosa App is a free local guide to Noosa, Queensland, for iPhone.",
+      "logo": "https://noosaapp.com.au/img/icon.png",
+      "email": "noosaapp@gmail.com",
+      "sameAs": [
+        "https://apps.apple.com/app/noosa-app-local-guide/id6828637417",
+        "https://www.instagram.com/noosaapp/"
+      ]
+    },
+    {
       "@type": "BreadcrumbList",
       "itemListElement": [
         {
@@ -197,6 +210,8 @@
   .flow > h1 { font-size: clamp(40px, 5.4vw, 60px); }
   .flow .back { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 6px; font-size: 14px; font-weight: 600; text-decoration: none; }
   .updated { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .updated span { display: inline-block; margin-right: 14px; }
+  .updated a { color: inherit; text-underline-offset: 3px; }
   .range { margin: 14px 0 0; font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
   .flow .lead { margin-top: 20px; font-size: 18px; }
   .flow .lead + .lead { margin-top: 10px; }
@@ -243,6 +258,7 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
   .rows > li:first-child { border-top: 0; }
@@ -277,6 +293,7 @@
   .guides > li:nth-child(3n+1) .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
 
+  .borrow { margin: 0 0 22px; }
   .stops { margin: 0; padding: 0; list-style: none; }
   .stop { display: grid; grid-template-columns: 22px minmax(0, 1fr); }
   .st-t { grid-column: 2; grid-row: 1; margin: 0 0 6px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--laguna); }
@@ -352,9 +369,11 @@
     .flow > section, .flow > .app { margin-top: 48px; }
     h2 { font-size: 23px; }
     .card, .rows, .facts { padding: 2px 18px; }
+    .none { padding: 18px; }
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
+    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -440,9 +459,27 @@
   .sv[aria-pressed="true"] { color: var(--laguna); }
   .sv[aria-pressed="true"] svg { fill: currentColor; }
   .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved svg { display: none; }
+  @media (min-width: 1001px) and (max-width: 1360px) {
+    .nav.mine a[href="/business/"] { display: none; }
+    .nav.both .nav-saved .w { display: none; }
+    .nav.both .nav-saved svg { display: block; }
+    .nav.both .nav-saved .n { margin-left: 4px; }
+  }
   .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
+  .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .ev-p { position: relative; display: block; }
+  .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .plus::after { content: ""; position: absolute; inset: -5px; }
+  .plus:hover { background: var(--tint); }
+  .plus:active { transform: scale(0.9); }
+  .plus .tick, .plus.in .add { display: none; }
+  .plus.in .tick { display: inline; }
+  .plus.in { background: var(--ink); color: #fff; }
   .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
   .ev.over { opacity: 0.55; }
+  .ev.over .plus { display: none; }
   .ev.over .live { background: var(--ph); color: var(--muted); }
 
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
@@ -565,14 +602,25 @@
   .mp-b .now { margin: 6px 0 0; }
   .mp-gig { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: var(--laguna); }
   .mp-w { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
-  .mp-a { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .mp-a { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
   .mp-a .btn { min-height: 44px; margin: 0; padding: 0 18px; font-size: 14.5px; }
+  .mp-a .btn { border: 1px solid var(--ink); font-family: inherit; cursor: pointer; }
+  .mp-a .btn.line { background: none; border-color: var(--line); color: var(--ink); }
+  .mp-a .btn.line:hover { border-color: var(--ink); }
   .mp-a .sv { margin-left: auto; }
   .mp-x { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 36px; background: rgba(255,255,255,0.92); color: var(--ink); cursor: pointer; }
   .mp-x::after { content: ""; position: absolute; inset: -4px; }
   .mp-d { display: flex; align-items: center; justify-content: space-between; margin: 12px -6px -6px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .mp-d button { width: 44px; height: 40px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 20px; background: none; color: var(--ink); cursor: pointer; }
   .mp-d button:hover { background: var(--bg); }
+  .stop { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; pointer-events: auto; will-change: transform; }
+  .stop b { position: absolute; left: 9px; top: 9px; width: 26px; height: 26px; border-radius: 26px; background: #fff; border: 2.5px solid var(--c); color: var(--ink); font-size: 12.5px; line-height: 21px; font-weight: 700; text-align: center; transition: transform 0.25s ease, background-color 0.2s ease; }
+  .stop:hover b { transform: scale(1.1); }
+  .stop.picked { z-index: 3000; }
+  .stop.picked b { transform: scale(1.3); background: var(--c); border-color: #fff; color: #fff; }
+  .mp-r { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+  .mp-r li + li { margin-top: 6px; }
+  .mp-r strong { display: block; color: var(--ink); font-weight: 600; }
   .mp-foot { min-height: 40px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
   .mp-foot a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; color: var(--muted); font-weight: 600; text-decoration: none; }
   @media (max-width: 899px) {
@@ -634,7 +682,7 @@
   </div>
 </header>
 <main>
-<div class="mp" data-ground="map/noosa.json?v=35e54699" data-walks="map/walks.json?v=5842e5cf">
+<div class="mp" data-ground="map/noosa.json?v=35e54699" data-walks="map/walks.json?v=5842e5cf" data-rides="map/rides.json?v=0b872932">
   <div class="mp-side">
     <h1>Map of Noosa</h1>
     <label class="find"><span class="vh">Find a place by name, street or town</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg><input id="map-find" type="search" placeholder="Find a place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
@@ -646,6 +694,8 @@
       <li><button type="button" data-m="walks" aria-pressed="false"><s style="background:#5F7F5C"></s>Walks and views</button></li>
       <li><button type="button" data-m="things-to-do" aria-pressed="false"><s style="background:#A65F7A"></s>Things to do</button></li>
       <li><button type="button" data-m="stays" aria-pressed="false"><s style="background:#85725D"></s>Stays</button></li>
+      <li><button type="button" data-m="ferry" aria-pressed="false"><s style="background:#2F7488"></s>Ferry</button></li>
+      <li hidden><button type="button" data-m="bus" aria-pressed="false"><s style="background:#2C7A57"></s>Free bus</button></li>
       <li><button type="button" data-m="saved" aria-pressed="false">Saved</button></li>
     </ul>
     <p class="mp-count" role="status"></p>
@@ -670,7 +720,7 @@
 <div class="wrap page"><div class="content">
     <section id="about-map" aria-labelledby="h-about-map">
       <h2 id="h-about-map">About this map</h2>
-      <p class="text">Every place in the Noosa App, 199 of them, on a map we drew ourselves from OpenStreetMap's data. Tap a pin for its photo, its hours and the way there. Walks show their track. If you ask it where you are, that stays on your device.</p>
+      <p class="text">Every place in the Noosa App, 199 of them, on a map we drew ourselves from OpenStreetMap's data. Tap a pin for its photo, its hours and the way there. Walks show their track, and the ferry and the free holiday bus show every stop. If you ask it where you are, that stays on your device. The bus stops are from Translink.</p>
       <p class="text">Rather read a list? <a href="/where-to-eat/">Where to eat</a>, <a href="/things-to-do/">things to do</a>, <a href="/beaches/">beaches</a>, <a href="/walks/">walks and lookouts</a>, or <a href="/places/">every place</a>.</p>
       <p class="text">North of this map: <a href="/places/discovery-kgari/">Discovery K&#39;gari Adventures</a> and <a href="/places/kgari-day-tour-noosa/">K&#39;gari Day Tour, Noosa to Noosa</a>.</p>
     </section>
@@ -681,7 +731,7 @@
   <div class="foot-in">
     <div class="foot-b">
       <span class="name">noosa</span>
-      <p>A free local guide to Noosa, made by two people who live here.</p>
+      <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
       <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>
     </div>
     <nav class="fl" aria-label="What's on">
@@ -693,6 +743,7 @@
       <a href="/festivals/">Festivals</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
+      <a href="/bus-times/">Bus times</a>
     </nav>
     <nav class="fl" aria-label="Find a place">
       <p>Find a place</p>
@@ -786,7 +837,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=76866e4d" defer data-root="/"></script>
-<script src="/js/map.js?v=9b30ea11" defer data-root="/"></script>
+<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/map.js?v=6be13e1a" defer data-root="/"></script>
 </body>
 </html>
