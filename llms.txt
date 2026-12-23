@@ -26,6 +26,7 @@ Noosa Heads, Noosaville, Tewantin, Sunshine Beach and Peregian, plus the Noosa h
 - [Live music in Noosa this week](https://noosaapp.com.au/whats-on/live-music/): who's playing where, plus the gigs that run every week
 - [Markets in and around Noosa this week](https://noosaapp.com.au/whats-on/markets/): days, times and where, plus the weekly markets
 - [Trivia nights in Noosa this week](https://noosaapp.com.au/whats-on/trivia/): which pub, which night
+- [Festivals in Noosa](https://noosaapp.com.au/festivals/): the big ones through the year with their next dates, each with its own page and a calendar file once dates are out
 - [Noosa's free holiday bus](https://noosaapp.com.au/free-holiday-bus/): dates, times, stops and park and ride for Council's free summer loop bus (route 065)
 - [New Year's Eve in Noosa](https://noosaapp.com.au/new-years-eve/): what's on that night, late hours and the free bus home
 - [What's open in Noosa on Christmas Day](https://noosaapp.com.au/christmas-day/): places open and closed on Christmas Day and Boxing Day, with hours
@@ -42,6 +43,8 @@ Times and hours on these pages come from each venue's own website or Noosa Counc
 - [Noosa Ferry times](https://noosaapp.com.au/ferry-times/): today's and tomorrow's departures from every stop between Tewantin and Hastings St, fares and how to pay, from the ferry's own timetable
 - [Noosa with the dog](https://noosaapp.com.au/dog-friendly/): the beaches with a dog area on Noosa Council's list, and the venues and days out where dogs are welcome
 - [Places in the Noosa App](https://noosaapp.com.au/places/): a page for each place, at https://noosaapp.com.au/places/<place>/, with photos, opening hours, bookings, what's on there and how to get there
+- [Map of Noosa](https://noosaapp.com.au/map/): about 200 places on one map, with filters for what's open now, what's on today, food, beaches and walks
+- [Surfing in Noosa](https://noosaapp.com.au/surf/): every break from First Point to Double Island Point, what swell and wind each one needs, who it suits, what to watch for, and surf etiquette
 
 Opening hours on these pages are each venue's own. Price signs ($ to $$$$) are the Noosa App's own guide, against places of the same kind. Swimming notes follow Noosa Council's list of patrolled beaches.
 

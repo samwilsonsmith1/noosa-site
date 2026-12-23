@@ -305,23 +305,73 @@
 
   /* On in Noosa: the strip under the hero. Its contents are built by scripts/build-pages.mjs. */
   section.onweek { margin-top: 48px; }
-  .onweek-card { display: flex; flex-wrap: wrap; gap: 24px 56px; align-items: center; background: var(--surface); border-radius: 20px; padding: 40px 48px; }
-  .onweek-head { flex: 1 1 320px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-  .onweek-head h2 { font-size: 32px; }
-  .onweek-head p { margin: 0; font-size: 16px; color: var(--ink-soft); }
-  .onweek-head .btn-line { margin-top: 6px; }
-  .onweek-head .onweek-more { font-size: 15px; }
-  .onweek-more a { display: inline-block; padding: 10px 0; }
-  .onweek-list { flex: 1 1 360px; margin: 0; padding: 0; list-style: none; }
-  .onweek-list li { display: grid; grid-template-columns: 132px minmax(0,1fr); column-gap: 16px; padding: 14px 0; border-top: 1px solid var(--hairline); font-size: 15px; color: var(--ink-soft); }
+  .rn-top h2 { margin-top: 6px; }
+  .rn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 28px; }
+  .rn > div { background: var(--surface); border-radius: 20px; }
+  .rn-on:only-child, .rn-sun[hidden] + .rn-on { grid-column: 1 / -1; }
+  .rn-sun { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 30px 32px 26px; }
+  .rn-sun[hidden] { display: none; }
+  .rn-sun p { margin: 0; }
+  .rn-time { font-size: 60px; font-weight: 200; line-height: 1; letter-spacing: -0.04em; }
+  .rn .rn-say { margin-top: 10px; font-size: 16px; font-weight: 500; color: var(--ink-soft); }
+  .rn-arc { display: block; width: calc(100% + 64px); margin: auto -32px 0; overflow: visible; }
+  .rn-sky { fill: #E8F0F3; }
+  .rn-line { fill: none; stroke: #C6D5DB; stroke-width: 2; stroke-dasharray: 1 6; stroke-linecap: round; }
+  .rn-done { fill: none; stroke: var(--laguna); stroke-width: 2.4; stroke-linecap: round; }
+  .rn-hor { fill: none; stroke: var(--border-strong); stroke-width: 1; }
+  .rn-dot { fill: var(--laguna); stroke: #fff; stroke-width: 3; }
+  .rn-ring { fill: var(--laguna); opacity: 0.16; transform-box: fill-box; transform-origin: center; }
+  .rn-sun.dark .rn-dot { fill: var(--knob); }
+  .rn-ends { display: flex; justify-content: space-between; margin: 10px 0 0; font-size: 14px; }
+  .rn-ends > div:last-child { text-align: right; }
+  .rn-ends dt { color: var(--muted); }
+  .rn-ends dd { margin: 0; font-size: 16px; font-weight: 600; }
+  .rn-on { display: flex; flex-direction: column; padding: 28px 32px 30px; }
+  .rn-on h3, .rn-h h3 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+  .onweek-more { margin: auto 0 0; padding-top: 16px; }
+  .rn-open { margin-top: 40px; }
+  .rn-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin-bottom: 16px; }
+  .rn-h a { padding: 8px 0; font-size: 15px; font-weight: 600; text-decoration: none; }
+  .rn-h a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
+  .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tl li:hover img { transform: scale(1.035); }
+  .tl h3 { margin: 10px 0 0; font-size: 16px; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
+  .tl h3 a { color: inherit; text-decoration: none; }
+  .tl h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+  .tl .where { margin: 1px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .tl .credit { position: static; margin: 4px 0 0; font-size: 11px; line-height: 1.4; color: var(--muted); }
+  .now { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+  .now b { font-weight: 600; color: var(--ink); }
+  .now b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 8px; background: var(--knob); }
+  .now.on b { color: #3E6B47; }
+  .now.on b::before { background: #5E9A6A; }
+  .live { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; }
+  .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  @media (prefers-reduced-motion: no-preference) {
+    .now.on b::before { animation: live 2.6s ease-out infinite; }
+    .rn-ring { animation: rn-breathe 4s ease-in-out infinite; }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(94,154,106,0.45); } 70%, 100% { box-shadow: 0 0 0 7px rgba(94,154,106,0); } }
+    @keyframes rn-breathe { 50% { transform: scale(1.35); opacity: 0.08; } }
+  }
+  .onweek-list { margin: 6px 0 0; padding: 0; list-style: none; }
+  .onweek-list a { color: inherit; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+  .onweek-list li { display: grid; grid-template-columns: 112px minmax(0,1fr); column-gap: 16px; padding: 14px 0; border-top: 1px solid var(--hairline); font-size: 15px; color: var(--ink-soft); }
   .onweek-list li:first-child { border-top: 0; }
   .onweek-list .t { font-weight: 600; color: var(--ink); }
   .onweek-list strong { display: block; font-weight: 600; color: var(--ink); }
   @media (max-width: 760px) {
     section.onweek { margin-top: 32px; }
-    .onweek-card { padding: 28px; gap: 16px; }
-    .onweek-head h2 { font-size: 26px; }
-    .onweek-list li { grid-template-columns: 104px minmax(0,1fr); column-gap: 12px; }
+    .rn { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
+    .rn-sun, .rn-on { padding: 24px 22px; }
+    .rn-arc { width: calc(100% + 44px); margin: 0 -22px; }
+    .rn-open { margin-top: 32px; }
+    .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+    .tl h3 { font-size: 15px; }
+    .tl .where { font-size: 13px; }
+    .onweek-list li { grid-template-columns: 96px minmax(0,1fr); column-gap: 12px; }
   }
 
   /* Ideas for a day: three guides. Its contents are built by scripts/build-pages.mjs. */
@@ -429,7 +479,7 @@
   .fl a { transition: color 0.2s ease; }
   .faq { margin-top: 16px; background: var(--surface); border-radius: 20px; padding: 48px; scroll-margin-top: 100px; }
   .faq h2 { font-size: 30px; letter-spacing: -0.025em; margin-bottom: 28px; }
-  .faq dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 48px; }
+  .faq dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 28px 48px; }
   .faq dt { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
   .faq dd { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
   .end { margin-top: 16px; background: var(--surface); border-radius: 20px; padding: 64px 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; scroll-margin-top: 100px; }
@@ -540,6 +590,7 @@
     <nav class="nav" id="nav" aria-label="Main">
       <a href="whats-on/">What's on</a>
       <a href="ideas/">Ideas for a day</a>
+      <a href="map/">Map</a>
       <a href="./" aria-current="page">The app</a>
       <a href="business/">For businesses</a>
     </nav>
@@ -847,6 +898,9 @@
       <nav class="fl" aria-label="Plan a day">
         <p>Plan a day</p>
         <a href="ideas/">Ideas for a day</a>
+        <a href="map/">Map of Noosa</a>
+        <a href="surf/">Surf guide</a>
+        <a href="festivals/">Festivals</a>
         <a href="ferry-times/">Ferry times</a>
         <a href="dog-friendly/">With the dog</a>
         <a href="free-holiday-bus/">Free holiday bus</a>
@@ -865,6 +919,8 @@
 </div>
 </main>
 
+<script defer src="js/noosa.js"></script>
+<script defer src="js/home.js"></script>
 <script>
 // The menu on small screens.
 (function () {
