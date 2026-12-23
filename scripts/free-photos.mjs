@@ -13,7 +13,10 @@
 // "Pictured: ...", and it's left out of what search engines are told the place looks like.
 // Never add a stock photo, or one venue's photo under another's name.
 
-const LICENCES = { 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/' };
+const LICENCES = {
+  'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/',
+  'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+};
 const commons = (file, title, by, more) => ({ file, title, by, licence: 'CC BY-SA 4.0', ...more });
 
 const MARINA = commons('noosa-marina', 'Noosa Marina, Tewantin, Queensland, 2021, 03.jpg', 'Kgbo');
@@ -29,6 +32,12 @@ const FREE = {
   'tewantin-memorial-park': commons('memorial-park', 'Tewantin - Noosa RSL Memorial Park, 2022, 01.jpg', 'Kgbo', { caption: 'The arch at the Memorial Park' }),
   'cooroy-heritage-walk': commons('butter-factory', 'Cooroy Butter Factory Arts Centre, Art gallery in Cooroy, Queensland.jpg', 'Chris Olszewski', { caption: 'The old Butter Factory, one of the stops' }),
   'tewantin-heritage-walk': commons('war-memorial', 'Tewantin War Memorial, Queensland, 2022, 02.jpg', 'Kgbo', { caption: 'Tewantin War Memorial, Poinciana Avenue', pictured: true, focus: { x: 0.5, y: 0.2 } }),
+  'lucios-marina': commons('lucios', "Lucio's Marina, Tewantin, Queensland, 2023, 02.jpg", 'Kgbo', { caption: 'The bar in 2023' }),
+  'trattoria-benati': commons('trattoria-benati', 'Noosa Heads, Queensland, 2025, 07.jpg', 'Chris Olszewski', { caption: 'Trattoria Benati in Noosa Junction' }),
+  'mother-mountain-rockpools': commons('mothar-mountain', 'Motharmountainrockpoolswoondumnp.jpg', 'Ouraussiefamilyadventures', { caption: 'The rocky creek in Woondum National Park' }),
+  'charlie-moreland': commons('charlie-moreland', 'Conondale National Park, Queensland, 2023, 01.jpg', 'Kgbo', { caption: 'The creek near the camping area' }),
+  'pomona-heritage-walk': commons('noosa-museum', 'Former Noosa Council Chambers.jpg', 'Nford24', { caption: 'The old council chambers, now the Noosa Museum, one of the stops' }),
+  'kenilworth-market': commons('kenilworth-park', 'KenilworthTownPark.JPG', 'Mattinbgn', { licence: 'CC BY-SA 3.0', caption: 'Kenilworth Town Park in 2008, where the market is held', pictured: true }),
   'noosa-queen': { ...MARINA_2, caption: 'Noosa Marina, where it leaves from', pictured: true },
   'luxury-boat-hire-noosa': { ...MARINA, caption: 'Noosa Marina, where you pick up the boat', pictured: true },
   'park-and-cove': { ...PEPPERS, caption: 'Peppers Noosa Resort, where the restaurant is', pictured: true },
