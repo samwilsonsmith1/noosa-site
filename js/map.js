@@ -1,0 +1,994 @@
+// The map at /map/: drawn here, from our own copy of OpenStreetMap's data (map/noosa.json, made by
+// scripts/map/), so it needs no map service, no key and no one else's server. The ground is a
+// canvas; the pins are real buttons on top of it.
+(() => {
+  const N = window.Noosa;
+  const box = document.getElementById('map');
+  if (!N || !box) return;
+  const { $, $$, el } = N;
+  const page = $('.mp');
+  const canvas = $('canvas', box);
+  const ctx = canvas.getContext('2d');
+  const layer = $('.pins', box);
+
+  // The app's own map colours.
+  const C = {
+    land: '#F1F4F1', park: '#D3E3CC', forest: '#E1EADC', green: '#E3ECDD', sand: '#ECEAE1', water: '#BFDDE8',
+    waterWord: '#3F6F82', road: '#FFFFFF', edge: '#DCE3E5', word: '#5F6E76', town: '#1F2D35', parkWord: '#4F6E4C', track: '#8FA88C', walk: '#5F7F5C',
+  };
+  const KIND = {
+    eat: { c: '#A9623F', name: 'Eat and drink' },
+    beaches: { c: '#3F7E95' },
+    walks: { c: '#5F7F5C' },
+    'things-to-do': { c: '#A65F7A' },
+    stays: { c: '#85725D' },
+    'whats-on': { c: '#8A6E2F' },
+  };
+  const ICON = {
+    bars: '<path d="M6 4h12l-6 8-6-8zM12 12v7M8 21h8"/>',
+    beaches: '<path d="M2 10c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5M2 16c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5"/>',
+    cafes: '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>',
+    restaurants: '<path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3M17 21V3c-2 0-3 2-3 6s1 4 3 4"/>',
+    stays: '<path d="M3 19V7M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-7v5"/>',
+    'things-to-do': '<path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM15.5 8.5l-2 5-5 2 2-5 5-2z"/>',
+    walks: '<path d="M3 20l6-10 4 6 3-4 5 8H3z"/>',
+    'whats-on': '<path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/>',
+  };
+  const svg = (inside, size = 18) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inside}</svg>`;
+  const EAT = ['restaurants', 'cafes', 'bars'];
+  const kindOf = (p) => (EAT.includes(p.c) ? 'eat' : p.c);
+  const colour = (p) => (KIND[kindOf(p)] || KIND.eat).c;
+
+  // ---------------------------------------------------------------- where things are
+
+  // The map's own grid: two metres (Mercator) a step, from its top left corner.
+  let G; // map/noosa.json's frame: { w, h, west, north, unit }
+  const RAD = Math.PI / 180;
+  const EARTH = 6378137;
+  const mercY = (lat) => EARTH * Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2));
+  const place = (lat, lng) => [(EARTH * (lng - G.west) * RAD) / G.unit, (mercY(G.north) - mercY(lat)) / G.unit];
+  const ZOOM = () => (2 * Math.PI * EARTH) / 256 / G.unit; // steps across one pixel at zoom 0
+  const zoomOf = (s) => Math.log2(s * ZOOM());
+  const scaleOf = (z) => 2 ** z / ZOOM();
+  const MAX_Z = 18;
+  const km = (a, b) => {
+    const x = (b.lng - a.lng) * RAD * Math.cos(((a.lat + b.lat) / 2) * RAD);
+    const y = (b.lat - a.lat) * RAD;
+    return Math.hypot(x, y) * 6371;
+  };
+
+  const V = { x: 0, y: 0, s: 1 }; // the middle of the view, and pixels a step
+  let W = 0;
+  let H = 0;
+  let dpr = 1;
+  // How much of the map something of ours covers, so a place lands in the part that shows.
+  const pad = () => {
+    const wide = W >= 700;
+    const card = $('.mp-card', box);
+    const tall = !wide && !card.hidden ? card.offsetHeight + 24 : 0;
+    return { t: wide ? 40 : 20, r: 40, b: Math.max(40, tall), l: 40 };
+  };
+  const minScale = () => Math.max(W / (G.w * 1.3), H / G.h);
+  function hold() {
+    V.s = Math.min(scaleOf(MAX_Z), Math.max(minScale(), V.s));
+    const hw = W / 2 / V.s;
+    const hh = H / 2 / V.s;
+    // Past the right edge there's only more sea, so the view may run on over it a way.
+    V.x = Math.min(Math.max(V.x, hw), Math.max(hw, G.w * 1.3 - hw));
+    V.y = Math.min(Math.max(V.y, hh), Math.max(hh, G.h - hh));
+  }
+  const toX = (x) => (x - V.x) * V.s + W / 2;
+  const toY = (y) => (y - V.y) * V.s + H / 2;
+
+  // ---------------------------------------------------------------- the ground
+
+  const land = {};
+  const roads = [[], [], [], []]; // by size, biggest first: chunks { p: Path2D, x0, y0, x1, y1 }
+  const named = [];
+  const TILE = 2400;
+  function unpack(code, path, close, b) {
+    let x = code[0];
+    let y = code[1];
+    path.moveTo(x, y);
+    grow(b, x, y);
+    for (let i = 2; i < code.length; i += 2) {
+      x += code[i];
+      y += code[i + 1];
+      path.lineTo(x, y);
+      grow(b, x, y);
+    }
+    if (close) path.closePath();
+  }
+  const fresh = () => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+  function grow(b, x, y) {
+    if (!b) return;
+    if (x < b.x0) b.x0 = x;
+    if (x > b.x1) b.x1 = x;
+    if (y < b.y0) b.y0 = y;
+    if (y > b.y1) b.y1 = y;
+  }
+  function chunks(lines, codeOf) {
+    const by = new Map();
+    for (const line of lines) {
+      const code = codeOf(line);
+      const key = `${Math.floor(code[0] / TILE)},${Math.floor(code[1] / TILE)}`;
+      let c = by.get(key);
+      if (!c) by.set(key, (c = Object.assign(fresh(), { p: new Path2D() })));
+      unpack(code, c.p, false, c);
+    }
+    return [...by.values()];
+  }
+  /** A road's name goes along its longest straight run. */
+  function nameSpot(code) {
+    const pts = [[code[0], code[1]]];
+    for (let i = 2; i < code.length; i += 2) pts.push([pts.at(-1)[0] + code[i], pts.at(-1)[1] + code[i + 1]]);
+    let best;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = Math.atan2(pts[i + 1][1] - pts[i][1], pts[i + 1][0] - pts[i][0]);
+      let j = i + 1;
+      while (j < pts.length - 1) {
+        const b = Math.atan2(pts[j + 1][1] - pts[j][1], pts[j + 1][0] - pts[j][0]);
+        if (Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))) > 0.14) break;
+        j++;
+      }
+      const len = Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]);
+      if (!best || len > best.len) best = { len, x: (pts[i][0] + pts[j][0]) / 2, y: (pts[i][1] + pts[j][1]) / 2, a: Math.atan2(pts[j][1] - pts[i][1], pts[j][0] - pts[i][0]) };
+    }
+    if (best) {
+      if (best.a > Math.PI / 2) best.a -= Math.PI;
+      if (best.a < -Math.PI / 2) best.a += Math.PI;
+    }
+    return best;
+  }
+  function build(m) {
+    G = { w: m.w, h: m.h, west: m.west, north: m.north, unit: m.unit };
+    for (const key of ['sea', 'water', 'park', 'forest', 'green', 'sand']) {
+      land[key] = new Path2D();
+      for (const ring of m[key]) unpack(ring, land[key], true);
+    }
+    for (let r = 0; r < 4; r++) roads[r] = chunks(m.roads.filter((x) => x[0] === r), (x) => x[2]);
+    land.tracks = chunks(m.tracks, (x) => x);
+    for (const [r, name, code] of m.roads) {
+      if (!name) continue;
+      const spot = nameSpot(code);
+      if (spot && spot.len > 30) named.push({ name, r, ...spot });
+    }
+    named.sort((a, b) => a.r - b.r || b.len - a.len);
+    land.words = m.labels.map(([name, x, y, z, kind]) => ({ name, x, y, z, kind }));
+  }
+
+  // How wide a road is drawn at each zoom, in pixels: [at zoom 10, at zoom 17].
+  const WIDE = [[1.7, 15], [1.3, 13], [0.8, 11], [0.4, 9]];
+  const FROM = [0, 0, 11.4, 12.8];
+  const wideAt = (r, z) => {
+    const t = Math.min(1.15, Math.max(-0.2, (z - 10) / 7));
+    return WIDE[r][0] * (WIDE[r][1] / WIDE[r][0]) ** t;
+  };
+  const inView = (c, m = 0) => {
+    const hw = W / 2 / V.s + m;
+    const hh = H / 2 / V.s + m;
+    return c.x1 > V.x - hw && c.x0 < V.x + hw && c.y1 > V.y - hh && c.y0 < V.y + hh;
+  };
+  const world = () => ctx.setTransform(V.s * dpr, 0, 0, V.s * dpr, (W / 2 - V.x * V.s) * dpr, (H / 2 - V.y * V.s) * dpr);
+  const screen = () => ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  let route; // the picked walk: { path, stops }
+  let you; // where the visitor is, once they've asked
+  const shown = new Map(); // a word on the map -> how far it has faded in
+  let moving = false;
+
+  function draw() {
+    const z = zoomOf(V.s);
+    screen();
+    ctx.fillStyle = C.land;
+    ctx.fillRect(0, 0, W, H);
+    world();
+    ctx.fillStyle = C.forest;
+    ctx.fill(land.forest, 'evenodd');
+    ctx.fillStyle = C.green;
+    ctx.fill(land.green, 'evenodd');
+    ctx.fillStyle = C.park;
+    ctx.fill(land.park, 'evenodd');
+    ctx.fillStyle = C.water;
+    ctx.fill(land.sea, 'evenodd');
+    ctx.fillRect(G.w - 2, -1e5, G.w * 2, 4e5);
+    ctx.fill(land.water, 'evenodd');
+    ctx.fillStyle = C.sand;
+    if (z > 11) ctx.fill(land.sand, 'evenodd');
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (z >= 12.6) {
+      ctx.strokeStyle = C.track;
+      ctx.globalAlpha = Math.min(1, (z - 12.6) * 1.5) * 0.75;
+      ctx.lineWidth = 1.2 / V.s;
+      ctx.setLineDash([3.5 / V.s, 3.5 / V.s]);
+      for (const c of land.tracks) if (inView(c)) ctx.stroke(c.p);
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+    const each = [3, 2, 1, 0].filter((r) => z >= FROM[r]).map((r) => ({ r, w: wideAt(r, z), on: roads[r].filter((c) => inView(c)) }));
+    ctx.strokeStyle = C.edge;
+    for (const { r, w: wide, on } of each) {
+      ctx.globalAlpha = Math.min(1, (z - FROM[r]) * 2 + 0.1);
+      ctx.lineWidth = (wide + (z > 13 ? 1.8 : 1.1)) / V.s;
+      for (const c of on) ctx.stroke(c.p);
+    }
+    ctx.strokeStyle = C.road;
+    for (const { r, w: wide, on } of each) {
+      ctx.globalAlpha = Math.min(1, (z - FROM[r]) * 2 + 0.1);
+      ctx.lineWidth = wide / V.s;
+      for (const c of on) ctx.stroke(c.p);
+    }
+    ctx.globalAlpha = 1;
+    if (route) {
+      const wide = Math.max(3, Math.min(6, 3 + (z - 11) * 0.7));
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = (wide + 3) / V.s;
+      ctx.stroke(route.path);
+      ctx.strokeStyle = C.walk;
+      ctx.lineWidth = wide / V.s;
+      ctx.stroke(route.path);
+    }
+    screen();
+    if (route) for (const s of route.stops) dot(toX(s.x), toY(s.y), 5, '#fff', C.walk, 2.5);
+    words(z);
+    if (you) {
+      const [x, y] = [toX(you.x), toY(you.y)];
+      dot(x, y, 15, 'rgba(63,110,130,0.18)');
+      dot(x, y, 7, '#2F7FA3', '#fff', 3);
+    }
+  }
+  function dot(x, y, r, fill, line, lw) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 7);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (line) {
+      ctx.strokeStyle = line;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    }
+  }
+
+  // ---------------------------------------------------------------- the words on the ground
+
+  const wides = new Map();
+  function wideOf(text, font) {
+    const key = font + text;
+    let n = wides.get(key);
+    if (n === undefined) {
+      ctx.font = font;
+      wides.set(key, (n = ctx.measureText(text).width));
+    }
+    return n;
+  }
+  const ASIDE = [[0, 0]];
+  for (const far of [26, 44, 64]) for (const [i, j] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) ASIDE.push([i * far * 1.3, j * far]);
+  const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  function words(z) {
+    const taken = pins.filter((p) => p.e.isConnected).map((p) => {
+      const [x, y] = [toX(p.x), toY(p.y)];
+      return p.of.length > 1 ? [x - 22, y - 22, x + 22, y + 22] : [x - 19, y - 42, x + 19, y + 3];
+    });
+    const now = new Set();
+    let fading = false;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    const put = (key, text, x, y, font, fill, halo, a = 0, box, spaced) => {
+      if (taken.some((t) => hit(t, box))) return false;
+      taken.push(box);
+      now.add(key);
+      const from = shown.get(key) ?? (N.still || !ready ? 1 : 0);
+      const o = Math.min(1, from + 0.12);
+      if (o < 1) fading = true;
+      shown.set(key, o);
+      ctx.globalAlpha = o;
+      ctx.font = font;
+      if ('letterSpacing' in ctx) ctx.letterSpacing = spaced || '0px';
+      if (a) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(a);
+        x = y = 0;
+      }
+      ctx.strokeStyle = halo;
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = fill;
+      ctx.fillText(text, x, y);
+      if (a) ctx.restore();
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+      ctx.globalAlpha = 1;
+      return true;
+    };
+    // The names of the pins themselves, once there's room.
+    if (z >= 14.6 || (picks && picks.size && z >= 12.8)) {
+      const font = '600 12.5px Manrope, sans-serif';
+      for (const p of pins) {
+        if (p.on || p.of.length > 1 || !p.e.isConnected) continue;
+        const [x, y] = [toX(p.x), toY(p.y) + 13];
+        if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue;
+        const half = wideOf(p.of[0].n, font) / 2 + 3;
+        put(`p:${p.of[0].i}`, p.of[0].n, x, y, font, C.town, 'rgba(255,255,255,0.92)', 0, [x - half, y - 8, x + half, y + 8]);
+      }
+    }
+    for (const l of land.words) {
+      if (z < l.z - 0.15 || (l.kind === 1 && z > 16.4)) continue;
+      const [x, y] = [toX(l.x), toY(l.y)];
+      if (x < -60 || x > W + 60 || y < -20 || y > H + 20) continue;
+      const big = l.kind === 1 ? Math.min(17, 12 + (z - l.z) * 1.4) : 12;
+      const font = `${l.kind === 1 ? 600 : 500} ${big.toFixed(1)}px Manrope, sans-serif`;
+      const half = (wideOf(l.name, `${l.kind === 1 ? 600 : 500} 12px Manrope, sans-serif`) * big) / 24 + 4;
+      const say = (dx, dy) => put(`l:${l.name}`, l.name, x + dx, y + dy, font, l.kind === 0 ? C.waterWord : l.kind === 1 ? C.town : C.parkWord, l.kind === 0 ? 'rgba(191,221,232,0.9)' : l.kind === 1 ? 'rgba(241,244,241,0.95)' : 'rgba(211,227,204,0.95)', 0, [x + dx - half, y + dy - big * 0.65, x + dx + half, y + dy + big * 0.65]);
+      // A town's name steps aside for the pins, and keeps to the side it found.
+      if (l.kind !== 1) say(0, 0);
+      else if (!l.at || !say(...l.at)) l.at = ASIDE.find(([dx, dy]) => say(dx, dy));
+    }
+    if (z >= 13.4) {
+      const font = '500 11px Manrope, sans-serif';
+      const said = new Map();
+      let n = 0;
+      for (const r of named) {
+        if (r.r === 3 && z < 15.2) break;
+        if (r.r === 2 && z < 14.2) continue;
+        const [x, y] = [toX(r.x), toY(r.y)];
+        if (x < 0 || x > W || y < 0 || y > H) continue;
+        const wide = wideOf(r.name, font) + 6;
+        if (r.len * V.s < wide) continue;
+        const before = said.get(r.name);
+        if (before && before.some(([bx, by]) => Math.hypot(bx - x, by - y) < 320)) continue;
+        const hw = (Math.abs(Math.cos(r.a)) * wide + Math.abs(Math.sin(r.a)) * 12) / 2;
+        const hh = (Math.abs(Math.sin(r.a)) * wide + Math.abs(Math.cos(r.a)) * 12) / 2;
+        if (put(`r:${r.name}:${Math.round(r.x)}`, r.name, x, y, font, C.word, 'rgba(255,255,255,0.95)', r.a || 1e-6, [x - hw, y - hh, x + hw, y + hh])) {
+          said.set(r.name, [...(before || []), [x, y]]);
+          if (++n > 70) break;
+        }
+      }
+    }
+    for (const key of shown.keys()) if (!now.has(key)) shown.delete(key);
+    if (fading) ask();
+  }
+
+  // ---------------------------------------------------------------- one frame at a time
+
+  let asked = false;
+  let ready = false;
+  function ask() {
+    if (asked) return;
+    asked = true;
+    requestAnimationFrame(frame);
+  }
+  let glide; // a move on its way: (now) => still going?
+  function frame(now) {
+    asked = false;
+    if (!G) return;
+    if (glide && !glide(now)) glide = undefined;
+    hold();
+    setPins();
+    draw();
+    if (glide) ask();
+    else if (moving) {
+      moving = false;
+      settle();
+    }
+  }
+  function size() {
+    const r = box.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    W = r.width;
+    H = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, W * H > 700000 ? 2 : 3);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    if (G) {
+      hold();
+      setPins(true);
+      draw();
+    }
+  }
+
+  // ---------------------------------------------------------------- moving about
+
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  function go(to, ms = 700) {
+    const from = { ...V };
+    const at = { ...to, s: Math.min(scaleOf(MAX_Z), Math.max(minScale(), to.s ?? V.s)) };
+    moving = true;
+    if (N.still || !ready) {
+      Object.assign(V, at);
+      ask();
+      return;
+    }
+    const far = Math.hypot(at.x - from.x, at.y - from.y) * Math.min(from.s, at.s);
+    const dip = Math.max(0, Math.min(1.6, Math.log2(far / Math.max(W, H)) * 0.8)); // a long way: rise, cross, come down
+    const start = performance.now();
+    glide = (now) => {
+      const t = Math.min(1, Math.max(0, (now - start) / (ms + dip * 250)));
+      const k = ease(t);
+      const s = Math.exp(Math.log(from.s) + (Math.log(at.s) - Math.log(from.s)) * k - dip * Math.LN2 * Math.sin(Math.PI * k));
+      // Keep the ground's speed even as the scale changes under it.
+      const m = Math.abs(at.s - from.s) < 1e-9 || dip > 0 ? k : (1 / from.s - 1 / (from.s * (at.s / from.s) ** k)) / (1 / from.s - 1 / at.s);
+      V.x = from.x + (at.x - from.x) * m;
+      V.y = from.y + (at.y - from.y) * m;
+      V.s = s;
+      if (t >= 1) Object.assign(V, at);
+      return t < 1;
+    };
+    ask();
+  }
+  /** Shows a spot (or a box of them) in the part of the map nothing covers. */
+  function show(b, { most = 16, least, ms } = {}) {
+    const p = pad();
+    const w = Math.max(60, W - p.l - p.r);
+    const h = Math.max(60, H - p.t - p.b);
+    let s = Math.min(w / Math.max(1, b.x1 - b.x0), h / Math.max(1, b.y1 - b.y0), scaleOf(most));
+    if (least) s = Math.max(s, scaleOf(least));
+    s = Math.min(scaleOf(MAX_Z), Math.max(minScale(), s));
+    go({ x: (b.x0 + b.x1) / 2 + (p.r - p.l) / 2 / s, y: (b.y0 + b.y1) / 2 + (p.b - p.t) / 2 / s, s }, ms);
+  }
+  const around = (list) => {
+    const b = fresh();
+    list.forEach((p) => grow(b, p.X, p.Y));
+    return b;
+  };
+  /** Zooms by `by` about a point on the screen. */
+  function zoomAt(px, py, by) {
+    const s = Math.min(scaleOf(MAX_Z), Math.max(minScale(), V.s * by));
+    V.x += (px - W / 2) * (1 / V.s - 1 / s);
+    V.y += (py - H / 2) * (1 / V.s - 1 / s);
+    V.s = s;
+    moving = true;
+    ask();
+  }
+  function zoomBy(by, px = W / 2, py = H / 2) {
+    const s = Math.min(scaleOf(MAX_Z), Math.max(minScale(), V.s * by));
+    go({ x: V.x + (px - W / 2) * (1 / V.s - 1 / s), y: V.y + (py - H / 2) * (1 / V.s - 1 / s), s }, 320);
+  }
+
+  const down = new Map();
+  let pinch;
+  let trail = [];
+  let moved = 0;
+  let tapAt = 0;
+  const spot = (e) => {
+    const r = box.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
+  box.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.mp-card, .mp-tools, .mp-oops') || (e.pointerType === 'mouse' && e.button)) return;
+    const [x, y] = spot(e);
+    down.set(e.pointerId, { x, y });
+    glide = undefined;
+    if (down.size === 1) {
+      moved = 0;
+      trail = [[e.timeStamp, x, y]];
+    }
+    pinch = undefined;
+  });
+  window.addEventListener('pointermove', (e) => {
+    const was = down.get(e.pointerId);
+    if (!was || !G) return;
+    const [x, y] = spot(e);
+    const one = down.size === 1;
+    if (one) {
+      moved += Math.hypot(x - was.x, y - was.y);
+      if (moved > 4 || e.pointerType !== 'mouse') {
+        V.x -= (x - was.x) / V.s;
+        V.y -= (y - was.y) / V.s;
+        moving = true;
+        box.classList.add('drag');
+      }
+      trail.push([e.timeStamp, x, y]);
+      if (trail.length > 6) trail.shift();
+    }
+    was.x = x;
+    was.y = y;
+    if (down.size === 2) {
+      moved = 99;
+      const [a, b] = [...down.values()];
+      const next = { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (pinch) {
+        V.x -= (next.x - pinch.x) / V.s;
+        V.y -= (next.y - pinch.y) / V.s;
+        zoomAt(next.x, next.y, next.d / Math.max(1, pinch.d));
+      }
+      pinch = next;
+    }
+    ask();
+  });
+  const up = (e) => {
+    if (!down.delete(e.pointerId)) return;
+    pinch = undefined;
+    if (down.size) return;
+    box.classList.remove('drag');
+    const [t0, x0, y0] = trail[0] || [0, 0, 0];
+    const last = trail.at(-1) || trail[0];
+    const dt = e.timeStamp - t0;
+    if (moved > 8 && last && dt > 0 && e.timeStamp - last[0] < 60 && !N.still) {
+      // It runs on a little after a flick.
+      let vx = (last[1] - x0) / dt;
+      let vy = (last[2] - y0) / dt;
+      let before = performance.now();
+      if (Math.hypot(vx, vy) > 0.15) {
+        glide = (now) => {
+          const step = Math.min(40, now - before);
+          before = now;
+          V.x -= (vx * step) / V.s;
+          V.y -= (vy * step) / V.s;
+          const slow = Math.exp(-step / 260);
+          vx *= slow;
+          vy *= slow;
+          return Math.hypot(vx, vy) > 0.02;
+        };
+      }
+      ask();
+    } else if (moved <= 8 && e.type === 'pointerup' && !e.target.closest('.pin')) {
+      if (e.timeStamp - tapAt < 320) {
+        tapAt = 0;
+        zoomBy(2, ...spot(e));
+      } else {
+        tapAt = e.timeStamp;
+        if (picked) pick(undefined);
+      }
+    }
+    moving = true;
+    ask();
+  };
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+  // A drag that ends on a pin isn't a tap on it.
+  box.addEventListener('click', (e) => {
+    if (moved > 8 && e.target.closest('.pin')) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+  box.addEventListener('wheel', (e) => {
+    if (e.target.closest('.mp-card')) return;
+    e.preventDefault();
+    glide = undefined;
+    const [x, y] = spot(e);
+    const by = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaY;
+    zoomAt(x, y, Math.exp(-Math.max(-140, Math.min(140, by)) * (e.ctrlKey ? 0.011 : 0.0035)));
+  }, { passive: false });
+  // Safari on a Mac pinches with its own events.
+  let gest = 1;
+  box.addEventListener('gesturestart', (e) => { e.preventDefault(); gest = 1; });
+  box.addEventListener('gesturechange', (e) => {
+    e.preventDefault();
+    if (down.size) return;
+    zoomAt(...spot(e), e.scale / gest);
+    gest = e.scale;
+  });
+  box.addEventListener('keydown', (e) => {
+    if (e.target !== box) return;
+    const step = 120 / V.s;
+    const to = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (to) go({ x: V.x + to[0], y: V.y + to[1] }, 260);
+    else if (e.key === '+' || e.key === '=') zoomBy(1.7);
+    else if (e.key === '-') zoomBy(1 / 1.7);
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && picked) pick(undefined);
+  });
+
+  // ---------------------------------------------------------------- pins
+
+  let all = []; // every place
+  let list = []; // the ones the chips and the find box leave
+  let pins = []; // what's on the map: { e, x, y, of: [places] }
+  let grouped = ''; // what the pins were last grouped for
+  let picked;
+  let picks; // the words typed, when any
+  const PIN = 46; // closer than this on the screen and two become one
+
+  function groups(step) {
+    const s = scaleOf(step);
+    const near = PIN / s;
+    const cells = new Map();
+    const out = [];
+    const single = step >= 17.4;
+    for (const p of list) {
+      if (p === picked) continue;
+      const cx = Math.floor(p.X / near);
+      const cy = Math.floor(p.Y / near);
+      let to;
+      let best = single ? near / 3 : near;
+      for (let i = -1; i <= 1; i++)
+        for (let j = -1; j <= 1; j++)
+          for (const g of cells.get(`${cx + i},${cy + j}`) || []) {
+            const far = Math.hypot(g.X - p.X, g.Y - p.Y);
+            if (far < best) {
+              best = far;
+              to = g;
+            }
+          }
+      if (to) {
+        to.of.push(p);
+        continue;
+      }
+      const g = { X: p.X, Y: p.Y, of: [p] };
+      out.push(g);
+      const key = `${cx},${cy}`;
+      cells.set(key, [...(cells.get(key) || []), g]);
+    }
+    if (picked) out.push({ X: picked.X, Y: picked.Y, of: [picked], on: true });
+    return out;
+  }
+  const DROP = '<svg class="drop" viewBox="0 0 38 46" width="38" height="46" aria-hidden="true"><path d="M19 44.2c-1.2 0-2.1-1-3-2.3-1.700-2.500-3.900-4.700-6.400-6.500A17.200 17.200 0 1 1 28.400 35.400c-2.500 1.800-4.700 4-6.400 6.500-.9 1.300-1.800 2.300-3 2.300z"/></svg>';
+  function pinFor(g) {
+    const many = g.of.length > 1;
+    const p = g.of[0];
+    const e = el('button', `pin${many ? ' many' : ''}${g.on ? ' picked' : ''}`);
+    e.type = 'button';
+    e.tabIndex = -1;
+    if (many) {
+      const tones = [...new Set(g.of.map(colour))].slice(0, 3);
+      e.innerHTML = `<b>${g.of.length}</b><i>${tones.map((c) => `<s style="background:${c}"></s>`).join('')}</i>`;
+      e.setAttribute('aria-label', `${g.of.length} places: ${g.of.slice(0, 3).map((x) => x.n).join(', ')}${g.of.length > 3 ? ' and more' : ''}`);
+    } else {
+      e.style.setProperty('--c', colour(p));
+      e.innerHTML = `${DROP}${svg(ICON[p.c] || ICON['things-to-do'], 17)}`;
+      e.setAttribute('aria-label', p.n);
+      if (N.saved.has(p.i)) e.classList.add('kept');
+      if (mode === 'on' && tonight.has(p.i)) e.append(el('span', 'when-t', tonight.get(p.i).short));
+    }
+    e.addEventListener('click', () => {
+      if (!many) return pick(p, { from: 'pin' });
+      const b = around(g.of);
+      const tight = Math.max(b.x1 - b.x0, b.y1 - b.y0) * G.unit < 25 || zoomOf(V.s) > MAX_Z - 0.4;
+      if (tight) pick(p, { from: 'pin', deck: g.of });
+      else show(b, { most: 17.6, least: zoomOf(V.s) + 1 });
+    });
+    return e;
+  }
+  function setPins(force) {
+    const step = Math.round(zoomOf(V.s) * 2) / 2;
+    const key = `${step}|${picked ? picked.i : ''}|${mode}|${list.length}`;
+    if (force || key !== grouped) {
+      grouped = key;
+      const was = new Map(pins.map((p) => [p.key, p]));
+      pins = groups(step).map((g) => {
+        const id = `${g.of.map((p) => p.i).join()}${g.on ? '*' : ''}`;
+        const old = force ? undefined : was.get(id);
+        if (old) was.delete(id);
+        return old || { key: id, x: g.X, y: g.Y, of: g.of, on: g.on, e: pinFor(g) };
+      });
+      was.forEach((p) => p.e.remove());
+    }
+    for (const p of pins) {
+      const x = toX(p.x);
+      const y = toY(p.y);
+      const off = x < -40 || x > W + 40 || y < -10 || y > H + 60;
+      if (off) {
+        if (p.e.isConnected) p.e.remove();
+        continue;
+      }
+      p.e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      if (!p.e.isConnected) {
+        p.e.style.zIndex = p.on ? 3000 : Math.round(p.y / 40);
+        layer.append(p.e);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- picking a place
+
+  const card = $('.mp-card', box);
+  let deck = [];
+  let walks;
+  const getWalks = () => (walks = walks || fetch(N.at(page.dataset.walks)).then((r) => r.json()).catch(() => ({})));
+
+  function pick(p, { from, deck: over, quietly } = {}) {
+    picked = p;
+    route = undefined;
+    page.classList.toggle('has-pick', !!p);
+    grouped = '';
+    if (!p) {
+      card.hidden = true;
+      address();
+      moving = true;
+      ask();
+      return;
+    }
+    deck = over || (mode || picks ? [...list].sort((a, b) => a.X - b.X || a.Y - b.Y) : []);
+    fillCard(p, over);
+    card.hidden = false;
+    address();
+    // A pin already in the clear stays where it is; anything else is brought in.
+    const [x, y, m] = [toX(p.X), toY(p.Y), pad()];
+    const clear = x > 50 && x < W - 50 && y > 70 && y < H - m.b - 10 && zoomOf(V.s) > 13;
+    if (from !== 'pin' || !clear) show(around([p]), { most: Math.max(15.2, Math.min(16.5, zoomOf(V.s))), least: from === 'pin' ? undefined : 14.6 });
+    else {
+      moving = true;
+      ask();
+    }
+    // On a phone the card sits at the foot of the map, so bring the whole map up.
+    if (W < 700 && box.getBoundingClientRect().bottom > innerHeight + 8) box.scrollIntoView({ block: 'start', behavior: N.still || quietly ? 'auto' : 'smooth' });
+    const walk = p.r || (p.c === 'walks' ? p.i : undefined);
+    if (!walk) return;
+    getWalks().then((ws) => {
+      const line = ws[walk];
+      if (!line || picked !== p) return;
+      const path = new Path2D();
+      const b = fresh();
+      line.l.forEach((code) => unpack(code, path, false, b));
+      route = { path, stops: (line.s || []).map(([X, Y]) => ({ x: X, y: Y })) };
+      grow(b, p.X, p.Y);
+      show(b, { most: 16.2 });
+    });
+  }
+
+  function fillCard(p, over) {
+    const is = N.open(p);
+    const photo = N.photo(p, true);
+    const to = N.href(p);
+    card.replaceChildren();
+    const shut = el('button', 'mp-x');
+    shut.type = 'button';
+    shut.setAttribute('aria-label', 'Close');
+    shut.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>', 18);
+    shut.addEventListener('click', () => pick(undefined));
+    if (photo) {
+      const f = el('div', 'mp-p');
+      photo.loading = 'eager';
+      f.append(photo);
+      if (p.cr) f.append(el('span', 'mp-cr', p.cr));
+      card.append(f);
+    }
+    const b = el('div', 'mp-b');
+    const h = el('h2');
+    if (to) {
+      const a = el('a', '', p.n);
+      a.href = to;
+      if (!p.u) a.rel = 'noopener';
+      h.append(a);
+    } else h.textContent = p.n;
+    b.append(h, el('p', 'mp-m', p.m));
+    if (is) {
+      const s = el('p', 'now');
+      N.fillStatus(s, is);
+      b.append(s);
+    }
+    const gig = tonight.get(p.i);
+    if (gig) b.append(el('p', 'mp-gig', `${gig.on ? 'On now' : 'Today'}: ${gig.title}${gig.on ? '' : `, ${gig.words}`}`));
+    if (p.b) b.append(el('p', 'mp-w', p.b));
+    if (you) b.append(el('p', 'mp-m', `${far(p)} from you`));
+    const acts = el('div', 'mp-a');
+    if (to) {
+      const a = el('a', 'btn', p.u ? 'See the place' : 'Their website');
+      a.href = to;
+      if (!p.u) a.rel = 'noopener';
+      acts.append(a);
+    }
+    const dir = el('a', 'btn line', 'Directions');
+    dir.href = `https://maps.apple.com/?daddr=${p.y},${p.x}&q=${encodeURIComponent(p.n)}`;
+    dir.rel = 'noopener';
+    acts.append(dir, N.saveButton(p.i, p.n));
+    b.append(acts);
+    if (deck.length > 1) {
+      const at = deck.indexOf(p);
+      const row = el('div', 'mp-d');
+      const step = (by, name, d) => {
+        const x = el('button');
+        x.type = 'button';
+        x.setAttribute('aria-label', name);
+        x.innerHTML = svg(d, 18);
+        x.addEventListener('click', () => {
+          pick(deck[(at + by + deck.length) % deck.length], { deck: over ? deck : undefined });
+          const again = $$('.mp-d button', card)[by < 0 ? 0 : 1];
+          if (again) again.focus();
+        });
+        return x;
+      };
+      row.append(step(-1, 'The one before', '<path d="M15 6l-6 6 6 6"/>'), el('span', '', `${at + 1} of ${deck.length}${over ? ' here' : ''}`), step(1, 'The next one', '<path d="M9 6l6 6-6 6"/>'));
+      b.append(row);
+    }
+    card.append(b, shut);
+    card.setAttribute('aria-label', p.n);
+    if (!N.still) {
+      card.classList.remove('in');
+      void card.offsetWidth;
+      card.classList.add('in');
+    }
+  }
+  const far = (p) => {
+    const n = km({ lat: you.lat, lng: you.lng }, { lat: p.y, lng: p.x });
+    return n < 0.95 ? `${Math.max(50, Math.round((n * 1000) / 50) * 50)} m` : `${n < 10 ? n.toFixed(1) : Math.round(n)} km`;
+  };
+
+  // ---------------------------------------------------------------- the chips, the find box and the list
+
+  let mode = '';
+  const tonight = new Map(); // a venue with something on today -> its next or current one
+  const find = $('#map-find');
+  const rows = $('.mp-list');
+  const said = $('.mp-count');
+  const chips = $$('.mp-chips button');
+  const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+
+  function setTonight(on) {
+    tonight.clear();
+    const now = N.now();
+    for (const [id, s, e, title, guess] of on[now.date] || []) {
+      if (e <= now.mins || tonight.has(id)) continue;
+      const is = now.mins >= s;
+      tonight.set(id, { on: is, title, words: `from ${N.clock(s)}`, short: is ? 'On now' : N.clock(s), s, guess });
+    }
+  }
+  const FITS = {
+    open: (p) => {
+      const is = N.open(p);
+      return !!(is && is.open);
+    },
+    on: (p) => tonight.has(p.i),
+    saved: (p) => N.saved.has(p.i),
+  };
+  function filter(move) {
+    const typed = plain(find.value).split(' ').filter(Boolean);
+    picks = typed.length ? new Set(typed) : undefined;
+    const fits = FITS[mode] || ((p) => !mode || kindOf(p) === mode || p.c === mode);
+    list = all.filter((p) => fits(p) && typed.every((t) => p.q.includes(` ${t}`)));
+    if (picked && !list.includes(picked)) pick(undefined);
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.m === mode)));
+    setPins(true);
+    if (move && list.length && (mode || picks)) {
+      // Stay put when some of them are already on show; otherwise go and find them.
+      const inSight = list.filter((p) => toX(p.X) > 20 && toX(p.X) < W - 20 && toY(p.Y) > 20 && toY(p.Y) < H - 20).length;
+      if (!inSight || (picks && list.length < 12)) show(around(list), { most: 15.5 });
+    }
+    moving = true;
+    ask();
+  }
+  const MOST = 40;
+  /** The list beside the map: what's in view, nearest the middle first. */
+  function settle() {
+    if (!rows) return;
+    const inSight = list.filter((p) => toX(p.X) > -10 && toX(p.X) < W + 10 && toY(p.Y) > 0 && toY(p.Y) < H + 10);
+    const from = you && toX(you.x) > 0 && toX(you.x) < W ? you : V;
+    const near = inSight.sort((a, b) => Math.hypot(a.X - from.x, a.Y - from.y) - Math.hypot(b.X - from.x, b.Y - from.y));
+    said.textContent = !list.length
+      ? mode === 'saved' ? 'Nothing saved yet. Tap the bookmark on a place to keep it here.' : mode === 'on' ? 'Nothing left on today.' : 'Nothing by that name. Try a shorter word, or the street.'
+      : near.length ? `${near.length} ${near.length === 1 ? 'place' : 'places'} in view` : 'None in view. Zoom out, or tap a chip again.';
+    const now = near.slice(0, MOST);
+    const key = now.map((p) => p.i).join() + mode + N.now().mins + (you ? 'y' : '');
+    if (key === rows.dataset.key) return;
+    rows.dataset.key = key;
+    rows.replaceChildren(
+      ...now.map((p) => {
+        const li = el('li');
+        const b = el('button');
+        b.type = 'button';
+        const photo = N.photo(p);
+        if (photo) b.append(photo);
+        else {
+          const ph = el('span', 'ph');
+          ph.style.color = colour(p);
+          ph.innerHTML = svg(ICON[p.c] || ICON['things-to-do'], 20);
+          b.append(ph);
+        }
+        const t = el('span', 'mp-t');
+        t.append(el('strong', '', p.n), el('span', 'mp-m', `${p.m}${you ? ` · ${far(p)}` : ''}`));
+        const gig = mode === 'on' && tonight.get(p.i);
+        const is = N.open(p);
+        if (gig) t.append(el('span', 'now on', `${gig.title}, ${gig.on ? 'on now' : gig.words}`));
+        else if (is) {
+          const s = el('span', 'now');
+          N.fillStatus(s, is);
+          t.append(s);
+        }
+        b.append(t);
+        b.addEventListener('click', () => pick(p, { from: 'list' }));
+        li.append(b);
+        return li;
+      }),
+    );
+    rows.scrollTop = 0;
+  }
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      mode = mode === c.dataset.m ? '' : c.dataset.m;
+      filter(true);
+      address();
+    }),
+  );
+  let typing;
+  find.addEventListener('input', () => {
+    clearTimeout(typing);
+    typing = setTimeout(() => filter(true), 160);
+  });
+  find.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && list.length && picks) {
+      e.preventDefault();
+      find.blur();
+      pick(list[0], { from: 'list' });
+    }
+  });
+  function address() {
+    const q = new URLSearchParams();
+    if (mode) q.set('show', mode);
+    if (picked) q.set('place', picked.i);
+    try {
+      history.replaceState(null, '', location.pathname + (q.size || String(q) ? `?${q}` : ''));
+    } catch { /* a page shown inside another can't change its address */ }
+  }
+  N.saved.onChange(() => {
+    if (mode === 'saved') filter();
+    else setPins(true);
+  });
+  N.everyMinute(() => {
+    if (!all.length) return;
+    setTonight(onDays);
+    if (mode === 'open' || mode === 'on') filter();
+    else settle();
+  });
+
+  $('.mp-in', box).addEventListener('click', () => zoomBy(2));
+  $('.mp-out', box).addEventListener('click', () => zoomBy(0.5));
+  // Near me: asked for only when it's tapped, used only here, sent nowhere.
+  const near = $('.mp-near', box);
+  const oops = $('.mp-oops', box);
+  const tell = (words) => {
+    oops.textContent = words;
+    oops.hidden = false;
+    clearTimeout(tell.t);
+    tell.t = setTimeout(() => (oops.hidden = true), 5000);
+  };
+  if (!navigator.geolocation) near.hidden = true;
+  near.addEventListener('click', () => {
+    near.classList.add('busy');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        near.classList.remove('busy');
+        const [x, y] = place(coords.latitude, coords.longitude);
+        if (x < 0 || y < 0 || x > G.w || y > G.h) return tell('You’re off this map for now. See you in Noosa.');
+        you = { x, y, lat: coords.latitude, lng: coords.longitude };
+        delete rows.dataset.key;
+        go({ x, y, s: Math.max(V.s, scaleOf(15)) });
+      },
+      () => {
+        near.classList.remove('busy');
+        tell('We couldn’t find where you are. Check this site can use your location.');
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
+    );
+  });
+
+  // ---------------------------------------------------------------- start
+
+  let onDays = {};
+  const wanted = new URLSearchParams(location.search);
+  Promise.all([fetch(N.at(page.dataset.ground)).then((r) => (r.ok ? r.json() : Promise.reject(r.status))), N.places(), document.fonts ? document.fonts.load('600 12px Manrope').catch(() => {}) : undefined])
+    .then(([ground, places]) => {
+      build(ground);
+      all = places.places
+        .map((p) => {
+          const [X, Y] = place(p.y, p.x);
+          return Object.assign(p, { X, Y, q: ` ${plain(`${p.n} ${p.m} ${p.k || ''}`)}` });
+        })
+        .filter((p) => p.X > 0 && p.Y > 0 && p.X < G.w && p.Y < G.h);
+      onDays = places.on || {};
+      setTonight(onDays);
+      list = all;
+      mode = chips.some((c) => c.dataset.m === wanted.get('show')) ? wanted.get('show') : '';
+      size();
+      // Opens on Tewantin to Sunshine Beach, like the app's.
+      const [x0, y0] = place(-26.372, 153.028);
+      const [x1, y1] = place(-26.425, 153.122);
+      show({ x0, y0, x1, y1 }, { most: 14 });
+      hold();
+      const first = all.find((p) => p.i === wanted.get('place'));
+      filter(!first && !!mode);
+      if (first) pick(first, { from: 'list', quietly: true });
+      page.classList.add('ready');
+      requestAnimationFrame(() => requestAnimationFrame(() => (ready = true)));
+      new ResizeObserver(size).observe(box);
+    })
+    .catch(() => {
+      page.classList.add('failed');
+      tell('The map didn’t load. Check your connection and try again.');
+    });
+})();

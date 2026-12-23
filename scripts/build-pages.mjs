@@ -54,10 +54,14 @@
 //   date in the sitemap are honest.
 // - If Supabase can't be read, or comes back nearly empty, nothing is written and the
 //   run fails: the last good pages stay up, with their dates on them.
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { answerPages } from './answer-pages.mjs';
+import { answerPages, LIST_CSS, PIN_SVG } from './answer-pages.mjs';
+import { mapPages, openLine, openWeeks } from './map-page.mjs';
+import { placeMaps } from './place-map.mjs';
+import { festivalPages, surfPage } from './festival-pages.mjs';
 import { ownPhotos } from './own-photos.mjs';
 
 // The public address and key the app itself ships with (read-only, published rows only).
@@ -384,6 +388,7 @@ function photoFor(place, event) {
   return {
     small: copy(200),
     sharp: copy(300),
+    most: photo.sizes.includes(400) ? 400 : 300,
     alt: String(photo.caption ?? '').trim() || place.name,
     // "Photo courtesy of Tourism and Events Queensland", "Photo: Matso's".
     credit: !credit ? undefined : /^courtesy of /i.test(credit) ? `Photo c${credit.slice(1)}` : /^photo/i.test(credit) ? credit : `Photo: ${credit}`,
@@ -533,6 +538,8 @@ const HERO = {
   // Shared with another page until more big photos are on hand (none can be fetched before 28 Dec 2026).
   '/ferry-times/': 'teq/full/teq-160480.jpg', // the river after sunset
   '/404.html': 'teq/full/teq-138689.jpg', // the national park headland from above
+  '/festivals/': 'teq/full/teq-159111.jpg', // Main Beach and Hastings Street from above
+  '/surf/': 'teq/full/teq-138689.jpg', // the national park headland, with the points along it
   '/dog-friendly/': 'teq/full/teq-160498.jpg', // the Spit, with the dog beach on its river side
 };
 // A guide's cover where the app's own choice is one this website can't show (a bundled photo),
@@ -853,7 +860,7 @@ const CSS = `
   .foot a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
   .foot a:hover { color: var(--laguna); text-decoration-color: currentColor; }
   .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
-  .count { margin: 0; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .count { margin: 0; font-size: 14px; color: var(--muted); }
   .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .more svg { width: 18px; height: 18px; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .more:hover svg { transform: translateX(3px); }
@@ -956,6 +963,13 @@ const CSS = `
   .fl a { display: block; padding: 11px 0; font-size: 14px; line-height: 22px; color: var(--ink-soft); text-decoration: none; }
   .fl a:hover { color: var(--laguna); }
 
+  .brand, .menu { flex: none; }
+  .nav a, .pill { white-space: nowrap; }
+  /* Small tablets, with room left for "Saved 12", and the smallest phones */
+  @media (min-width: 801px) and (max-width: 1000px) { .nav { gap: 0; } .nav a { padding: 0 8px; } }
+  @media (min-width: 801px) and (max-width: 900px) { .top .wrap { padding: 0 24px; } .nav a { padding: 0 6px; font-size: 14px; } }
+  @media (max-width: 350px) { .brand span { font-size: 20px; } .top .pill { padding: 0 11px; font-size: 14px; } }
+
   @media (max-width: 800px) {
     :root { --gut: 20px; }
     .js { --stick: 64px; }
@@ -1053,6 +1067,24 @@ const CSS = `
     .rg.facts dt { font-size: 13px; }
   }
 
+  /* What js/noosa.js fills in: open or shut, what's on right now, the bookmarks. */
+  .now { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+  .now b { font-weight: 600; color: var(--ink); }
+  .now b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 8px; background: var(--knob); }
+  .now.on b { color: #3E6B47; }
+  .now.on b::before { background: #5E9A6A; }
+  .sv { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 40px; background: none; color: var(--knob); font: inherit; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .sv::after { content: ""; position: absolute; inset: -2px; }
+  .sv:hover { color: var(--laguna); background: rgba(63,110,130,0.08); }
+  .sv:active { transform: scale(0.9); }
+  .sv[aria-pressed="true"] { color: var(--laguna); }
+  .sv[aria-pressed="true"] svg { fill: currentColor; }
+  .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
+  .ev.over { opacity: 0.55; }
+  .ev.over .live { background: var(--ph); color: var(--muted); }
+
   /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
      (a page with none is whole and still), and none of it runs with Reduce Motion. */
   @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
@@ -1089,6 +1121,10 @@ const CSS = `
     .g-p img.wait { animation: none; opacity: 0; }
     .g-p img.came { animation: fade 0.6s ease both; }
     .g-p:has(img.wait) { animation: breathe 1.8s ease-in-out infinite; }
+    @keyframes pop { 40% { transform: scale(1.28); } }
+    .sv.pop svg { animation: pop 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(94,154,106,0.4); } 70%, 100% { box-shadow: 0 0 0 7px rgba(94,154,106,0); } }
+    .now.on b::before { animation: live 2.6s ease-out infinite; }
   }
 `;
 
@@ -1266,9 +1302,10 @@ ${items.map(([id, label]) => `          <li><a href="#${id}">${label}</a></li>`)
  * A whole page. `path` is its address ("/whats-on/"), `crumbs` the pages above it as [name, path],
  * `modified` the date its facts were last checked or changed. `hero` is what `heroBlock` takes;
  * `intro` sits under it, `content` is the page's sections, and `rail` is the list down the left
- * on a wide screen ('toc' builds it from the section headings).
+ * on a wide screen ('toc' builds it from the section headings). A page may instead bring one plain
+ * column (`main`) or everything between the menu and the footer (`body`).
  */
-function frame({ path, title, description, ogTitle, ogDescription, type = 'WebPage', name, crumbs = [], modified, hero, intro = '', rail = '', content, main, script = '', css = '', built, graph = [] }) {
+function frame({ path, title, description, ogTitle, ogDescription, type = 'WebPage', name, crumbs = [], modified, hero, intro = '', rail = '', content, main, wide = false, body: whole, script = '', css = '', foot = '', built, graph = [] }) {
   const url = `${SITE}${path}`;
   const trail = [['Noosa App', '/'], ...crumbs, [name, path]];
   const ld = {
@@ -1297,10 +1334,11 @@ function frame({ path, title, description, ogTitle, ogDescription, type = 'WebPa
   const railHtml = rail === 'toc' ? tocOf(content ?? '') : rail;
   // A page that brings its own <main> whole (scripts/answer-pages.mjs) gets a plain column;
   // the pages in this file give a hero, an intro, a rail and their sections.
-  const body =
-    main !== undefined
+  const body = whole
+    ? whole
+    : main !== undefined
       ? `<main class="wrap page">
-  <div class="content flow">
+  <div class="content flow${wide ? ' wide' : ''}">
 ${main}
   </div>
 </main>`
@@ -1365,6 +1403,7 @@ ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
     <nav class="nav" id="nav" aria-label="Main">
       <a href="/whats-on/"${here('/whats-on/')}>What's on</a>
       <a href="/ideas/"${here('/ideas/')}>Ideas for a day</a>
+      <a href="/map/"${here('/map/')}>Map</a>
       <a href="/">The app</a>
       <a href="/business/">For businesses</a>
     </nav>
@@ -1379,7 +1418,7 @@ ${body}
     <div class="foot-b">
       <span class="name">noosa</span>
       <p>A free local guide to Noosa, made by two people who live here.</p>
-      <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>
+      <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>${foot ? `\n      <p>${esc(foot)}</p>` : ''}
     </div>
     <nav class="fl" aria-label="What's on">
       <p>What's on</p>
@@ -1387,12 +1426,15 @@ ${body}
       <a href="/whats-on/live-music/">Live music</a>
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
+      <a href="/festivals/">Festivals</a>
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
       <a href="/ideas/">Ideas for a day</a>
       <a href="/things-to-do/">Things to do</a>
       <a href="/where-to-eat/">Where to eat</a>
+      <a href="/map/">Map of Noosa</a>
+      <a href="/surf/">Surf guide</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/dog-friendly/">With the dog</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
@@ -1408,10 +1450,19 @@ ${body}
     </nav>
   </div>
 </footer>
-${SITE_SCRIPT}${script}</body>
+${SITE_SCRIPT}${jsTag('js/noosa.js')}${script}</body>
 </html>
 `;
 }
+
+/** The first letters of a file's fingerprint, so a browser asks for it again only when it has changed. */
+const versions = new Map();
+function version(path) {
+  if (!versions.has(path)) versions.set(path, createHash('sha256').update(readFileSync(new URL(path, ROOT))).digest('hex').slice(0, 8));
+  return versions.get(path);
+}
+/** One of the site's own script files (js/), run once the page has been read. */
+const jsTag = (path) => `<script src="/${path}?v=${version(path)}" defer data-root="/"></script>\n`;
 
 /** The "Updated Monday 21 December 2026" line at the top of a page without a photo. */
 const updatedLine = (date, word = 'Updated') => `  <p class="updated">${word} <time datetime="${date}">${fullDate(date)}</time></p>`;
@@ -1450,7 +1501,7 @@ function eventRow({ event, place, date, ranges, where }, { source = false, campa
   const same = event.title.trim().toLowerCase() === place.name.trim().toLowerCase();
   const town = where && !place.name.toLowerCase().includes(where.toLowerCase()) ? esc(where) : '';
   const whereLine = same ? town : `${placeName(place, campaign)}${town ? ` <span class="kind" aria-hidden="true">·</span> ${town}` : ''}`;
-  return `        <li class="ev" id="${esc(`${date}-${place.id}-${ranges[0][0]}`)}">
+  return `        <li class="ev" id="${esc(`${date}-${place.id}-${ranges[0][0]}`)}" data-day="${date}" data-r="${ranges.map((r) => r.join('-')).join()}"${event.ends_estimated ? ' data-g="1"' : ''}>
           <p class="when"><time datetime="${stamp(date, ranges[0][0])}">${esc(upFirst(timesWords(event, ranges)))}</time></p>
           <div class="what">
             <h3>${same ? placeName(place, campaign) : esc(event.title)}</h3>${whereLine ? `\n            <p class="where">${whereLine}</p>` : ''}${event.blurb ? `\n            <p class="blurb">${esc(event.blurb)}</p>` : ''}${links.length ? `\n            <p class="tix">${links.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
@@ -1809,7 +1860,7 @@ function festRow(e, data) {
   return `        <li class="ev">
           <p class="when"><time datetime="${e.starts_on}">${esc(dateSpan(e.starts_on, e.ends_on))}</time></p>
           <div class="what">
-            <h3>${esc(e.name)}</h3>${e.where_text ? `\n            <p class="where">${esc(e.where_text)}</p>` : ''}${e.blurb ? `\n            <p class="blurb">${esc(e.blurb)}</p>` : ''}${site ? `\n            <p class="tix"><a href="${esc(site)}" rel="noopener">${esc(hostOf(site))}</a></p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
+            <h3><a href="/festivals/${esc(e.id)}/">${esc(e.name)}</a></h3>${e.where_text ? `\n            <p class="where">${esc(e.where_text)}</p>` : ''}${e.blurb ? `\n            <p class="blurb">${esc(e.blurb)}</p>` : ''}${site ? `\n            <p class="tix"><a href="${esc(site)}" rel="noopener">${esc(hostOf(site))}</a></p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
           </div>
           ${thumbOf(photo, 'calendar')}
         </li>`;
@@ -2297,19 +2348,35 @@ function homeStrip({ today, data, nowMins, weekTotal }) {
     date = addDays(today, 1);
     all = rows = dayOf(data, date).rows;
   }
-  const shown = rows.slice(0, 4);
-  const line = (r) =>
-    `      <li><span class="t">${esc(upFirst(timesWords(r.event, r.ranges)))}</span><span><strong>${esc(r.event.title)}</strong> ${esc(r.place.name)}</span></li>`;
+  // Four, the ones we have a photo for first, in the order they start. js/home.js picks the same way.
+  const named = (place) => (placeHref(place) ? `<a href="${placeHref(place).slice(1)}">${esc(place.name)}</a>` : `<span>${esc(place.name)}</span>`);
+  const pictured = (r) => !!photoFor(r.place, r.event);
+  const picks = [...rows.filter(pictured), ...rows.filter((r) => !pictured(r))].slice(0, 4);
+  const shown = rows.filter((r) => picks.includes(r));
+  const line = (r) => {
+    const photo = photoFor(r.place, r.event);
+    return `        <li>${thumbOf(photo && { ...photo, alt: '' }, 'calendar', 88)}<div><span class="t">${esc(upFirst(timesWords(r.event, r.ranges)))}</span>${r.event.title === r.place.name ? `<strong>${named(r.place)}</strong>` : `<strong>${esc(r.event.title)}</strong>${named(r.place)}`}${photo?.credit ? `<small>${esc(photo.credit)}</small>` : ''}</div></li>`;
+  };
+  // js/home.js brings it to life: the time, the sun, what's on now and what's open.
   return `${STRIP_START}
 <section class="wrap onweek" aria-labelledby="onweek-title">
-  <div class="onweek-card">
-    <div class="onweek-head">
-      <span class="eyebrow"><time datetime="${date}">${dayAndDate(date)}</time></span>
-      <h2 id="onweek-title">On in Noosa ${date === today ? 'today' : 'tomorrow'}</h2>
-${all.length === 0 ? `      <p>Nothing listed yet.</p>\n` : ''}      <a class="btn-line" href="whats-on/">See what's on this week</a>
-      <p class="onweek-more"><a href="whats-on/live-music/">Live music</a> · <a href="whats-on/markets/">Markets</a> · <a href="whats-on/trivia/">Trivia</a></p>
+  <div class="rn-top">
+    <div>
+      <time class="eyebrow rn-date" datetime="${today}">${dayAndDate(today)}</time>
+      <h2 id="onweek-title">Today in Noosa</h2>
     </div>
-${shown.length ? `    <ul class="onweek-list">\n${shown.map(line).join('\n')}\n    </ul>\n` : ''}  </div>
+    <p class="rn-sun" hidden><span class="rn-icon" aria-hidden="true"></span><span><b class="rn-time"></b><span class="rn-say"></span></span></p>
+  </div>
+  <div class="rn">
+    <div class="rn-h"><h3>On ${date === today ? 'today' : 'tomorrow'}</h3><a href="whats-on/#${date}">${rows.length > 4 ? `See all ${rows.length}` : "What's on this week"}</a></div>
+    <ul class="onweek-list">
+${shown.map(line).join('\n') || '        <li><div><strong>Nothing listed</strong><span>Have a look at the rest of the week.</span></div></li>'}
+    </ul>
+  </div>
+  <div class="rn-open" hidden>
+    <div class="rn-h"><h3>Open now</h3><a href="where-to-eat/?f=open">Everywhere to eat that’s open</a></div>
+    <ul class="tl"></ul>
+  </div>
 </section>
 ${STRIP_END}`;
 }
@@ -2486,10 +2553,12 @@ if (guides.length >= 3) {
 }
 
 // Things to do, where to eat, beaches, walks and a page a place (scripts/answer-pages.mjs).
+const weekOfHours = openWeeks({ daysOf, minutesOf, addDays, today });
 const answers = answerPages(ctx, {
+  weekOf: weekOfHours, openLine, version, jsTag,
   SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, appCard, backPill, esc, safeUrl, list, upFirst, venueLink, ticketWords,
   photoFor, photoFits, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
-  addDays, dayAndDate, dateSpan, clock,
+  addDays, dayAndDate, fullDate, dateSpan, clock, placeMap: placeMaps(ROOT),
   // A page that no longer has anything to say: its file and its line in the sitemap go.
   drop: (path) => {
     const dir = new URL(`${path.slice(1)}`, ROOT);
@@ -2497,6 +2566,26 @@ const answers = answerPages(ctx, {
     rmSync(dir, { recursive: true });
     dropFromSitemap(path);
   },
+});
+
+// The festivals, a page each, and the surf guide (scripts/festival-pages.mjs).
+{
+  const helpers = {
+    SITE, PHOTOS, ROOT, frame, save, updatedLine, appCard, backPill, block, esc, safeUrl, list, venueLink, photoFor, photoFits, placeHref,
+    addDays, fullDate, dateSpan, placeMap: placeMaps(ROOT), PIN_SVG,
+    drop: (path) => {
+      rmSync(new URL(path.slice(1), ROOT), { recursive: true, force: true });
+      dropFromSitemap(path);
+    },
+  };
+  festivalPages(ctx, helpers);
+  surfPage(ctx, helpers);
+}
+
+// The map, the saved list and the files they read (scripts/map-page.mjs).
+const onMap = mapPages(ctx, {
+  weekOf: weekOfHours, version, jsTag, own, LIST_CSS,
+  PHOTOS, ROOT, frame, save, dropFromSitemap, block, appCard, esc, safeUrl, list, venueLink, photoFor, placeHref, whereOf, dayOf, addDays,
 });
 
 // The home page: only what sits between its marker lines.
@@ -2511,6 +2600,8 @@ const withIdeas = between(nextHome, '<!-- ideas:start', IDEAS_END, homeIdeas(ctx
 if (withIdeas === undefined) console.log('home: no ideas markers in index.html, ideas left out');
 else if (guideRows.length) nextHome = withIdeas;
 nextHome = own(nextHome);
+// A script's own print goes in its address, so a changed one is never read from an old copy.
+nextHome = nextHome.replace(/src="(js\/[\w-]+\.js)(?:\?v=\w*)?"/g, (_, path) => `src="${path}?v=${version(path)}"`);
 if (nextHome !== home) {
   writeFileSync(homeFile, nextHome);
   touchSitemap('/', today);
@@ -2520,6 +2611,7 @@ if (nextHome !== home) {
 console.log(`${today}: ${week.total} listings over ${DAYS_SHOWN} days, ${guides.length} guides. ${changed.length ? `Written: ${changed.join(' ')}` : 'Nothing changed.'}`);
 for (const d of week.days) console.log(`  ${d.date} ${DAY_NAMES[weekday(d.date)].slice(0, 3)}: ${d.rows.length}`);
 console.log(`  photos: ${photos.kept} copies in ${PIC_DIR}${photos.fresh ? `, ${photos.fresh} new` : ''}${photos.gone ? `, ${photos.gone} removed` : ''}`);
+console.log(`  on the map: ${onMap.places} places`);
 console.log(`  places with a page: ${answers.places}${answers.removed.length ? `, taken away: ${answers.removed.join(' ')}` : ''}`);
 const dropped = eventRows.length - data.events.length;
 if (dropped) console.log(`  left out as drink deals: ${dropped}`);

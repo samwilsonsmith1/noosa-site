@@ -28,6 +28,7 @@
 // - Words about a place are its own `blurb` and `description`, which are checked against the
 //   venue's own site. Nothing is added to them here.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { SURF_BREAKS } from './surf-words.mjs';
 
 const EAT = ['restaurants', 'cafes', 'bars'];
 const CAMPAIGN = 'guide_web';
@@ -40,7 +41,7 @@ const FIND_SCRIPT = `<script>
   var none = document.getElementById('find-none');
   var plain = function (s) { return s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim(); };
   var groups = [].map.call(document.querySelectorAll('.content section'), function (sec) {
-    return { sec: sec, rows: [].map.call(sec.querySelectorAll('.cols li'), function (li) { return { li: li, text: ' ' + plain(li.textContent) }; }) };
+    return { sec: sec, rows: [].map.call(sec.querySelectorAll('.pv li'), function (li) { return { li: li, text: ' ' + plain(li.querySelector('h3').textContent + ' ' + li.querySelector('.where').textContent) }; }) };
   }).filter(function (g) { return g.rows.length; });
   var run = function () {
     var words = plain(box.value).split(' ').filter(Boolean);
@@ -64,6 +65,28 @@ const FIND_SCRIPT = `<script>
 })();
 </script>
 `;
+
+// Photos or a plain list on /places/. It sits right under its buttons, so a returning visitor's
+// pick is on before the places are drawn. Photos unless they've picked the list.
+const VIEW_SCRIPT = `<script>
+(function () {
+  var root = document.documentElement, box = document.getElementById('view'), KEY = 'noosa-places-view';
+  var show = function (view) {
+    root.classList.toggle('as-list', view === 'list');
+    [].forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', String(b.value === view)); });
+  };
+  var was;
+  try { was = localStorage.getItem(KEY); } catch (e) {}
+  show(was === 'list' ? 'list' : 'photos');
+  box.hidden = false;
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    show(b.value);
+    try { localStorage.setItem(KEY, b.value); } catch (e) {}
+  });
+})();
+</script>`;
 
 // On the ferry page, on the day a list is for: the next ferry from each stop is marked and the ones
 // before it fade. Noosa keeps the one clock all year (UTC+10).
@@ -92,6 +115,10 @@ const FERRY_SCRIPT = `<script>
 const AREA_ORDER = ['noosa-heads', 'noosaville', 'sunshine-beach', 'peregian', 'tewantin', 'north-shore', 'everglades', 'hinterland', 'coolum'];
 
 const ONE_OF = { restaurants: 'Restaurant', cafes: 'Cafe', bars: 'Bar', beaches: 'Beach', walks: 'Walk', stays: 'Stay' };
+export const PIN_SVG =
+  '<svg viewBox="0 0 38 46" width="38" height="46" aria-hidden="true"><path d="M19 44.2c-1.200 0-2.100-1-3-2.300-1.700-2.500-3.900-4.700-6.400-6.500A17.200 17.200 0 1 1 28.400 35.400c-2.500 1.800-4.700 4-6.400 6.500-.9 1.300-1.800 2.300-3 2.300z"/><circle cx="19" cy="21" r="5"/></svg>';
+// The pins' colours, as in the app.
+const PIN = { eat: '#A9623F', beaches: '#3F7E95', walks: '#5F7F5C', 'things-to-do': '#A65F7A', stays: '#85725D', 'whats-on': '#8A6E2F' };
 const PRICE_WORDS = ['', 'cheaper than most', 'usual prices', 'pricier than most', 'top end'];
 
 // The app's own notes, word for word.
@@ -137,13 +164,43 @@ function schemaType(place) {
   return 'TouristAttraction';
 }
 
-const CSS = `
+// What the lists, the places' own pages, the map and the saved list share.
+export const LIST_CSS = `
+  /* A find box: only with scripts on, as it filters in the browser. */
+  .find { display: none; }
+  .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
+  .find svg { position: absolute; left: 18px; pointer-events: none; }
+  .find input { width: 100%; min-height: 50px; padding: 0 20px 0 46px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; transition: border-color 0.2s ease; }
+  .find input::placeholder { color: var(--muted); }
+  .find input:focus { outline: none; border-color: var(--ink); }
+  /* Places as photo tiles. */
+  .tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
+  .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tl li:hover img { transform: scale(1.035); }
+  .tl h3 { margin-top: 10px; font-size: 16px; }
+  .tl h3 a { color: inherit; text-decoration: none; }
+  .tl h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+  .tl .where { margin-top: 1px; font-size: 14px; color: var(--muted); }
+  .tl .now { margin-top: 2px; }
+  .tl .credit { margin-top: 4px; font-size: 11px; }
+  @media (max-width: 899px) { .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } .tl h3 { font-size: 15px; } .tl .where { font-size: 13px; } }
+`;
+
+export const CSS = `${LIST_CSS}
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
   .jump a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; border: 1px solid var(--border); color: var(--ink-soft); font-size: 15px; font-weight: 500; text-decoration: none; }
   .jump a:hover { border-color: var(--ink); color: var(--ink); }
   .pl { display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 16px; padding: 18px 0; border-top: 1px solid var(--hairline); }
   .pl:first-child { border-top: 0; }
+  .pl { position: relative; }
+  .pl .sv { position: absolute; right: 5px; top: 23px; width: 30px; height: 30px; background: rgba(255,255,255,0.94); }
+  .pl .sv::after { inset: -7px; }
+  .pl .sv svg { width: 16px; height: 16px; }
+  .pl.nopic .sv { right: 0; top: 14px; }
+  .pl.nopic .what { padding-right: 44px; }
   .pl.nopic { grid-template-columns: minmax(0, 1fr); }
   .pl h3 a { color: var(--ink); text-decoration: none; }
   .pl h3 a:hover { text-decoration: underline; }
@@ -173,19 +230,48 @@ const CSS = `
     .ft li { grid-template-columns: minmax(0, 1fr); }
     .ft-s small { display: inline; margin-left: 6px; }
   }
-  /* The find box on the places list: only with scripts on, as it filters the list in the browser. */
-  .find { display: none; }
-  .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
-  .find svg { position: absolute; left: 18px; pointer-events: none; }
-  .find input { width: 100%; min-height: 50px; padding: 0 20px 0 46px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; transition: border-color 0.2s ease; }
-  .find input::placeholder { color: var(--muted); }
-  .find input:focus { outline: none; border-color: var(--ink); }
   .content:not(.flow) #find-none, #find-none { margin-top: 14px; white-space: normal; }
-  .finding section.none, .finding .cols li.none { display: none; }
+  .finding section.none, .finding .pv li.none { display: none; }
+  /* Every place: photos, or the same places as a plain list. */
+  .find-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
+  .find-row .find { flex: 1 1 280px; margin: 0; }
+  .view { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #E6EBEC; }
+  .view[hidden] { display: none; }
+  .view button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+  .view button:hover { color: var(--ink); }
+  .view button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; }
+  .view svg { width: 18px; height: 18px; }
+  .tl.pv { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; }
+  .pv .sv { position: absolute; z-index: 1; right: 10px; top: 10px; width: 36px; height: 36px; background: rgba(255,255,255,0.94); }
+  .pv .sv::after { inset: -4px; }
+  .pv .sv svg { width: 18px; height: 18px; }
+  @media (max-width: 899px) { .tl.pv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; } }
+  .as-list .tl.pv { display: block; columns: 2; column-gap: 32px; padding: 6px 24px; background: var(--surface); border-radius: 20px; }
+  .as-list .pv li { display: block; break-inside: avoid; padding: 12px 0; box-shadow: 0 1px 0 var(--hairline); }
+  .as-list .pv li:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  .as-list .pv h3 { margin: 0; }
+  .as-list .pv .ph-w, .as-list .pv .now, .as-list .pv .credit, .as-list .pv .sv { display: none; }
+  @media (max-width: 700px) { .as-list .tl.pv { columns: 1; padding: 4px 18px; } }
   .finding .rv { opacity: 1; transform: none; }
+  /* Filters over a long list. */
+  .filters { display: flex; flex-direction: column; gap: 8px; margin: 24px 0 0; }
+  .f-g { display: flex; flex-wrap: wrap; gap: 8px; }
+  .f { min-height: 44px; padding: 0 17px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .f:hover { border-color: var(--ink); color: var(--ink); }
+  .f:active { transform: scale(0.96); }
+  .f[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .f-r { display: flex; align-items: center; gap: 14px; min-height: 28px; margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+  .f-clear { min-height: 44px; margin: -8px 0; padding: 0 4px; border: 0; background: none; color: var(--laguna); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .pl.x, .filtering section.none, .pl.none { display: none; }
+  .filtering .pl.x:not(.none) { display: grid; }
+  .filtering .rv { opacity: 1; transform: none; }
+  .filtering .pl:not(.none) { border-top: 1px solid var(--hairline); }
+  .filtering .pl.first { border-top: 0; }
+  .js .intro .filters ~ .jump { display: none; }
+  .f-jump { appearance: none; -webkit-appearance: none; width: auto; max-width: 116px; padding-right: 36px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%235F6E76' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; }
   .intro .jump { margin-top: 20px; }
   .intro .note { max-width: 42em; margin-top: 16px; }
-  @media (min-width: 1000px) { .railed .intro .jump { display: none; } }
+  @media (min-width: 1000px) { .railed .intro .jump, .railed .f-jump { display: none; } }
   .meta { margin: 10px 0 0; font-size: 18px; color: var(--ink-soft); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
   .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 28px 0 0; }
@@ -201,6 +287,56 @@ const CSS = `
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* A place's own page: its words on the left, what you need to go there on the right. */
+  .flow.wide { max-width: none; }
+  .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .pp-h h1 { font-size: clamp(36px, 5vw, 60px); }
+  .pp-h .now { margin-top: 8px; font-size: 16px; }
+  .pp-h .sv { flex: none; }
+  .pp { display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto 1fr; column-gap: 64px; margin-top: 32px; }
+  .pp-a { grid-column: 1; }
+  .pp-b { grid-column: 1; grid-row: 2; }
+  .pp-s { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(20px + var(--stick, 0px)); }
+  .pp .pp-a > :first-child { margin-top: 0; }
+  .pp .about { margin-top: 18px; font-size: 19px; line-height: 1.6; text-wrap: pretty; }
+  .pp .chips + .about { margin-top: 18px; }
+  .pp .note { margin-top: 20px; }
+  .pp-b > section { margin-top: 44px; }
+  .pp .acts { margin: 0 0 14px; gap: 8px; }
+  .pp .acts .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; margin: 0; padding: 0 18px; font-size: 15px; white-space: nowrap; }
+  .pp .acts.three .btn:first-child { flex-basis: 100%; }
+  .pp .facts { margin-top: 14px; padding: 4px 20px; }
+  .pp .facts > div { grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
+  .pp .facts dt, .pp .facts dd { font-size: 14.5px; }
+  .pp .facts dd { overflow-wrap: anywhere; }
+  .wk { display: block; }
+  .wk > span { display: grid; grid-template-columns: 88px minmax(0, 1fr); padding: 1px 0; }
+  .wk .shut { color: var(--muted); }
+  .wk .today { font-weight: 600; color: var(--ink); }
+  .pm { position: relative; display: block; overflow: hidden; aspect-ratio: 640 / 420; border-radius: 20px; background: #F1F4F1; }
+  .pm > svg { width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pm:hover > svg { transform: scale(1.02); }
+  .pm-n { font: 500 20px Manrope, sans-serif; fill: #5F6E76; stroke: #fff; stroke-width: 5; paint-order: stroke; text-anchor: middle; }
+  .pm-pin { position: absolute; width: 38px; height: 46px; margin: -44px 0 0 -19px; }
+  .pm-pin path { fill: var(--c); stroke: #fff; stroke-width: 2.4; }
+  .pm-pin circle { fill: #fff; }
+  .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
+  .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
+  .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .pp-n { margin: 22px 0 0; }
+  .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
+  .pp-u a { color: inherit; }
+  @media (max-width: 999px) {
+    .pp { display: block; margin-top: 24px; }
+    .pp-s { position: static; margin-top: 28px; }
+    .pp .about { font-size: 17px; }
+  }
+  @media (max-width: 560px) {
+    .pp-h .sv.wide { width: 48px; min-height: 48px; padding: 0; }
+    .pp-h .sv-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .pp-h { align-items: flex-start; gap: 12px; }
+  }
   .steps { margin: 14px 0 0; padding: 4px 20px 4px 40px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--ink-soft); }
   .steps li { padding: 12px 0; border-top: 1px solid var(--hairline); }
   .steps li:first-child { border-top: 0; }
@@ -211,8 +347,9 @@ const CSS = `
     .pl { grid-template-columns: minmax(0, 1fr) 80px; column-gap: 14px; padding: 16px 0; }
     .pl .thumb { width: 80px; height: 80px; border-radius: 12px; }
     .meta { font-size: 16px; }
-    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .gallery figure:nth-child(n+3) { display: none; }
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+    .gallery:not(.two) figure:first-child { grid-column: 1 / -1; }
+    .gallery:not(.two) figure:first-child img { aspect-ratio: 3 / 2; }
     .gallery.one { grid-template-columns: minmax(0, 1fr); }
     .about { font-size: 16px; }
     .cols { columns: 1; }
@@ -369,16 +506,54 @@ export function answerPages(ctx, h) {
   }
   const names = (rows) => list(rows.map(nameLink));
 
+  /** What a list's filters can ask of a place, as short words. */
+  function traits(place) {
+    const tags = place.tags ?? [];
+    return [
+      place.category,
+      priceOf(place) ? `p${place.price_level}` : '',
+      tags.includes('water-view') ? 'water' : '',
+      tags.includes('dogs') ? 'dogs' : '',
+      tags.includes('family') || tags.includes('kids') ? 'kids' : '',
+      tags.includes('adventure') ? 'adventure' : '',
+      INDOORS.test(place.kind ?? '') ? 'rain' : '',
+      safeUrl(place.booking_url) ? 'book' : '',
+      ...['breakfast', 'lunch', 'dinner'].filter((meal) => place.meal_times?.[meal]),
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+  /** Chips over a list, each group [name, [[trait, words], ...]]. Hidden until js/noosa.js is there to run them. */
+  const filters = (groups) => `  <div class="filters" role="group" aria-label="Narrow the list" hidden>
+${groups
+  .map(
+    ([group, chips]) => `    <div class="f-g">${chips
+      .map(([trait, words, said]) => `<button type="button" class="f" data-g="${group || trait}" data-f="${trait}" aria-pressed="false"${said ? ` aria-label="${esc(said)}"` : ''}>${esc(words)}</button>`)
+      .join('')}</div>`,
+  )
+  .join('\n')}
+    <p class="f-r"><span class="f-said" role="status"></span><button type="button" class="f-clear" hidden>Clear</button></p>
+    <p class="none f-none" hidden>Nothing fits all of those. Take one off and try again.</p>
+  </div>`;
+  /** A place as a photo tile; `full` adds its street and town, and a button to save it. */
+  function placeTile(place, full = false) {
+    const photo = h.photoFor(place);
+    const hours = h.weekOf(place);
+    return `      <li${full ? ` data-id="${esc(place.id)}"` : ''}><span class="ph-w"><img src="${esc(photo.small.replace('/copies/200/', `/copies/${photo.most}/`))}" alt="${esc(photo.alt)}" width="400" height="300" loading="lazy" decoding="async"${photo.position ? ` style="object-position: ${esc(photo.position)}"` : ''}></span>
+        <h3>${nameLink(place)}</h3>
+        <p class="where">${esc([whatOf(place), priceOf(place), full ? whereOf(place) : ''].filter(Boolean).join(' · '))}</p>${hours ? `\n        ${h.openLine(hours)}` : ''}${photo.credit ? `\n        <p class="credit">${esc(photo.credit)}</p>` : ''}</li>`;
+  }
+
   /** One place in a list. `tag` is a small label after the name, `hours` adds its hours line. */
-  function placeRow(place, { tag, hours = false, quiet = false, more } = {}) {
+  function placeRow(place, { tag, hours = false, quiet = false, more, extra = false } = {}) {
     const photo = pages.has(place.id) ? h.photoFor(place) : undefined;
     const open = hours ? hoursShort(place) : undefined;
     const book = hours ? safeUrl(place.booking_url) : undefined;
     const facts = [open ? esc(open) : '', book ? `<a href="${esc(book)}" rel="noopener">Book online</a>` : ''].filter(Boolean);
-    return `      <li class="pl${photo ? '' : ' nopic'}">
+    return `      <li class="pl${photo ? '' : ' nopic'}${extra ? ' x' : ''}" data-id="${esc(place.id)}" data-t="${traits(place)}">
         <div class="what">
           <h3>${nameLink(place)}${tag ? ` <span class="tag${quiet ? ' quiet' : ''}">${esc(tag)}</span>` : ''}</h3>
-          <p class="where">${metaOf(place)}</p>${place.blurb ? `\n          <p class="blurb">${esc(place.blurb)}</p>` : ''}${facts.length ? `\n          <p class="hours">${facts.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${more ? `\n          <p class="hours">${esc(more)}</p>` : ''}${photo?.credit ? `\n          <p class="credit">${esc(photo.credit)}</p>` : ''}
+          <p class="where">${metaOf(place)}</p>${hours && h.weekOf(place) ? `\n          ${h.openLine(h.weekOf(place))}` : ''}${place.blurb ? `\n          <p class="blurb">${esc(place.blurb)}</p>` : ''}${facts.length ? `\n          <p class="hours">${facts.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${more ? `\n          <p class="hours">${esc(more)}</p>` : ''}${photo?.credit ? `\n          <p class="credit">${esc(photo.credit)}</p>` : ''}
         </div>${
           photo
             ? `\n        <img class="thumb" src="${esc(photo.small)}" srcset="${esc(photo.small)} 1x, ${esc(photo.sharp)} 2x" alt="${esc(photo.alt)}" width="104" height="104" loading="lazy" decoding="async"${photo.position ? ` style="object-position: ${esc(photo.position)}"` : ''}>`
@@ -431,7 +606,7 @@ ${inner}
           content: `${main}${ld ? ldScript(ld) : ''}`,
           script,
         })
-      : h.frame({ path, title, description, name, crumbs, type, modified: today, built, css: CSS, main: `${main}${ld ? ldScript(ld) : ''}` });
+      : h.frame({ path, title, description, name, crumbs, type, modified: today, built, wide: true, css: CSS, main: `${main}${ld ? ldScript(ld) : ''}` });
 
   const written = [];
   const put = (path, html) => {
@@ -460,6 +635,13 @@ ${inner}
     const intro = `${h.updatedLine(today)}
   <p class="lead">Every place to eat and drink in the Noosa App, from Hastings Street to the hinterland pubs, with its own opening hours and a booking link where it takes bookings online. Two locals picked them, and listings are free.</p>
   <p class="lead">The $ signs are ours, against places of the same kind: $ is cheaper than most, $$$$ is top end.</p>
+
+${filters([
+  ['', [['open', 'Open now'], ['water', 'Water view'], ['book', 'Book online'], ['dogs', 'With the dog']]],
+  ['kind', [['restaurants', 'Restaurants'], ['cafes', 'Cafes'], ['bars', 'Bars and pubs']]],
+  ['price', [1, 2, 3, 4].map((n) => [`p${n}`, '$'.repeat(n), `Price: ${PRICE_WORDS[n]}`])],
+  ['meal', [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']]],
+])}
 
 ${jump(areas.map((id) => [areaName(id), `in-${id}`]))}`;
 
@@ -641,23 +823,25 @@ ${h.appCard(
   <p class="lead">Everything to do in the Noosa App that isn't a meal: the beaches and the national park, time on the river, tours and day trips, what to do with kids and where to go when it rains. Each one is checked against the operator's own website.</p>
   <p class="lead">Looking for a gig, a market or trivia? <a href="/whats-on/">What's on in Noosa this week</a> is rebuilt every morning. Hungry? <a href="/where-to-eat/">Where to eat in Noosa</a>.</p>
 
+${filters([['', [['kids', 'With the kids'], ['rain', 'When it rains'], ['adventure', 'For an adventure'], ['dogs', 'With the dog'], ['book', 'Book online'], ['open', 'Open now']]]])}
+
 ${jump([['Beaches', 'beaches'], ['Walks and lookouts', 'walks'], ...shown.map((g) => [g.name, g.id]), ['Quick answers', 'quick']])}`;
 
     const main = `${section(
   'beaches',
   'Beaches',
-  `${placeCard(beaches.slice(0, 5), (p) => (p.patrol ? { tag: SWIM_NOTES[p.patrol].title, quiet: p.patrol !== 'patrolled' } : {}))}
+  `${placeCard(beaches, (p) => ({ ...(p.patrol ? { tag: SWIM_NOTES[p.patrol].title, quiet: p.patrol !== 'patrolled' } : {}), extra: beaches.indexOf(p) >= 5 }))}
     <p class="more"><a href="/beaches/">All ${beaches.length} beaches, and which have lifeguards</a></p>`,
 )}
 
 ${section(
   'walks',
   'Walks and lookouts',
-  `${placeCard(walks.slice(0, 5))}
+  `${placeCard(walks, (p) => ({ extra: walks.indexOf(p) >= 5 }))}
     <p class="more"><a href="/walks/">All ${walks.length} walks and lookouts</a></p>`,
 )}
 
-${shown.map((g) => section(g.id, g.name, `${placeCard(g.rows)}${g.id === 'markets' ? `\n    <p class="more"><a href="/whats-on/markets/">Which markets are on this week</a></p>` : ''}`)).join('\n\n')}
+${shown.map((g) => section(g.id, g.name, `${placeCard(g.rows, { hours: true })}${g.id === 'markets' ? `\n    <p class="more"><a href="/whats-on/markets/">Which markets are on this week</a></p>` : ''}`)).join('\n\n')}
 
   <section id="quick" aria-labelledby="h-quick">
     <h2 id="h-quick">Quick answers</h2>
@@ -729,7 +913,11 @@ ${h.appCard(
     const intro = `${h.updatedLine(today)}
   <p class="lead">Every place here has its own page with photos, opening hours where it has them, what's on there and how to get there. For the lists by what you feel like, start with <a href="/things-to-do/">things to do</a>, <a href="/where-to-eat/">where to eat</a>, <a href="/beaches/">beaches</a> or <a href="/walks/">walks</a>.</p>
 
+  <div class="find-row">
   <label class="find"><span class="sr">Find a place by name, street or town</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg><input id="find" type="search" placeholder="Find a place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+  <div class="view" id="view" role="group" aria-label="How the places show" hidden><button type="button" value="photos" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Photos</button><button type="button" value="list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.2 6.5h.01M4.2 12h.01M4.2 17.5h.01"/></svg>List</button></div>
+  </div>
+  ${VIEW_SCRIPT}
   <p class="count" id="find-none" role="status" hidden>Nothing by that name. Try a shorter word, or the street.</p>
 
 ${jump(groups.map((g) => [g.heading, g.cat]))}`;
@@ -739,7 +927,7 @@ ${jump(groups.map((g) => [g.heading, g.cat]))}`;
     section(
       g.cat,
       g.heading,
-      `    <ul class="plain cols">\n${g.rows.map((p) => `      <li><a href="/places/${p.id}/">${esc(p.name)}</a>, ${esc(whereOf(p))}</li>`).join('\n')}\n    </ul>`,
+      `    <ul class="tl pv">\n${g.rows.map((p) => placeTile(p, true)).join('\n')}\n    </ul>`,
     ),
   )
   .join('\n\n')}
@@ -802,10 +990,10 @@ ${HOW}`;
     // The facts, each only when we hold it.
     const facts = [];
     const fact = (dt, dd) => facts.push(`      <div><dt>${esc(dt)}</dt><dd>${dd}</dd></div>`);
-    fact('Where', esc(where));
     const hours = (place.hours ?? '').trim();
     const week = hoursLines(hours);
-    if (week) fact('Open', week.map((l) => `${esc(l.days)}: ${esc(l.words === 'Closed' ? 'closed' : l.words)}`).join('<br>'));
+    const byDay = weekWords(hours);
+    if (week && byDay) fact('Open', week.length === 1 && week[0].days === 'Every day' ? `Every day: ${esc(week[0].words)}` : `<span class="wk">${MON_FIRST.map((d) => `<span data-d="${d}"${byDay[d] === 'Closed' ? ' class="shut"' : ''}><span>${LONG[d]}</span> <span>${esc(byDay[d])}</span></span>`).join('')}</span>`);
     else if (place.id === FERRY && ferryTimes()) fact('Times', `<a href="/ferry-times/">Today’s ferry times</a>`);
     else if (/^see timetable$/i.test(hours)) fact('Times', site ? `<a href="${esc(h.venueLink(site, place.id, CAMPAIGN))}" rel="noopener">See their timetable</a>` : 'See their timetable');
     else if (hours && !/\d/.test(hours)) fact('Open', esc(hours));
@@ -815,7 +1003,11 @@ ${HOW}`;
       const lines = hoursLines(place.meal_times?.[meal])?.filter((l) => l.words !== 'Closed');
       if (lines?.length) fact(label, lines.map((l) => `${esc(l.days)}: ${esc(l.words)}`).join('<br>'));
     }
-    if (book) fact('Bookings', `<a href="${esc(book)}" rel="noopener">Book online</a>${place.booking_note ? `. ${esc(place.booking_note)}` : ''}${place.books_out && phone ? ` Nothing free? Call and ask about cancellations.` : ''}`);
+    // The button above does the booking; this is only for what they say about it.
+    if (book) {
+      const say = [place.booking_note, place.books_out && phone ? 'Nothing free? Call and ask about cancellations.' : ''].filter(Boolean).join(' ');
+      if (say) fact('Bookings', esc(say));
+    }
     else if (place.booking_note) fact('Bookings', esc(place.booking_note));
     if (phone) fact('Phone', `<a href="tel:${esc(phone.replace(/[^\d+]/g, ''))}">${esc(phone)}</a>`);
     if (price) fact('Price', `${price}, ${esc(PRICE_WORDS[place.price_level])} for ${eat ? 'a place of its kind' : 'its kind'}. Our own guide.`);
@@ -845,6 +1037,8 @@ ${HOW}`;
     link(place.trail_place_id, 'Start of the trail');
     link(place.meet_place_id, 'Starts from');
     link(place.hire_place_id, 'Hire one here');
+    const breaks = SURF_BREAKS.filter((b) => b.placeId === place.id);
+    if (breaks.length) linked.push(`      <li>Surf here: ${list(breaks.map((b) => `<strong><a href="/surf/#${b.id}">${esc(b.name)}</a></strong>`))}, in the surf guide</li>`);
 
     // A walk's stops, in order.
     const stops = Array.isArray(place.stops) ? place.stops.filter((s) => s?.name) : [];
@@ -885,37 +1079,65 @@ ${[
 `
         : '';
 
-    // More like it: the same kind nearby, then the same kind anywhere.
+    // More like it, nearest first, and what else is round the corner.
     const group = (p) => (EAT.includes(p.category) ? 'eat' : p.category);
-    const others = [...pages.values()].filter((p) => p.id !== place.id && group(p) === group(place));
-    const near = [...others.filter((p) => p.area === place.area), ...others.filter((p) => p.area !== place.area)].slice(0, 4);
-    const moreHeading = eat ? `More places to eat ${near.every((p) => p.area === place.area) ? inWords(place.area) : 'in Noosa'}` : place.category === 'beaches' ? 'More beaches' : place.category === 'walks' ? 'More walks and lookouts' : place.category === 'stays' ? 'More places to stay' : 'More things to do';
+    const metres = (p) => {
+      const rad = Math.PI / 180;
+      const x = (Number(p.lng) - Number(place.lng)) * rad * Math.cos(Number(place.lat) * rad);
+      const y = (Number(p.lat) - Number(place.lat)) * rad;
+      return Math.hypot(x, y) * 6371000;
+    };
+    const farWords = (m) => (m < 975 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 9950 ? 1 : 0)} km`);
+    const others = [...pages.values()].filter((p) => p.id !== place.id && Number.isFinite(metres(p))).sort((a, b) => metres(a) - metres(b));
+    const near = others.filter((p) => group(p) === group(place)).slice(0, 4);
+    const corner = others.filter((p) => group(p) !== group(place) && metres(p) <= 1200).slice(0, 4);
+    const moreHeading = eat ? 'Close by, to eat and drink' : place.category === 'beaches' ? 'The nearest beaches' : place.category === 'walks' ? 'The nearest walks and lookouts' : place.category === 'stays' ? 'More places to stay' : 'More to do close by';
 
     const pin = Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lng)) ? `${Number(place.lat).toFixed(6)},${Number(place.lng).toFixed(6)}` : undefined;
     const about = (place.description ?? '').trim() || (place.blurb ?? '').trim();
 
+    const hoursNow = h.weekOf(place);
+    const map = pin ? h.placeMap(place, { route: place.route }) : undefined;
+    const mapCard = map
+      ? `    <a class="pm" href="/map/?place=${place.id}" aria-label="${esc(place.name)} on the map">
+      ${map.svg}
+      <span class="pm-pin" style="left: ${(map.x * 100).toFixed(1)}%; top: ${(map.y * 100).toFixed(1)}%; --c: ${PIN[eat ? 'eat' : place.category] ?? PIN.eat}">${PIN_SVG}</span>
+      <span class="pm-go">Open the map</span>
+    </a>
+    <p class="pm-o"><span>${esc(where)}</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>`
+      : `    <p class="pm-o"><span>${esc(where)}</span></p>`;
+
     const main = `  <a class="back" href="${hub ? hub[1] : '/places/'}">‹ ${esc(hub ? hub[0] : 'Places in the Noosa App')}</a>
-${h.updatedLine(today)}
-  <h1>${esc(place.name)}</h1>
-  <p class="meta">${metaOf(place)}</p>${chips.length ? `\n  <p class="chips">${chips.map((c) => `<span class="tag">${esc(c)}</span>`).join('')}</p>` : ''}
+  <div class="pp-h">
+    <div>
+      <h1>${esc(place.name)}</h1>
+      <p class="meta">${metaOf(place)}</p>${hoursNow ? `\n      ${h.openLine(hoursNow)}` : ''}
+    </div>
+    <button type="button" class="sv wide" data-save="${esc(place.id)}" data-name="${esc(place.name)}" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
+  </div>
 
 ${gallery}
-${about ? `\n  <p class="about">${esc(about)}</p>\n` : ''}
-  <p class="acts">${[
+  <div class="pp">
+  <div class="pp-a">${chips.length ? `\n  <p class="chips">${chips.map((c) => `<span class="tag">${esc(c)}</span>`).join('')}</p>` : ''}${about ? `\n  <p class="about">${esc(about)}</p>` : ''}${notes.length ? `\n${notes.join('\n')}` : ''}
+  </div>
+  <aside class="pp-s" id="know" aria-label="Good to know">
+  <p class="acts${book && site && pin ? ' three' : ''}">${[
     book ? `<a class="btn" href="${esc(book)}" rel="noopener">${eat ? 'Book a table' : 'Book now'}</a>` : '',
-    site ? `<a class="btn${book ? ' line' : ''}" href="${esc(h.venueLink(site, place.id, CAMPAIGN))}" rel="noopener">Visit their website</a>` : '',
+    site ? `<a class="btn${book ? ' line' : ''}" href="${esc(h.venueLink(site, place.id, CAMPAIGN))}" rel="noopener">${book ? 'Their website' : 'Visit their website'}</a>` : '',
     pin ? `<a class="btn line" href="https://maps.apple.com/?daddr=${pin}&amp;q=${encodeURIComponent(place.name)}" rel="noopener">Directions</a>` : '',
   ]
     .filter(Boolean)
     .join('\n    ')}</p>
-${notes.length ? `\n${notes.join('\n')}\n` : ''}
-  <section id="know" aria-labelledby="h-know">
-    <h2 id="h-know">Good to know</h2>
+${mapCard}${
+      facts.length
+        ? `
     <dl class="facts">
 ${facts.join('\n')}
-    </dl>
-  </section>
-${
+    </dl>`
+        : ''
+    }
+  </aside>
+  <div class="pp-b">${
   linked.length
     ? `
   <section id="with" aria-labelledby="h-with">
@@ -938,17 +1160,26 @@ ${stops.map(stopLine).join('\n')}
 `
         : ''
     }${onHere}${
-      near.length
-        ? `
-${section('more', moreHeading, `${placeCard(near, { hours: eat })}${hub ? `\n    <p class="more"><a href="${hub[1]}">${esc(hub[0])}</a></p>` : ''}`)}
+  near.length
+    ? `
+  <section id="more" aria-labelledby="h-more">
+    <h2 id="h-more">${esc(moreHeading)}</h2>
+    <ul class="tl">
+${near.map(placeTile).join('\n')}
+    </ul>
+    <p class="text pp-n">${corner.length ? `Also round the corner: ${list(corner.map((p) => `${nameLink(p)} (${farWords(metres(p))})`))}. ` : ''}${hub ? `See <a href="${hub[1]}">${esc(hub[0].replace(/^Where/, 'where').replace(/^Things/, 'things').replace(/^Walks/, 'walks').replace(/^Noosa's/, "all of Noosa's"))}</a>.` : ''}</p>
+  </section>
 `
-        : ''
-    }
+    : ''
+}
+  </div>
+  </div>
 ${h.appCard(
   `${esc(place.name)} in the Noosa App`,
-  eat ? 'See if it’s open right now, what’s on tonight and how far it is from you, then add it to a plan for your day. Free, no account.' : 'See it on the map with today’s tide, weather and sunset, and add it to a plan for your day. Free, no account.',
+  eat ? 'See what’s on tonight and how far it is from you, then add it to a plan for your day. Free, no account.' : 'See it with today’s tide, weather and sunset, and add it to a plan for your day. Free, no account.',
   'iPhone and iPad only for now.',
-)}`;
+)}
+  <p class="pp-u">Updated <time datetime="${today}">${esc(h.fullDate(today))}</time>. Something not right? <a href="/business/?place=${place.id}&amp;name=${encodeURIComponent(place.name)}">Tell us</a>.</p>`;
 
     const sameAs = [site, ...Object.values(place.socials ?? {}).map(safeUrl)].filter(Boolean);
     const spec = hoursSpec(hours);
