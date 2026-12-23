@@ -559,7 +559,18 @@
       <img src="img/icon.png" alt="" width="36" height="36">
       <span>noosa</span>
     </a>
-    <!-- menu:start -->
+    <!-- menu:start (filled in by scripts/build-pages.mjs) -->
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/whats-on/">What's on</a>
+      <a href="/where-to-eat/">Where to eat</a>
+      <a href="/things-to-do/">Things to do</a>
+      <a href="/ideas/">Ideas for a day</a>
+      <a href="/map/">Map</a>
+      <a href="/business/">For businesses</a>
+    </nav>
+    <a class="look" href="/places/" data-look="/js/search.js?v=ede65dde" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></a>
+    <span class="get-w"><a class="pill" href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">Get the app</a><span class="scan" aria-hidden="true"><img src="/img/qr-app.svg" alt="" width="132" height="132" loading="lazy" decoding="async"><span>Point your phone’s camera here</span></span></span>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
     <!-- menu:end -->
   </div>
 </div>
@@ -623,14 +634,18 @@
     </div>
     <p class="rn-sun" hidden><span class="rn-icon" aria-hidden="true"></span><span><b class="rn-time"></b><span class="rn-say"></span></span></p>
   </div>
+  <div class="rn-two">
   <div class="rn">
-    <div class="rn-h"><h3>On today</h3><a href="whats-on/#2026-12-23">See all 6</a></div>
+    <div class="rn-h"><h3>On today</h3></div>
     <ul class="onweek-list">
-        <li><img class="thumb" src="/img/photos/200/free/peppers.jpg" srcset="/img/photos/200/free/peppers.jpg 1x, /img/photos/300/free/peppers.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">5:30pm to 8pm</span><strong>Locals night</strong><a href="places/park-and-cove/">Park &amp; Cove</a><small>Pictured: Peppers Noosa Resort, where the restaurant is. Photo: Kgbo, CC BY-SA 4.0, cropped</small></div></li>
-        <li><img class="thumb" src="/img/photos/200/own/biz-land-and-sea-1.jpg" srcset="/img/photos/200/own/biz-land-and-sea-1.jpg 1x, /img/photos/300/own/biz-land-and-sea-1.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">From 6pm</span><strong>Trivia night</strong><a href="places/land-and-sea/">Land &amp; Sea Brewery</a><small>Photo: Land &amp; Sea Brewery</small></div></li>
-        <li><img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async" style="object-position: 50% 55%"><div><span class="t">From 6pm</span><strong>Trivia night</strong><a href="places/matsos-eumundi/">Matso&#39;s Eumundi</a><small>Photo: Matso&#39;s</small></div></li>
-        <li><img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">From 7pm</span><strong>Trivia night</strong><a href="places/royal-mail-tewantin/">Royal Mail Hotel</a><small>Photo: Kgbo, CC BY-SA 4.0, cropped</small></div></li>
+        <li><img class="thumb" src="/img/photos/200/own/biz-land-and-sea-1.jpg" srcset="/img/photos/200/own/biz-land-and-sea-1.jpg 1x, /img/photos/300/own/biz-land-and-sea-1.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">From 6pm</span><strong><a href="whats-on/#2026-12-23-land-and-sea-1080">Trivia night</a></strong><span>Land &amp; Sea Brewery</span><small>Photo: Land &amp; Sea Brewery</small></div></li>
+        <li><img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async" style="object-position: 50% 55%"><div><span class="t">From 6pm</span><strong><a href="whats-on/#2026-12-23-matsos-eumundi-1080">Trivia night</a></strong><span>Matso&#39;s Eumundi</span><small>Photo: Matso&#39;s</small></div></li>
+        <li><img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">From 7pm</span><strong><a href="whats-on/#2026-12-23-royal-mail-tewantin-1140">Trivia night</a></strong><span>Royal Mail Hotel</span><small>Photo: Kgbo, CC BY-SA 4.0, cropped</small></div></li>
+        <li><img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">From 9pm</span><strong><a href="whats-on/#2026-12-23-beach-road-4-pines-1260">Piano bar</a></strong><span>Beach Road by 4 Pines</span></div></li>
     </ul>
+    <p class="rn-all"><a href="whats-on/#2026-12-23">See all 6 today</a></p>
+  </div>
+  <a class="fest" href="festivals/"><img src="/img/p/teq-full-teq-159111-1400.jpg" srcset="/img/p/teq-full-teq-159111-800.jpg 800w, /img/p/teq-full-teq-159111-1400.jpg 1400w, /img/p/teq-full-teq-159111-2000.jpg 2000w" sizes="(max-width: 899px) 92vw, 480px" alt="" loading="lazy" decoding="async"><span class="fest-b"><strong>Festivals and big events</strong><span>Next up: Noosa Summer Swim, 20 to 21 February 2027</span><small>Photo courtesy of Tourism and Events Queensland</small></span></a>
   </div>
   <div class="rn-open" hidden>
     <div class="rn-h"><h3>Open now</h3><a href="where-to-eat/?f=open">Everywhere to eat that’s open</a></div>
@@ -641,44 +656,27 @@
 <!-- ideas:start (filled in by scripts/build-pages.mjs, twice a day: don't edit between these two lines) -->
 <section class="wrap ideas" aria-labelledby="ideas-title">
   <div class="ideas-head">
-    <div>
-      <span class="eyebrow">Borrow a local's day</span>
-      <h2 id="ideas-title">Ideas for a day</h2>
-    </div>
-    <a class="btn-line" href="/ideas/">All 12 ideas</a>
+    <h2 id="ideas-title">Borrow a local’s day</h2>
+    <a class="btn-line" href="/ideas/" aria-label="All 12 ideas for a day">All 12</a>
   </div>
-  <ul class="guides three">
-        <li><a class="g" href="/ideas/hinterland-brewery-tour/">
-          <div class="g-p"><img src="/img/p/teq-full-teq-151083-900.jpg" srcset="/img/p/teq-full-teq-151083-520.jpg 520w, /img/p/teq-full-teq-151083-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px" alt="Copperhead Brewery, Cooroy, Queensland" loading="lazy" decoding="async"></div>
-          <div class="g-b">
-            <div class="g-o">Wednesday or Saturday</div>
-            <h3 class="g-t">Hinterland brewery tour</h3>
-            <div class="g-s">Markets in Eumundi, a long pub lunch, a brewery in Cooroy and a lookout on the way home. Someone has to drive, or book the hinterland drinks tour.</div>
-            <div class="g-m">4 stops · 8:30am till 5pm · Hinterland</div>
-            <div class="g-c">Photo courtesy of Tourism and Events Queensland</div>
-          </div>
-        </a></li>
-        <li><a class="g" href="/ideas/little-adventure/">
-          <div class="g-p"><img src="/img/p/teq-full-teq-160485-900.jpg" srcset="/img/p/teq-full-teq-160485-520.jpg 520w, /img/p/teq-full-teq-160485-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px" alt="Double Island Point, Great Sandy National Park, Queensland" loading="lazy" decoding="async" style="object-position: 50% 60%"></div>
-          <div class="g-b">
-            <div class="g-o">Clear morning, calm sea</div>
-            <h3 class="g-t">Adventure time</h3>
-            <div class="g-s">Up the beach in a 4WD, kayak with dolphins at Double Island Point, then a big feed back in town.</div>
-            <div class="g-m">4 stops · 7am till dinner · North Shore</div>
-            <div class="g-c">Photo courtesy of Tourism and Events Queensland</div>
-          </div>
-        </a></li>
-        <li><a class="g" href="/ideas/river-boat-day/">
-          <div class="g-p"><img src="/img/p/teq-full-teq-151110-900.jpg" srcset="/img/p/teq-full-teq-151110-520.jpg 520w, /img/p/teq-full-teq-151110-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px" alt="Pelican Boat Hire, Noosa River, Noosaville, Queensland" loading="lazy" decoding="async"></div>
-          <div class="g-b">
-            <div class="g-o">Clear morning, light wind</div>
-            <h3 class="g-t">A day on the river</h3>
-            <div class="g-s">Hire a barbecue pontoon on Gympie Terrace and spend the day on the water. Ask when you book whether your boat needs a licence.</div>
-            <div class="g-m">5 stops · 8:30am till sunset · Noosaville</div>
-            <div class="g-c">Photo courtesy of Tourism and Events Queensland</div>
-          </div>
-        </a></li>
+  <ul class="days">
+    <li><a class="day" href="/ideas/hinterland-brewery-tour/">
+      <div class="g-p"><img src="/img/p/teq-full-teq-151083-900.jpg" srcset="/img/p/teq-full-teq-151083-520.jpg 520w, /img/p/teq-full-teq-151083-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px" alt="" loading="lazy" decoding="async"></div>
+      <h3>Hinterland brewery tour</h3>
+      <p>4 stops · 8:30am till 5pm</p>
+    </a></li>
+    <li><a class="day" href="/ideas/little-adventure/">
+      <div class="g-p"><img src="/img/p/teq-full-teq-160485-900.jpg" srcset="/img/p/teq-full-teq-160485-520.jpg 520w, /img/p/teq-full-teq-160485-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px" alt="" loading="lazy" decoding="async" style="object-position: 50% 60%"></div>
+      <h3>Adventure time</h3>
+      <p>4 stops · 7am till dinner</p>
+    </a></li>
+    <li><a class="day" href="/ideas/river-boat-day/">
+      <div class="g-p"><img src="/img/p/teq-full-teq-151110-900.jpg" srcset="/img/p/teq-full-teq-151110-520.jpg 520w, /img/p/teq-full-teq-151110-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px" alt="" loading="lazy" decoding="async"></div>
+      <h3>A day on the river</h3>
+      <p>5 stops · 8:30am till sunset</p>
+    </a></li>
   </ul>
+  <p class="ways-credit">Photos courtesy of Tourism and Events Queensland</p>
 </section>
 <!-- ideas:end -->
 <section id="app" class="wrap" aria-labelledby="app-title">
@@ -744,15 +742,53 @@
         <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>
         <p>Video courtesy of Tourism and Events Queensland. Sunshine Beach photo by MC Kontext on Unsplash. Photos in the app screens courtesy of Tourism and Events Queensland, Globalsurfwiki on Wikimedia Commons (CC BY-SA 4.0), and our own. Map © Google.</p>
       </div>
-      <!-- foot:start -->
-      <!-- foot:end -->
+      <!-- foot:start (filled in by scripts/build-pages.mjs) -->
+    <nav class="fl" aria-label="What's on">
+      <p>What's on</p>
+      <a href="/whats-on/">This week</a>
+      <a href="/whats-on/live-music/">Live music</a>
+      <a href="/whats-on/markets/">Markets</a>
+      <a href="/whats-on/trivia/">Trivia</a>
+      <a href="/festivals/">Festivals</a>
+      <a href="/free-holiday-bus/">Free holiday bus</a>
+      <a href="/ferry-times/">Ferry times</a>
+    </nav>
+    <nav class="fl" aria-label="Find a place">
+      <p>Find a place</p>
+      <a href="/where-to-eat/">Where to eat</a>
+      <a href="/things-to-do/">Things to do</a>
+      <a href="/beaches/">Beaches</a>
+      <a href="/walks/">Walks and views</a>
+      <a href="/surf/">Surf guide</a>
+      <a href="/around/">Around Noosa</a>
+      <a href="/map/">Map of Noosa</a>
+    </nav>
+    <nav class="fl" aria-label="Plan a day">
+      <p>Plan a day</p>
+      <a href="/plan/">Make a day of it</a>
+      <a href="/ideas/">Ideas for a day</a>
+      <a href="/with-kids/">With the kids</a>
+      <a href="/rainy-day/">When it rains</a>
+      <a href="/sunset/">Sunset spots</a>
+      <a href="/dog-friendly/">With the dog</a>
+    </nav>
+    <nav class="fl" aria-label="The app">
+      <p>The app</p>
+      <a href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">Get the app</a>
+      <a href="/business/">For businesses</a>
+      <a href="/how-we-check/">How we check</a>
+      <a href="/privacy/">Privacy policy</a>
+      <a href="/terms/">Terms of use</a>
+      <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>
+    </nav>
+    <!-- foot:end -->
     </div>
   </footer>
 </div>
 </main>
 
-<script defer src="js/noosa.js?v=54f2d30a"></script>
-<script defer src="js/home.js?v=bdc1d0b3"></script>
+<script defer src="js/noosa.js?v=76866e4d"></script>
+<script defer src="js/home.js?v=356398a1"></script>
 <script>
 // The menu on small screens.
 (function () {

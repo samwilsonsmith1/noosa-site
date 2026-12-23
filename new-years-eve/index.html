@@ -116,7 +116,11 @@
   }
   .menu { display: none; width: 44px; height: 44px; margin-left: 4px; padding: 0; border: 0; border-radius: 999px; background: rgba(31,45,53,0.06); color: var(--ink); cursor: pointer; align-items: center; justify-content: center; }
   .menu svg { width: 22px; height: 22px; }
-  .over:not(.stuck) .brand, .over:not(.stuck) .brand:hover, .over:not(.stuck) .nav a, .over:not(.stuck) .menu { color: #fff; }
+  .look { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 44px; color: var(--ink-soft); }
+  .look svg { width: 21px; height: 21px; }
+  .look:hover { color: var(--ink); background: rgba(31,45,53,0.05); }
+  .over:not(.stuck) .brand, .over:not(.stuck) .brand:hover, .over:not(.stuck) .nav a, .over:not(.stuck) .look, .over:not(.stuck) .menu { color: #fff; }
+  .over:not(.stuck) .look:hover { background: rgba(255,255,255,0.18); }
   .over:not(.stuck) .nav a { opacity: 0.9; }
   .over:not(.stuck) .nav a:hover, .over:not(.stuck) .nav a[aria-current] { opacity: 1; }
   .over:not(.stuck) .pill, .over:not(.stuck) .menu { background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
@@ -306,7 +310,7 @@
   .app-s { align-self: center; width: 216px; height: 236px; margin-top: 28px; overflow: hidden; border: 6px solid var(--ink); border-bottom: 0; border-radius: 34px 34px 0 0; background: var(--bg); }
   .app-s img { display: block; width: 100%; height: auto; }
 
-  .foot { padding-bottom: 56px; }
+  footer.foot { display: block; margin: 16px auto 0; padding-bottom: 56px; }
   .foot-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding-top: 36px; border-top: 1px solid var(--border); }
   .foot-b { grid-column: 1 / -1; }
   .foot .name { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
@@ -317,22 +321,25 @@
 
   .brand, .menu { flex: none; }
   .nav a, .pill { white-space: nowrap; }
-  /* Small tablets, with room left for "Saved 12", and the smallest phones */
-  @media (min-width: 801px) and (max-width: 1000px) { .nav { gap: 0; } .nav a { padding: 0 8px; } }
-  @media (min-width: 801px) and (max-width: 900px) { .top .wrap { padding: 0 24px; } .nav a { padding: 0 6px; font-size: 14px; } }
-  @media (max-width: 350px) { .brand span { font-size: 20px; } .top .pill { padding: 0 11px; font-size: 14px; } }
-
-  @media (max-width: 800px) {
-    :root { --gut: 20px; }
-    .js { --stick: 64px; }
-    .top .wrap { min-height: 64px; }
+  /* Below this the menu folds behind its button, with room to spare for "Saved 12" above it. */
+  @media (min-width: 1001px) and (max-width: 1120px) { .top .wrap { padding: 0 28px; } .nav { gap: 0; } .nav a { padding: 0 10px; } }
+  @media (max-width: 1000px) {
     .js .menu { display: inline-flex; }
-    .js .nav { display: none; position: absolute; right: var(--gut); top: 60px; z-index: 8; min-width: 232px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; background: var(--surface); border-radius: 20px; box-shadow: 0 6px 24px rgba(31,45,53,0.08); }
+    .look { margin-left: 0; }
+    .js .nav { display: none; position: absolute; right: var(--gut); top: calc(100% - 4px); z-index: 8; min-width: 232px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; background: var(--surface); border-radius: 20px; box-shadow: 0 6px 24px rgba(31,45,53,0.08); }
     .js .open .nav { display: flex; transform-origin: top right; animation: menu-in 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
     .js .nav a, .js .over .nav a, .js .over:not(.stuck) .nav a { min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; color: var(--ink); opacity: 1; }
     .js .nav a[aria-current] { background: var(--bg); }
     html:not(.js) .top .wrap { flex-wrap: wrap; padding-top: 10px; }
     html:not(.js) .nav { order: 3; flex-wrap: wrap; width: 100%; }
+  }
+  @media (max-width: 389px) { .top .pill { padding: 0 13px; font-size: 14px; } }
+  @media (max-width: 374px) { .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .top .pill { padding: 0 11px; font-size: 14px; } }
+
+  @media (max-width: 800px) {
+    :root { --gut: 20px; }
+    .js { --stick: 64px; }
+    .top .wrap { min-height: 64px; }
     .hero { height: clamp(420px, 68vh, 560px); border-radius: 0 0 28px 28px; }
     .hero .wrap { padding-bottom: 62px; }
     .hero h1, .head h1 { font-size: clamp(34px, 9.6vw, 46px); letter-spacing: -0.03em; }
@@ -381,8 +388,7 @@
     .app-t { padding-bottom: 44px; }
     .app h2 { font-size: 28px; }
     .app-s { align-self: end; width: 232px; height: 292px; margin-top: 0; }
-    .foot-in { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 32px; padding-top: 40px; }
-    .foot-b { grid-column: auto; }
+    .foot-in { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; padding-top: 40px; }
     .fl a { padding: 6px 0; }
   }
   @media (min-width: 700px) and (max-width: 999px) {
@@ -392,6 +398,8 @@
     .guides.three .g-t, .guides.three > li:nth-child(3n+1) .g-t { font-size: 17px; }
   }
   @media (min-width: 1000px) {
+    .foot-in { grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 32px; }
+    .foot-b { grid-column: auto; }
     .guides { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .page { display: block; }
     .page.railed { display: grid; grid-template-columns: 232px minmax(0, 1fr); column-gap: 72px; align-items: start; }
@@ -491,11 +499,13 @@
     </a>
     <nav class="nav" id="nav" aria-label="Main">
       <a href="/whats-on/">What's on</a>
+      <a href="/where-to-eat/">Where to eat</a>
+      <a href="/things-to-do/">Things to do</a>
       <a href="/ideas/">Ideas for a day</a>
       <a href="/map/">Map</a>
-      <a href="/">The app</a>
       <a href="/business/">For businesses</a>
     </nav>
+    <a class="look" href="/places/" data-look="/js/search.js?v=ede65dde" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></a>
     <span class="get-w"><a class="pill" href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">Get the app</a><span class="scan" aria-hidden="true"><img src="/img/qr-app.svg" alt="" width="132" height="132" loading="lazy" decoding="async"><span>Point your phone’s camera here</span></span></span>
     <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
   </div>
@@ -672,23 +682,33 @@
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
       <a href="/festivals/">Festivals</a>
+      <a href="/free-holiday-bus/">Free holiday bus</a>
+      <a href="/ferry-times/">Ferry times</a>
+    </nav>
+    <nav class="fl" aria-label="Find a place">
+      <p>Find a place</p>
+      <a href="/where-to-eat/">Where to eat</a>
+      <a href="/things-to-do/">Things to do</a>
+      <a href="/beaches/">Beaches</a>
+      <a href="/walks/">Walks and views</a>
+      <a href="/surf/">Surf guide</a>
+      <a href="/around/">Around Noosa</a>
+      <a href="/map/">Map of Noosa</a>
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
-      <a href="/things-to-do/">Things to do</a>
-      <a href="/where-to-eat/">Where to eat</a>
-      <a href="/map/">Map of Noosa</a>
-      <a href="/surf/">Surf guide</a>
-      <a href="/ferry-times/">Ferry times</a>
+      <a href="/with-kids/">With the kids</a>
+      <a href="/rainy-day/">When it rains</a>
+      <a href="/sunset/">Sunset spots</a>
       <a href="/dog-friendly/">With the dog</a>
-      <a href="/free-holiday-bus/">Free holiday bus</a>
-      <a href="/how-we-check/">How we check</a>
     </nav>
     <nav class="fl" aria-label="The app">
       <p>The app</p>
       <a href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">Get the app</a>
       <a href="/business/">For businesses</a>
+      <a href="/how-we-check/">How we check</a>
       <a href="/privacy/">Privacy policy</a>
       <a href="/terms/">Terms of use</a>
       <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>
@@ -757,6 +777,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=54f2d30a" defer data-root="/"></script>
+<script src="/js/noosa.js?v=76866e4d" defer data-root="/"></script>
 </body>
 </html>

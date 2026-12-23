@@ -122,7 +122,11 @@
   }
   .menu { display: none; width: 44px; height: 44px; margin-left: 4px; padding: 0; border: 0; border-radius: 999px; background: rgba(31,45,53,0.06); color: var(--ink); cursor: pointer; align-items: center; justify-content: center; }
   .menu svg { width: 22px; height: 22px; }
-  .over:not(.stuck) .brand, .over:not(.stuck) .brand:hover, .over:not(.stuck) .nav a, .over:not(.stuck) .menu { color: #fff; }
+  .look { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 44px; color: var(--ink-soft); }
+  .look svg { width: 21px; height: 21px; }
+  .look:hover { color: var(--ink); background: rgba(31,45,53,0.05); }
+  .over:not(.stuck) .brand, .over:not(.stuck) .brand:hover, .over:not(.stuck) .nav a, .over:not(.stuck) .look, .over:not(.stuck) .menu { color: #fff; }
+  .over:not(.stuck) .look:hover { background: rgba(255,255,255,0.18); }
   .over:not(.stuck) .nav a { opacity: 0.9; }
   .over:not(.stuck) .nav a:hover, .over:not(.stuck) .nav a[aria-current] { opacity: 1; }
   .over:not(.stuck) .pill, .over:not(.stuck) .menu { background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
@@ -312,7 +316,7 @@
   .app-s { align-self: center; width: 216px; height: 236px; margin-top: 28px; overflow: hidden; border: 6px solid var(--ink); border-bottom: 0; border-radius: 34px 34px 0 0; background: var(--bg); }
   .app-s img { display: block; width: 100%; height: auto; }
 
-  .foot { padding-bottom: 56px; }
+  footer.foot { display: block; margin: 16px auto 0; padding-bottom: 56px; }
   .foot-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding-top: 36px; border-top: 1px solid var(--border); }
   .foot-b { grid-column: 1 / -1; }
   .foot .name { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
@@ -323,22 +327,25 @@
 
   .brand, .menu { flex: none; }
   .nav a, .pill { white-space: nowrap; }
-  /* Small tablets, with room left for "Saved 12", and the smallest phones */
-  @media (min-width: 801px) and (max-width: 1000px) { .nav { gap: 0; } .nav a { padding: 0 8px; } }
-  @media (min-width: 801px) and (max-width: 900px) { .top .wrap { padding: 0 24px; } .nav a { padding: 0 6px; font-size: 14px; } }
-  @media (max-width: 350px) { .brand span { font-size: 20px; } .top .pill { padding: 0 11px; font-size: 14px; } }
-
-  @media (max-width: 800px) {
-    :root { --gut: 20px; }
-    .js { --stick: 64px; }
-    .top .wrap { min-height: 64px; }
+  /* Below this the menu folds behind its button, with room to spare for "Saved 12" above it. */
+  @media (min-width: 1001px) and (max-width: 1120px) { .top .wrap { padding: 0 28px; } .nav { gap: 0; } .nav a { padding: 0 10px; } }
+  @media (max-width: 1000px) {
     .js .menu { display: inline-flex; }
-    .js .nav { display: none; position: absolute; right: var(--gut); top: 60px; z-index: 8; min-width: 232px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; background: var(--surface); border-radius: 20px; box-shadow: 0 6px 24px rgba(31,45,53,0.08); }
+    .look { margin-left: 0; }
+    .js .nav { display: none; position: absolute; right: var(--gut); top: calc(100% - 4px); z-index: 8; min-width: 232px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; background: var(--surface); border-radius: 20px; box-shadow: 0 6px 24px rgba(31,45,53,0.08); }
     .js .open .nav { display: flex; transform-origin: top right; animation: menu-in 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
     .js .nav a, .js .over .nav a, .js .over:not(.stuck) .nav a { min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; color: var(--ink); opacity: 1; }
     .js .nav a[aria-current] { background: var(--bg); }
     html:not(.js) .top .wrap { flex-wrap: wrap; padding-top: 10px; }
     html:not(.js) .nav { order: 3; flex-wrap: wrap; width: 100%; }
+  }
+  @media (max-width: 389px) { .top .pill { padding: 0 13px; font-size: 14px; } }
+  @media (max-width: 374px) { .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .top .pill { padding: 0 11px; font-size: 14px; } }
+
+  @media (max-width: 800px) {
+    :root { --gut: 20px; }
+    .js { --stick: 64px; }
+    .top .wrap { min-height: 64px; }
     .hero { height: clamp(420px, 68vh, 560px); border-radius: 0 0 28px 28px; }
     .hero .wrap { padding-bottom: 62px; }
     .hero h1, .head h1 { font-size: clamp(34px, 9.6vw, 46px); letter-spacing: -0.03em; }
@@ -387,8 +394,7 @@
     .app-t { padding-bottom: 44px; }
     .app h2 { font-size: 28px; }
     .app-s { align-self: end; width: 232px; height: 292px; margin-top: 0; }
-    .foot-in { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 32px; padding-top: 40px; }
-    .foot-b { grid-column: auto; }
+    .foot-in { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; padding-top: 40px; }
     .fl a { padding: 6px 0; }
   }
   @media (min-width: 700px) and (max-width: 999px) {
@@ -398,6 +404,8 @@
     .guides.three .g-t, .guides.three > li:nth-child(3n+1) .g-t { font-size: 17px; }
   }
   @media (min-width: 1000px) {
+    .foot-in { grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 32px; }
+    .foot-b { grid-column: auto; }
     .guides { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .page { display: block; }
     .page.railed { display: grid; grid-template-columns: 232px minmax(0, 1fr); column-gap: 72px; align-items: start; }
@@ -579,19 +587,73 @@
   .f[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
   .f-r { display: flex; align-items: center; gap: 14px; min-height: 28px; margin: 4px 0 0; font-size: 15px; font-weight: 600; }
   .f-clear { min-height: 44px; margin: -8px 0; padding: 0 4px; border: 0; background: none; color: var(--laguna); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  /* Over a list: the switch on the right, the filters on the left. */
+  .tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px 24px; margin-top: 24px; }
+  .tools .filters { grid-column: 1; grid-row: 1; margin: 0; }
+  .tools .view { grid-column: 2; grid-row: 1; justify-self: end; }
+  .tools:not(.has-f) .view { grid-column: 1; justify-self: start; }
+  .js .tools .f-more { display: none; }
+  /* A list as photos: the same rows, each a photo with its words under it. Places with no photo of ours
+     go in a row of their own at the end, as words. */
+  .pl .say { margin: 6px 0 0; font-size: 14px; color: var(--ink-soft); }
+  html:not(.as-list) .pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; padding: 0; border-radius: 0; background: none; }
+  html:not(.as-list) .pics .pl { display: flex; flex-direction: column; padding: 0; border: 0; }
+  html:not(.as-list) .pics .thumb { order: -1; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 18px; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.3s ease; }
+  html:not(.as-list) .pics .pl:hover .thumb { filter: brightness(1.05); }
+  html:not(.as-list) .pics .what { padding: 10px 0 0; }
+  html:not(.as-list) .pics h3 { font-size: 16px; }
+  html:not(.as-list) .pics h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+  html:not(.as-list) .pics h3 a:hover { text-decoration: none; }
+  html:not(.as-list) .pics .tag { position: absolute; z-index: 1; left: 10px; top: 10px; margin: 0; background: rgba(255,255,255,0.94); color: var(--laguna); }
+  html:not(.as-list) .pics .tag.quiet { color: var(--ink-soft); }
+  html:not(.as-list) .pics .where { margin-top: 1px; font-size: 14px; color: var(--muted); }
+  html:not(.as-list) .pics .now { margin-top: 2px; }
+  html:not(.as-list) .pics .blurb { margin-top: 4px; font-size: 14px; line-height: 1.5; }
+  html:not(.as-list) .pics .hours { display: none; }
+  html:not(.as-list) .pics .credit { margin-top: 4px; font-size: 11px; }
+  html:not(.as-list) .pics .sv { z-index: 1; right: 10px; top: 10px; width: 36px; height: 36px; }
+  html:not(.as-list) .pics .nopic { padding-top: 14px; border-top: 1px solid var(--border); }
+  html:not(.as-list) .pics .nopic .what { padding: 0 36px 0 0; }
+  html:not(.as-list) .pics .nopic .sv { right: -6px; top: 8px; background: none; }
+  html:not(.as-list) .pics .nopic .tag { position: static; background: none; padding: 0; color: var(--muted); font-weight: 500; }
+  html:not(.as-list) .pics .pl:not(.nopic) + .nopic { grid-column-start: 1; }
+  @media (max-width: 899px) {
+    html:not(.as-list) .pics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+    html:not(.as-list) .pics h3 { font-size: 15px; }
+    html:not(.as-list) .pics .where { font-size: 13px; }
+  }
+  @media (max-width: 799px) {
+    .tools { grid-template-columns: auto auto minmax(0, 1fr); gap: 12px 8px; }
+    .tools .view { grid-column: 1; }
+    .js .tools .f-more { display: inline-flex; align-items: center; grid-column: 2; grid-row: 1; min-height: 52px; }
+    .js .tools .f-more[hidden] { display: none; }
+    .tools .filters { grid-column: 1 / -1; grid-row: 2; }
+    .js .tools .filters:not(.up) .f-g { display: none; }
+    .js .tools .filters:not(.up) .f-r:not(.has) { display: none; }
+    html:not(.as-list) .pics .blurb, html:not(.as-list) .pics .nopic .blurb { display: none; }
+    html:not(.as-list) .pics .tag { max-width: calc(100% - 62px); padding: 3px 9px; font-size: 11.5px; line-height: 1.35; border-radius: 12px; }
+  }
   .pl.x, .filtering section.none, .pl.none { display: none; }
+  html:not(.as-list) .pics .pl.none, html:not(.filtering):not(.as-list) body:not(.filtering) .pics .pl.x { display: none; }
   .filtering .pl.x:not(.none) { display: grid; }
   .filtering .rv { opacity: 1; transform: none; }
-  .filtering .pl:not(.none) { border-top: 1px solid var(--hairline); }
-  .filtering .pl.first { border-top: 0; }
-  .js .intro .filters ~ .jump { display: none; }
+  .as-list .filtering .pl:not(.none) { border-top: 1px solid var(--hairline); }
+  .as-list .filtering .pl.first { border-top: 0; }
+  .js .intro .has-f ~ .jump { display: none; }
   .f-jump { appearance: none; -webkit-appearance: none; width: auto; max-width: 116px; padding-right: 36px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%235F6E76' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; }
   .intro .jump { margin-top: 20px; }
   .intro .note { max-width: 42em; margin-top: 16px; }
   @media (min-width: 1000px) { .railed .intro .jump, .railed .f-jump { display: none; } }
   .meta { margin: 10px 0 0; font-size: 18px; color: var(--ink-soft); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
-  .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 28px 0 0; }
+  .gallery { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 28px 0 0; }
+  .gallery figure { position: relative; }
+  .gallery .shot { display: block; width: 100%; padding: 0; border: 0; border-radius: 14px; background: none; cursor: zoom-in; overflow: hidden; }
+  .gallery .shot:focus-visible { outline-offset: 2px; border-radius: 14px; }
+  .gallery .shot img { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gallery .shot:hover img { transform: scale(1.02); }
+  .gallery .all { position: absolute; right: 10px; bottom: 10px; min-height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 0 16px 0 13px; border: 0; border-radius: 40px; background: rgba(255,255,255,0.94); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .gallery .pic { position: relative; display: block; }
   .gallery.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gallery.one { grid-template-columns: minmax(0, 400px); }
   .gallery figure { margin: 0; }
@@ -684,11 +746,13 @@
     </a>
     <nav class="nav" id="nav" aria-label="Main">
       <a href="/whats-on/">What's on</a>
+      <a href="/where-to-eat/">Where to eat</a>
+      <a href="/things-to-do/">Things to do</a>
       <a href="/ideas/">Ideas for a day</a>
       <a href="/map/">Map</a>
-      <a href="/">The app</a>
       <a href="/business/">For businesses</a>
     </nav>
+    <a class="look" href="/places/" data-look="/js/search.js?v=ede65dde" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></a>
     <span class="get-w"><a class="pill" href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">Get the app</a><span class="scan" aria-hidden="true"><img src="/img/qr-app.svg" alt="" width="132" height="132" loading="lazy" decoding="async"><span>Point your phone’s camera here</span></span></span>
     <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
   </div>
@@ -718,6 +782,29 @@
     <li><a href="#in-hinterland">Hinterland</a></li>
     <li><a href="#in-coolum">Coolum</a></li>
   </ul>
+
+<div class="tools">
+<div class="view" id="view" role="group" aria-label="How the places show" hidden><button type="button" value="photos" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Photos</button><button type="button" value="list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.2 6.5h.01M4.2 12h.01M4.2 17.5h.01"/></svg>List</button></div>
+<script>
+(function () {
+  var root = document.documentElement, box = document.getElementById('view'), KEY = 'noosa-places-view';
+  var show = function (view) {
+    root.classList.toggle('as-list', view === 'list');
+    [].forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', String(b.value === view)); });
+  };
+  var was;
+  try { was = localStorage.getItem(KEY); } catch (e) {}
+  show(was === 'list' ? 'list' : 'photos');
+  box.hidden = false;
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    show(b.value);
+    try { localStorage.setItem(KEY, b.value); } catch (e) {}
+  });
+})();
+</script>
+</div>
   </div>
   <aside class="rail">
     <div class="rail-in">
@@ -739,7 +826,7 @@
   <section id="in-noosa-heads" data-toc="Noosa Heads" aria-labelledby="h-in-noosa-heads">
     <h2 id="h-in-noosa-heads">Walks and lookouts in Noosa Heads</h2>
     <p class="count">10 places</p>
-    <ul class="card">
+    <ul class="card pics">
       <li class="pl" data-id="coastal-walk" data-t="walks">
         <div class="what">
           <h3><a href="/places/coastal-walk/">Coastal Walk</a></h3>
@@ -747,7 +834,7 @@
           <p class="blurb">The classic national park walk along the headland.</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-141226.jpg" srcset="/img/photos/200/teq/full/teq-141226.jpg 1x, /img/photos/300/teq/full/teq-141226.jpg 2x" alt="Coastal walk, Noosa National Park, Queensland" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/teq/full/teq-141226.jpg" alt="Coastal walk, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl" data-id="laguna-lookout" data-t="walks">
         <div class="what">
@@ -756,7 +843,7 @@
           <p class="blurb">Short climb, the whole river from above.</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-151090.jpg" srcset="/img/photos/200/teq/full/teq-151090.jpg 1x, /img/photos/300/teq/full/teq-151090.jpg 2x" alt="Laguna Lookout, Noosa National Park, Queensland" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/teq/full/teq-151090.jpg" alt="Laguna Lookout, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl" data-id="noosa-hill-walk" data-t="walks">
         <div class="what">
@@ -764,7 +851,7 @@
           <p class="where">Walk · Noosa National Park, Noosa Heads</p>
           <p class="blurb">A steep 2.8 km return climb through forest on Noosa Hill, with glimpses of the coast.</p>
         </div>
-        <img class="thumb" src="/img/photos/200/own/jasmin-noosa-hill-walk-1.jpg" srcset="/img/photos/200/own/jasmin-noosa-hill-walk-1.jpg 1x, /img/photos/300/own/jasmin-noosa-hill-walk-1.jpg 2x" alt="Noosa Hill Walk" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/own/jasmin-noosa-hill-walk-1.jpg" alt="Noosa Hill Walk" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl" data-id="tanglewood-walk" data-t="walks">
         <div class="what">
@@ -772,7 +859,7 @@
           <p class="where">Walk · Noosa National Park, Noosa Heads</p>
           <p class="blurb">A quieter inland track through the national park, about 8 km return. Pair it with the coastal walk for a loop.</p>
         </div>
-        <img class="thumb" src="/img/photos/200/own/sam-tanglewood-walk-1-v2.jpg" srcset="/img/photos/200/own/sam-tanglewood-walk-1-v2.jpg 1x, /img/photos/300/own/sam-tanglewood-walk-1-v2.jpg 2x" alt="Tanglewood Walk" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/own/sam-tanglewood-walk-1-v2.jpg" alt="Tanglewood Walk" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl" data-id="palm-grove-walk" data-t="walks">
         <div class="what">
@@ -780,7 +867,7 @@
           <p class="where">Walk · Noosa National Park, Noosa Heads</p>
           <p class="blurb">An easy 1.1 km loop through shady rainforest near the park entrance. Good on a hot day.</p>
         </div>
-        <img class="thumb" src="/img/photos/200/own/sam-palm-grove-walk-1-v2.jpg" srcset="/img/photos/200/own/sam-palm-grove-walk-1-v2.jpg 1x, /img/photos/300/own/sam-palm-grove-walk-1-v2.jpg 2x" alt="Palm Grove Walk" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/own/sam-palm-grove-walk-1-v2.jpg" alt="Palm Grove Walk" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl" data-id="noosa-boardwalk" data-t="walks">
         <div class="what">
@@ -789,7 +876,7 @@
           <p class="blurb">The timber boardwalk along the front of Main Beach and round the headland into the national park.</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-154898.jpg" srcset="/img/photos/200/teq/full/teq-154898.jpg 1x, /img/photos/300/teq/full/teq-154898.jpg 2x" alt="Noosa Boardwalk, Noosa Heads, Queensland" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/teq/full/teq-154898.jpg" alt="Noosa Boardwalk, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl" data-id="fairy-pools" data-t="walks">
         <div class="what">
@@ -797,7 +884,7 @@
           <p class="where">Rock pools · Noosa National Park, Noosa Heads</p>
           <p class="blurb">Two tidal rock pools on the rocks below the coastal walk, near Hells Gates.</p>
         </div>
-        <img class="thumb" src="/img/photos/200/own/sam-fairy-pools-1-v2.jpg" srcset="/img/photos/200/own/sam-fairy-pools-1-v2.jpg 1x, /img/photos/300/own/sam-fairy-pools-1-v2.jpg 2x" alt="Fairy Pools" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/own/sam-fairy-pools-1-v2.jpg" alt="Fairy Pools" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl" data-id="hells-gates" data-t="walks">
         <div class="what">
@@ -805,7 +892,7 @@
           <p class="where">Lookout · Noosa National Park, Noosa Heads</p>
           <p class="blurb">The headland at the end of the coastal walk, where the swell crashes into the rocks below.</p>
         </div>
-        <img class="thumb" src="/img/photos/200/own/sam-hells-gates-1-v2.jpg" srcset="/img/photos/200/own/sam-hells-gates-1-v2.jpg 1x, /img/photos/300/own/sam-hells-gates-1-v2.jpg 2x" alt="Hells Gates" width="104" height="104" loading="lazy" decoding="async" style="object-position: 50% 50%">
+        <img class="thumb" src="/img/photos/400/own/sam-hells-gates-1-v2.jpg" alt="Hells Gates" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 50%">
       </li>
       <li class="pl" data-id="boiling-pot" data-t="walks">
         <div class="what">
@@ -814,7 +901,7 @@
           <p class="blurb">The first lookout on the coastal walk, where the swell churns through the rocks below.</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-136572.jpg" srcset="/img/photos/200/teq/full/teq-136572.jpg 1x, /img/photos/300/teq/full/teq-136572.jpg 2x" alt="Boiling Pot lookout, Noosa National Park, Queensland" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/teq/full/teq-136572.jpg" alt="Boiling Pot lookout, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl" data-id="dolphin-point" data-t="walks">
         <div class="what">
@@ -822,7 +909,7 @@
           <p class="where">Lookout · Noosa National Park, Noosa Heads</p>
           <p class="blurb">A lookout on the coastal walk, between Tea Tree Bay and Granite Bay.</p>
         </div>
-        <img class="thumb" src="/img/photos/200/own/sam-dolphin-point-1.jpg" srcset="/img/photos/200/own/sam-dolphin-point-1.jpg 1x, /img/photos/300/own/sam-dolphin-point-1.jpg 2x" alt="Dolphin Point" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/own/sam-dolphin-point-1.jpg" alt="Dolphin Point" width="400" height="300" loading="lazy" decoding="async">
       </li>
     </ul>
   </section>
@@ -830,14 +917,14 @@
   <section id="in-noosaville" data-toc="Noosaville" aria-labelledby="h-in-noosaville">
     <h2 id="h-in-noosaville">Walks and lookouts in Noosaville</h2>
     <p class="count">1 place</p>
-    <ul class="card">
+    <ul class="card pics">
       <li class="pl" data-id="weyba-creek-circuit" data-t="walks water">
         <div class="what">
           <h3><a href="/places/weyba-creek-circuit/">Weyba Creek circuit</a></h3>
           <p class="where">Walk · Noosaville and Noosa Heads</p>
           <p class="blurb">A flat 7.4 km loop on paths and a mangrove boardwalk around Weyba Creek and Keyser Island. Good on foot or on a bike.</p>
         </div>
-        <img class="thumb" src="/img/photos/200/own/sam-weyba-creek-circuit-1-v2.jpg" srcset="/img/photos/200/own/sam-weyba-creek-circuit-1-v2.jpg 1x, /img/photos/300/own/sam-weyba-creek-circuit-1-v2.jpg 2x" alt="Weyba Creek circuit" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/own/sam-weyba-creek-circuit-1-v2.jpg" alt="Weyba Creek circuit" width="400" height="300" loading="lazy" decoding="async">
       </li>
     </ul>
   </section>
@@ -845,7 +932,7 @@
   <section id="in-peregian" data-toc="Peregian" aria-labelledby="h-in-peregian">
     <h2 id="h-in-peregian">Walks and lookouts in Peregian</h2>
     <p class="count">1 place</p>
-    <ul class="card">
+    <ul class="card pics">
       <li class="pl" data-id="emu-mountain" data-t="walks">
         <div class="what">
           <h3><a href="/places/emu-mountain/">Emu Mountain</a></h3>
@@ -853,7 +940,7 @@
           <p class="blurb">Short, steep climb to a view up and down the coast.</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-151113.jpg" srcset="/img/photos/200/teq/full/teq-151113.jpg 1x, /img/photos/300/teq/full/teq-151113.jpg 2x" alt="Emu Mountain, Noosa National Park, Queensland" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/teq/full/teq-151113.jpg" alt="Emu Mountain, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
     </ul>
   </section>
@@ -861,7 +948,7 @@
   <section id="in-tewantin" data-toc="Tewantin" aria-labelledby="h-in-tewantin">
     <h2 id="h-in-tewantin">Walks and lookouts in Tewantin</h2>
     <p class="count">1 place</p>
-    <ul class="card">
+    <ul class="card pics">
       <li class="pl" data-id="tewantin-heritage-walk" data-t="walks">
         <div class="what">
           <h3><a href="/places/tewantin-heritage-walk/">Tewantin Heritage Walk</a> <span class="tag quiet">Heritage walk</span></h3>
@@ -869,7 +956,7 @@
           <p class="blurb">A free hour-long heritage loop from Parkyn Hut, along the river and past Tewantin&#39;s old pubs, halls and shops.</p>
           <p class="credit">Pictured: Tewantin War Memorial, Poinciana Avenue. Photo: Kgbo, CC BY-SA 4.0, cropped</p>
         </div>
-        <img class="thumb" src="/img/photos/200/free/war-memorial.jpg" srcset="/img/photos/200/free/war-memorial.jpg 1x, /img/photos/300/free/war-memorial.jpg 2x" alt="Tewantin War Memorial, Poinciana Avenue" width="104" height="104" loading="lazy" decoding="async" style="object-position: 50% 20%">
+        <img class="thumb" src="/img/photos/400/free/war-memorial.jpg" alt="Tewantin War Memorial, Poinciana Avenue" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 20%">
       </li>
     </ul>
   </section>
@@ -877,7 +964,7 @@
   <section id="in-north-shore" data-toc="North Shore" aria-labelledby="h-in-north-shore">
     <h2 id="h-in-north-shore">Walks and lookouts on the North Shore</h2>
     <p class="count">1 place</p>
-    <ul class="card">
+    <ul class="card pics">
       <li class="pl" data-id="cooloola-great-walk" data-t="walks adventure">
         <div class="what">
           <h3><a href="/places/cooloola-great-walk/">Cooloola Great Walk</a> <span class="tag quiet">Great walk</span></h3>
@@ -885,7 +972,7 @@
           <p class="blurb">Five days on foot from the North Shore to Rainbow Beach, over the Cooloola Sandpatch and along the upper Noosa River.</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-141431.jpg" srcset="/img/photos/200/teq/full/teq-141431.jpg 1x, /img/photos/300/teq/full/teq-141431.jpg 2x" alt="Cooloola Great Walk, Great Sandy National Park, Queensland" width="104" height="104" loading="lazy" decoding="async" style="object-position: 50% 62%">
+        <img class="thumb" src="/img/photos/400/teq/full/teq-141431.jpg" alt="Cooloola Great Walk, Great Sandy National Park, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 62%">
       </li>
     </ul>
   </section>
@@ -893,7 +980,7 @@
   <section id="in-hinterland" data-toc="Hinterland" aria-labelledby="h-in-hinterland">
     <h2 id="h-in-hinterland">Walks and lookouts in the hinterland</h2>
     <p class="count">10 places</p>
-    <ul class="card">
+    <ul class="card pics">
       <li class="pl" data-id="mount-tinbeerwah" data-t="walks">
         <div class="what">
           <h3><a href="/places/mount-tinbeerwah/">Mount Tinbeerwah</a></h3>
@@ -901,7 +988,7 @@
           <p class="blurb">Short walk to a big lookout over the lakes.</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-151134.jpg" srcset="/img/photos/200/teq/full/teq-151134.jpg 1x, /img/photos/300/teq/full/teq-151134.jpg 2x" alt="Mount Tinbeerwah, Tewantin National Park, Queensland" width="104" height="104" loading="lazy" decoding="async" style="object-position: 50% 62%">
+        <img class="thumb" src="/img/photos/400/teq/full/teq-151134.jpg" alt="Mount Tinbeerwah, Tewantin National Park, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 62%">
       </li>
       <li class="pl" data-id="mount-cooroora" data-t="walks">
         <div class="what">
@@ -910,7 +997,7 @@
           <p class="blurb">A steep climb above Pomona with big views over the hinterland. For fit walkers.</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-151123.jpg" srcset="/img/photos/200/teq/full/teq-151123.jpg 1x, /img/photos/300/teq/full/teq-151123.jpg 2x" alt="Mount Cooroora, Pomona, Queensland" width="104" height="104" loading="lazy" decoding="async" style="object-position: 50% 55%">
+        <img class="thumb" src="/img/photos/400/teq/full/teq-151123.jpg" alt="Mount Cooroora, Pomona, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 55%">
       </li>
       <li class="pl" data-id="eumundi-conservation-park" data-t="walks">
         <div class="what">
@@ -918,7 +1005,7 @@
           <p class="where">Forest walks · Verrierdale</p>
           <p class="blurb">Quiet trails through tall blackbutt and ironbark forest near Eumundi, shared with mountain bikers and horse riders. Loops from about 3.5 to 9 km.</p>
         </div>
-        <img class="thumb" src="/img/photos/200/own/jasmin-eumundi-conservation-park-1.jpg" srcset="/img/photos/200/own/jasmin-eumundi-conservation-park-1.jpg 1x, /img/photos/300/own/jasmin-eumundi-conservation-park-1.jpg 2x" alt="Eumundi Conservation Park" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/own/jasmin-eumundi-conservation-park-1.jpg" alt="Eumundi Conservation Park" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl" data-id="booloumba-creek" data-t="walks">
         <div class="what">
@@ -927,7 +1014,7 @@
           <p class="blurb">Rainforest creek, cascades and Booloumba Falls in the Conondale Range. High clearance 4WD only.</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-141925.jpg" srcset="/img/photos/200/teq/full/teq-141925.jpg 1x, /img/photos/300/teq/full/teq-141925.jpg 2x" alt="Booloumba Falls, Conondale National Park, Queensland" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/teq/full/teq-141925.jpg" alt="Booloumba Falls, Conondale National Park, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl" data-id="kondalilla-falls" data-t="walks">
         <div class="what">
@@ -936,7 +1023,7 @@
           <p class="blurb">Rainforest, rock pools and a walk down to the base of the falls on the Blackall Range. Over 300 stairs.</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-132965.jpg" srcset="/img/photos/200/teq/full/teq-132965.jpg 1x, /img/photos/300/teq/full/teq-132965.jpg 2x" alt="Kondalilla Falls, Kondalilla National Park, Montville, Queensland" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/teq/full/teq-132965.jpg" alt="Kondalilla Falls, Kondalilla National Park, Montville, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl" data-id="mapleton-falls" data-t="walks">
         <div class="what">
@@ -945,16 +1032,7 @@
           <p class="blurb">A lookout over the falls and the Obi Obi valley, a few steps from the car park.</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-154679.jpg" srcset="/img/photos/200/teq/full/teq-154679.jpg 1x, /img/photos/300/teq/full/teq-154679.jpg 2x" alt="Mapleton Falls lookout, Mapleton Falls National Park, Queensland" width="104" height="104" loading="lazy" decoding="async">
-      </li>
-      <li class="pl" data-id="hinterland-great-walk" data-t="walks adventure">
-        <div class="what">
-          <h3><a href="/places/hinterland-great-walk/">Sunshine Coast Hinterland Great Walk</a> <span class="tag quiet">Great walk</span></h3>
-          <p class="where">Great walk · Montville</p>
-          <p class="blurb">Four days through the Blackall Range, past Kondalilla and Mapleton Falls, with three walkers&#39; camps.</p>
-          <p class="credit">Pictured: Kondalilla Falls, Kondalilla National Park, Montville, Queensland. Photo courtesy of Tourism and Events Queensland</p>
-        </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-132966.jpg" srcset="/img/photos/200/teq/full/teq-132966.jpg 1x, /img/photos/300/teq/full/teq-132966.jpg 2x" alt="Kondalilla Falls, Kondalilla National Park, Montville, Queensland" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/teq/full/teq-154679.jpg" alt="Mapleton Falls lookout, Mapleton Falls National Park, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl" data-id="cooroy-heritage-walk" data-t="walks">
         <div class="what">
@@ -963,7 +1041,16 @@
           <p class="blurb">A free self-guided walk through Cooroy&#39;s timber and dairy past, from the library across the railway to East Cooroy.</p>
           <p class="credit">Photo: Chris Olszewski, CC BY-SA 4.0, cropped</p>
         </div>
-        <img class="thumb" src="/img/photos/200/free/butter-factory.jpg" srcset="/img/photos/200/free/butter-factory.jpg 1x, /img/photos/300/free/butter-factory.jpg 2x" alt="The old Butter Factory, one of the stops" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/free/butter-factory.jpg" alt="The old Butter Factory, one of the stops" width="400" height="300" loading="lazy" decoding="async">
+      </li>
+      <li class="pl" data-id="hinterland-great-walk" data-t="walks adventure">
+        <div class="what">
+          <h3><a href="/places/hinterland-great-walk/">Sunshine Coast Hinterland Great Walk</a> <span class="tag quiet">Great walk</span></h3>
+          <p class="where">Great walk · Montville</p>
+          <p class="blurb">Four days through the Blackall Range, past Kondalilla and Mapleton Falls, with three walkers&#39; camps.</p>
+          <p class="credit">Pictured: Kondalilla Falls, Kondalilla National Park, Montville, Queensland. Photo courtesy of Tourism and Events Queensland</p>
+        </div>
+        <img class="thumb" src="/img/photos/400/teq/full/teq-132966.jpg" alt="Kondalilla Falls, Kondalilla National Park, Montville, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
       <li class="pl nopic" data-id="charlie-moreland" data-t="walks">
         <div class="what">
@@ -985,7 +1072,7 @@
   <section id="in-coolum" data-toc="Coolum" aria-labelledby="h-in-coolum">
     <h2 id="h-in-coolum">Walks and lookouts in Coolum</h2>
     <p class="count">1 place</p>
-    <ul class="card">
+    <ul class="card pics">
       <li class="pl" data-id="mount-coolum" data-t="walks adventure">
         <div class="what">
           <h3><a href="/places/mount-coolum/">Mount Coolum</a> <span class="tag quiet">Summit walk</span></h3>
@@ -993,7 +1080,7 @@
           <p class="blurb">A short, steep climb up rocky steps to a 360° view over Coolum, the coast and the hinterland. 1.6 km return, for fit walkers.</p>
           <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
         </div>
-        <img class="thumb" src="/img/photos/200/teq/full/teq-160448.jpg" srcset="/img/photos/200/teq/full/teq-160448.jpg 1x, /img/photos/300/teq/full/teq-160448.jpg 2x" alt="Mount Coolum, Sunshine Coast, Queensland" width="104" height="104" loading="lazy" decoding="async">
+        <img class="thumb" src="/img/photos/400/teq/full/teq-160448.jpg" alt="Mount Coolum, Sunshine Coast, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
     </ul>
   </section>
@@ -1144,14 +1231,14 @@
     {
       "@type": "ListItem",
       "position": 21,
-      "name": "Sunshine Coast Hinterland Great Walk",
-      "url": "https://noosaapp.com.au/places/hinterland-great-walk/"
+      "name": "Cooroy Heritage Walk",
+      "url": "https://noosaapp.com.au/places/cooroy-heritage-walk/"
     },
     {
       "@type": "ListItem",
       "position": 22,
-      "name": "Cooroy Heritage Walk",
-      "url": "https://noosaapp.com.au/places/cooroy-heritage-walk/"
+      "name": "Sunshine Coast Hinterland Great Walk",
+      "url": "https://noosaapp.com.au/places/hinterland-great-walk/"
     },
     {
       "@type": "ListItem",
@@ -1179,23 +1266,33 @@
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
       <a href="/festivals/">Festivals</a>
+      <a href="/free-holiday-bus/">Free holiday bus</a>
+      <a href="/ferry-times/">Ferry times</a>
+    </nav>
+    <nav class="fl" aria-label="Find a place">
+      <p>Find a place</p>
+      <a href="/where-to-eat/">Where to eat</a>
+      <a href="/things-to-do/">Things to do</a>
+      <a href="/beaches/">Beaches</a>
+      <a href="/walks/">Walks and views</a>
+      <a href="/surf/">Surf guide</a>
+      <a href="/around/">Around Noosa</a>
+      <a href="/map/">Map of Noosa</a>
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
-      <a href="/things-to-do/">Things to do</a>
-      <a href="/where-to-eat/">Where to eat</a>
-      <a href="/map/">Map of Noosa</a>
-      <a href="/surf/">Surf guide</a>
-      <a href="/ferry-times/">Ferry times</a>
+      <a href="/with-kids/">With the kids</a>
+      <a href="/rainy-day/">When it rains</a>
+      <a href="/sunset/">Sunset spots</a>
       <a href="/dog-friendly/">With the dog</a>
-      <a href="/free-holiday-bus/">Free holiday bus</a>
-      <a href="/how-we-check/">How we check</a>
     </nav>
     <nav class="fl" aria-label="The app">
       <p>The app</p>
       <a href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">Get the app</a>
       <a href="/business/">For businesses</a>
+      <a href="/how-we-check/">How we check</a>
       <a href="/privacy/">Privacy policy</a>
       <a href="/terms/">Terms of use</a>
       <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>
@@ -1264,6 +1361,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=54f2d30a" defer data-root="/"></script>
+<script src="/js/noosa.js?v=76866e4d" defer data-root="/"></script>
 </body>
 </html>
