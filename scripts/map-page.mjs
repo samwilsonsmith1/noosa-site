@@ -5,6 +5,7 @@
 //   map/index.html    the map: a page around js/map.js, which draws it in the browser
 //   map/places.json   every published place, with its week of hours, for the map, the saved list
 //                     and the home page's "open now"; and what's on where, today and tomorrow
+//   map/search.json   what search finds besides places: this week's listings, guides, festivals, pages
 //   map/walks.json    the tracks of the walks (the app's `route` and `stops`)
 //   saved/index.html  the visitor's own list, kept in their browser, or one shared in a link
 // The ground itself, map/noosa.json, is made by hand from OpenStreetMap's data (scripts/map/) and
@@ -301,7 +302,7 @@ export function mapPages(ctx, h) {
       h: hours?.week,
       s: hours?.special,
       r: p.trail_place_id && data.places.get(p.trail_place_id)?.route ? p.trail_place_id : undefined,
-      k: [area, ...(p.tags ?? [])].join(' ') || undefined,
+      k: [area, ...(p.tags ?? []), p.patrol === 'patrolled' ? 'patrolled' : ''].filter(Boolean).join(' ') || undefined,
     };
   };
   // With a photo of ours first, then the app's own order.
@@ -328,6 +329,18 @@ export function mapPages(ctx, h) {
     if (!existsSync(to) || readFileSync(to, 'utf8') !== text) writeFileSync(to, text);
   };
   file('map/places.json', { places: rows, on });
+
+  // What search finds besides places (js/search.js): the week's listings, the guides, the festivals and
+  // the site's own pages. `extra` lines are [title, a line under it, address, words it also answers to, photo].
+  const week = [0, 1, 2, 3, 4, 5, 6].flatMap((n) => {
+    const date = h.addDays(today, n);
+    return h.dayOf(data, date).rows.map((r) => {
+      const photo = h.photoFor(r.place, r.event);
+      return [r.event.title, r.place.name, date, h.timesWords(r.event, r.ranges), String(r.event.kind ?? '').replace('-', ' '), pathOf(photo), photo?.position];
+    });
+  });
+  h.own(week.map((r) => r[5]).filter(Boolean).flatMap((path) => [200, 300].map((size) => `${PHOTOS}copies/${size}/${path}`)).join('\n'));
+  file('map/search.json', { week, extra: h.extra });
 
   // The walks' tracks, on the map's own grid (two metres a step), each point as the step from the last.
   const ground = JSON.parse(readFileSync(new URL('map/noosa.json', ROOT), 'utf8'));

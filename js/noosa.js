@@ -157,6 +157,15 @@
     const chips = $$('button[data-f]', bar);
     const said = $('.f-said', bar);
     const clear = $('.f-clear', bar);
+    // On a phone the chips sit behind one button.
+    const more = $('.f-more');
+    if (more) {
+      more.hidden = false;
+      more.addEventListener('click', () => {
+        const up = bar.classList.toggle('up');
+        more.setAttribute('aria-expanded', String(up));
+      });
+    }
     const groups = $$('.content section').map((sec) => ({ sec, rows: $$('.pl', sec), count: $('.count', sec) })).filter((g) => g.rows.length);
     groups.forEach((g) => (g.words = g.count && g.count.textContent));
     const rest = $$('.content > section').filter((s) => !groups.some((g) => g.sec === s));
@@ -189,6 +198,8 @@
       rest.forEach((s) => s.classList.toggle('none', on.length > 0 && s.id === 'quick'));
       said.textContent = on.length ? `${seen.size} ${seen.size === 1 ? 'place fits' : 'places fit'}` : '';
       clear.hidden = on.length === 0;
+      clear.parentNode.classList.toggle('has', on.length > 0);
+      if (more) more.textContent = on.length ? `Filters · ${on.length}` : 'Filters';
       none.hidden = !on.length || seen.size > 0;
       if (fromTap) {
         const q = on.length ? `?f=${on.map((c) => c.dataset.f).join(',')}` : '';
@@ -355,6 +366,66 @@
     return img;
   };
   N.href = (p) => (p.u ? N.at(p.u) : p.w);
+
+  // ---------------------------------------------------------------- search, and photos full screen
+
+  // Both live in files of their own, asked for the first time someone uses them. Without scripts the
+  // search button goes to the list of every place, and a photo stays where it is.
+  const loaded = {};
+  const need = (src) =>
+    (loaded[src] =
+      loaded[src] ||
+      new Promise((ok, no) => {
+        const s = el('script');
+        s.src = N.at(src);
+        s.onload = ok;
+        s.onerror = () => {
+          loaded[src] = undefined;
+          no();
+        };
+        d.head.append(s);
+      }));
+  const look = $('[data-look]');
+  if (look) {
+    const open = () => need(look.dataset.look).then(() => N.search.open(look), () => (location.href = look.href));
+    look.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      open();
+    });
+    ['pointerenter', 'focus'].forEach((on) => look.addEventListener(on, () => need(look.dataset.look).then(() => N.search.ready(), () => {}), { once: true }));
+    d.addEventListener('keydown', (e) => {
+      const typing = /^(input|textarea|select)$/i.test(d.activeElement.tagName) || d.querySelector('dialog[open]');
+      if (e.key !== '/' || typing || e.metaKey || e.ctrlKey || e.altKey) return;
+      e.preventDefault();
+      open();
+    });
+  }
+  const shots = $('[data-shots]');
+  if (shots) {
+    const total = JSON.parse(shots.dataset.all).length;
+    const figures = $$('figure', shots);
+    figures.forEach((f, i) => {
+      const img = $('img', f);
+      const pic = el('span', 'pic');
+      const b = el('button', 'shot');
+      b.type = 'button';
+      b.dataset.at = i;
+      b.setAttribute('aria-label', `See photo ${i + 1} of ${total} full screen`);
+      img.before(pic);
+      b.append(img);
+      pic.append(b);
+      if (i < figures.length - 1 || total <= figures.length) return;
+      const all = el('button', 'all', `All ${total} photos`);
+      all.type = 'button';
+      all.dataset.at = 0;
+      pic.append(all);
+    });
+    shots.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-at]');
+      if (b) need(shots.dataset.shots).then(() => N.shots.open(shots, Number(b.dataset.at), b), () => {});
+    });
+  }
 
   // ---------------------------------------------------------------- the clock behind all of it
 

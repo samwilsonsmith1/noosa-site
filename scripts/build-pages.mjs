@@ -705,6 +705,7 @@ const ICONS = {
   menu: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
   back: '<path d="m15 18-6-6 6-6"/>',
   arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
 };
 const icon = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -764,7 +765,11 @@ const CSS = `
   }
   .menu { display: none; width: 44px; height: 44px; margin-left: 4px; padding: 0; border: 0; border-radius: 999px; background: rgba(31,45,53,0.06); color: var(--ink); cursor: pointer; align-items: center; justify-content: center; }
   .menu svg { width: 22px; height: 22px; }
-  .over:not(.stuck) .brand, .over:not(.stuck) .brand:hover, .over:not(.stuck) .nav a, .over:not(.stuck) .menu { color: #fff; }
+  .look { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 44px; color: var(--ink-soft); }
+  .look svg { width: 21px; height: 21px; }
+  .look:hover { color: var(--ink); background: rgba(31,45,53,0.05); }
+  .over:not(.stuck) .brand, .over:not(.stuck) .brand:hover, .over:not(.stuck) .nav a, .over:not(.stuck) .look, .over:not(.stuck) .menu { color: #fff; }
+  .over:not(.stuck) .look:hover { background: rgba(255,255,255,0.18); }
   .over:not(.stuck) .nav a { opacity: 0.9; }
   .over:not(.stuck) .nav a:hover, .over:not(.stuck) .nav a[aria-current] { opacity: 1; }
   .over:not(.stuck) .pill, .over:not(.stuck) .menu { background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
@@ -965,22 +970,24 @@ const CSS = `
 
   .brand, .menu { flex: none; }
   .nav a, .pill { white-space: nowrap; }
-  /* Small tablets, with room left for "Saved 12", and the smallest phones */
-  @media (min-width: 801px) and (max-width: 1000px) { .nav { gap: 0; } .nav a { padding: 0 8px; } }
-  @media (min-width: 801px) and (max-width: 900px) { .top .wrap { padding: 0 24px; } .nav a { padding: 0 6px; font-size: 14px; } }
+  /* Below this the menu folds behind its button, with room to spare for "Saved 12" above it. */
+  @media (min-width: 1001px) and (max-width: 1120px) { .top .wrap { padding: 0 28px; } .nav { gap: 0; } .nav a { padding: 0 10px; } }
+  @media (max-width: 1000px) {
+    .js .menu { display: inline-flex; }
+    .look { margin-left: 0; }
+    .js .nav { display: none; position: absolute; right: var(--gut); top: calc(100% - 4px); z-index: 8; min-width: 232px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; background: var(--surface); border-radius: 20px; box-shadow: 0 6px 24px rgba(31,45,53,0.08); }
+    .js .open .nav { display: flex; transform-origin: top right; animation: menu-in 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .js .nav a, .js .over .nav a, .js .over:not(.stuck) .nav a { min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; color: var(--ink); opacity: 1; }
+    .js .nav a[aria-current] { background: var(--bg); }
+    html:not(.js) .top .wrap { flex-wrap: wrap; padding-top: 10px; }
+    html:not(.js) .nav { order: 3; flex-wrap: wrap; width: 100%; }
+  }
   @media (max-width: 350px) { .brand span { font-size: 20px; } .top .pill { padding: 0 11px; font-size: 14px; } }
 
   @media (max-width: 800px) {
     :root { --gut: 20px; }
     .js { --stick: 64px; }
     .top .wrap { min-height: 64px; }
-    .js .menu { display: inline-flex; }
-    .js .nav { display: none; position: absolute; right: var(--gut); top: 60px; z-index: 8; min-width: 232px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; background: var(--surface); border-radius: 20px; box-shadow: 0 6px 24px rgba(31,45,53,0.08); }
-    .js .open .nav { display: flex; transform-origin: top right; animation: menu-in 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
-    .js .nav a, .js .over .nav a, .js .over:not(.stuck) .nav a { min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; color: var(--ink); opacity: 1; }
-    .js .nav a[aria-current] { background: var(--bg); }
-    html:not(.js) .top .wrap { flex-wrap: wrap; padding-top: 10px; }
-    html:not(.js) .nav { order: 3; flex-wrap: wrap; width: 100%; }
     .hero { height: clamp(420px, 68vh, 560px); border-radius: 0 0 28px 28px; }
     .hero .wrap { padding-bottom: 62px; }
     .hero h1, .head h1 { font-size: clamp(34px, 9.6vw, 46px); letter-spacing: -0.03em; }
@@ -1029,8 +1036,7 @@ const CSS = `
     .app-t { padding-bottom: 44px; }
     .app h2 { font-size: 28px; }
     .app-s { align-self: end; width: 232px; height: 292px; margin-top: 0; }
-    .foot-in { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 32px; padding-top: 40px; }
-    .foot-b { grid-column: auto; }
+    .foot-in { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; padding-top: 40px; }
     .fl a { padding: 6px 0; }
   }
   @media (min-width: 700px) and (max-width: 999px) {
@@ -1040,6 +1046,8 @@ const CSS = `
     .guides.three .g-t, .guides.three > li:nth-child(3n+1) .g-t { font-size: 17px; }
   }
   @media (min-width: 1000px) {
+    .foot-in { grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 32px; }
+    .foot-b { grid-column: auto; }
     .guides { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .page { display: block; }
     .page.railed { display: grid; grid-template-columns: 232px minmax(0, 1fr); column-gap: 72px; align-items: start; }
@@ -1298,6 +1306,63 @@ ${items.map(([id, label]) => `          <li><a href="#${id}">${label}</a></li>`)
       </nav>`;
 }
 
+// The menu, the same on every page. The home page is written by hand, but its menu and the lists
+// in its footer are filled in from here too (between its `menu` and `foot` markers).
+const MENU = [
+  ["What's on", '/whats-on/'],
+  ['Where to eat', '/where-to-eat/'],
+  ['Things to do', '/things-to-do/'],
+  ['Ideas for a day', '/ideas/'],
+  ['Map', '/map/'],
+  ['For businesses', '/business/'],
+];
+function menuHtml(path) {
+  return `<nav class="nav" id="nav" aria-label="Main">
+${MENU.map(([name, to]) => `      <a href="${to}"${path.startsWith(to) ? ' aria-current="page"' : ''}>${name}</a>`).join('\n')}
+    </nav>
+    <a class="look" href="/places/" data-look="/js/search.js?v=${version('js/search.js')}" aria-label="Search">${icon('search')}</a>
+    <span class="get-w"><a class="pill" href="${APP_STORE}">Get the app</a><span class="scan" aria-hidden="true"><img src="/img/qr-app.svg" alt="" width="132" height="132" loading="lazy" decoding="async"><span>Point your phone’s camera here</span></span></span>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">${icon('menu')}</button>`;
+}
+const footLists = () => `<nav class="fl" aria-label="What's on">
+      <p>What's on</p>
+      <a href="/whats-on/">This week</a>
+      <a href="/whats-on/live-music/">Live music</a>
+      <a href="/whats-on/markets/">Markets</a>
+      <a href="/whats-on/trivia/">Trivia</a>
+      <a href="/festivals/">Festivals</a>
+      <a href="/free-holiday-bus/">Free holiday bus</a>
+      <a href="/ferry-times/">Ferry times</a>
+    </nav>
+    <nav class="fl" aria-label="Find a place">
+      <p>Find a place</p>
+      <a href="/where-to-eat/">Where to eat</a>
+      <a href="/things-to-do/">Things to do</a>
+      <a href="/beaches/">Beaches</a>
+      <a href="/walks/">Walks and views</a>
+      <a href="/surf/">Surf guide</a>
+      <a href="/around/">Around Noosa</a>
+      <a href="/map/">Map of Noosa</a>
+    </nav>
+    <nav class="fl" aria-label="Plan a day">
+      <p>Plan a day</p>
+      <a href="/plan/">Make a day of it</a>
+      <a href="/ideas/">Ideas for a day</a>
+      <a href="/with-kids/">With the kids</a>
+      <a href="/rainy-day/">When it rains</a>
+      <a href="/sunset/">Sunset spots</a>
+      <a href="/dog-friendly/">With the dog</a>
+    </nav>
+    <nav class="fl" aria-label="The app">
+      <p>The app</p>
+      <a href="${APP_STORE}">Get the app</a>
+      <a href="/business/">For businesses</a>
+      <a href="/how-we-check/">How we check</a>
+      <a href="/privacy/">Privacy policy</a>
+      <a href="/terms/">Terms of use</a>
+      <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>
+    </nav>`;
+
 /**
  * A whole page. `path` is its address ("/whats-on/"), `crumbs` the pages above it as [name, path],
  * `modified` the date its facts were last checked or changed. `hero` is what `heroBlock` takes;
@@ -1330,7 +1395,6 @@ function frame({ path, title, description, ogTitle, ogDescription, type = 'WebPa
       ...graph,
     ],
   };
-  const here = (start) => (path.startsWith(start) ? ' aria-current="page"' : '');
   const railHtml = rail === 'toc' ? tocOf(content ?? '') : rail;
   // A page that brings its own <main> whole (scripts/answer-pages.mjs) gets a plain column;
   // the pages in this file give a hero, an intro, a rail and their sections.
@@ -1400,15 +1464,7 @@ ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
       <img src="/img/icon.png" alt="" width="36" height="36">
       <span>noosa</span>
     </a>
-    <nav class="nav" id="nav" aria-label="Main">
-      <a href="/whats-on/"${here('/whats-on/')}>What's on</a>
-      <a href="/ideas/"${here('/ideas/')}>Ideas for a day</a>
-      <a href="/map/"${here('/map/')}>Map</a>
-      <a href="/">The app</a>
-      <a href="/business/">For businesses</a>
-    </nav>
-    <span class="get-w"><a class="pill" href="${APP_STORE}">Get the app</a><span class="scan" aria-hidden="true"><img src="/img/qr-app.svg" alt="" width="132" height="132" loading="lazy" decoding="async"><span>Point your phone’s camera here</span></span></span>
-    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">${icon('menu')}</button>
+    ${menuHtml(path)}
   </div>
 </header>
 ${body}
@@ -1420,34 +1476,7 @@ ${body}
       <p>A free local guide to Noosa, made by two people who live here.</p>
       <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>${foot ? `\n      <p>${esc(foot)}</p>` : ''}
     </div>
-    <nav class="fl" aria-label="What's on">
-      <p>What's on</p>
-      <a href="/whats-on/">This week</a>
-      <a href="/whats-on/live-music/">Live music</a>
-      <a href="/whats-on/markets/">Markets</a>
-      <a href="/whats-on/trivia/">Trivia</a>
-      <a href="/festivals/">Festivals</a>
-    </nav>
-    <nav class="fl" aria-label="Plan a day">
-      <p>Plan a day</p>
-      <a href="/ideas/">Ideas for a day</a>
-      <a href="/things-to-do/">Things to do</a>
-      <a href="/where-to-eat/">Where to eat</a>
-      <a href="/map/">Map of Noosa</a>
-      <a href="/surf/">Surf guide</a>
-      <a href="/ferry-times/">Ferry times</a>
-      <a href="/dog-friendly/">With the dog</a>
-      <a href="/free-holiday-bus/">Free holiday bus</a>
-      <a href="/how-we-check/">How we check</a>
-    </nav>
-    <nav class="fl" aria-label="The app">
-      <p>The app</p>
-      <a href="${APP_STORE}">Get the app</a>
-      <a href="/business/">For businesses</a>
-      <a href="/privacy/">Privacy policy</a>
-      <a href="/terms/">Terms of use</a>
-      <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>
-    </nav>
+    ${footLists()}
   </div>
 </footer>
 ${SITE_SCRIPT}${jsTag('js/noosa.js')}${script}</body>
@@ -2582,19 +2611,56 @@ const answers = answerPages(ctx, {
   surfPage(ctx, helpers);
 }
 
+// What search finds besides places and listings (js/search.js): [title, a line under it, address, words it also answers to, photo].
+const PAGES = [
+  ['Where to eat', 'Restaurants, cafes, bars and pubs', '/where-to-eat/', 'food dinner lunch breakfast restaurant cafe coffee bar pub'],
+  ['Things to do', 'Tours, days out and time on the water', '/things-to-do/', 'activities tours attractions'],
+  ['Beaches', 'Which have lifeguards, and what each is like', '/beaches/', 'beach swim lifeguards patrolled'],
+  ['Walks and lookouts', 'The Coastal Walk and more', '/walks/', 'walk hike track views national park'],
+  ['Surf guide', 'The 13 breaks around Noosa', '/surf/', 'surfing waves breaks points'],
+  ['Map of Noosa', 'Every place on one map', '/map/', 'directions where parking'],
+  ['Plan a day', 'Tell us who’s coming and get a day', '/plan/', 'itinerary planner trip day'],
+  ['Around Noosa', 'Each town and what it’s known for', '/around/', 'areas towns suburbs'],
+  ['Noosa with the kids', 'Playgrounds, patrolled beaches and days out', '/with-kids/', 'kids children family playground toddler'],
+  ['When it rains', 'Where to go when it’s wet', '/rainy-day/', 'rain rainy wet indoor'],
+  ['Sunset spots', 'Where to watch it go down', '/sunset/', 'sunset dusk views'],
+  ['Noosa with the dog', 'Beaches, cafes and days out', '/dog-friendly/', 'dog dogs puppy pet off leash'],
+  ['Noosa Ferry times', 'Every stop, today and tomorrow', '/ferry-times/', 'ferry boat timetable river'],
+  ['Free holiday bus', 'Council’s free summer loop', '/free-holiday-bus/', 'bus transport parking park and ride go noosa'],
+  ['Live music this week', 'Who’s playing where', '/whats-on/live-music/', 'gigs bands music tonight'],
+  ['Markets this week', 'Days, times and where', '/whats-on/markets/', 'market eumundi farmers'],
+  ['Trivia this week', 'Which pub, which night', '/whats-on/trivia/', 'quiz trivia'],
+  ['New Year’s Eve in Noosa', 'What’s on and the bus home', '/new-years-eve/', 'nye fireworks new year'],
+  ['Christmas Day in Noosa', 'Who’s open', '/christmas-day/', 'christmas boxing day open'],
+  ['Festivals', 'The big ones through the year', '/festivals/', 'festival events'],
+  ['Your saved places', 'Kept in this browser', '/saved/', 'saved list bookmarks'],
+  ['For businesses', 'Add or correct a listing', '/business/', 'business listing advertise'],
+];
+const extra = [
+  ...guides.map((g) => [g.title, [`${g.stops.length} stops`, g.time_span].filter(Boolean).join(' · '), `/ideas/${g.id}/`, `idea itinerary day ${g.summary ?? ''} ${g.good_when ?? ''}`, g.photo ? made.get(`${keyOf(g.photo)} ${CARD_WIDTHS[0]}`)?.replace(/^\//, '') : undefined]),
+  ...data.bigEvents
+    .filter((e) => existsSync(new URL(`festivals/${e.id}/index.html`, ROOT)))
+    .map((e) => [e.name, e.starts_on && e.starts_on >= today ? dateSpan(e.starts_on, e.ends_on) : 'Every year', `/festivals/${e.id}/`, `festival event ${e.blurb ?? ''}`]),
+  ...PAGES.filter(([, , to]) => existsSync(new URL(`${to.slice(1)}index.html`, ROOT)) || ['/map/', '/saved/'].includes(to)),
+];
+
 // The map, the saved list and the files they read (scripts/map-page.mjs).
 const onMap = mapPages(ctx, {
   weekOf: weekOfHours, version, jsTag, own, LIST_CSS,
-  PHOTOS, ROOT, frame, save, dropFromSitemap, block, appCard, esc, safeUrl, list, venueLink, photoFor, placeHref, whereOf, dayOf, addDays,
+  PHOTOS, ROOT, frame, save, dropFromSitemap, block, appCard, esc, safeUrl, list, venueLink, photoFor, placeHref, whereOf, dayOf, addDays, timesWords, extra,
 });
 
 // The home page: only what sits between its marker lines.
 const homeFile = new URL('index.html', ROOT);
 const home = readFileSync(homeFile, 'utf8');
-let nextHome = between(home, '<!-- on-in-noosa:start', STRIP_END, homeStrip({ today, data, nowMins: noosaMinutes(), weekTotal: week.total }));
+const sameEverywhere = [
+  ['<!-- menu:start', '<!-- menu:end -->', `<!-- menu:start (filled in by scripts/build-pages.mjs) -->\n    ${menuHtml('/')}\n    <!-- menu:end -->`],
+  ['<!-- foot:start', '<!-- foot:end -->', `<!-- foot:start (filled in by scripts/build-pages.mjs) -->\n    ${footLists()}\n    <!-- foot:end -->`],
+].reduce((text, [start, end, block]) => between(text, start, end, block) ?? text, home);
+let nextHome = between(sameEverywhere, '<!-- on-in-noosa:start', STRIP_END, homeStrip({ today, data, nowMins: noosaMinutes(), weekTotal: week.total }));
 if (nextHome === undefined) {
   console.log('home: no on-in-noosa markers in index.html, strip left out');
-  nextHome = home;
+  nextHome = sameEverywhere;
 }
 const withIdeas = between(nextHome, '<!-- ideas:start', IDEAS_END, homeIdeas(ctx));
 if (withIdeas === undefined) console.log('home: no ideas markers in index.html, ideas left out');

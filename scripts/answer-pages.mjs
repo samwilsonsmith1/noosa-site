@@ -66,8 +66,8 @@ const FIND_SCRIPT = `<script>
 </script>
 `;
 
-// Photos or a plain list on /places/. It sits right under its buttons, so a returning visitor's
-// pick is on before the places are drawn. Photos unless they've picked the list.
+// Photos or a plain list, on every page that's a list of places. It sits right under its buttons, so a
+// returning visitor's pick is on before the places are drawn. Photos unless they've picked the list.
 const VIEW_SCRIPT = `<script>
 (function () {
   var root = document.documentElement, box = document.getElementById('view'), KEY = 'noosa-places-view';
@@ -262,19 +262,73 @@ export const CSS = `${LIST_CSS}
   .f[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
   .f-r { display: flex; align-items: center; gap: 14px; min-height: 28px; margin: 4px 0 0; font-size: 15px; font-weight: 600; }
   .f-clear { min-height: 44px; margin: -8px 0; padding: 0 4px; border: 0; background: none; color: var(--laguna); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  /* Over a list: the switch on the right, the filters on the left. */
+  .tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px 24px; margin-top: 24px; }
+  .tools .filters { grid-column: 1; grid-row: 1; margin: 0; }
+  .tools .view { grid-column: 2; grid-row: 1; justify-self: end; }
+  .tools:not(.has-f) .view { grid-column: 1; justify-self: start; }
+  .js .tools .f-more { display: none; }
+  /* A list as photos: the same rows, each a photo with its words under it. Places with no photo of ours
+     go in a row of their own at the end, as words. */
+  .pl .say { margin: 6px 0 0; font-size: 14px; color: var(--ink-soft); }
+  html:not(.as-list) .pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; padding: 0; border-radius: 0; background: none; }
+  html:not(.as-list) .pics .pl { display: flex; flex-direction: column; padding: 0; border: 0; }
+  html:not(.as-list) .pics .thumb { order: -1; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 18px; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.3s ease; }
+  html:not(.as-list) .pics .pl:hover .thumb { filter: brightness(1.05); }
+  html:not(.as-list) .pics .what { padding: 10px 0 0; }
+  html:not(.as-list) .pics h3 { font-size: 16px; }
+  html:not(.as-list) .pics h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+  html:not(.as-list) .pics h3 a:hover { text-decoration: none; }
+  html:not(.as-list) .pics .tag { position: absolute; z-index: 1; left: 10px; top: 10px; margin: 0; background: rgba(255,255,255,0.94); color: var(--laguna); }
+  html:not(.as-list) .pics .tag.quiet { color: var(--ink-soft); }
+  html:not(.as-list) .pics .where { margin-top: 1px; font-size: 14px; color: var(--muted); }
+  html:not(.as-list) .pics .now { margin-top: 2px; }
+  html:not(.as-list) .pics .blurb { margin-top: 4px; font-size: 14px; line-height: 1.5; }
+  html:not(.as-list) .pics .hours { display: none; }
+  html:not(.as-list) .pics .credit { margin-top: 4px; font-size: 11px; }
+  html:not(.as-list) .pics .sv { z-index: 1; right: 10px; top: 10px; width: 36px; height: 36px; }
+  html:not(.as-list) .pics .nopic { padding-top: 14px; border-top: 1px solid var(--border); }
+  html:not(.as-list) .pics .nopic .what { padding: 0 36px 0 0; }
+  html:not(.as-list) .pics .nopic .sv { right: -6px; top: 8px; background: none; }
+  html:not(.as-list) .pics .nopic .tag { position: static; background: none; padding: 0; color: var(--muted); font-weight: 500; }
+  html:not(.as-list) .pics .pl:not(.nopic) + .nopic { grid-column-start: 1; }
+  @media (max-width: 899px) {
+    html:not(.as-list) .pics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+    html:not(.as-list) .pics h3 { font-size: 15px; }
+    html:not(.as-list) .pics .where { font-size: 13px; }
+  }
+  @media (max-width: 799px) {
+    .tools { grid-template-columns: auto auto minmax(0, 1fr); gap: 12px 8px; }
+    .tools .view { grid-column: 1; }
+    .js .tools .f-more { display: inline-flex; align-items: center; grid-column: 2; grid-row: 1; min-height: 52px; }
+    .js .tools .f-more[hidden] { display: none; }
+    .tools .filters { grid-column: 1 / -1; grid-row: 2; }
+    .js .tools .filters:not(.up) .f-g { display: none; }
+    .js .tools .filters:not(.up) .f-r:not(.has) { display: none; }
+    html:not(.as-list) .pics .blurb, html:not(.as-list) .pics .nopic .blurb { display: none; }
+    html:not(.as-list) .pics .tag { max-width: calc(100% - 62px); padding: 3px 9px; font-size: 11.5px; line-height: 1.35; border-radius: 12px; }
+  }
   .pl.x, .filtering section.none, .pl.none { display: none; }
+  html:not(.as-list) .pics .pl.none, html:not(.filtering):not(.as-list) body:not(.filtering) .pics .pl.x { display: none; }
   .filtering .pl.x:not(.none) { display: grid; }
   .filtering .rv { opacity: 1; transform: none; }
-  .filtering .pl:not(.none) { border-top: 1px solid var(--hairline); }
-  .filtering .pl.first { border-top: 0; }
-  .js .intro .filters ~ .jump { display: none; }
+  .as-list .filtering .pl:not(.none) { border-top: 1px solid var(--hairline); }
+  .as-list .filtering .pl.first { border-top: 0; }
+  .js .intro .has-f ~ .jump { display: none; }
   .f-jump { appearance: none; -webkit-appearance: none; width: auto; max-width: 116px; padding-right: 36px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%235F6E76' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; }
   .intro .jump { margin-top: 20px; }
   .intro .note { max-width: 42em; margin-top: 16px; }
   @media (min-width: 1000px) { .railed .intro .jump, .railed .f-jump { display: none; } }
   .meta { margin: 10px 0 0; font-size: 18px; color: var(--ink-soft); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
-  .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 28px 0 0; }
+  .gallery { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 28px 0 0; }
+  .gallery figure { position: relative; }
+  .gallery .shot { display: block; width: 100%; padding: 0; border: 0; border-radius: 14px; background: none; cursor: zoom-in; overflow: hidden; }
+  .gallery .shot:focus-visible { outline-offset: 2px; border-radius: 14px; }
+  .gallery .shot img { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gallery .shot:hover img { transform: scale(1.02); }
+  .gallery .all { position: absolute; right: 10px; bottom: 10px; min-height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 0 16px 0 13px; border: 0; border-radius: 40px; background: rgba(255,255,255,0.94); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .gallery .pic { position: relative; display: block; }
   .gallery.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gallery.one { grid-template-columns: minmax(0, 400px); }
   .gallery figure { margin: 0; }
@@ -535,6 +589,10 @@ ${groups
     <p class="f-r"><span class="f-said" role="status"></span><button type="button" class="f-clear" hidden>Clear</button></p>
     <p class="none f-none" hidden>Nothing fits all of those. Take one off and try again.</p>
   </div>`;
+  /** What sits over a list: the Photos / List switch, and its filters where it has any (behind one button on a phone). */
+  const tools = (chips = '') => `<div class="tools${chips ? ' has-f' : ''}">
+${viewSwitch}${chips ? `\n<button type="button" class="f f-more" aria-expanded="false" hidden>Filters</button>\n${chips}` : ''}
+</div>`;
   /** A place as a photo tile; `full` adds its street and town, and a button to save it. */
   function placeTile(place, full = false) {
     const photo = h.photoFor(place);
@@ -553,15 +611,18 @@ ${groups
     return `      <li class="pl${photo ? '' : ' nopic'}${extra ? ' x' : ''}" data-id="${esc(place.id)}" data-t="${traits(place)}">
         <div class="what">
           <h3>${nameLink(place)}${tag ? ` <span class="tag${quiet ? ' quiet' : ''}">${esc(tag)}</span>` : ''}</h3>
-          <p class="where">${metaOf(place)}</p>${hours && h.weekOf(place) ? `\n          ${h.openLine(h.weekOf(place))}` : ''}${place.blurb ? `\n          <p class="blurb">${esc(place.blurb)}</p>` : ''}${facts.length ? `\n          <p class="hours">${facts.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${more ? `\n          <p class="hours">${esc(more)}</p>` : ''}${photo?.credit ? `\n          <p class="credit">${esc(photo.credit)}</p>` : ''}
+          <p class="where">${metaOf(place)}</p>${hours && h.weekOf(place) ? `\n          ${h.openLine(h.weekOf(place))}` : ''}${place.blurb ? `\n          <p class="blurb">${esc(place.blurb)}</p>` : ''}${facts.length ? `\n          <p class="hours">${facts.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${more ? `\n          <p class="say">${esc(more)}</p>` : ''}${photo?.credit ? `\n          <p class="credit">${esc(photo.credit)}</p>` : ''}
         </div>${
           photo
-            ? `\n        <img class="thumb" src="${esc(photo.small)}" srcset="${esc(photo.small)} 1x, ${esc(photo.sharp)} 2x" alt="${esc(photo.alt)}" width="104" height="104" loading="lazy" decoding="async"${photo.position ? ` style="object-position: ${esc(photo.position)}"` : ''}>`
+            ? `\n        <img class="thumb" src="${esc(photo.small.replace('/copies/200/', `/copies/${photo.most}/`))}" alt="${esc(photo.alt)}" width="400" height="300" loading="lazy" decoding="async"${photo.position ? ` style="object-position: ${esc(photo.position)}"` : ''}>`
             : ''
         }
       </li>`;
   }
-  const placeCard = (rows, options) => `    <ul class="card">\n${rows.map((p) => placeRow(p, typeof options === 'function' ? options(p) : options)).join('\n')}\n    </ul>`;
+  const placeCard = (rows, options) => `    <ul class="card pics">\n${rows.map((p) => placeRow(p, typeof options === 'function' ? options(p) : options)).join('\n')}\n    </ul>`;
+  /** The Photos / List switch. It only shows with scripts on, and one pick holds for every list on the site. */
+  const viewSwitch = `<div class="view" id="view" role="group" aria-label="How the places show" hidden><button type="button" value="photos" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Photos</button><button type="button" value="list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.2 6.5h.01M4.2 12h.01M4.2 17.5h.01"/></svg>List</button></div>
+${VIEW_SCRIPT}`;
   const jump = (links) => `  <ul class="jump" aria-label="On this page">\n${links.map(([name, id]) => `    <li><a href="#${id}">${esc(name)}</a></li>`).join('\n')}\n  </ul>`;
   const section = (id, heading, inner, count, short) => `  <section id="${id}"${short ? ` data-toc="${esc(short)}"` : ''} aria-labelledby="h-${id}">
     <h2 id="h-${id}">${esc(heading)}</h2>${count ? `\n    <p class="count">${esc(count)}</p>` : ''}
@@ -633,15 +694,14 @@ ${inner}
 
     const head = { h1: `Where to eat in Noosa`, sub: `${n('restaurants')} restaurants, ${n('cafes')} cafes and ${n('bars')} bars and pubs, by area` };
     const intro = `${h.updatedLine(today)}
-  <p class="lead">Every place to eat and drink in the Noosa App, from Hastings Street to the hinterland pubs, with its own opening hours and a booking link where it takes bookings online. Two locals picked them, and listings are free.</p>
-  <p class="lead">The $ signs are ours, against places of the same kind: $ is cheaper than most, $$$$ is top end.</p>
+  <p class="lead">From Hastings Street to the hinterland pubs, picked by two locals, with each place's own hours. The $ signs are ours: $ is cheaper than most of its kind, $$$$ is top end.</p>
 
-${filters([
+${tools(filters([
   ['', [['open', 'Open now'], ['water', 'Water view'], ['book', 'Book online'], ['dogs', 'With the dog']]],
   ['kind', [['restaurants', 'Restaurants'], ['cafes', 'Cafes'], ['bars', 'Bars and pubs']]],
   ['price', [1, 2, 3, 4].map((n) => [`p${n}`, '$'.repeat(n), `Price: ${PRICE_WORDS[n]}`])],
   ['meal', [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']]],
-])}
+]))}
 
 ${jump(areas.map((id) => [areaName(id), `in-${id}`]))}`;
 
@@ -706,7 +766,9 @@ ${h.appCard(
   <p class="lead">${esc(lead)}</p>
   <div class="note"><strong>Before you swim</strong>${SWIM_NOTES.patrolled.text} With no lifeguards on, swimming isn’t advised. <a href="${BEACHSAFE}" rel="noopener">Check today's conditions on Beachsafe</a>.</div>
 
-${jump([['With lifeguards', 'patrolled'], ['No lifeguards', 'unpatrolled'], ...(dogs.length ? [['With the dog', 'dogs']] : [])])}`;
+${jump([['With lifeguards', 'patrolled'], ['No lifeguards', 'unpatrolled'], ...(dogs.length ? [['With the dog', 'dogs']] : [])])}
+
+${tools()}`;
 
     const main = `${section('patrolled', 'Beaches with lifeguards', placeCard(flagged, tagOf), 'Swim between the red and yellow flags, while the lifeguards are on.', 'With lifeguards')}
 
@@ -758,7 +820,9 @@ ${h.appCard(
   <p class="lead">From the Coastal Walk in Noosa National Park to the hinterland's summit climbs and the great walks that take days. Distances, times and track notes come from Queensland Parks' and Noosa Council's own pages.</p>
   <p class="lead">Queensland Parks closes tracks after heavy rain, so check its park alerts before a longer walk. Dogs aren't allowed in national parks.</p>
 
-${jump(areas.map((id) => [areaName(id), `in-${id}`]))}`;
+${jump(areas.map((id) => [areaName(id), `in-${id}`]))}
+
+${tools()}`;
 
     const main = `${areas
   .map((id) => {
@@ -820,24 +884,23 @@ ${h.appCard(
 
     const head = { h1: `Things to do in Noosa`, sub: `${total} beaches, walks, tours and days out, picked by locals` };
     const intro = `${h.updatedLine(today)}
-  <p class="lead">Everything to do in the Noosa App that isn't a meal: the beaches and the national park, time on the river, tours and day trips, what to do with kids and where to go when it rains. Each one is checked against the operator's own website.</p>
-  <p class="lead">Looking for a gig, a market or trivia? <a href="/whats-on/">What's on in Noosa this week</a> is rebuilt every morning. Hungry? <a href="/where-to-eat/">Where to eat in Noosa</a>.</p>
+  <p class="lead">The beaches and the national park, time on the river, tours and days out. Each one is checked against the operator's own website. For gigs, markets and trivia, see <a href="/whats-on/">what's on this week</a>.</p>
 
-${filters([['', [['kids', 'With the kids'], ['rain', 'When it rains'], ['adventure', 'For an adventure'], ['dogs', 'With the dog'], ['book', 'Book online'], ['open', 'Open now']]]])}
+${tools(filters([['', [['open', 'Open now'], ['kids', 'With the kids'], ['rain', 'When it rains'], ['adventure', 'For an adventure'], ['dogs', 'With the dog'], ['book', 'Book online']]]]))}
 
 ${jump([['Beaches', 'beaches'], ['Walks and lookouts', 'walks'], ...shown.map((g) => [g.name, g.id]), ['Quick answers', 'quick']])}`;
 
     const main = `${section(
   'beaches',
   'Beaches',
-  `${placeCard(beaches, (p) => ({ ...(p.patrol ? { tag: SWIM_NOTES[p.patrol].title, quiet: p.patrol !== 'patrolled' } : {}), extra: beaches.indexOf(p) >= 5 }))}
+  `${placeCard(beaches, (p) => ({ ...(p.patrol ? { tag: SWIM_NOTES[p.patrol].title, quiet: p.patrol !== 'patrolled' } : {}), extra: beaches.indexOf(p) >= 6 }))}
     <p class="more"><a href="/beaches/">All ${beaches.length} beaches, and which have lifeguards</a></p>`,
 )}
 
 ${section(
   'walks',
   'Walks and lookouts',
-  `${placeCard(walks, (p) => ({ extra: walks.indexOf(p) >= 5 }))}
+  `${placeCard(walks, (p) => ({ extra: walks.indexOf(p) >= 6 }))}
     <p class="more"><a href="/walks/">All ${walks.length} walks and lookouts</a></p>`,
 )}
 
@@ -915,9 +978,8 @@ ${h.appCard(
 
   <div class="find-row">
   <label class="find"><span class="sr">Find a place by name, street or town</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg><input id="find" type="search" placeholder="Find a place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
-  <div class="view" id="view" role="group" aria-label="How the places show" hidden><button type="button" value="photos" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Photos</button><button type="button" value="list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.2 6.5h.01M4.2 12h.01M4.2 17.5h.01"/></svg>List</button></div>
+  ${viewSwitch}
   </div>
-  ${VIEW_SCRIPT}
   <p class="count" id="find-none" role="status" hidden>Nothing by that name. Try a shorter word, or the street.</p>
 
 ${jump(groups.map((g) => [g.heading, g.cat]))}`;
@@ -978,7 +1040,14 @@ ${HOW}`;
       const focus = p.focus && Number.isFinite(Number(p.focus.x)) && Number.isFinite(Number(p.focus.y)) ? ` style="object-position: ${pct(p.focus.x)} ${pct(p.focus.y)}"` : '';
       return `    <figure><img src="${esc(src)}" alt="${esc(String(p.caption ?? '').trim() || place.name)}" width="400" height="300"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${focus}>${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`;
     };
-    const gallery = `  <div class="gallery${picked.length === 1 ? ' one' : picked.length === 2 ? ' two' : ''}">\n${picked.map(figure).join('\n')}\n  </div>`;
+    // Every photo we hold of it, for the full-screen look (js/photos.js): the biggest small copy of each,
+    // which the build always keeps (scripts/own-photos.mjs).
+    const all = [...picked, ...mine.filter((p) => !picked.includes(p))].map((p) => ({
+      u: p.url.replace(h.PHOTOS, `img/photos/${Math.max(...p.sizes)}/`),
+      a: String(p.caption ?? '').trim() || undefined,
+      c: [String(p.caption ?? '').trim(), creditWords(p.credit)].filter(Boolean).join(' · ') || undefined,
+    }));
+    const gallery = `  <div class="gallery${picked.length === 1 ? ' one' : picked.length === 2 ? ' two' : ''}" data-shots="js/photos.js?v=${h.version('js/photos.js')}" data-name="${esc(place.name)}" data-all="${esc(JSON.stringify(all))}">\n${picked.map(figure).join('\n')}\n  </div>`;
 
     const chips = [
       (place.tags ?? []).includes('water-view') ? 'Water view' : '',
@@ -1413,7 +1482,9 @@ ${h.appCard(
   <p class="lead">Where a dog is welcome around Noosa: the beaches with a dog area on Noosa Council’s list, and the venues, gardens and boats whose own words say yes.</p>
   <div class="note"><strong>Before you go</strong>Dogs aren’t allowed in the national park or between the flags on a patrolled beach. Dog areas start and stop at the signs, so check them at each beach access.</div>
 
-${jump(groups.map((g) => [g[2], g[0]]))}`;
+${jump(groups.map((g) => [g[2], g[0]]))}
+
+${tools()}`;
 
     const main = `${groups.map(([id, heading, short, rows, count]) => section(id, heading, placeCard(rows, (p) => ({ more: dogWords(p) || undefined })), count, short)).join('\n\n')}
 ${
