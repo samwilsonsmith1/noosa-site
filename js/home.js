@@ -1,5 +1,4 @@
-// "Today in Noosa" on the home page: the time there and the sun, what's on now and
-// next, and four places open right now. The build leaves today's list in the page, so there's
+// "Today in Noosa" on the home page: the time there and the sun, what's on today and the next three days, and four places open right now. The build leaves today's list in the page, so there's
 // something true to read without any of this.
 (() => {
   const N = window.Noosa;
@@ -50,60 +49,117 @@
     evening: ['restaurants', 'bars', 'restaurants', 'restaurants'],
     night: ['bars', 'bars', 'restaurants', 'bars'],
   };
-  function fillOn(data, by) {
+  // Today and the next three days. It opens on today, or tomorrow once today's all done, and stays on
+  // the day someone picks.
+  let picked;
+  const days = el('div', 'rn-days');
+  days.setAttribute('role', 'group');
+  days.setAttribute('aria-label', 'Which day');
+  $('.rn-h', box).append(days);
+  const nameOf = (date, today) => (date === today ? 'today' : date === N.addDays(today, 1) ? 'tomorrow' : DAYS[new Date(`${date}T00:00:00Z`).getUTCDay()]);
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  let drawn = '';
+  function fillOn(data, by, moved) {
     const now = N.now();
-    const rows = (date, from) =>
-      (data.on[date] || []).filter(([id, , end]) => by.has(id) && end > from).map(([id, start, end, title, guess, photo, f, cr]) => {
+    const four = [0, 1, 2, 3].map((n) => N.addDays(now.date, n)).filter((d) => data.on[d]);
+    if (!four.length) return; // the page's own list stays
+    const rows = (date) =>
+      (data.on[date] || []).filter(([id, , end]) => by.has(id) && (date !== now.date || end > now.mins)).map(([id, start, end, title, guess, photo, f, cr]) => {
         const p = by.get(id);
         return { p, start, end, title, guess, pic: photo ? { p: photo, f, cr } : p };
       });
-    let date = now.date;
-    let list = rows(date, now.mins);
-    if (!list.length) list = rows((date = N.addDays(date, 1)), -1);
-    if (!list.length) return; // the page's own list stays
-    const today = date === now.date;
     const at = new Date(`${now.date}T00:00:00Z`);
     $('.rn-date').textContent = `${DAYS[at.getUTCDay()]} ${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`;
     $('.rn-date').dateTime = now.date;
-    $('.rn-h h3', box).textContent = today ? 'On today' : 'On tomorrow';
+    if (!four.includes(picked)) picked = undefined;
+    const date = picked || (rows(four[0]).length || !four[1] ? four[0] : four[1]);
+    const today = date === now.date;
+    const name = nameOf(date, now.date);
+    if (days.dataset.from !== four.join()) {
+      days.dataset.from = four.join();
+      days.replaceChildren(
+        ...four.map((d) => {
+          const b = el('button', '', cap(nameOf(d, now.date)));
+          b.type = 'button';
+          b.value = d;
+          b.addEventListener('click', () => {
+            picked = d;
+            fillOn(data, by, true);
+          });
+          return b;
+        }),
+      );
+    }
+    [...days.children].forEach((b) => b.setAttribute('aria-pressed', String(b.value === date)));
     const live = (r) => today && now.mins >= r.start;
-    list.sort((a, b) => live(b) - live(a) || a.start - b.start || a.end - b.end);
-    // Four, the ones we have a photo for first (the build picks the same way).
-    const picks = [...list.filter((r) => r.pic.p), ...list.filter((r) => !r.pic.p)].slice(0, 4);
-    const more = $('.rn-h a', box);
-    more.href = N.at(`whats-on/#${date}`);
-    more.textContent = list.length > 4 ? `See all ${list.length}` : 'What’s on this week';
-    $('.onweek-list', box).replaceChildren(
-      ...list.filter((r) => picks.includes(r)).map((r) => {
-        const li = el('li');
-        let pic = N.photo(r.pic);
-        if (pic) pic.className = 'thumb';
-        else {
-          pic = el('span', 'thumb ph');
-          pic.innerHTML = ICONS.calendar;
-        }
-        const words = el('div');
-        const t = el('span', 't');
-        const start = N.clock(r.start);
-        if (live(r)) t.append(el('b', 'live', 'On now'), r.guess ? '' : ` till ${N.clock(r.end)}`);
-        else t.append(r.guess ? `From ${start}` : `${start[0].toUpperCase()}${start.slice(1)} to ${N.clock(r.end)}`);
-        const where = el(r.p.u ? 'a' : 'span', '', r.p.n);
-        if (r.p.u) where.href = N.href(r.p);
-        const title = el('strong', '', r.title);
-        if (r.title === r.p.n) title.replaceChildren(where);
-        words.append(t, title);
-        if (r.title !== r.p.n) words.append(where);
-        if (r.pic.cr) words.append(el('small', '', r.pic.cr));
-        li.append(pic, words);
-        return li;
-      }),
-    );
+    const list = rows(date).sort((a, b) => live(b) - live(a) || a.start - b.start || a.end - b.end);
+    // Only what we have a photo for up here, four at most (the build picks the same way); the rest is a tap away.
+    // One of the venue itself goes ahead of one that only shows the spot it's in.
+    const shown = list.filter((r) => r.pic.p);
+    const near = (r) => /^Pictured/.test(r.pic.cr || '');
+    const best = [...shown.filter((r) => !near(r)), ...shown.filter(near)].slice(0, 4);
+    let picks = (best.length ? list.filter((r) => best.includes(r)) : list.slice(0, 4)).map((r) => {
+      const start = N.clock(r.start);
+      const t = el('span', 't');
+      if (live(r)) t.append(el('b', 'live', 'On now'), r.guess ? '' : ` till ${N.clock(r.end)}`);
+      else t.append(r.guess ? `From ${start}` : `${cap(start)} to ${N.clock(r.end)}`);
+      return { pic: r.pic, t, title: r.title, where: r.title === r.p.n ? '' : r.p.n, to: `whats-on/#${date}-${r.p.i}-${r.start}` };
+    });
+    let more = [list.length > picks.length ? `See all ${list.length} ${today || name === 'tomorrow' ? name : `on ${name}`}` : 'What’s on this week', `whats-on/#${date}`];
+    let head = `On ${name}`;
+    // Christmas Day has next to nothing on, so it's who's open: only places with their own hours for that very day.
+    if (date.slice(5) === '12-25' && !list.length) {
+      const open = data.places.filter((p) => p.p && p.u && p.s && (p.s[date] || []).length && !/^Pictured/.test(p.cr || ''));
+      head = 'Open on Christmas Day';
+      picks = open.slice(0, 4).map((p) => ({ pic: p, t: el('span', 't', p.s[date].map((r) => `${cap(N.clock(r[0]))} to ${r[2] ? 'late' : N.clock(r[1])}`).join(', ')), title: p.n, where: p.m, to: p.u }));
+      more = ['Everything open on Christmas Day', 'christmas-day/'];
+    }
+    $('.rn-h h3', box).textContent = head;
+    const all = $('.rn-all a', box);
+    all.textContent = more[0];
+    all.href = N.at(more[1]);
+    const items = picks.map((r) => {
+      const li = el('li');
+      let pic = N.photo(r.pic, false, true);
+      if (pic) pic.className = 'thumb';
+      else {
+        pic = el('span', 'thumb ph');
+        pic.innerHTML = ICONS.calendar;
+      }
+      const words = el('div');
+      const title = el('strong');
+      const a = el('a', '', r.title);
+      a.href = N.at(r.to);
+      title.append(a);
+      words.append(r.t, title);
+      if (r.where) words.append(el('span', '', r.where));
+      if (r.pic.cr) words.append(el('small', '', r.pic.cr));
+      li.append(pic, words);
+      return li;
+    });
+    if (!items.length) {
+      const li = el('li');
+      const words = el('div');
+      words.append(el('strong', '', 'Nothing listed'), el('span', '', 'Have a look at the rest of the week.'));
+      li.append(words);
+      items.push(li);
+    }
+    // The minute's tick leaves the list alone unless something in it has changed.
+    const key = date + items.map((li) => li.textContent).join();
+    if (key === drawn) return;
+    drawn = key;
+    const ul = $('.onweek-list', box);
+    ul.replaceChildren(...items);
+    if (moved) {
+      N.say(`${head}, ${picks.length} shown`);
+      if (!N.still && ul.animate) ul.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
+    }
   }
   function fillOpen(data) {
     const now = N.now();
     const day = Math.floor(Date.parse(`${now.date}T00:00:00Z`) / 864e5);
     const spin = (list, n) => list.map((_, i) => list[(i + n) % list.length]);
-    const good = data.places.filter((p) => p.p && p.u && p.h && inTown(p) && p.c !== 'stays');
+    const good = data.places.filter((p) => p.p && !/^Pictured/.test(p.cr || '') && p.u && p.h && inTown(p) && p.c !== 'stays');
     const all = spin(good, (day * 7 + Math.floor(now.mins / 60)) % Math.max(1, good.length));
     const open = all.filter((p) => {
       const is = N.open(p, now);
@@ -142,7 +198,7 @@
           const a = el('a', '', p.n);
           a.href = N.href(p);
           h.append(a);
-          li.append(ph, h, el('p', 'where', p.m), el('p', 'now'));
+          li.append(ph, h, el('p', 'where', p.m), el('p', 'now'), N.saveButton(p.i, p.n));
           if (p.cr) li.append(el('p', 'credit', p.cr));
           return li;
         }),
