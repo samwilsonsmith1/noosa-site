@@ -250,7 +250,9 @@
     const b = p.p;
     const line = el('p', 'pd-n');
     if (/^Booked/.test(d.say || '')) return undefined;
-    if (p.g.includes('beach')) line.textContent = p.z === 1 ? 'Patrolled beach. Swim between the flags, while the lifeguards are on.' : 'No lifeguards here, so go for the walk and the view.';
+    // Only for choosing the words: we never say when lifeguards are on.
+    const flags = d.at >= 510 && d.at < 930;
+    if (p.g.includes('beach')) line.textContent = p.z !== 1 ? 'No lifeguards here, so go for the walk and the view.' : flags ? 'Patrolled beach. Swim between the flags, while the lifeguards are on.' : 'One for a walk. The lifeguards aren’t on this time of day.';
     else if (p.f) line.append(link('Check the ferry times', N.at('ferry-times/')));
     else if (slot.meal && p.b) line.append(bookLink('Book a table', d));
     else if (p.q) line.append(p.b ? bookLink('Book ahead', d) : 'Book ahead');
@@ -369,6 +371,8 @@
   }
 
   const WHO = { us: 'for two', mates: 'with mates', kids: 'with the kids', dog: 'with the dog' };
+  // An iPad says it's a Mac, but no Mac has a touch screen. The app is only on Apple's phones and tablets.
+  const APPLE = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const KIND = { easy: 'A slow day', out: 'A day out', wet: 'A wet day' };
   const WHERE = { noosa: 'in Noosa', coast: 'down the coast', hinterland: 'in the hinterland' };
   function address(day) {
@@ -483,6 +487,11 @@
       if (set.length && !extra && !theirs.length) acts.append(button('Add to calendar', 'btn line', () => calendar(day)));
       acts.append(button('Print', 'btn line pd-print', () => window.print()));
       out.append(acts, el('p', 'pd-u', 'Times are a guide, and distances are straight lines. Hours come from each venue’s own website, so ring ahead if it matters.'));
+      if (APPLE) {
+        const inApp = el('p', 'pd-u', 'Got the Noosa App? ');
+        inApp.append(link('Open this day in it', url.replace(/^[^?]*/, 'noosa://plan')));
+        out.append(inApp);
+      }
       alsoOn(day);
     }
     if (focus) {
