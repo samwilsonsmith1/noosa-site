@@ -233,3 +233,64 @@
     eye.observe(box);
   } else load();
 })();
+
+// The bus and ferry strip: when the free bus is running, and the next ferry from each end.
+(() => {
+  const N = window.Noosa;
+  if (!N) return;
+  const { $, el } = N;
+  const bus = $('.go[data-bus]');
+  const ferry = $('.go[data-ferry]');
+  function busWords(b) {
+    const { date, mins } = N.now();
+    if (N.addDays(date, -1) === b.nye && mins < 60) return 'Running now, every 30 minutes till 1am';
+    if (date < b.from) return undefined;
+    const end = date === b.nye ? 1500 : 1320;
+    if (mins < 420) return 'From 7am today, every 15 minutes';
+    if (mins < 1140) return 'Running now, every 15 minutes till 7pm';
+    if (mins < end) return `Running now, every 30 minutes till ${N.clock(end)}`;
+    return date === b.to ? 'Finished for the summer' : 'Back at 7am tomorrow';
+  }
+  function ferryWords(f) {
+    const { date, mins } = N.now();
+    return f.ends.map((end, w) => {
+      for (let i = 0; i < 4; i++) {
+        const day = N.addDays(date, i);
+        const next = ((f.days[day] || [])[w] || []).find((t) => i > 0 || t >= mins);
+        if (next !== undefined) return `Next from ${end}: ${N.clock(next)}${i === 0 ? '' : i === 1 ? ' tomorrow' : ` ${N.shortDay(day)}`}`;
+      }
+      return undefined;
+    });
+  }
+  const b = bus && JSON.parse(bus.dataset.bus);
+  const f = ferry && JSON.parse(ferry.dataset.ferry);
+  function fill() {
+    if (b) {
+      bus.hidden = N.now().date > b.to;
+      const words = busWords(b);
+      if (words) $('.go-now', bus).textContent = words;
+    }
+    if (f) {
+      const lines = ferryWords(f).filter(Boolean);
+      if (lines.length) $('.go-now', ferry).replaceChildren(...lines.map((words) => el('span', '', words)));
+    }
+  }
+  fill();
+  N.everyMinute(fill);
+
+  // A jump to the strip passes the part that fills in as it comes into view, which pushes the strip
+  // down. Go back to it as that happens, until someone scrolls for themselves.
+  const strip = $('#getting-around');
+  const above = $('.onweek');
+  if (!strip || !above || !('ResizeObserver' in window)) return;
+  function hold() {
+    if (location.hash !== '#getting-around') return;
+    const watch = new ResizeObserver(() => strip.scrollIntoView());
+    const stop = () => watch.disconnect();
+    watch.observe(above);
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => addEventListener(e, stop, { once: true, passive: true }));
+    setTimeout(stop, 4000);
+  }
+  addEventListener('hashchange', hold);
+  hold();
+})();

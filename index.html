@@ -433,6 +433,25 @@
   .ideas-head > div { display: flex; flex-direction: column; gap: 8px; }
   .ideas-head h2 { font-size: 32px; }
   .ideas-head .btn-line { flex: none; }
+  section.around-now { margin-top: 80px; scroll-margin-top: 100px; }
+  .gos { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .go { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; column-gap: 14px; padding: 24px; background: var(--surface); border-radius: 20px; }
+  .go-i { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 44px; background: var(--tint, #E6EFF2); color: var(--laguna); }
+  .go-i svg { width: 24px; height: 24px; }
+  .go > p, .go > .go-map { grid-column: 1 / -1; }
+  .go .go-now { margin-top: 12px; }
+  .go h3 { font-size: 18px; line-height: 1.35; letter-spacing: -0.01em; }
+  .go h3 a { color: inherit; text-decoration: none; }
+  .go h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 20px; }
+  .go:hover h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .go p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; }
+  .go .go-now { color: var(--ink); font-weight: 500; }
+  .go .go-now span { display: block; }
+  .go .go-m { color: var(--muted); font-size: 14px; }
+  .go .go-map { position: relative; z-index: 1; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin: 4px 0 -12px; font-size: 14px; font-weight: 600; text-decoration: none; }
+  .go .go-map:hover { text-decoration: underline; text-underline-offset: 3px; }
+  @media (min-width: 686px) and (max-width: 971px) { .go:nth-child(3) { grid-column: 1 / -1; } }
+  @media (max-width: 760px) { section.around-now { margin-top: 56px; } .gos { gap: 10px; } .go { padding: 20px; } }
   h3 { margin: 0; font-weight: 600; }
   .g-p { overflow: hidden; background: var(--ph); color: var(--knob); display: flex; align-items: center; justify-content: center; }
   .g-p img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -632,7 +651,7 @@
     <li><a href="rainy-day/">When it rains</a></li>
     <li><a href="sunset/">Sunset spots</a></li>
     <li><a href="surf/">Surf</a></li>
-    <li><a href="ferry-times/">Ferry times</a></li>
+    <li><a href="#getting-around">Bus and ferry times</a></li>
     <li><a href="around/">Area by area</a></li>
   </ul>
 </section>
@@ -664,6 +683,8 @@
   </div>
 </section>
 <!-- on-in-noosa:end -->
+<!-- around:start -->
+<!-- around:end -->
 <!-- ideas:start (filled in by scripts/build-pages.mjs, twice a day: don't edit between these two lines) -->
 <section class="wrap ideas" aria-labelledby="ideas-title">
   <div class="ideas-head">
@@ -826,7 +847,7 @@
   if (w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if ('IntersectionObserver' in w) {
     var fold = w.innerHeight * 0.92;
-    var parts = [].filter.call(d.querySelectorAll('.ideas-head, .days > li, .ways-grid > li, .biz, .faq, .pk, .foot-in'), function (el) {
+    var parts = [].filter.call(d.querySelectorAll('.ideas-head, .gos > li, .days > li, .ways-grid > li, .biz, .faq, .pk, .foot-in'), function (el) {
       return el.getBoundingClientRect().top > fold;
     });
     var io = new IntersectionObserver(function (entries) {

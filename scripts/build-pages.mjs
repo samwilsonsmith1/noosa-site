@@ -13,6 +13,8 @@
 //   whats-on/trivia/       trivia only
 //   ideas/                 the app's guides ("Ideas for a day"), and ideas/<guide id>/ for each
 //   free-holiday-bus/      Council's free summer loop bus (facts in BUS below)
+//   bus-times/             Translink's routes round Noosa, each with a link to its own timetable
+//                          (scripts/bus-page.mjs, with the home page's bus and ferry strip)
 //   new-years-eve/         what's on that night, late hours and getting home
 //   christmas-day/         what's open on Christmas Day and Boxing Day
 //   how-we-check/          who makes the guide and how the facts are checked
@@ -59,6 +61,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, unlink
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { answerPages, LIST_CSS, PIN_SVG } from './answer-pages.mjs';
+import { aroundStrip, busTimesPage } from './bus-page.mjs';
 import { mapPages, openLine, openWeeks } from './map-page.mjs';
 import { placeMaps } from './place-map.mjs';
 import { bookFile, onBusLoop, ORDER, usualTime, ways } from './trip-data.mjs';
@@ -531,6 +534,7 @@ const HERO = {
   '/whats-on/markets/': 'teq/full/teq-157865.jpg', // Eumundi Markets
   '/whats-on/trivia/': 'teq/full/teq-160480.jpg', // the river after sunset
   '/free-holiday-bus/': 'teq/full/teq-159111.jpg', // Main Beach and Hastings Street from above
+  '/bus-times/': 'teq/full/teq-160484.jpg', // Main Beach and Hastings Street from over the bay
   '/new-years-eve/': 'teq/full/teq-140038.jpg', // Little Cove at dusk
   '/christmas-day/': 'own/jasmin-christmas-on-hastings-1.jpg', // the lights on Hastings Street
   '/ideas/': 'teq/full/teq-138689.jpg', // the national park headland from above
@@ -1370,6 +1374,7 @@ const footLists = () => `<nav class="fl" aria-label="What's on">
       <a href="/festivals/">Festivals</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
+      <a href="/bus-times/">Bus times</a>
     </nav>
     <nav class="fl" aria-label="Find a place">
       <p>Find a place</p>
@@ -2146,8 +2151,8 @@ ${block(
   'Other ways in without parking',
   '',
   rowsCard([
-    '        <li><strong>Other buses.</strong> Only the loop bus is free. Every other Translink bus is 50 cents a trip, including routes 626 and 627 from Tewantin through Noosa Heads to Sunrise Beach and Sunshine Beach.</li>',
-    '        <li><strong>The Noosa Ferry</strong> runs along the river from Noosa Marina in Tewantin to Hastings Street, with stops in Noosaville. Times and fares are on <a href="https://www.noosaferry.com/" rel="noopener">the ferry\'s own site</a>.</li>',
+    '        <li><strong>Other buses.</strong> Only the loop bus is free. Every other Translink bus is 50 cents a trip. <a href="/bus-times/">Which bus goes where</a>, with each one\'s timetable.</li>',
+    '        <li><strong>The Noosa Ferry</strong> runs along the river from Noosa Marina in Tewantin to Hastings Street, with stops in Noosaville. <a href="/ferry-times/">Ferry times and fares</a>.</li>',
     '        <li><strong>Walk or ride.</strong> Council puts the ride from Tewantin to Hastings Street at about 20 minutes, with bike racks along Hastings Street, at Main Beach and at the national park.</li>',
   ]),
 )}
@@ -2623,6 +2628,7 @@ if (week.total < 5) throw new Error(`Only ${week.total} listings in the next ${D
 save('/whats-on/', week.html, today);
 for (const view of VIEWS.filter((v) => v.kind)) save(view.path, viewPage(view, ctx), today);
 save('/free-holiday-bus/', busPage(ctx), today);
+save('/bus-times/', busTimesPage({ today, built: ctx.built, photo: data.heroes.get('/bus-times/') }, { frame, block, rowsCard, esc, dateSpan, fullDate, addDays, BUS }), today);
 save('/new-years-eve/', nyePage(ctx), today);
 save('/christmas-day/', christmasPage(ctx), today);
 save('/how-we-check/', howPage(ctx), today);
@@ -2726,6 +2732,7 @@ const PAGES = [
   ['Sunset spots', 'Where to watch it go down', '/sunset/', 'sunset dusk views'],
   ['Noosa with the dog', 'Beaches, cafes and days out', '/dog-friendly/', 'dog dogs puppy pet off leash'],
   ['Noosa Ferry times', 'Every stop, today and tomorrow', '/ferry-times/', 'ferry boat timetable river'],
+  ['Noosa bus times', 'Which bus goes where, and its timetable', '/bus-times/', 'bus buses timetable translink transport 620 622 626 627 628 630 631 632 sunshine peregian eumundi airport train'],
   ['Free holiday bus', 'Council’s free summer loop', '/free-holiday-bus/', 'bus transport parking park and ride go noosa'],
   ['Live music this week', 'Who’s playing where', '/whats-on/live-music/', 'gigs bands music tonight'],
   ['Markets this week', 'Days, times and where', '/whats-on/markets/', 'market eumundi farmers'],
@@ -2765,6 +2772,9 @@ if (nextHome === undefined) {
 const withIdeas = between(nextHome, '<!-- ideas:start', IDEAS_END, homeIdeas(ctx));
 if (withIdeas === undefined) console.log('home: no ideas markers in index.html, ideas left out');
 else if (guideRows.length) nextHome = withIdeas;
+const withAround = between(nextHome, '<!-- around:start', '<!-- around:end -->', `<!-- around:start (filled in by scripts/build-pages.mjs, twice a day: don't edit between these two lines) -->\n${aroundStrip(ctx, { BUS, esc, addDays, fullDate, ferry: answers.ferry })}\n<!-- around:end -->`);
+if (withAround === undefined) console.log('home: no around markers in index.html, bus and ferry left out');
+else nextHome = withAround;
 nextHome = own(nextHome);
 // A script's own print goes in its address, so a changed one is never read from an old copy.
 nextHome = nextHome.replace(/src="(js\/[\w-]+\.js)(?:\?v=\w*)?"/g, (_, path) => `src="${path}?v=${version(path)}"`);
