@@ -2763,7 +2763,7 @@ const PAGES = [
   ['Sunset spots', 'Where to watch it go down', '/sunset/', 'sunset dusk views'],
   ['Noosa with the dog', 'Beaches, cafes and days out', '/dog-friendly/', 'dog dogs puppy pet off leash'],
   ['Noosa Ferry times', 'Every stop, today and tomorrow', '/ferry-times/', 'ferry boat timetable river'],
-  ['Noosa bus times', 'Which bus goes where, and its timetable', '/bus-times/', 'bus buses timetable translink transport 620 622 626 627 628 630 631 632 sunshine peregian eumundi airport train'],
+  ['Noosa bus times', 'Which bus goes where, and its timetable', '/bus-times/', 'bus buses timetable translink transport 620 622 626 627 628 629 630 631 632 sunshine peregian eumundi airport train'],
   ['Free holiday bus', 'Council’s free summer loop', '/free-holiday-bus/', 'bus transport parking park and ride go noosa'],
   ['Live music this week', 'Who’s playing where', '/whats-on/live-music/', 'gigs bands music tonight'],
   ['Markets this week', 'Days, times and where', '/whats-on/markets/', 'market eumundi farmers'],

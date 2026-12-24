@@ -3,15 +3,15 @@
 //
 // We never copy a bus's times: Translink changes them for school holidays, public holidays and
 // roadworks, so each route links to Translink's own live timetable. What a route is and where it
-// stops was read from those pages on ROUTES_READ. Read them again when a route changes. (Route 629
-// is left out: Translink showed no trips on it for any day we tried.)
+// stops was read from those pages on ROUTES_READ. Read them again when a route changes. The same
+// routes are in the app (its src/lib/buses.ts): change them together.
 
-export const ROUTES_READ = '2026-12-23';
+export const ROUTES_READ = '2026-12-24';
 const TIMETABLE = (route) => `https://jp.translink.com.au/plan-your-journey/timetables/bus/T/${route}`;
 const TRANSLINK = 'https://translink.com.au/';
 const FARES = 'https://translink.com.au/tickets-and-fares/fares-and-zones';
 // The routes Translink shows not running on Christmas Day (its pages for that date, read on ROUTES_READ).
-const CHRISTMAS = { date: '2026-12-25', off: ['626', '627', '628', '630', '632'] };
+const CHRISTMAS = { date: '2026-12-25', off: ['626', '627', '628', '629', '630', '632'] };
 // Translink's school holiday timetables, and its notice about them.
 const HOLIDAYS = { to: '2027-01-24', notice: 'https://translink.com.au/updates/1234631' };
 
@@ -22,6 +22,7 @@ export const ROUTES = [
   ['626', 'Tewantin to Sunrise Beach', 'Through Noosaville, Noosa Heads and Noosa Junction', 'Hastings Street and Gympie Terrace'],
   ['627', 'Tewantin to Sunshine Beach', 'Through Noosaville, Noosa Heads and Noosa Junction', 'Hastings Street, and Duke Street at Sunshine Beach'],
   ['628', 'Tewantin to Noosa Junction', 'Past Noosa Hospital, Noosa Civic and the back of Noosaville', 'The shops at Noosa Civic'],
+  ['629', 'Tewantin to Noosa Junction', 'Through Noosa Civic, Noosa Parade and Noosa Heads', 'Noosa Civic and Hastings Street'],
   ['630', 'Noosa to Nambour, direct to Eumundi', 'Through Noosaville and Eumundi', 'Eumundi Markets, and the train at Nambour'],
   ['631', 'Noosa to Nambour', 'Through Noosaville, Tewantin, Cooroy, Eumundi and Yandina', 'Cooroy and Eumundi Markets'],
   ['632', 'Noosa to Cooran', 'Through Noosa Civic, Tewantin, Cooroy and Pomona', 'Cooroy and Pomona'],
