@@ -64,9 +64,12 @@ jobs:
           mkdir _site
           rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'scripts' ./ _site/
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      # .well-known holds the file that lets a sent plan's link open in the app. Folders that start
+      # with a dot are left out unless this says otherwise.
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          include-hidden-files: true
 
   publish:
     needs: build
