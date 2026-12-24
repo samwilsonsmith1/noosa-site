@@ -434,7 +434,7 @@
   // What's on: a round + on each photo puts the venue on that day, at that time.
   $$('.ev[id][data-day]').forEach((row) => {
     const part = /^\d{4}-\d\d-\d\d-(.+)-(\d+)$/.exec(row.id);
-    const pic = $('.thumb', row);
+    const pic = $('.ev-l', row) || $('.thumb', row);
     if (!part || !pic || row.dataset.day < N.now().date) return;
     const box = el('span', 'ev-p');
     const b = el('button', 'plus');

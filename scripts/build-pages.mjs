@@ -339,8 +339,10 @@ const count = (n, kind) => `${n} ${n === 1 ? kind.one : kind.many}`;
 function list(items) {
   return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }
-/** A place's name as a link to its own site, when it has one. */
+/** A place's name as a link: to its page here first (its own website is on that page), else straight to its own website. */
 function placeName(place, campaign) {
+  const page = placeHref(place);
+  if (page) return `<a href="${page}">${esc(place.name)}</a>`;
   const site = safeUrl(place.website);
   return site ? `<a href="${esc(venueLink(site, place.id, campaign))}" rel="noopener">${esc(place.name)}</a>` : esc(place.name);
 }
@@ -406,10 +408,13 @@ function photoFor(place, event) {
 }
 
 // Pages for single places (/places/<id>/) are built by scripts/answer-pages.mjs, for every
-// published place with a photo of our own. Keep this rule the same as its `pages` there.
+// published place with a photo of our own, and for every venue in What's on, photo or not, so a
+// listing always opens a page here before the venue's own website.
 const PLACE_PAGES = true;
+/** The venues with something in What's on, by id. */
+const ON_VENUES = new Set();
 /** A place's own page on this website, when it has one. */
-const placeHref = (place) => (PLACE_PAGES && place && place.published !== false && /^[a-z0-9-]+$/.test(place.id) && photoFor(place) ? `/places/${place.id}/` : undefined);
+const placeHref = (place) => (PLACE_PAGES && place && place.published !== false && /^[a-z0-9-]+$/.test(place.id) && (photoFor(place) || ON_VENUES.has(place.id)) ? `/places/${place.id}/` : undefined);
 
 /** A venue's place in a few words for a listing: "Noosa Junction", "Main Beach", else its town ("Tewantin"), never its street. */
 const STREET = /\b(st|rd|ave|dr|ln|tce|pde|cres|ct|esp|hwy|way|street|road|avenue|drive|lane|terrace|parade)\.?$/i;
@@ -1027,7 +1032,7 @@ const CSS = `
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -1124,6 +1129,7 @@ const CSS = `
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -1589,6 +1595,9 @@ function eventRow({ event, place, date, ranges, where }, { source = false, campa
     from ? `<a href="${esc(from)}" rel="noopener">Source: the venue's own page</a>` : '',
   ].filter(Boolean);
   const photo = photoFor(place, event);
+  const thumb = thumbOf(photo, KIND_ICON[event.kind] ?? 'calendar');
+  // The name, the title and the photo all open the venue's page here, as a tap on a gig does in the app.
+  const page = placeHref(place);
   // Said once: a market that is its own venue is just its name, and a town already in the venue's name isn't repeated.
   const same = event.title.trim().toLowerCase() === place.name.trim().toLowerCase();
   const town = where && !place.name.toLowerCase().includes(where.toLowerCase()) ? esc(where) : '';
@@ -1596,9 +1605,9 @@ function eventRow({ event, place, date, ranges, where }, { source = false, campa
   return `        <li class="ev" id="${esc(`${date}-${place.id}-${ranges[0][0]}`)}" data-day="${date}" data-r="${ranges.map((r) => r.join('-')).join()}"${event.ends_estimated ? ' data-g="1"' : ''}>
           <p class="when"><time datetime="${stamp(date, ranges[0][0])}">${esc(upFirst(timesWords(event, ranges)))}</time></p>
           <div class="what">
-            <h3>${same ? placeName(place, campaign) : esc(event.title)}</h3>${whereLine ? `\n            <p class="where">${whereLine}</p>` : ''}${event.blurb ? `\n            <p class="blurb">${esc(event.blurb)}</p>` : ''}${links.length ? `\n            <p class="tix">${links.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
+            <h3>${same ? placeName(place, campaign) : page ? `<a href="${page}">${esc(event.title)}</a>` : esc(event.title)}</h3>${whereLine ? `\n            <p class="where">${whereLine}</p>` : ''}${event.blurb ? `\n            <p class="blurb">${esc(event.blurb)}</p>` : ''}${links.length ? `\n            <p class="tix">${links.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
           </div>
-          ${thumbOf(photo, KIND_ICON[event.kind] ?? 'calendar')}
+          ${page ? `<a class="ev-l" href="${page}" tabindex="-1" aria-hidden="true">${thumb}</a>` : thumb}
         </li>`;
 }
 
@@ -1942,7 +1951,7 @@ function christmasRows(date, data) {
     return `        <li class="ev">
           <p class="when">${esc(upFirst(words))}</p>
           <div class="what">
-            <h3>${placeHref(place) ? `<a href="${placeHref(place)}">${esc(place.name)}</a>` : placeName(place)}</h3>${town ? `\n            <p class="where">${esc(town)}</p>` : ''}${place.blurb ? `\n            <p class="blurb">${esc(place.blurb)}</p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
+            <h3>${placeName(place)}</h3>${town ? `\n            <p class="where">${esc(town)}</p>` : ''}${place.blurb ? `\n            <p class="blurb">${esc(place.blurb)}</p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
           </div>
           ${thumbOf(photo, 'pin')}
         </li>`;
@@ -1982,7 +1991,7 @@ function festRow(e, data) {
           <div class="what">
             <h3><a href="/festivals/${esc(e.id)}/">${esc(e.name)}</a></h3>${e.where_text ? `\n            <p class="where">${esc(e.where_text)}</p>` : ''}${e.blurb ? `\n            <p class="blurb">${esc(e.blurb)}</p>` : ''}${site ? `\n            <p class="tix"><a href="${esc(site)}" rel="noopener">${esc(hostOf(site))}</a></p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
           </div>
-          ${thumbOf(photo, 'calendar')}
+          <a class="ev-l" href="/festivals/${esc(e.id)}/" tabindex="-1" aria-hidden="true">${thumbOf(photo, 'calendar')}</a>
         </li>`;
 }
 
@@ -2260,7 +2269,7 @@ function nyePage({ today, data, built }) {
           'big',
           'The big one',
           '',
-          rowsCard(fest.map((e) => `        <li><strong>${esc(e.name)}</strong>${e.where_text ? `, ${esc(e.where_text)}` : ''}.${e.blurb ? ` ${esc(e.blurb)}` : ''}${safeUrl(e.website) ? ` <a href="${esc(e.website)}" rel="noopener">Details</a>.` : ''}</li>`)),
+          rowsCard(fest.map((e) => `        <li><strong><a href="/festivals/${esc(e.id)}/">${esc(e.name)}</a></strong>${e.where_text ? `, ${esc(e.where_text)}` : ''}.${e.blurb ? ` ${esc(e.blurb)}` : ''}</li>`)),
         )
       : '',
     oneOffs.length ? block('events', "New Year's Eve events", "Listed from each venue's own page. Tickets and door rules are theirs, so check before you go.", eventCard(oneOffs, options)) : '',
@@ -2622,6 +2631,7 @@ const data = {
   bigEvents: bigRows,
   heroes: new Map(),
 };
+for (const e of data.events) if (data.places.has(e.place_id)) ON_VENUES.add(e.place_id);
 const index = photoIndex(data);
 for (const [path, file] of Object.entries(HERO)) {
   const photo = index.get(PHOTOS + file);
@@ -2713,7 +2723,7 @@ const waysTo = (place) => ways(place, data.places, (id) => data.areas.get(id)?.n
 const answers = answerPages(ctx, {
   weekOf: weekOfHours, openLine, version, jsTag, waysTo, onBusLoop, ORDER, BUS,
   SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, fromLine, appCard, backPill, esc, safeUrl, list, upFirst, venueLink, ticketWords,
-  photoFor, photoFits, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
+  photoFor, photoFits, placeHref, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
   addDays, dayAndDate, fullDate, dateSpan, clock, placeMap: placeMaps(ROOT), dayOf, eventCard, block, guideGrid,
   // A page that no longer has anything to say: its file and its line in the sitemap go.
   drop: (path) => {
