@@ -1492,7 +1492,10 @@ ${content}
 <title>${esc(title)} · Noosa App</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
-<meta name="apple-itunes-app" content="app-id=${APP_ID}, app-argument=${url}">
+<meta name="apple-itunes-app" content="app-id=${APP_ID}, app-argument=${url}">${
+    // A plan someone sent keeps its day when Safari's banner opens it in the app.
+    path === '/plan/' ? `\n<script>if (location.search) document.querySelector('meta[name="apple-itunes-app"]').content = 'app-id=${APP_ID}, app-argument=' + location.href</script>` : ''
+  }
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosa App">
 <meta property="og:locale" content="en_AU">

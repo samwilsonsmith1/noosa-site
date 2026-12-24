@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["MG3C6HX8XA.com.samwilsonsmith.noosa"],
+        "components": [
+          { "/": "/plan/", "?": { "x": "?*" }, "comment": "A plan someone sent opens in the app. Everything else stays on the website." },
+          { "/": "/plan", "?": { "x": "?*" } }
+        ]
+      }
+    ]
+  }
+}
