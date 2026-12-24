@@ -18,8 +18,8 @@
 //
 // Rules, on top of the ones at the head of build-pages.mjs:
 // - A place only gets a page when it has a photo of our own that these pages may show
-//   (`photoFits`). A place on Google's photos alone is listed by name with a link to its
-//   own website, and nothing more.
+//   (`photoFits`), or when it's a venue in What's on. Any other place on Google's photos
+//   alone is listed by name with a link to its own website, and nothing more.
 // - Hours are the venue's own (`hours`, `special_hours`, `meal_times`). "Till late" stays
 //   "till late": our own guess at when that is (`late_close`) is never shown.
 // - Prices are our own $ signs, compared with places of the same kind. No drink prices or deals.
@@ -464,8 +464,11 @@ export function answerPages(ctx, h) {
 
   // ---------------------------------------------------------------- which places get a page
 
-  const pages = new Map(places.filter((p) => /^[a-z0-9-]+$/.test(p.id) && h.photoFor(p)).map((p) => [p.id, p]));
-  const pathOf = (place) => (pages.has(place.id) ? `/places/${place.id}/` : undefined);
+  // Every place with a page of its own, and of those the ones with a photo to show in a list:
+  // a venue in What's on has a page even without one (`placeHref` in build-pages.mjs).
+  const paged = new Map(places.filter((p) => h.placeHref(p)).map((p) => [p.id, p]));
+  const pages = new Map([...paged].filter(([, p]) => h.photoFor(p)));
+  const pathOf = (place) => (paged.has(place.id) ? `/places/${place.id}/` : undefined);
   /** A photo of the place itself first, then one of the spot it's in, then none; the app's own order within each. */
   const shows = (p) => (!pages.has(p.id) ? 0 : /^Pictured/.test(h.photoFor(p).credit ?? '') ? 1 : 2);
   const pagesFirst = (rows) => [...rows].sort((a, b) => shows(b) - shows(a) || (a.sort ?? 0) - (b.sort ?? 0));
@@ -662,7 +665,7 @@ ${inner}
 
   /** A page's list for search engines: the places on it that have a page of their own. */
   const itemList = (path, rows) => {
-    const withPage = rows.filter((p) => pages.has(p.id));
+    const withPage = rows.filter((p) => paged.has(p.id));
     return {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
@@ -903,10 +906,7 @@ ${h.appCard(
     ].filter(([, rows]) => rows.length > 0);
     const fest = h.festivals(data.bigEvents, today, h.addDays(today, 6));
     const big = [...fest.on, ...fest.next].slice(0, 5);
-    const bigLine = (e) => {
-      const site = safeUrl(e.website);
-      return `      <li><strong>${site ? `<a href="${esc(site)}" rel="noopener">${esc(e.name)}</a>` : esc(e.name)}</strong>, ${esc(h.dateSpan(e.starts_on, e.ends_on))}.</li>`;
-    };
+    const bigLine = (e) => `      <li><strong><a href="/festivals/${esc(e.id)}/">${esc(e.name)}</a></strong>, ${esc(h.dateSpan(e.starts_on, e.ends_on))}.</li>`;
     const total = everything.length;
 
     // The short answer to "what should I do in Noosa?", ahead of the long list.
@@ -1082,7 +1082,7 @@ ${HOW}`;
       a: String(p.caption ?? '').trim() || undefined,
       c: [`${p.pictured ? 'Pictured: ' : ''}${String(p.caption ?? '').trim()}`, creditWords(p.credit)].filter(Boolean).join(' · ') || undefined,
     }));
-    const gallery = `  <div class="gallery${picked.length === 1 ? ' one' : picked.length === 2 ? ' two' : ''}" data-shots="js/photos.js?v=${h.version('js/photos.js')}" data-name="${esc(place.name)}" data-all="${esc(JSON.stringify(all))}">\n${picked.map(figure).join('\n')}\n  </div>`;
+    const gallery = picked.length === 0 ? '' : `  <div class="gallery${picked.length === 1 ? ' one' : picked.length === 2 ? ' two' : ''}" data-shots="js/photos.js?v=${h.version('js/photos.js')}" data-name="${esc(place.name)}" data-all="${esc(JSON.stringify(all))}">\n${picked.map(figure).join('\n')}\n  </div>`;
 
     const chips = [
       (place.tags ?? []).includes('water-view') ? 'Water view' : '',
@@ -1347,7 +1347,7 @@ ${h.appCard(
         path,
         // The frame adds " · Noosa App": keep the whole title inside what a search result shows.
         title: [`${place.name}, ${where}: ${suffix}`, `${place.name}, ${where}`, `${place.name}, ${areaName(place.area)}`].find((t) => t.length <= 58) ?? place.name,
-        description: short(`${place.name}, ${where}. ${(place.blurb ?? '').trim() || about} ${week ? 'Opening hours, photos' : 'Photos'} and how to get there, from the Noosa App.`.replace(/\s+/g, ' '), 160),
+        description: short(`${place.name}, ${where}. ${(place.blurb ?? '').trim() || about} ${[week ? 'opening hours' : '', picked.length ? 'photos' : ''].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase()) || 'What it is'} and how to get there, from the Noosa App.`.replace(/\s+/g, ' '), 160),
         name: place.name,
         crumbs: hub ? [hub] : [['Places in the Noosa App', '/places/']],
         type: 'WebPage',
@@ -1597,15 +1597,15 @@ ${h.appCard(
   indexPage();
   // Two single-question pages. Each goes, with its line in the sitemap, if its facts ever do.
   for (const [path, wrote] of [['/ferry-times/', ferryPage()], ['/dog-friendly/', dogsPage()]]) if (!wrote) h.drop(path);
-  for (const place of pages.values()) placePage(place);
+  for (const place of paged.values()) placePage(place);
   // A page for each area, with the kids, when it rains, sunset (scripts/pick-pages.mjs), and plan a day.
   const kit = { places, pages, EAT, INDOORS, SWIM_NOTES, AREA_ORDER, placeCard, tools, jump, section, HOW, itemList, page, put, nameLink, pagesFirst, areaName, inWords };
   pickPages(ctx, h, kit);
   planPage(ctx, h, kit);
 
-  // A place that's gone, or has lost its photos, loses its page and its line in the sitemap.
+  // A place that's gone, or has lost its photos (and has nothing in What's on), loses its page and its line in the sitemap.
   const dir = new URL('places/', h.ROOT);
-  const gone = existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && !pages.has(d.name)) : [];
+  const gone = existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && !paged.has(d.name)) : [];
   if (gone.length) {
     const sitemap = new URL('sitemap.xml', h.ROOT);
     let xml = readFileSync(sitemap, 'utf8');
@@ -1616,5 +1616,5 @@ ${h.appCard(
     writeFileSync(sitemap, xml);
   }
 
-  return { ferry: { FERRY, ferryTimes, ferryDay, callsAt }, pages: written.length, places: pages.size, removed: gone.map((d) => d.name) };
+  return { ferry: { FERRY, ferryTimes, ferryDay, callsAt }, pages: written.length, places: paged.size, removed: gone.map((d) => d.name) };
 }
