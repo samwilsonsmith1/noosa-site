@@ -379,7 +379,7 @@
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -476,6 +476,7 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -965,7 +966,7 @@
       </li>
       <li class="pl nopic" data-id="sunshine-beach-surf-club" data-t="bars p2 water book breakfast">
         <div class="what">
-          <h3><a href="https://surfclub.sunshinebeachslsc.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=sunshine-beach-surf-club" rel="noopener">Sunshine Beach Surf Club</a></h3>
+          <h3><a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a></h3>
           <p class="where">Surf club · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Duke St, Sunshine Beach</p>
           <p class="now" data-h='[[[480,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1320,1]],[[480,1320,1]]]' hidden></p>
           <p class="blurb">The surf club&#39;s restaurant and bar right over Sunshine Beach, with an ocean-view deck and a kids&#39; club.</p>
@@ -1025,7 +1026,7 @@
   "@context": "https://schema.org",
   "@type": "ItemList",
   "@id": "https://noosaapp.com.au/around/sunshine-beach/#list",
-  "numberOfItems": 3,
+  "numberOfItems": 4,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1044,6 +1045,12 @@
       "position": 3,
       "name": "Castaways Beach",
       "url": "https://noosaapp.com.au/places/castaways-beach/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Sunshine Beach Surf Club",
+      "url": "https://noosaapp.com.au/places/sunshine-beach-surf-club/"
     }
   ]
 }
@@ -1161,6 +1168,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/noosa.js?v=64bbc880" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>

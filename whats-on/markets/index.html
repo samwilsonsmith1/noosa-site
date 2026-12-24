@@ -379,7 +379,7 @@
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -476,6 +476,7 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -597,12 +598,12 @@
         <li class="ev" id="2026-12-24-noosa-farmers-market-420" data-day="2026-12-24" data-r="420-720">
           <p class="when"><time datetime="2026-12-24T07:00+10:00">7am to noon</time></p>
           <div class="what">
-            <h3>Christmas farmers market</h3>
-            <p class="where"><a href="https://noosafarmersmarket.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=noosa-farmers-market" rel="noopener">Noosa Farmers Market</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
+            <h3><a href="/places/noosa-farmers-market/">Christmas farmers market</a></h3>
+            <p class="where"><a href="/places/noosa-farmers-market/">Noosa Farmers Market</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
             <p class="blurb">The farmers market runs on Christmas Eve this week, not Sunday.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-142450.jpg" srcset="/img/photos/200/teq/full/teq-142450.jpg 1x, /img/photos/300/teq/full/teq-142450.jpg 2x" alt="Noosa Farmers Market, Noosaville, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/noosa-farmers-market/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-142450.jpg" srcset="/img/photos/200/teq/full/teq-142450.jpg 1x, /img/photos/300/teq/full/teq-142450.jpg 2x" alt="Noosa Farmers Market, Noosaville, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -613,20 +614,20 @@
         <li class="ev" id="2026-12-26-pomona-country-markets-420" data-day="2026-12-26" data-r="420-720">
           <p class="when"><time datetime="2026-12-26T07:00+10:00">7am to noon</time></p>
           <div class="what">
-            <h3>Pomona Country Markets</h3>
+            <h3><a href="/places/pomona-country-markets/">Pomona Country Markets</a></h3>
             <p class="blurb">Plants, produce, coffee and cakes, and vintage finds in the park.</p>
             <p class="credit">Pictured: Mount Cooroora on the skyline, Noosa Hinterland, Queensland. Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-143236.jpg" srcset="/img/photos/200/teq/full/teq-143236.jpg 1x, /img/photos/300/teq/full/teq-143236.jpg 2x" alt="Mount Cooroora on the skyline, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/pomona-country-markets/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-143236.jpg" srcset="/img/photos/200/teq/full/teq-143236.jpg 1x, /img/photos/300/teq/full/teq-143236.jpg 2x" alt="Mount Cooroora on the skyline, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-kenilworth-market-480" data-day="2026-12-26" data-r="480-780" data-g="1">
           <p class="when"><time datetime="2026-12-26T08:00+10:00">From 8am</time></p>
           <div class="what">
-            <h3>Kenilworth Market</h3>
+            <h3><a href="/places/kenilworth-market/">Kenilworth Market</a></h3>
             <p class="blurb">Country stalls in the village park, just along from the bakery.</p>
             <p class="credit">Pictured: Kenilworth Town Park in 2008, where the market is held. Photo: Mattinbgn, CC BY-SA 3.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/kenilworth-park.jpg" srcset="/img/photos/200/free/kenilworth-park.jpg 1x, /img/photos/300/free/kenilworth-park.jpg 2x" alt="Kenilworth Town Park in 2008, where the market is held" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/kenilworth-market/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/kenilworth-park.jpg" srcset="/img/photos/200/free/kenilworth-park.jpg 1x, /img/photos/300/free/kenilworth-park.jpg 2x" alt="Kenilworth Town Park in 2008, where the market is held" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -637,12 +638,12 @@
         <li class="ev" id="2026-12-27-noosa-marina-480" data-day="2026-12-27" data-r="480-840">
           <p class="when"><time datetime="2026-12-27T08:00+10:00">8am to 2pm</time></p>
           <div class="what">
-            <h3>Noosa Marina Market</h3>
-            <p class="where"><a href="https://noosamarina.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=noosa-marina" rel="noopener">Noosa Marina</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
+            <h3><a href="/places/noosa-marina/">Noosa Marina Market</a></h3>
+            <p class="where"><a href="/places/noosa-marina/">Noosa Marina</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
             <p class="blurb">Local stalls, food and live music along the boardwalk, with a treasure hunt for the kids.</p>
             <p class="credit">Photo: Kgbo, CC BY-SA 4.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/noosa-marina.jpg" srcset="/img/photos/200/free/noosa-marina.jpg 1x, /img/photos/300/free/noosa-marina.jpg 2x" alt="Noosa Marina in 2021" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/noosa-marina/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/noosa-marina.jpg" srcset="/img/photos/200/free/noosa-marina.jpg 1x, /img/photos/300/free/noosa-marina.jpg 2x" alt="Noosa Marina in 2021" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -653,11 +654,11 @@
         <li class="ev" id="2026-12-30-eumundi-markets-450" data-day="2026-12-30" data-r="450-840">
           <p class="when"><time datetime="2026-12-30T07:30+10:00">7:30am to 2pm</time></p>
           <div class="what">
-            <h3><a href="https://eumundimarkets.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=eumundi-markets" rel="noopener">Eumundi Markets</a></h3>
+            <h3><a href="/places/eumundi-markets/">Eumundi Markets</a></h3>
             <p class="blurb">Big craft and food markets in the hinterland.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-157867.jpg" srcset="/img/photos/200/teq/full/teq-157867.jpg 1x, /img/photos/300/teq/full/teq-157867.jpg 2x" alt="Eumundi Markets, Eumundi, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/eumundi-markets/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-157867.jpg" srcset="/img/photos/200/teq/full/teq-157867.jpg 1x, /img/photos/300/teq/full/teq-157867.jpg 2x" alt="Eumundi Markets, Eumundi, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -665,10 +666,10 @@
     <section id="regulars" aria-labelledby="h-regulars">
       <h2 id="h-regulars">Every week</h2>
       <ul class="rows">
-        <li><strong><a href="https://eumundimarkets.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=eumundi-markets" rel="noopener">Eumundi Markets</a></strong><span class="at">, Eumundi</span><span class="s">Wednesdays and Saturdays, 7:30am to 2pm. Not on Saturday 26 December.</span></li>
-        <li><strong>Kenilworth Market</strong><span class="at">, Kenilworth</span><span class="s">Saturdays, from 8am.</span></li>
-        <li><strong>Pomona Country Markets</strong><span class="at">, Pomona</span><span class="s">Saturdays, 7am to noon.</span></li>
-        <li><strong>Farmers market</strong> <span class="at">at <a href="https://noosafarmersmarket.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=noosa-farmers-market" rel="noopener">Noosa Farmers Market</a>, Noosaville</span><span class="s">Sundays, 7am to noon. Not on Sunday 27 December.</span></li>
+        <li><strong><a href="/places/eumundi-markets/">Eumundi Markets</a></strong><span class="at">, Eumundi</span><span class="s">Wednesdays and Saturdays, 7:30am to 2pm. Not on Saturday 26 December.</span></li>
+        <li><strong><a href="/places/kenilworth-market/">Kenilworth Market</a></strong><span class="at">, Kenilworth</span><span class="s">Saturdays, from 8am.</span></li>
+        <li><strong><a href="/places/pomona-country-markets/">Pomona Country Markets</a></strong><span class="at">, Pomona</span><span class="s">Saturdays, 7am to noon.</span></li>
+        <li><strong>Farmers market</strong> <span class="at">at <a href="/places/noosa-farmers-market/">Noosa Farmers Market</a>, Noosaville</span><span class="s">Sundays, 7am to noon. Not on Sunday 27 December.</span></li>
       </ul>
     </section>
 
@@ -802,7 +803,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/noosa.js?v=64bbc880" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 <script>
 (function () {
   var now = new Date(Date.now() + 10 * 3600 * 1000).toISOString().slice(0, 10);

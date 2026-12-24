@@ -379,7 +379,7 @@
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -476,6 +476,7 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -597,21 +598,21 @@
         <li class="ev" id="2026-12-24-peregian-beach-hotel-1020" data-day="2026-12-24" data-r="1020-1200" data-g="1">
           <p class="when"><time datetime="2026-12-24T17:00+10:00">From 5pm</time></p>
           <div class="what">
-            <h3>Live music: Sari Abbott</h3>
-            <p class="where"><a href="https://peregianbeachhotel.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=peregian-beach-hotel" rel="noopener">Peregian Beach Hotel</a></p>
+            <h3><a href="/places/peregian-beach-hotel/">Live music: Sari Abbott</a></h3>
+            <p class="where"><a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a></p>
             <p class="blurb">Christmas Eve music at the Peregian Beach Hotel.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-151117.jpg" srcset="/img/photos/200/teq/full/teq-151117.jpg 1x, /img/photos/300/teq/full/teq-151117.jpg 2x" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/peregian-beach-hotel/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-151117.jpg" srcset="/img/photos/200/teq/full/teq-151117.jpg 1x, /img/photos/300/teq/full/teq-151117.jpg 2x" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-24-lola-noosa-1140" data-day="2026-12-24" data-r="1140-1320" data-g="1">
           <p class="when"><time datetime="2026-12-24T19:00+10:00">From 7pm</time></p>
           <div class="what">
-            <h3>Jazz at Lola</h3>
-            <p class="where"><a href="https://www.lolanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=lola-noosa" rel="noopener">Lola</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
+            <h3><a href="/places/lola-noosa/">Jazz at Lola</a></h3>
+            <p class="where"><a href="/places/lola-noosa/">Lola</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
             <p class="blurb">Live jazz in the lounge, then vinyl.</p>
           </div>
-          <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+          <a class="ev-l" href="/places/lola-noosa/" tabindex="-1" aria-hidden="true"><span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span></a>
         </li>
       </ul>
     </section>
@@ -622,90 +623,90 @@
         <li class="ev" id="2026-12-26-pomona-distilling-780" data-day="2026-12-26" data-r="780-960">
           <p class="when"><time datetime="2026-12-26T13:00+10:00">1pm to 4pm</time></p>
           <div class="what">
-            <h3>Live music in the garden bar</h3>
-            <p class="where"><a href="https://pomonadistilling.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=pomona-distilling" rel="noopener">Pomona Distilling Co</a></p>
+            <h3><a href="/places/pomona-distilling/">Live music in the garden bar</a></h3>
+            <p class="where"><a href="/places/pomona-distilling/">Pomona Distilling Co</a></p>
             <p class="blurb">Local musos in the garden bar, with the smokehouse going.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-151125.jpg" srcset="/img/photos/200/teq/full/teq-151125.jpg 1x, /img/photos/300/teq/full/teq-151125.jpg 2x" alt="Pomona Distilling Co, Pomona, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/pomona-distilling/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-151125.jpg" srcset="/img/photos/200/teq/full/teq-151125.jpg 1x, /img/photos/300/teq/full/teq-151125.jpg 2x" alt="Pomona Distilling Co, Pomona, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-matsos-eumundi-840" data-day="2026-12-26" data-r="840-1020">
           <p class="when"><time datetime="2026-12-26T14:00+10:00">2pm to 5pm</time></p>
           <div class="what">
-            <h3>Live music in the brewpub</h3>
-            <p class="where"><a href="https://matsos.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=matsos-eumundi" rel="noopener">Matso&#39;s Eumundi</a></p>
+            <h3><a href="/places/matsos-eumundi/">Live music in the brewpub</a></h3>
+            <p class="where"><a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a></p>
             <p class="blurb">A local musician every Saturday and Sunday arvo.</p>
             <p class="credit">Photo: Matso&#39;s</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%">
+          <a class="ev-l" href="/places/matsos-eumundi/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%"></a>
         </li>
         <li class="ev" id="2026-12-26-the-doonan-840" data-day="2026-12-26" data-r="840-1080">
           <p class="when"><time datetime="2026-12-26T14:00+10:00">2pm to 6pm</time></p>
           <div class="what">
-            <h3>Live music in the garden</h3>
-            <p class="where"><a href="https://thedoonan.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=the-doonan" rel="noopener">The Doonan</a></p>
+            <h3><a href="/places/the-doonan/">Live music in the garden</a></h3>
+            <p class="where"><a href="/places/the-doonan/">The Doonan</a></p>
             <p class="blurb">A local musician on the lawn, with $3 oysters through the arvo.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-157864.jpg" srcset="/img/photos/200/teq/full/teq-157864.jpg 1x, /img/photos/300/teq/full/teq-157864.jpg 2x" alt="The Doonan, Doonan, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/the-doonan/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-157864.jpg" srcset="/img/photos/200/teq/full/teq-157864.jpg 1x, /img/photos/300/teq/full/teq-157864.jpg 2x" alt="The Doonan, Doonan, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-peregian-beach-hotel-870" data-day="2026-12-26" data-r="870-1050" data-g="1">
           <p class="when"><time datetime="2026-12-26T14:30+10:00">From 2:30pm</time></p>
           <div class="what">
-            <h3>Live music</h3>
-            <p class="where"><a href="https://peregianbeachhotel.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=peregian-beach-hotel" rel="noopener">Peregian Beach Hotel</a></p>
+            <h3><a href="/places/peregian-beach-hotel/">Live music</a></h3>
+            <p class="where"><a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a></p>
             <p class="blurb">Local musicians at the pub every weekend, rain, hail or shine.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-151117.jpg" srcset="/img/photos/200/teq/full/teq-151117.jpg 1x, /img/photos/300/teq/full/teq-151117.jpg 2x" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/peregian-beach-hotel/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-151117.jpg" srcset="/img/photos/200/teq/full/teq-151117.jpg 1x, /img/photos/300/teq/full/teq-151117.jpg 2x" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-halse-lodge-bar-900" data-day="2026-12-26" data-r="900-1080">
           <p class="when"><time datetime="2026-12-26T15:00+10:00">3pm to 6pm</time></p>
           <div class="what">
-            <h3>Live music on the veranda</h3>
-            <p class="where"><a href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=halse-lodge-bar" rel="noopener">Halse Lodge Bar</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
+            <h3><a href="/places/halse-lodge-bar/">Live music on the veranda</a></h3>
+            <p class="where"><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
             <p class="blurb">Local acts on the lodge&#39;s timber veranda, upbeat Saturdays and easy Sundays.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/halse-lodge-bar/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-beach-road-4-pines-1170" data-day="2026-12-26" data-r="1170-1350">
           <p class="when"><time datetime="2026-12-26T19:30+10:00">7:30pm to 10:30pm</time></p>
           <div class="what">
-            <h3>Live bands</h3>
-            <p class="where"><a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
+            <h3><a href="/places/beach-road-4-pines/">Live bands</a></h3>
+            <p class="where"><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
             <p class="blurb">Saturday night bands in Noosa Junction.</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/beach-road-4-pines/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-noosa-surf-club-1170" data-day="2026-12-26" data-r="1170-1350" data-g="1">
           <p class="when"><time datetime="2026-12-26T19:30+10:00">From 7:30pm</time></p>
           <div class="what">
-            <h3>Saturday night live music</h3>
-            <p class="where"><a href="https://www.noosasurfclub.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=noosa-surf-club" rel="noopener">Noosa Heads Surf Club</a> <span class="kind" aria-hidden="true">·</span> Main Beach</p>
+            <h3><a href="/places/noosa-surf-club/">Saturday night live music</a></h3>
+            <p class="where"><a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a> <span class="kind" aria-hidden="true">·</span> Main Beach</p>
             <p class="blurb">Live music on a Saturday night, over Main Beach.</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg" srcset="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg 1x, /img/photos/300/own/sam-noosa-surf-club-1-v3.jpg 2x" alt="Noosa Heads Surf Club" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/noosa-surf-club/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg" srcset="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg 1x, /img/photos/300/own/sam-noosa-surf-club-1-v3.jpg 2x" alt="Noosa Heads Surf Club" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-royal-mail-tewantin-1230" data-day="2026-12-26" data-r="1230-1410" data-g="1">
           <p class="when"><time datetime="2026-12-26T20:30+10:00">From 8:30pm</time></p>
           <div class="what">
-            <h3>Live bands</h3>
-            <p class="where"><a href="https://royalmailtewantin.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=royal-mail-tewantin" rel="noopener">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
+            <h3><a href="/places/royal-mail-tewantin/">Live bands</a></h3>
+            <p class="where"><a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
             <p class="blurb">Bands in the Sports Bar from 8.30pm.</p>
             <p class="credit">Photo: Kgbo, CC BY-SA 4.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/royal-mail-tewantin/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-new-york-minute-1260" data-day="2026-12-26" data-r="1260-1440">
           <p class="when"><time datetime="2026-12-26T21:00+10:00">9pm to midnight</time></p>
           <div class="what">
-            <h3>DJ night</h3>
-            <p class="where"><a href="https://newyorkminute.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=new-york-minute" rel="noopener">New York Minute</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
+            <h3><a href="/places/new-york-minute/">DJ night</a></h3>
+            <p class="where"><a href="/places/new-york-minute/">New York Minute</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
             <p class="blurb">A DJ on till midnight.</p>
             <p class="credit">Photo: New York Minute</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/biz-new-york-minute-1.jpg" srcset="/img/photos/200/own/biz-new-york-minute-1.jpg 1x, /img/photos/300/own/biz-new-york-minute-1.jpg 2x" alt="New York Minute" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/new-york-minute/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/biz-new-york-minute-1.jpg" srcset="/img/photos/200/own/biz-new-york-minute-1.jpg 1x, /img/photos/300/own/biz-new-york-minute-1.jpg 2x" alt="New York Minute" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -716,90 +717,90 @@
         <li class="ev" id="2026-12-27-the-doonan-750" data-day="2026-12-27" data-r="750-990">
           <p class="when"><time datetime="2026-12-27T12:30+10:00">12:30pm to 4:30pm</time></p>
           <div class="what">
-            <h3>Live music in the garden</h3>
-            <p class="where"><a href="https://thedoonan.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=the-doonan" rel="noopener">The Doonan</a></p>
+            <h3><a href="/places/the-doonan/">Live music in the garden</a></h3>
+            <p class="where"><a href="/places/the-doonan/">The Doonan</a></p>
             <p class="blurb">A local musician on the lawn, with $3 oysters through the arvo.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-157864.jpg" srcset="/img/photos/200/teq/full/teq-157864.jpg 1x, /img/photos/300/teq/full/teq-157864.jpg 2x" alt="The Doonan, Doonan, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/the-doonan/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-157864.jpg" srcset="/img/photos/200/teq/full/teq-157864.jpg 1x, /img/photos/300/teq/full/teq-157864.jpg 2x" alt="The Doonan, Doonan, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-27-pomona-distilling-780" data-day="2026-12-27" data-r="780-960">
           <p class="when"><time datetime="2026-12-27T13:00+10:00">1pm to 4pm</time></p>
           <div class="what">
-            <h3>Live music in the garden bar</h3>
-            <p class="where"><a href="https://pomonadistilling.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=pomona-distilling" rel="noopener">Pomona Distilling Co</a></p>
+            <h3><a href="/places/pomona-distilling/">Live music in the garden bar</a></h3>
+            <p class="where"><a href="/places/pomona-distilling/">Pomona Distilling Co</a></p>
             <p class="blurb">Local musos in the garden bar, with the smokehouse going.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-151125.jpg" srcset="/img/photos/200/teq/full/teq-151125.jpg 1x, /img/photos/300/teq/full/teq-151125.jpg 2x" alt="Pomona Distilling Co, Pomona, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/pomona-distilling/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-151125.jpg" srcset="/img/photos/200/teq/full/teq-151125.jpg 1x, /img/photos/300/teq/full/teq-151125.jpg 2x" alt="Pomona Distilling Co, Pomona, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-27-royal-mail-tewantin-780" data-day="2026-12-27" data-r="780-960">
           <p class="when"><time datetime="2026-12-27T13:00+10:00">1pm to 4pm</time></p>
           <div class="what">
-            <h3>Live music in the beer garden</h3>
-            <p class="where"><a href="https://royalmailtewantin.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=royal-mail-tewantin" rel="noopener">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
+            <h3><a href="/places/royal-mail-tewantin/">Live music in the beer garden</a></h3>
+            <p class="where"><a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
             <p class="blurb">A soloist in the beer garden for Sunday arvo.</p>
             <p class="credit">Photo: Kgbo, CC BY-SA 4.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/royal-mail-tewantin/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-27-matsos-eumundi-840" data-day="2026-12-27" data-r="840-1020">
           <p class="when"><time datetime="2026-12-27T14:00+10:00">2pm to 5pm</time></p>
           <div class="what">
-            <h3>Live music in the brewpub</h3>
-            <p class="where"><a href="https://matsos.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=matsos-eumundi" rel="noopener">Matso&#39;s Eumundi</a></p>
+            <h3><a href="/places/matsos-eumundi/">Live music in the brewpub</a></h3>
+            <p class="where"><a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a></p>
             <p class="blurb">A local musician every Saturday and Sunday arvo.</p>
             <p class="credit">Photo: Matso&#39;s</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%">
+          <a class="ev-l" href="/places/matsos-eumundi/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%"></a>
         </li>
         <li class="ev" id="2026-12-27-noosa-surf-club-840" data-day="2026-12-27" data-r="840-1020">
           <p class="when"><time datetime="2026-12-27T14:00+10:00">2pm to 5pm</time></p>
           <div class="what">
-            <h3>Live music</h3>
-            <p class="where"><a href="https://www.noosasurfclub.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=noosa-surf-club" rel="noopener">Noosa Heads Surf Club</a> <span class="kind" aria-hidden="true">·</span> Main Beach</p>
+            <h3><a href="/places/noosa-surf-club/">Live music</a></h3>
+            <p class="where"><a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a> <span class="kind" aria-hidden="true">·</span> Main Beach</p>
             <p class="blurb">Live music on the deck, with the view over Main Beach.</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg" srcset="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg 1x, /img/photos/300/own/sam-noosa-surf-club-1-v3.jpg 2x" alt="Noosa Heads Surf Club" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/noosa-surf-club/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg" srcset="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg 1x, /img/photos/300/own/sam-noosa-surf-club-1-v3.jpg 2x" alt="Noosa Heads Surf Club" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-27-peregian-beach-hotel-870" data-day="2026-12-27" data-r="870-1050" data-g="1">
           <p class="when"><time datetime="2026-12-27T14:30+10:00">From 2:30pm</time></p>
           <div class="what">
-            <h3>Live music</h3>
-            <p class="where"><a href="https://peregianbeachhotel.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=peregian-beach-hotel" rel="noopener">Peregian Beach Hotel</a></p>
+            <h3><a href="/places/peregian-beach-hotel/">Live music</a></h3>
+            <p class="where"><a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a></p>
             <p class="blurb">Local musicians at the pub every weekend, rain, hail or shine.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-151117.jpg" srcset="/img/photos/200/teq/full/teq-151117.jpg 1x, /img/photos/300/teq/full/teq-151117.jpg 2x" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/peregian-beach-hotel/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-151117.jpg" srcset="/img/photos/200/teq/full/teq-151117.jpg 1x, /img/photos/300/teq/full/teq-151117.jpg 2x" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-27-halse-lodge-bar-900" data-day="2026-12-27" data-r="900-1080">
           <p class="when"><time datetime="2026-12-27T15:00+10:00">3pm to 6pm</time></p>
           <div class="what">
-            <h3>Live music on the veranda</h3>
-            <p class="where"><a href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=halse-lodge-bar" rel="noopener">Halse Lodge Bar</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
+            <h3><a href="/places/halse-lodge-bar/">Live music on the veranda</a></h3>
+            <p class="where"><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
             <p class="blurb">Local acts on the lodge&#39;s timber veranda, upbeat Saturdays and easy Sundays.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/halse-lodge-bar/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-27-new-york-minute-1200" data-day="2026-12-27" data-r="1200-1380">
           <p class="when"><time datetime="2026-12-27T20:00+10:00">8pm to 11pm</time></p>
           <div class="what">
-            <h3>Sunday sessions</h3>
-            <p class="where"><a href="https://newyorkminute.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=new-york-minute" rel="noopener">New York Minute</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
+            <h3><a href="/places/new-york-minute/">Sunday sessions</a></h3>
+            <p class="where"><a href="/places/new-york-minute/">New York Minute</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
             <p class="blurb">Live music to wind down the weekend.</p>
             <p class="credit">Photo: New York Minute</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/biz-new-york-minute-10.jpg" srcset="/img/photos/200/own/biz-new-york-minute-10.jpg 1x, /img/photos/300/own/biz-new-york-minute-10.jpg 2x" alt="New York Minute" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 45%">
+          <a class="ev-l" href="/places/new-york-minute/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/biz-new-york-minute-10.jpg" srcset="/img/photos/200/own/biz-new-york-minute-10.jpg 1x, /img/photos/300/own/biz-new-york-minute-10.jpg 2x" alt="New York Minute" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 45%"></a>
         </li>
         <li class="ev" id="2026-12-27-beach-road-4-pines-1260" data-day="2026-12-27" data-r="1260-1440" data-g="1">
           <p class="when"><time datetime="2026-12-27T21:00+10:00">From 9pm</time></p>
           <div class="what">
-            <h3>Piano bar</h3>
-            <p class="where"><a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
+            <h3><a href="/places/beach-road-4-pines/">Piano bar</a></h3>
+            <p class="where"><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
             <p class="blurb">Sing-along piano at Beach Road. DJs till 2am after it on Fridays.</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/beach-road-4-pines/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -810,11 +811,11 @@
         <li class="ev" id="2026-12-29-beach-road-4-pines-1200" data-day="2026-12-29" data-r="1200-1380" data-g="1">
           <p class="when"><time datetime="2026-12-29T20:00+10:00">From 8pm</time></p>
           <div class="what">
-            <h3>Caliente Jam</h3>
-            <p class="where"><a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
+            <h3><a href="/places/beach-road-4-pines/">Caliente Jam</a></h3>
+            <p class="where"><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
             <p class="blurb">Tuesday night jam at the Junction, from 8.</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/beach-road-4-pines/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -825,11 +826,11 @@
         <li class="ev" id="2026-12-30-beach-road-4-pines-1260" data-day="2026-12-30" data-r="1260-1440" data-g="1">
           <p class="when"><time datetime="2026-12-30T21:00+10:00">From 9pm</time></p>
           <div class="what">
-            <h3>Piano bar</h3>
-            <p class="where"><a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
+            <h3><a href="/places/beach-road-4-pines/">Piano bar</a></h3>
+            <p class="where"><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
             <p class="blurb">Sing-along piano at Beach Road. DJs till 2am after it on Fridays.</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/beach-road-4-pines/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -837,23 +838,23 @@
     <section id="regulars" aria-labelledby="h-regulars">
       <h2 id="h-regulars">Every week</h2>
       <ul class="rows">
-        <li><strong>Caliente Jam</strong> <span class="at">at <a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a>, Noosa Junction</span><span class="s">Tuesdays, from 8pm.</span></li>
-        <li><strong>Piano bar</strong> <span class="at">at <a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a>, Noosa Junction</span><span class="s">Wednesdays, Fridays and Sundays, from 9pm. Not on Friday 25 December.</span></li>
-        <li><strong>Jazz at Lola</strong> <span class="at">at <a href="https://www.lolanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=lola-noosa" rel="noopener">Lola</a>, Noosa Heads</span><span class="s">Thursdays, from 7pm.</span></li>
-        <li><strong>Live music in the taproom</strong> <span class="at">at <a href="https://www.headsofnoosa.com.au/pages/taproom?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=heads-of-noosa-brewing" rel="noopener">Heads of Noosa Brewing Co</a>, Noosaville</span><span class="s">Fridays, 4pm to 7pm. Not on Friday 25 December.</span></li>
-        <li><strong>Friday live sessions</strong> <span class="at">at <a href="https://newyorkminute.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=new-york-minute" rel="noopener">New York Minute</a>, Noosa Junction</span><span class="s">Fridays, 8pm to midnight. Not on Friday 25 December.</span></li>
-        <li><strong>Live bands</strong> <span class="at">at <a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a>, Noosa Junction</span><span class="s">Saturdays, 7:30pm to 10:30pm.</span></li>
-        <li><strong>Live music on the veranda</strong> <span class="at">at <a href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=halse-lodge-bar" rel="noopener">Halse Lodge Bar</a>, Noosa Heads</span><span class="s">Saturdays and Sundays, 3pm to 6pm.</span></li>
-        <li><strong>Live music in the brewpub</strong> <span class="at">at <a href="https://matsos.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=matsos-eumundi" rel="noopener">Matso&#39;s Eumundi</a>, Eumundi</span><span class="s">Saturdays and Sundays, 2pm to 5pm.</span></li>
-        <li><strong>DJ night</strong> <span class="at">at <a href="https://newyorkminute.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=new-york-minute" rel="noopener">New York Minute</a>, Noosa Junction</span><span class="s">Saturdays, 9pm to midnight.</span></li>
-        <li><strong>Saturday night live music</strong> <span class="at">at <a href="https://www.noosasurfclub.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=noosa-surf-club" rel="noopener">Noosa Heads Surf Club</a>, Main Beach</span><span class="s">Saturdays, from 7:30pm.</span></li>
-        <li><strong>Live music</strong> <span class="at">at <a href="https://peregianbeachhotel.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=peregian-beach-hotel" rel="noopener">Peregian Beach Hotel</a>, Peregian Beach</span><span class="s">Saturdays and Sundays, from 2:30pm.</span></li>
-        <li><strong>Live music in the garden bar</strong> <span class="at">at <a href="https://pomonadistilling.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=pomona-distilling" rel="noopener">Pomona Distilling Co</a>, Pomona</span><span class="s">Saturdays and Sundays, 1pm to 4pm.</span></li>
-        <li><strong>Live bands</strong> <span class="at">at <a href="https://royalmailtewantin.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=royal-mail-tewantin" rel="noopener">Royal Mail Hotel</a>, Tewantin</span><span class="s">Saturdays, from 8:30pm.</span></li>
-        <li><strong>Live music in the garden</strong> <span class="at">at <a href="https://thedoonan.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=the-doonan" rel="noopener">The Doonan</a>, Doonan</span><span class="s">Saturdays, 2pm to 6pm; Sundays, 12:30pm to 4:30pm.</span></li>
-        <li><strong>Sunday sessions</strong> <span class="at">at <a href="https://newyorkminute.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=new-york-minute" rel="noopener">New York Minute</a>, Noosa Junction</span><span class="s">Sundays, 8pm to 11pm.</span></li>
-        <li><strong>Live music</strong> <span class="at">at <a href="https://www.noosasurfclub.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=noosa-surf-club" rel="noopener">Noosa Heads Surf Club</a>, Main Beach</span><span class="s">Sundays, 2pm to 5pm.</span></li>
-        <li><strong>Live music in the beer garden</strong> <span class="at">at <a href="https://royalmailtewantin.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=royal-mail-tewantin" rel="noopener">Royal Mail Hotel</a>, Tewantin</span><span class="s">Sundays, 1pm to 4pm.</span></li>
+        <li><strong>Caliente Jam</strong> <span class="at">at <a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a>, Noosa Junction</span><span class="s">Tuesdays, from 8pm.</span></li>
+        <li><strong>Piano bar</strong> <span class="at">at <a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a>, Noosa Junction</span><span class="s">Wednesdays, Fridays and Sundays, from 9pm. Not on Friday 25 December.</span></li>
+        <li><strong>Jazz at Lola</strong> <span class="at">at <a href="/places/lola-noosa/">Lola</a>, Noosa Heads</span><span class="s">Thursdays, from 7pm.</span></li>
+        <li><strong>Live music in the taproom</strong> <span class="at">at <a href="/places/heads-of-noosa-brewing/">Heads of Noosa Brewing Co</a>, Noosaville</span><span class="s">Fridays, 4pm to 7pm. Not on Friday 25 December.</span></li>
+        <li><strong>Friday live sessions</strong> <span class="at">at <a href="/places/new-york-minute/">New York Minute</a>, Noosa Junction</span><span class="s">Fridays, 8pm to midnight. Not on Friday 25 December.</span></li>
+        <li><strong>Live bands</strong> <span class="at">at <a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a>, Noosa Junction</span><span class="s">Saturdays, 7:30pm to 10:30pm.</span></li>
+        <li><strong>Live music on the veranda</strong> <span class="at">at <a href="/places/halse-lodge-bar/">Halse Lodge Bar</a>, Noosa Heads</span><span class="s">Saturdays and Sundays, 3pm to 6pm.</span></li>
+        <li><strong>Live music in the brewpub</strong> <span class="at">at <a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a>, Eumundi</span><span class="s">Saturdays and Sundays, 2pm to 5pm.</span></li>
+        <li><strong>DJ night</strong> <span class="at">at <a href="/places/new-york-minute/">New York Minute</a>, Noosa Junction</span><span class="s">Saturdays, 9pm to midnight.</span></li>
+        <li><strong>Saturday night live music</strong> <span class="at">at <a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a>, Main Beach</span><span class="s">Saturdays, from 7:30pm.</span></li>
+        <li><strong>Live music</strong> <span class="at">at <a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a>, Peregian Beach</span><span class="s">Saturdays and Sundays, from 2:30pm.</span></li>
+        <li><strong>Live music in the garden bar</strong> <span class="at">at <a href="/places/pomona-distilling/">Pomona Distilling Co</a>, Pomona</span><span class="s">Saturdays and Sundays, 1pm to 4pm.</span></li>
+        <li><strong>Live bands</strong> <span class="at">at <a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a>, Tewantin</span><span class="s">Saturdays, from 8:30pm.</span></li>
+        <li><strong>Live music in the garden</strong> <span class="at">at <a href="/places/the-doonan/">The Doonan</a>, Doonan</span><span class="s">Saturdays, 2pm to 6pm; Sundays, 12:30pm to 4:30pm.</span></li>
+        <li><strong>Sunday sessions</strong> <span class="at">at <a href="/places/new-york-minute/">New York Minute</a>, Noosa Junction</span><span class="s">Sundays, 8pm to 11pm.</span></li>
+        <li><strong>Live music</strong> <span class="at">at <a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a>, Main Beach</span><span class="s">Sundays, 2pm to 5pm.</span></li>
+        <li><strong>Live music in the beer garden</strong> <span class="at">at <a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a>, Tewantin</span><span class="s">Sundays, 1pm to 4pm.</span></li>
       </ul>
     </section>
 
@@ -987,7 +988,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/noosa.js?v=64bbc880" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 <script>
 (function () {
   var now = new Date(Date.now() + 10 * 3600 * 1000).toISOString().slice(0, 10);

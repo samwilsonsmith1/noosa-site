@@ -379,7 +379,7 @@
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -476,6 +476,7 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -596,11 +597,11 @@
         <li class="ev" id="2026-12-24-beach-road-4-pines-1140" data-day="2026-12-24" data-r="1140-1260" data-g="1">
           <p class="when"><time datetime="2026-12-24T19:00+10:00">From 7pm</time></p>
           <div class="what">
-            <h3>Trivia night</h3>
-            <p class="where"><a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
+            <h3><a href="/places/beach-road-4-pines/">Trivia night</a></h3>
+            <p class="where"><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
             <p class="blurb">Thursday trivia at the pub in Noosa Junction.</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/beach-road-4-pines/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -611,11 +612,11 @@
         <li class="ev" id="2026-12-29-imperial-hotel-eumundi-1110" data-day="2026-12-29" data-r="1110-1230" data-g="1">
           <p class="when"><time datetime="2026-12-29T18:30+10:00">From 6:30pm</time></p>
           <div class="what">
-            <h3>Trivia Tuesday</h3>
-            <p class="where"><a href="https://www.imperialhoteleumundi.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=imperial-hotel-eumundi" rel="noopener">Imperial Hotel</a> <span class="kind" aria-hidden="true">·</span> Eumundi</p>
+            <h3><a href="/places/imperial-hotel-eumundi/">Trivia Tuesday</a></h3>
+            <p class="where"><a href="/places/imperial-hotel-eumundi/">Imperial Hotel</a> <span class="kind" aria-hidden="true">·</span> Eumundi</p>
             <p class="blurb">Free trivia in the beer garden, with a live leaderboard and prizes.</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/jasmin-imperial-hotel-eumundi-1.jpg" srcset="/img/photos/200/own/jasmin-imperial-hotel-eumundi-1.jpg 1x, /img/photos/300/own/jasmin-imperial-hotel-eumundi-1.jpg 2x" alt="Imperial Hotel" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/imperial-hotel-eumundi/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/jasmin-imperial-hotel-eumundi-1.jpg" srcset="/img/photos/200/own/jasmin-imperial-hotel-eumundi-1.jpg 1x, /img/photos/300/own/jasmin-imperial-hotel-eumundi-1.jpg 2x" alt="Imperial Hotel" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -626,32 +627,32 @@
         <li class="ev" id="2026-12-30-land-and-sea-1080" data-day="2026-12-30" data-r="1080-1200" data-g="1">
           <p class="when"><time datetime="2026-12-30T18:00+10:00">From 6pm</time></p>
           <div class="what">
-            <h3>Trivia night</h3>
-            <p class="where"><a href="https://www.landandseabrewery.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=land-and-sea" rel="noopener">Land &amp; Sea Brewery</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
+            <h3><a href="/places/land-and-sea/">Trivia night</a></h3>
+            <p class="where"><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
             <p class="blurb">Trivia with Ryan, with prizes for the winners.</p>
             <p class="credit">Photo: Land &amp; Sea Brewery</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/biz-land-and-sea-1.jpg" srcset="/img/photos/200/own/biz-land-and-sea-1.jpg 1x, /img/photos/300/own/biz-land-and-sea-1.jpg 2x" alt="Land &amp; Sea Brewery" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/land-and-sea/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/biz-land-and-sea-1.jpg" srcset="/img/photos/200/own/biz-land-and-sea-1.jpg 1x, /img/photos/300/own/biz-land-and-sea-1.jpg 2x" alt="Land &amp; Sea Brewery" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-30-matsos-eumundi-1080" data-day="2026-12-30" data-r="1080-1200" data-g="1">
           <p class="when"><time datetime="2026-12-30T18:00+10:00">From 6pm</time></p>
           <div class="what">
-            <h3>Trivia night</h3>
-            <p class="where"><a href="https://matsos.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=matsos-eumundi" rel="noopener">Matso&#39;s Eumundi</a></p>
+            <h3><a href="/places/matsos-eumundi/">Trivia night</a></h3>
+            <p class="where"><a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a></p>
             <p class="blurb">Free trivia with Trivia Happens. Book a table.</p>
             <p class="credit">Photo: Matso&#39;s</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%">
+          <a class="ev-l" href="/places/matsos-eumundi/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%"></a>
         </li>
         <li class="ev" id="2026-12-30-royal-mail-tewantin-1140" data-day="2026-12-30" data-r="1140-1260" data-g="1">
           <p class="when"><time datetime="2026-12-30T19:00+10:00">From 7pm</time></p>
           <div class="what">
-            <h3>Trivia night</h3>
-            <p class="where"><a href="https://royalmailtewantin.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=royal-mail-tewantin" rel="noopener">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
+            <h3><a href="/places/royal-mail-tewantin/">Trivia night</a></h3>
+            <p class="where"><a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
             <p class="blurb">Midweek trivia in the Sports Bar. Sign up from 6, questions from 7.</p>
             <p class="credit">Photo: Kgbo, CC BY-SA 4.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/royal-mail-tewantin/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -659,11 +660,11 @@
     <section id="regulars" aria-labelledby="h-regulars">
       <h2 id="h-regulars">Every week</h2>
       <ul class="rows">
-        <li><strong>Trivia Tuesday</strong> <span class="at">at <a href="https://www.imperialhoteleumundi.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=imperial-hotel-eumundi" rel="noopener">Imperial Hotel</a>, Eumundi</span><span class="s">Tuesdays, from 6:30pm.</span></li>
-        <li><strong>Trivia night</strong> <span class="at">at <a href="https://www.landandseabrewery.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=land-and-sea" rel="noopener">Land &amp; Sea Brewery</a>, Noosaville</span><span class="s">Wednesdays, from 6pm.</span></li>
-        <li><strong>Trivia night</strong> <span class="at">at <a href="https://matsos.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=matsos-eumundi" rel="noopener">Matso&#39;s Eumundi</a>, Eumundi</span><span class="s">Wednesdays, from 6pm.</span></li>
-        <li><strong>Trivia night</strong> <span class="at">at <a href="https://royalmailtewantin.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=royal-mail-tewantin" rel="noopener">Royal Mail Hotel</a>, Tewantin</span><span class="s">Wednesdays, from 7pm.</span></li>
-        <li><strong>Trivia night</strong> <span class="at">at <a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=whats_on_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a>, Noosa Junction</span><span class="s">Thursdays, from 7pm.</span></li>
+        <li><strong>Trivia Tuesday</strong> <span class="at">at <a href="/places/imperial-hotel-eumundi/">Imperial Hotel</a>, Eumundi</span><span class="s">Tuesdays, from 6:30pm.</span></li>
+        <li><strong>Trivia night</strong> <span class="at">at <a href="/places/land-and-sea/">Land &amp; Sea Brewery</a>, Noosaville</span><span class="s">Wednesdays, from 6pm.</span></li>
+        <li><strong>Trivia night</strong> <span class="at">at <a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a>, Eumundi</span><span class="s">Wednesdays, from 6pm.</span></li>
+        <li><strong>Trivia night</strong> <span class="at">at <a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a>, Tewantin</span><span class="s">Wednesdays, from 7pm.</span></li>
+        <li><strong>Trivia night</strong> <span class="at">at <a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a>, Noosa Junction</span><span class="s">Thursdays, from 7pm.</span></li>
       </ul>
     </section>
 
@@ -797,7 +798,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/noosa.js?v=64bbc880" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 <script>
 (function () {
   var now = new Date(Date.now() + 10 * 3600 * 1000).toISOString().slice(0, 10);

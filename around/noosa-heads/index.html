@@ -379,7 +379,7 @@
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -476,6 +476,7 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -916,49 +917,49 @@
         <li class="ev" id="2026-12-24-halse-lodge-bar-1080" data-day="2026-12-24" data-r="1080-1200" data-g="1">
           <p class="when"><time datetime="2026-12-24T18:00+10:00">Today, from 6pm</time></p>
           <div class="what">
-            <h3>Paddle Battle</h3>
-            <p class="where"><a href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=halse-lodge-bar" rel="noopener">Halse Lodge Bar</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
+            <h3><a href="/places/halse-lodge-bar/">Paddle Battle</a></h3>
+            <p class="where"><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
             <p class="blurb">Table tennis comp at the lodge, open to all levels.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/halse-lodge-bar/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-24-beach-road-4-pines-1140" data-day="2026-12-24" data-r="1140-1260" data-g="1">
           <p class="when"><time datetime="2026-12-24T19:00+10:00">Today, from 7pm</time></p>
           <div class="what">
-            <h3>Trivia night</h3>
-            <p class="where"><a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
+            <h3><a href="/places/beach-road-4-pines/">Trivia night</a></h3>
+            <p class="where"><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
             <p class="blurb">Thursday trivia at the pub in Noosa Junction.</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/beach-road-4-pines/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-24-lola-noosa-1140" data-day="2026-12-24" data-r="1140-1320" data-g="1">
           <p class="when"><time datetime="2026-12-24T19:00+10:00">Today, from 7pm</time></p>
           <div class="what">
-            <h3>Jazz at Lola</h3>
-            <p class="where"><a href="https://www.lolanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=lola-noosa" rel="noopener">Lola</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
+            <h3><a href="/places/lola-noosa/">Jazz at Lola</a></h3>
+            <p class="where"><a href="/places/lola-noosa/">Lola</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
             <p class="blurb">Live jazz in the lounge, then vinyl.</p>
           </div>
-          <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+          <a class="ev-l" href="/places/lola-noosa/" tabindex="-1" aria-hidden="true"><span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span></a>
         </li>
         <li class="ev" id="2026-12-26-halse-lodge-bar-900" data-day="2026-12-26" data-r="900-1080">
           <p class="when"><time datetime="2026-12-26T15:00+10:00">Sat 26, 3pm to 6pm</time></p>
           <div class="what">
-            <h3>Live music on the veranda</h3>
-            <p class="where"><a href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=halse-lodge-bar" rel="noopener">Halse Lodge Bar</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
+            <h3><a href="/places/halse-lodge-bar/">Live music on the veranda</a></h3>
+            <p class="where"><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
             <p class="blurb">Local acts on the lodge&#39;s timber veranda, upbeat Saturdays and easy Sundays.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/halse-lodge-bar/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-beach-road-4-pines-1170" data-day="2026-12-26" data-r="1170-1350">
           <p class="when"><time datetime="2026-12-26T19:30+10:00">Sat 26, 7:30pm to 10:30pm</time></p>
           <div class="what">
-            <h3>Live bands</h3>
-            <p class="where"><a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
+            <h3><a href="/places/beach-road-4-pines/">Live bands</a></h3>
+            <p class="where"><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
             <p class="blurb">Saturday night bands in Noosa Junction.</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/beach-road-4-pines/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
       <p class="more"><a href="/whats-on/">Everything on this week</a></p>
@@ -1418,7 +1419,7 @@
       </li>
       <li class="pl nopic" data-id="lola-noosa" data-t="bars">
         <div class="what">
-          <h3><a href="https://www.lolanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=lola-noosa" rel="noopener">Lola</a></h3>
+          <h3><a href="/places/lola-noosa/">Lola</a></h3>
           <p class="where">Cocktail bar and club · Hastings St, Noosa Heads</p>
           <p class="now" data-h='[[[1140,1440,1]],[],[],[],[[1140,1440,1]],[[1140,1560,1]],[[1140,1560,1]]]' hidden></p>
           <p class="blurb">A cocktail lounge and club upstairs on Hastings St, Thursday to Sunday from 7pm.</p>
@@ -1710,7 +1711,7 @@
   "@context": "https://schema.org",
   "@type": "ItemList",
   "@id": "https://noosaapp.com.au/around/noosa-heads/#list",
-  "numberOfItems": 58,
+  "numberOfItems": 59,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1973,90 +1974,96 @@
     {
       "@type": "ListItem",
       "position": 44,
+      "name": "Lola",
+      "url": "https://noosaapp.com.au/places/lola-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 45,
       "name": "endota",
       "url": "https://noosaapp.com.au/places/endota-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 45,
+      "position": 46,
       "name": "Noosa Springs Golf & Spa",
       "url": "https://noosaapp.com.au/places/noosa-springs-spa/"
     },
     {
       "@type": "ListItem",
-      "position": 46,
+      "position": 47,
       "name": "Merrick's Learn to Surf",
       "url": "https://noosaapp.com.au/places/merricks-surf/"
     },
     {
       "@type": "ListItem",
-      "position": 47,
+      "position": 48,
       "name": "Go Ride a Wave",
       "url": "https://noosaapp.com.au/places/go-ride-a-wave/"
     },
     {
       "@type": "ListItem",
-      "position": 48,
+      "position": 49,
       "name": "Noosa Kayak Tours",
       "url": "https://noosaapp.com.au/places/noosa-kayak-tours/"
     },
     {
       "@type": "ListItem",
-      "position": 49,
+      "position": 50,
       "name": "The G Contemporary",
       "url": "https://noosaapp.com.au/places/the-g-contemporary/"
     },
     {
       "@type": "ListItem",
-      "position": 50,
+      "position": 51,
       "name": "Noosa Beach Yoga",
       "url": "https://noosaapp.com.au/places/noosa-beach-yoga/"
     },
     {
       "@type": "ListItem",
-      "position": 51,
+      "position": 52,
       "name": "The Full Noosa ride",
       "url": "https://noosaapp.com.au/places/full-noosa-ride/"
     },
     {
       "@type": "ListItem",
-      "position": 52,
+      "position": 53,
       "name": "Gondolas of Noosa",
       "url": "https://noosaapp.com.au/places/gondolas-of-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 53,
+      "position": 54,
       "name": "Boardwalk Boat Hire",
       "url": "https://noosaapp.com.au/places/boardwalk-boat-hire/"
     },
     {
       "@type": "ListItem",
-      "position": 54,
+      "position": 55,
       "name": "Stephanie's Ocean Spa",
       "url": "https://noosaapp.com.au/places/stephanies-ocean-spa/"
     },
     {
       "@type": "ListItem",
-      "position": 55,
+      "position": 56,
       "name": "The J",
       "url": "https://noosaapp.com.au/places/the-j/"
     },
     {
       "@type": "ListItem",
-      "position": 56,
+      "position": 57,
       "name": "Halse Lodge",
       "url": "https://noosaapp.com.au/places/halse-lodge/"
     },
     {
       "@type": "ListItem",
-      "position": 57,
+      "position": 58,
       "name": "Elysium Noosa Resort",
       "url": "https://noosaapp.com.au/places/elysium-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 58,
+      "position": 59,
       "name": "Peppers Noosa",
       "url": "https://noosaapp.com.au/places/peppers-noosa/"
     }
@@ -2176,6 +2183,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/noosa.js?v=64bbc880" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>

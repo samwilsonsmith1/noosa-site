@@ -32,7 +32,7 @@
       "name": "New Year's Eve in Noosa",
       "description": "What's on in Noosa on New Year's Eve 2026, from each venue's own page, with late opening hours, New Year's Day closures and the free holiday bus that runs until 1am.",
       "inLanguage": "en-AU",
-      "dateModified": "2026-12-23",
+      "dateModified": "2026-12-24",
       "isPartOf": {
         "@id": "https://noosaapp.com.au/#site"
       },
@@ -373,7 +373,7 @@
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -470,6 +470,7 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -527,7 +528,7 @@
 </head>
 <body>
 <!-- Built by scripts/build-pages.mjs from the Noosa App's own listings. Don't edit by hand: the next build replaces it. -->
-<!-- built 2026-12-23 -->
+<!-- built 2026-12-24 -->
 <header class="top over">
   <div class="wrap">
     <a class="brand" href="/" aria-label="the Noosa App, home">
@@ -550,7 +551,7 @@
 <div class="hero">
   <img src="/img/p/teq-full-teq-140038-1400.jpg" srcset="/img/p/teq-full-teq-140038-800.jpg 800w, /img/p/teq-full-teq-140038-1400.jpg 1400w, /img/p/teq-full-teq-140038-2000.jpg 2000w" sizes="(max-width: 700px) 240vw, 100vw" alt="Little Cove, Noosa National Park, Queensland" fetchpriority="high" decoding="async">
   <div class="wrap">
-    <div class="pills"><a class="glass" href="/whats-on/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>What's on</a><span class="glass"><span>Updated <time datetime="2026-12-23">Wednesday 23 December 2026</time></span></span></div>
+    <div class="pills"><a class="glass" href="/whats-on/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>What's on</a><span class="glass"><span>Updated <time datetime="2026-12-24">Thursday 24 December 2026</time></span></span></div>
     <h1>New Year's Eve in Noosa</h1>
     <p class="sub"><time datetime="2026-12-31">Thursday 31 December 2026</time></p>
   </div>
@@ -586,34 +587,34 @@
         <li class="ev" id="2026-12-31-noosa-marina-1020" data-day="2026-12-31" data-r="1020-1470">
           <p class="when"><time datetime="2026-12-31T17:00+10:00">5pm to 12:30am</time></p>
           <div class="what">
-            <h3>New Year&#39;s Eve: Club Tropicana</h3>
-            <p class="where"><a href="https://noosamarina.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=noosa-marina" rel="noopener">Noosa Marina</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
+            <h3><a href="/places/noosa-marina/">New Year&#39;s Eve: Club Tropicana</a></h3>
+            <p class="where"><a href="/places/noosa-marina/">Noosa Marina</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
             <p class="blurb">A free waterfront party with a DJ from 5pm and fireworks over the river at 11pm.</p>
             <p class="tix"><a href="https://noosamarina.com.au/" rel="noopener">Source: the venue's own page</a></p>
             <p class="credit">Photo: Kgbo, CC BY-SA 4.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/noosa-marina.jpg" srcset="/img/photos/200/free/noosa-marina.jpg 1x, /img/photos/300/free/noosa-marina.jpg 2x" alt="Noosa Marina in 2021" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/noosa-marina/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/noosa-marina.jpg" srcset="/img/photos/200/free/noosa-marina.jpg 1x, /img/photos/300/free/noosa-marina.jpg 2x" alt="Noosa Marina in 2021" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-31-apollonian-hotel-1140" data-day="2026-12-31" data-r="1140-1380" data-g="1">
           <p class="when"><time datetime="2026-12-31T19:00+10:00">From 7pm</time></p>
           <div class="what">
-            <h3>New Year&#39;s Eve</h3>
-            <p class="where"><a href="https://www.apollonianhotel.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=apollonian-hotel" rel="noopener">Apollonian Hotel</a> <span class="kind" aria-hidden="true">·</span> Boreen Point</p>
+            <h3><a href="/places/apollonian-hotel/">New Year&#39;s Eve</a></h3>
+            <p class="where"><a href="/places/apollonian-hotel/">Apollonian Hotel</a> <span class="kind" aria-hidden="true">·</span> Boreen Point</p>
             <p class="blurb">New Year&#39;s Eve at the Apollonian in Boreen Point.</p>
             <p class="tix"><a href="https://www.apollonianhotel.com.au/projects-8" rel="noopener">Source: the venue's own page</a></p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-151075.jpg" srcset="/img/photos/200/teq/full/teq-151075.jpg 1x, /img/photos/300/teq/full/teq-151075.jpg 2x" alt="Apollonian Hotel, Boreen Point, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/apollonian-hotel/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-151075.jpg" srcset="/img/photos/200/teq/full/teq-151075.jpg 1x, /img/photos/300/teq/full/teq-151075.jpg 2x" alt="Apollonian Hotel, Boreen Point, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-31-lola-noosa-1140" data-day="2026-12-31" data-r="1140-1620">
           <p class="when"><time datetime="2026-12-31T19:00+10:00">7pm to 3am</time></p>
           <div class="what">
-            <h3>New Year&#39;s Eve: LOCO NYE</h3>
-            <p class="where"><a href="https://www.lolanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=lola-noosa" rel="noopener">Lola</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
+            <h3><a href="/places/lola-noosa/">New Year&#39;s Eve: LOCO NYE</a></h3>
+            <p class="where"><a href="/places/lola-noosa/">Lola</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
             <p class="blurb">Eight hours of house DJs from Loco Mondays: Paluma, Joskie, Alexa, Ryskee, Jackson Winter and Caramel Funk. 18+.</p>
             <p class="tix"><a href="https://www.eventbrite.com.au/e/loco-nye-at-lola-noosa-tickets-2006345861481" rel="noopener">Tickets on Eventbrite</a> <span class="kind" aria-hidden="true">·</span> <a href="https://www.lolanoosa.com.au/nye.html" rel="noopener">Source: the venue's own page</a></p>
           </div>
-          <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+          <a class="ev-l" href="/places/lola-noosa/" tabindex="-1" aria-hidden="true"><span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span></a>
         </li>
       </ul>
     </section>
@@ -625,23 +626,23 @@
         <li class="ev" id="2026-12-31-halse-lodge-bar-1080" data-day="2026-12-31" data-r="1080-1200" data-g="1">
           <p class="when"><time datetime="2026-12-31T18:00+10:00">From 6pm</time></p>
           <div class="what">
-            <h3>Paddle Battle</h3>
-            <p class="where"><a href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=halse-lodge-bar" rel="noopener">Halse Lodge Bar</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
+            <h3><a href="/places/halse-lodge-bar/">Paddle Battle</a></h3>
+            <p class="where"><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
             <p class="blurb">Table tennis comp at the lodge, open to all levels.</p>
             <p class="tix"><a href="https://halselodgenoosa.com.au/experiences/thursday-paddle-battle/" rel="noopener">Source: the venue's own page</a></p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/halse-lodge-bar/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-31-beach-road-4-pines-1140" data-day="2026-12-31" data-r="1140-1260" data-g="1">
           <p class="when"><time datetime="2026-12-31T19:00+10:00">From 7pm</time></p>
           <div class="what">
-            <h3>Trivia night</h3>
-            <p class="where"><a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
+            <h3><a href="/places/beach-road-4-pines/">Trivia night</a></h3>
+            <p class="where"><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
             <p class="blurb">Thursday trivia at the pub in Noosa Junction.</p>
             <p class="tix"><a href="https://www.beachroadnoosa.com.au/whats-on-in-noosa-junction/" rel="noopener">Source: the venue's own page</a></p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/beach-road-4-pines/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -659,17 +660,17 @@
       <h2 id="h-hours">Hours on New Year's Eve</h2>
       <p class="text">Restaurants and bars that have posted their own hours for the day.</p>
       <ul class="rows split">
-        <li><div><strong><a href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=halse-lodge-bar" rel="noopener">Halse Lodge Bar</a></strong><span class="s">Halse Ln, Noosa Heads · its summer holiday hours</span></div><div class="v">11am to 9pm</div></li>
-        <li><div><strong><a href="https://www.landandseabrewery.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=land-and-sea" rel="noopener">Land &amp; Sea Brewery</a></strong><span class="s">Noosaville · its summer holiday hours</span></div><div class="v">11:30am till late</div></li>
-        <li><div><strong><a href="https://www.missmoneypennysnoosa.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=miss-moneypennys" rel="noopener">Miss Moneypenny&#39;s</a></strong><span class="s">Hastings St, Noosa Heads</span></div><div class="v">Noon to 1:45am</div></li>
-        <li><div><strong><a href="https://pomonadistilling.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=pomona-distilling" rel="noopener">Pomona Distilling Co</a></strong><span class="s">Pomona</span></div><div class="v">Noon to 3pm</div></li>
+        <li><div><strong><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a></strong><span class="s">Halse Ln, Noosa Heads · its summer holiday hours</span></div><div class="v">11am to 9pm</div></li>
+        <li><div><strong><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a></strong><span class="s">Noosaville · its summer holiday hours</span></div><div class="v">11:30am till late</div></li>
+        <li><div><strong><a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a></strong><span class="s">Hastings St, Noosa Heads</span></div><div class="v">Noon to 1:45am</div></li>
+        <li><div><strong><a href="/places/pomona-distilling/">Pomona Distilling Co</a></strong><span class="s">Pomona</span></div><div class="v">Noon to 3pm</div></li>
       </ul>
     </section>
 
     <section id="shut" aria-labelledby="h-shut">
       <h2 id="h-shut">Closed on New Year's Eve</h2>
       <ul class="rows cols">
-        <li><strong><a href="https://flaxtongardens.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=flaxton-gardens" rel="noopener">Flaxton Gardens</a></strong><span class="s">Flaxton</span></li>
+        <li><strong><a href="/places/flaxton-gardens/">Flaxton Gardens</a></strong><span class="s">Flaxton</span></li>
       </ul>
     </section>
 
@@ -677,11 +678,11 @@
       <h2 id="h-new-years-day">New Year's Day, Friday 1 January</h2>
       <p class="text">What venues have told us about the morning after. Anywhere not listed, check with them.</p>
       <ul class="rows split">
-        <li><div><strong><a href="https://noosaheadsboathire.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=boardwalk-boat-hire" rel="noopener">Boardwalk Boat Hire</a></strong><span class="s">Hastings St, Noosa Heads · its summer holiday hours</span></div><div class="v">8am to 5pm</div></li>
-        <li><div><strong><a href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=halse-lodge-bar" rel="noopener">Halse Lodge Bar</a></strong><span class="s">Halse Ln, Noosa Heads · its summer holiday hours</span></div><div class="v">11am to 9pm</div></li>
+        <li><div><strong><a href="/places/boardwalk-boat-hire/">Boardwalk Boat Hire</a></strong><span class="s">Hastings St, Noosa Heads · its summer holiday hours</span></div><div class="v">8am to 5pm</div></li>
+        <li><div><strong><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a></strong><span class="s">Halse Ln, Noosa Heads · its summer holiday hours</span></div><div class="v">11am to 9pm</div></li>
         <li><div><strong><a href="https://www.noosa.qld.gov.au/Services-and-Facilities/Parks-and-Facilities/Hinterland-Adventure-Playground?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=hinterland-playground" rel="noopener">Hinterland Adventure Playground</a></strong><span class="s">Cooroy · its summer holiday hours</span></div><div class="v">6am to 7pm</div></li>
-        <li><div><strong><a href="https://www.landandseabrewery.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=land-and-sea" rel="noopener">Land &amp; Sea Brewery</a></strong><span class="s">Noosaville · its summer holiday hours</span></div><div class="v">11:30am till late</div></li>
-        <li><div><strong><a href="https://pomonadistilling.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=pomona-distilling" rel="noopener">Pomona Distilling Co</a></strong><span class="s">Pomona</span></div><div class="v">Noon to 9pm</div></li>
+        <li><div><strong><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a></strong><span class="s">Noosaville · its summer holiday hours</span></div><div class="v">11:30am till late</div></li>
+        <li><div><strong><a href="/places/pomona-distilling/">Pomona Distilling Co</a></strong><span class="s">Pomona</span></div><div class="v">Noon to 9pm</div></li>
       </ul>
       <p class="text">Closed on New Year's Day: Clandestino Coffee, Eumundi Meats, Fairhill Adventure Gardens, Flaxton Gardens, Ikatan Balinese Day Spa, Merrick&#39;s Learn to Surf, Noosa Aquatic Centre, Noosa Regional Gallery, The G Contemporary and Vault Espresso.</p>
     </section>
@@ -816,6 +817,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/noosa.js?v=64bbc880" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>

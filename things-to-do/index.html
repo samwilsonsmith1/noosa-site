@@ -373,7 +373,7 @@
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -470,6 +470,7 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -1894,7 +1895,7 @@
       </li>
       <li class="pl nopic" data-id="noosa-regional-gallery" data-t="things-to-do rain">
         <div class="what">
-          <h3><a href="https://www.noosaregionalgallery.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-regional-gallery" rel="noopener">Noosa Regional Gallery</a></h3>
+          <h3><a href="/places/noosa-regional-gallery/">Noosa Regional Gallery</a></h3>
           <p class="where">Gallery · Pelican St, Tewantin</p>
           <p class="now" data-h='[[[600,900]],[],[[600,960]],[[600,960]],[[600,960]],[[600,960]],[[600,900]]]' data-x='{"2026-12-25":[],"2026-12-26":[],"2026-12-27":[],"2026-12-28":[],"2026-12-29":[],"2026-12-30":[],"2026-12-31":[],"2027-01-01":[],"2026-12-24":[[600,840]]}' hidden></p>
           <p class="blurb">Wander the changing local shows at the riverside gallery in Tewantin. A good one for a rainy day.</p>
@@ -2135,7 +2136,7 @@
       </li>
       <li class="pl nopic" data-id="noosa-parkrun" data-t="things-to-do">
         <div class="what">
-          <h3><a href="https://www.parkrun.com.au/noosa/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-parkrun" rel="noopener">Noosa parkrun</a></h3>
+          <h3><a href="/places/noosa-parkrun/">Noosa parkrun</a></h3>
           <p class="where">Free weekly parkrun · Beckmans Rd, Noosaville</p>
           <p class="blurb">A free 5 km run or walk every Saturday at 7am in Noosaville, with locals and visitors.</p>
         </div>
@@ -2155,7 +2156,7 @@
   <section id="quick" aria-labelledby="h-quick">
     <h2 id="h-quick">Quick answers</h2>
     <dl class="facts">
-      <div><dt>When it rains</dt><dd><a href="/places/the-j/">The J</a>, <a href="/places/spirit-house/">Spirit House Cooking School</a>, <a href="/places/endota-noosa/">endota</a>, <a href="/places/noosa-springs-spa/">Noosa Springs Golf &amp; Spa</a>, <a href="/places/majestic-theatre/">The Majestic Theatre</a>, <a href="/places/the-g-contemporary/">The G Contemporary</a>, <a href="/places/butter-factory/">Butter Factory Arts Centre</a>, <a href="/places/berkelouw-eumundi/">Berkelouw Book Barn</a>, <a href="/places/ikatan-day-spa/">Ikatan Balinese Day Spa</a>, <a href="/places/stephanies-ocean-spa/">Stephanie&#39;s Ocean Spa</a>, <a href="https://www.noosaregionalgallery.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-regional-gallery" rel="noopener">Noosa Regional Gallery</a>, <a href="https://www.noosaflow.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-flow" rel="noopener">Noosa Flow</a>, <a href="https://www.eventcinemas.com.au/Cinema/Noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=event-cinemas-noosa" rel="noopener">Event Cinemas Noosa</a>, <a href="https://www.noosaaquaticcentre.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-aquatic-centre" rel="noopener">Noosa Aquatic Centre</a> and <a href="https://www.sacredbody.com.au/services-noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=sacred-body-noosa" rel="noopener">Sacred Body Day Spa</a>.</dd></div>
+      <div><dt>When it rains</dt><dd><a href="/places/the-j/">The J</a>, <a href="/places/spirit-house/">Spirit House Cooking School</a>, <a href="/places/endota-noosa/">endota</a>, <a href="/places/noosa-springs-spa/">Noosa Springs Golf &amp; Spa</a>, <a href="/places/majestic-theatre/">The Majestic Theatre</a>, <a href="/places/the-g-contemporary/">The G Contemporary</a>, <a href="/places/butter-factory/">Butter Factory Arts Centre</a>, <a href="/places/berkelouw-eumundi/">Berkelouw Book Barn</a>, <a href="/places/ikatan-day-spa/">Ikatan Balinese Day Spa</a>, <a href="/places/stephanies-ocean-spa/">Stephanie&#39;s Ocean Spa</a>, <a href="/places/noosa-regional-gallery/">Noosa Regional Gallery</a>, <a href="https://www.noosaflow.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-flow" rel="noopener">Noosa Flow</a>, <a href="https://www.eventcinemas.com.au/Cinema/Noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=event-cinemas-noosa" rel="noopener">Event Cinemas Noosa</a>, <a href="https://www.noosaaquaticcentre.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-aquatic-centre" rel="noopener">Noosa Aquatic Centre</a> and <a href="https://www.sacredbody.com.au/services-noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=sacred-body-noosa" rel="noopener">Sacred Body Day Spa</a>.</dd></div>
       <div><dt>With kids</dt><dd><a href="/places/lions-park-noosaville/">Lions Park</a>, <a href="/places/tewantin-memorial-park/">Tewantin Memorial Park</a>, <a href="/places/noosa-fishing-crab-adventures/">Noosa Fishing &amp; Crab Adventures</a>, <a href="/places/fairhill-adventure-gardens/">Fairhill Adventure Gardens</a>, <a href="/places/summit-to-sea-ebike-tour/">Summit to Sea eBike tour</a>, <a href="/places/full-noosa-ride/">The Full Noosa ride</a>, <a href="/places/surf-beaches-ride/">Surf beaches ride</a>, <a href="/places/pirate-park-ride/">Pirate Park kids ride</a>, <a href="/places/noosa-queen/">Noosa Queen</a>, <a href="https://www.noosa.qld.gov.au/Services-and-Facilities/Sport-and-Active-Lifestyles/Swimming-Pools?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=tewantin-splash-park" rel="noopener">Tewantin Splash Park</a>, <a href="https://www.eventcinemas.com.au/Cinema/Noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=event-cinemas-noosa" rel="noopener">Event Cinemas Noosa</a>, <a href="https://www.noosaaquaticcentre.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-aquatic-centre" rel="noopener">Noosa Aquatic Centre</a>, <a href="https://www.visitnoosa.com.au/directory/welcome-to-country-kabi-kabi-virtual-welcome?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=welcome-to-kabi-kabi-country" rel="noopener">Welcome to Kabi Kabi Country</a> and <a href="https://noosaminigolf.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-mini-golf" rel="noopener">Noosa Mini Golf</a>.</dd></div>
       <div><dt>For an adventure</dt><dd><a href="/places/river-sup/">Noosa River by SUP</a>, <a href="/places/everglades-kayak/">Kayak the Everglades</a>, <a href="/places/noosa-oceanrider/">Noosa Oceanrider</a>, <a href="/places/equathon/">Equathon Horse Riding</a>, <a href="/places/sunshine-coast-ballooning/">Sunshine Coast Ballooning</a>, <a href="/places/merricks-surf/">Merrick&#39;s Learn to Surf</a>, <a href="/places/go-ride-a-wave/">Go Ride a Wave</a>, <a href="/places/epic-ocean-adventures/">Epic Ocean Adventures</a>, <a href="/places/double-island-point/">Double Island Point</a>, <a href="/places/cooloola-great-walk/">Cooloola Great Walk</a>, <a href="/places/discovery-kgari/">Discovery K&#39;gari Adventures</a>, <a href="/places/kgari-day-tour-noosa/">K&#39;gari Day Tour, Noosa to Noosa</a>, <a href="/places/noosa-kayak-tours/">Noosa Kayak Tours</a>, <a href="/places/by-earth-and-ocean/">By Earth and Ocean</a>, <a href="/places/skydive-noosa/">Skydive Noosa</a>, <a href="/places/noosa-watersports/">Noosa Watersports</a>, <a href="/places/mount-coolum/">Mount Coolum</a>, <a href="/places/north-shore-fat-bike-ride/">North Shore fat bike ride</a>, <a href="/places/summit-to-sea-ebike-tour/">Summit to Sea eBike tour</a>, <a href="/places/tewantin-emtb-tour/">Noosa eMTB tour</a>, <a href="/places/biosphere-emtb-tour/">Noosa Biosphere eMTB tour</a>, <a href="/places/full-noosa-ride/">The Full Noosa ride</a>, <a href="/places/lake-weyba-forest-loop/">Lake Weyba and forest loop</a>, <a href="/places/salt-air/">Salt Air</a>, <a href="/places/hinterland-great-walk/">Sunshine Coast Hinterland Great Walk</a>, <a href="/places/grabrock-sunset-abseil/">Grabrock sunset abseil</a>, <a href="/places/sunny-jeeps/">Sunny Jeeps</a> and <a href="https://efoilhq.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=fliteschool-noosa" rel="noopener">Fliteschool Noosa</a>.</dd></div>
       <div><dt>With the dog</dt><dd><a href="/places/noosa-spit/">Noosa Spit</a>, <a href="/places/sunshine-beach/">Sunshine Beach</a>, <a href="/places/peregian-beach/">Peregian Beach</a>, <a href="/places/marcus-beach/">Marcus Beach</a>, <a href="/places/noosa-botanic-gardens/">Noosa Botanic Gardens</a>, <a href="/places/doggy-beach/">Doggy Beach</a>, <a href="/places/terrace-marina/">Terrace Marina</a>, <a href="/places/o-boat-hire/">O Boat Hire</a>, <a href="/places/fairhill-adventure-gardens/">Fairhill Adventure Gardens</a>, <a href="/places/boardwalk-boat-hire/">Boardwalk Boat Hire</a> and <a href="/places/luxury-boat-hire-noosa/">Luxury Boat Hire Noosa</a>.</dd></div>
@@ -2165,10 +2166,10 @@
   <section id="big" data-toc="Big events" aria-labelledby="h-big">
     <h2 id="h-big">Big events coming up</h2>
     <ul class="plain">
-      <li><strong><a href="https://worldseriesswims.com.au/noosa-summer-swim/" rel="noopener">Noosa Summer Swim</a></strong>, 20 to 21 February 2027.</li>
-      <li><strong><a href="https://www.noosafestivalofsurfing.com" rel="noopener">Noosa Festival of Surfing</a></strong>, 26 February to 7 March 2027.</li>
-      <li><strong><a href="https://runawaynoosamarathon.com.au" rel="noopener">Runaway Noosa Marathon</a></strong>, 22 May 2027.</li>
-      <li><strong><a href="https://noosafoodandwine.com.au" rel="noopener">Noosa Food &amp; Wine Festival</a></strong>, 17 to 20 June 2027.</li>
+      <li><strong><a href="/festivals/noosa-summer-swim/">Noosa Summer Swim</a></strong>, 20 to 21 February 2027.</li>
+      <li><strong><a href="/festivals/noosa-festival-of-surfing/">Noosa Festival of Surfing</a></strong>, 26 February to 7 March 2027.</li>
+      <li><strong><a href="/festivals/runaway-noosa-marathon/">Runaway Noosa Marathon</a></strong>, 22 May 2027.</li>
+      <li><strong><a href="/festivals/noosa-food-and-wine/">Noosa Food &amp; Wine Festival</a></strong>, 17 to 20 June 2027.</li>
     </ul>
   </section>
 
@@ -2193,7 +2194,7 @@
   "@context": "https://schema.org",
   "@type": "ItemList",
   "@id": "https://noosaapp.com.au/things-to-do/#list",
-  "numberOfItems": 80,
+  "numberOfItems": 82,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -2588,92 +2589,104 @@
     {
       "@type": "ListItem",
       "position": 66,
+      "name": "Noosa Regional Gallery",
+      "url": "https://noosaapp.com.au/places/noosa-regional-gallery/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 67,
       "name": "endota",
       "url": "https://noosaapp.com.au/places/endota-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 67,
+      "position": 68,
       "name": "Wildfire Fitness",
       "url": "https://noosaapp.com.au/places/wildfire-fitness/"
     },
     {
       "@type": "ListItem",
-      "position": 68,
+      "position": 69,
       "name": "Noosa Beach Yoga",
       "url": "https://noosaapp.com.au/places/noosa-beach-yoga/"
     },
     {
       "@type": "ListItem",
-      "position": 69,
+      "position": 70,
       "name": "Ikatan Balinese Day Spa",
       "url": "https://noosaapp.com.au/places/ikatan-day-spa/"
     },
     {
       "@type": "ListItem",
-      "position": 70,
+      "position": 71,
       "name": "Stephanie's Ocean Spa",
       "url": "https://noosaapp.com.au/places/stephanies-ocean-spa/"
     },
     {
       "@type": "ListItem",
-      "position": 71,
+      "position": 72,
       "name": "Noosa Springs Golf & Spa",
       "url": "https://noosaapp.com.au/places/noosa-springs-spa/"
     },
     {
       "@type": "ListItem",
-      "position": 72,
+      "position": 73,
       "name": "Noosa Farmers Market",
       "url": "https://noosaapp.com.au/places/noosa-farmers-market/"
     },
     {
       "@type": "ListItem",
-      "position": 73,
+      "position": 74,
       "name": "Eumundi Markets",
       "url": "https://noosaapp.com.au/places/eumundi-markets/"
     },
     {
       "@type": "ListItem",
-      "position": 74,
+      "position": 75,
       "name": "Kenilworth Market",
       "url": "https://noosaapp.com.au/places/kenilworth-market/"
     },
     {
       "@type": "ListItem",
-      "position": 75,
+      "position": 76,
       "name": "Pomona Country Markets",
       "url": "https://noosaapp.com.au/places/pomona-country-markets/"
     },
     {
       "@type": "ListItem",
-      "position": 76,
+      "position": 77,
       "name": "Gympie Terrace",
       "url": "https://noosaapp.com.au/places/gympie-terrace/"
     },
     {
       "@type": "ListItem",
-      "position": 77,
+      "position": 78,
       "name": "Mothar Mountain Rock Pools",
       "url": "https://noosaapp.com.au/places/mother-mountain-rockpools/"
     },
     {
       "@type": "ListItem",
-      "position": 78,
+      "position": 79,
       "name": "Eumundi Meats",
       "url": "https://noosaapp.com.au/places/eumundi-meats/"
     },
     {
       "@type": "ListItem",
-      "position": 79,
+      "position": 80,
       "name": "Noosa Botanic Gardens",
       "url": "https://noosaapp.com.au/places/noosa-botanic-gardens/"
     },
     {
       "@type": "ListItem",
-      "position": 80,
+      "position": 81,
       "name": "Noosa Marina",
       "url": "https://noosaapp.com.au/places/noosa-marina/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 82,
+      "name": "Noosa parkrun",
+      "url": "https://noosaapp.com.au/places/noosa-parkrun/"
     }
   ]
 }
@@ -2791,6 +2804,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/noosa.js?v=64bbc880" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>

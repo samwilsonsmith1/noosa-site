@@ -379,7 +379,7 @@
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -476,6 +476,7 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -914,31 +915,31 @@
         <li class="ev" id="2026-12-24-noosa-farmers-market-420" data-day="2026-12-24" data-r="420-720">
           <p class="when"><time datetime="2026-12-24T07:00+10:00">Today, 7am to noon</time></p>
           <div class="what">
-            <h3>Christmas farmers market</h3>
-            <p class="where"><a href="https://noosafarmersmarket.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=noosa-farmers-market" rel="noopener">Noosa Farmers Market</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
+            <h3><a href="/places/noosa-farmers-market/">Christmas farmers market</a></h3>
+            <p class="where"><a href="/places/noosa-farmers-market/">Noosa Farmers Market</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
             <p class="blurb">The farmers market runs on Christmas Eve this week, not Sunday.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-142450.jpg" srcset="/img/photos/200/teq/full/teq-142450.jpg 1x, /img/photos/300/teq/full/teq-142450.jpg 2x" alt="Noosa Farmers Market, Noosaville, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/noosa-farmers-market/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-142450.jpg" srcset="/img/photos/200/teq/full/teq-142450.jpg 1x, /img/photos/300/teq/full/teq-142450.jpg 2x" alt="Noosa Farmers Market, Noosaville, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-noosa-parkrun-420" data-day="2026-12-26" data-r="420-480" data-g="1">
           <p class="when"><time datetime="2026-12-26T07:00+10:00">Sat 26, from 7am</time></p>
           <div class="what">
-            <h3>Free 5 km run or walk</h3>
-            <p class="where"><a href="https://www.parkrun.com.au/noosa/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=noosa-parkrun" rel="noopener">Noosa parkrun</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
+            <h3><a href="/places/noosa-parkrun/">Free 5 km run or walk</a></h3>
+            <p class="where"><a href="/places/noosa-parkrun/">Noosa parkrun</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
             <p class="blurb">A free 5 km walk, jog or run. Register once on parkrun&#39;s site and bring your barcode.</p>
           </div>
-          <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+          <a class="ev-l" href="/places/noosa-parkrun/" tabindex="-1" aria-hidden="true"><span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span></a>
         </li>
         <li class="ev" id="2026-12-30-land-and-sea-1080" data-day="2026-12-30" data-r="1080-1200" data-g="1">
           <p class="when"><time datetime="2026-12-30T18:00+10:00">Wed 30, from 6pm</time></p>
           <div class="what">
-            <h3>Trivia night</h3>
-            <p class="where"><a href="https://www.landandseabrewery.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=land-and-sea" rel="noopener">Land &amp; Sea Brewery</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
+            <h3><a href="/places/land-and-sea/">Trivia night</a></h3>
+            <p class="where"><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
             <p class="blurb">Trivia with Ryan, with prizes for the winners.</p>
             <p class="credit">Photo: Land &amp; Sea Brewery</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/biz-land-and-sea-1.jpg" srcset="/img/photos/200/own/biz-land-and-sea-1.jpg 1x, /img/photos/300/own/biz-land-and-sea-1.jpg 2x" alt="Land &amp; Sea Brewery" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/land-and-sea/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/biz-land-and-sea-1.jpg" srcset="/img/photos/200/own/biz-land-and-sea-1.jpg 1x, /img/photos/300/own/biz-land-and-sea-1.jpg 2x" alt="Land &amp; Sea Brewery" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
       <p class="more"><a href="/whats-on/">Everything on this week</a></p>
@@ -1274,7 +1275,7 @@
       </li>
       <li class="pl nopic" data-id="noosa-parkrun" data-t="things-to-do">
         <div class="what">
-          <h3><a href="https://www.parkrun.com.au/noosa/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-parkrun" rel="noopener">Noosa parkrun</a></h3>
+          <h3><a href="/places/noosa-parkrun/">Noosa parkrun</a></h3>
           <p class="where">Free weekly parkrun · Beckmans Rd, Noosaville</p>
           <p class="blurb">A free 5 km run or walk every Saturday at 7am in Noosaville, with locals and visitors.</p>
         </div>
@@ -1406,7 +1407,7 @@
   "@context": "https://schema.org",
   "@type": "ItemList",
   "@id": "https://noosaapp.com.au/around/noosaville/#list",
-  "numberOfItems": 32,
+  "numberOfItems": 33,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1591,12 +1592,18 @@
     {
       "@type": "ListItem",
       "position": 31,
+      "name": "Noosa parkrun",
+      "url": "https://noosaapp.com.au/places/noosa-parkrun/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 32,
       "name": "Noosa Farmers Market",
       "url": "https://noosaapp.com.au/places/noosa-farmers-market/"
     },
     {
       "@type": "ListItem",
-      "position": 32,
+      "position": 33,
       "name": "Bounce Noosa",
       "url": "https://noosaapp.com.au/places/bounce-noosa/"
     }
@@ -1716,6 +1723,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/noosa.js?v=64bbc880" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>

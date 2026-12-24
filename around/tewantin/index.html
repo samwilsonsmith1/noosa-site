@@ -379,7 +379,7 @@
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -476,6 +476,7 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -910,42 +911,42 @@
         <li class="ev" id="2026-12-26-royal-mail-tewantin-1230" data-day="2026-12-26" data-r="1230-1410" data-g="1">
           <p class="when"><time datetime="2026-12-26T20:30+10:00">Sat 26, from 8:30pm</time></p>
           <div class="what">
-            <h3>Live bands</h3>
-            <p class="where"><a href="https://royalmailtewantin.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=royal-mail-tewantin" rel="noopener">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
+            <h3><a href="/places/royal-mail-tewantin/">Live bands</a></h3>
+            <p class="where"><a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
             <p class="blurb">Bands in the Sports Bar from 8.30pm.</p>
             <p class="credit">Photo: Kgbo, CC BY-SA 4.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/royal-mail-tewantin/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-27-noosa-marina-480" data-day="2026-12-27" data-r="480-840">
           <p class="when"><time datetime="2026-12-27T08:00+10:00">Sun 27, 8am to 2pm</time></p>
           <div class="what">
-            <h3>Noosa Marina Market</h3>
-            <p class="where"><a href="https://noosamarina.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=noosa-marina" rel="noopener">Noosa Marina</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
+            <h3><a href="/places/noosa-marina/">Noosa Marina Market</a></h3>
+            <p class="where"><a href="/places/noosa-marina/">Noosa Marina</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
             <p class="blurb">Local stalls, food and live music along the boardwalk, with a treasure hunt for the kids.</p>
             <p class="credit">Photo: Kgbo, CC BY-SA 4.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/noosa-marina.jpg" srcset="/img/photos/200/free/noosa-marina.jpg 1x, /img/photos/300/free/noosa-marina.jpg 2x" alt="Noosa Marina in 2021" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/noosa-marina/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/noosa-marina.jpg" srcset="/img/photos/200/free/noosa-marina.jpg 1x, /img/photos/300/free/noosa-marina.jpg 2x" alt="Noosa Marina in 2021" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-27-royal-mail-tewantin-780" data-day="2026-12-27" data-r="780-960">
           <p class="when"><time datetime="2026-12-27T13:00+10:00">Sun 27, 1pm to 4pm</time></p>
           <div class="what">
-            <h3>Live music in the beer garden</h3>
-            <p class="where"><a href="https://royalmailtewantin.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=royal-mail-tewantin" rel="noopener">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
+            <h3><a href="/places/royal-mail-tewantin/">Live music in the beer garden</a></h3>
+            <p class="where"><a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
             <p class="blurb">A soloist in the beer garden for Sunday arvo.</p>
             <p class="credit">Photo: Kgbo, CC BY-SA 4.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/royal-mail-tewantin/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-30-royal-mail-tewantin-1140" data-day="2026-12-30" data-r="1140-1260" data-g="1">
           <p class="when"><time datetime="2026-12-30T19:00+10:00">Wed 30, from 7pm</time></p>
           <div class="what">
-            <h3>Trivia night</h3>
-            <p class="where"><a href="https://royalmailtewantin.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=royal-mail-tewantin" rel="noopener">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
+            <h3><a href="/places/royal-mail-tewantin/">Trivia night</a></h3>
+            <p class="where"><a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
             <p class="blurb">Midweek trivia in the Sports Bar. Sign up from 6, questions from 7.</p>
             <p class="credit">Photo: Kgbo, CC BY-SA 4.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/royal-mail-tewantin/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
       <p class="more"><a href="/whats-on/">Everything on this week</a></p>
@@ -1064,7 +1065,7 @@
       </li>
       <li class="pl nopic" data-id="noosa-regional-gallery" data-t="things-to-do rain">
         <div class="what">
-          <h3><a href="https://www.noosaregionalgallery.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-regional-gallery" rel="noopener">Noosa Regional Gallery</a></h3>
+          <h3><a href="/places/noosa-regional-gallery/">Noosa Regional Gallery</a></h3>
           <p class="where">Gallery · Pelican St, Tewantin</p>
           <p class="now" data-h='[[[600,900]],[],[[600,960]],[[600,960]],[[600,960]],[[600,960]],[[600,900]]]' data-x='{"2026-12-25":[],"2026-12-26":[],"2026-12-27":[],"2026-12-28":[],"2026-12-29":[],"2026-12-30":[],"2026-12-31":[],"2027-01-01":[],"2026-12-24":[[600,840]]}' hidden></p>
           <p class="blurb">Wander the changing local shows at the riverside gallery in Tewantin. A good one for a rainy day.</p>
@@ -1125,7 +1126,7 @@
   "@context": "https://schema.org",
   "@type": "ItemList",
   "@id": "https://noosaapp.com.au/around/tewantin/#list",
-  "numberOfItems": 8,
+  "numberOfItems": 9,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1174,6 +1175,12 @@
       "position": 8,
       "name": "Luxury Boat Hire Noosa",
       "url": "https://noosaapp.com.au/places/luxury-boat-hire-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 9,
+      "name": "Noosa Regional Gallery",
+      "url": "https://noosaapp.com.au/places/noosa-regional-gallery/"
     }
   ]
 }
@@ -1291,6 +1298,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/noosa.js?v=64bbc880" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>

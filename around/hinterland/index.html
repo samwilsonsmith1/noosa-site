@@ -379,7 +379,7 @@
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -476,6 +476,7 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -912,50 +913,50 @@
         <li class="ev" id="2026-12-26-pomona-country-markets-420" data-day="2026-12-26" data-r="420-720">
           <p class="when"><time datetime="2026-12-26T07:00+10:00">Sat 26, 7am to noon</time></p>
           <div class="what">
-            <h3>Pomona Country Markets</h3>
+            <h3><a href="/places/pomona-country-markets/">Pomona Country Markets</a></h3>
             <p class="blurb">Plants, produce, coffee and cakes, and vintage finds in the park.</p>
             <p class="credit">Pictured: Mount Cooroora on the skyline, Noosa Hinterland, Queensland. Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-143236.jpg" srcset="/img/photos/200/teq/full/teq-143236.jpg 1x, /img/photos/300/teq/full/teq-143236.jpg 2x" alt="Mount Cooroora on the skyline, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/pomona-country-markets/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-143236.jpg" srcset="/img/photos/200/teq/full/teq-143236.jpg 1x, /img/photos/300/teq/full/teq-143236.jpg 2x" alt="Mount Cooroora on the skyline, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-kenilworth-market-480" data-day="2026-12-26" data-r="480-780" data-g="1">
           <p class="when"><time datetime="2026-12-26T08:00+10:00">Sat 26, from 8am</time></p>
           <div class="what">
-            <h3>Kenilworth Market</h3>
+            <h3><a href="/places/kenilworth-market/">Kenilworth Market</a></h3>
             <p class="blurb">Country stalls in the village park, just along from the bakery.</p>
             <p class="credit">Pictured: Kenilworth Town Park in 2008, where the market is held. Photo: Mattinbgn, CC BY-SA 3.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/kenilworth-park.jpg" srcset="/img/photos/200/free/kenilworth-park.jpg 1x, /img/photos/300/free/kenilworth-park.jpg 2x" alt="Kenilworth Town Park in 2008, where the market is held" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/kenilworth-market/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/kenilworth-park.jpg" srcset="/img/photos/200/free/kenilworth-park.jpg 1x, /img/photos/300/free/kenilworth-park.jpg 2x" alt="Kenilworth Town Park in 2008, where the market is held" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-pomona-distilling-780" data-day="2026-12-26" data-r="780-960">
           <p class="when"><time datetime="2026-12-26T13:00+10:00">Sat 26, 1pm to 4pm</time></p>
           <div class="what">
-            <h3>Live music in the garden bar</h3>
-            <p class="where"><a href="https://pomonadistilling.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=pomona-distilling" rel="noopener">Pomona Distilling Co</a></p>
+            <h3><a href="/places/pomona-distilling/">Live music in the garden bar</a></h3>
+            <p class="where"><a href="/places/pomona-distilling/">Pomona Distilling Co</a></p>
             <p class="blurb">Local musos in the garden bar, with the smokehouse going.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-151125.jpg" srcset="/img/photos/200/teq/full/teq-151125.jpg 1x, /img/photos/300/teq/full/teq-151125.jpg 2x" alt="Pomona Distilling Co, Pomona, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/pomona-distilling/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-151125.jpg" srcset="/img/photos/200/teq/full/teq-151125.jpg 1x, /img/photos/300/teq/full/teq-151125.jpg 2x" alt="Pomona Distilling Co, Pomona, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-matsos-eumundi-840" data-day="2026-12-26" data-r="840-1020">
           <p class="when"><time datetime="2026-12-26T14:00+10:00">Sat 26, 2pm to 5pm</time></p>
           <div class="what">
-            <h3>Live music in the brewpub</h3>
-            <p class="where"><a href="https://matsos.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=matsos-eumundi" rel="noopener">Matso&#39;s Eumundi</a></p>
+            <h3><a href="/places/matsos-eumundi/">Live music in the brewpub</a></h3>
+            <p class="where"><a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a></p>
             <p class="blurb">A local musician every Saturday and Sunday arvo.</p>
             <p class="credit">Photo: Matso&#39;s</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%">
+          <a class="ev-l" href="/places/matsos-eumundi/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%"></a>
         </li>
         <li class="ev" id="2026-12-26-the-doonan-840" data-day="2026-12-26" data-r="840-1080">
           <p class="when"><time datetime="2026-12-26T14:00+10:00">Sat 26, 2pm to 6pm</time></p>
           <div class="what">
-            <h3>Live music in the garden</h3>
-            <p class="where"><a href="https://thedoonan.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=area_web&amp;utm_content=the-doonan" rel="noopener">The Doonan</a></p>
+            <h3><a href="/places/the-doonan/">Live music in the garden</a></h3>
+            <p class="where"><a href="/places/the-doonan/">The Doonan</a></p>
             <p class="blurb">A local musician on the lawn, with $3 oysters through the arvo.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-157864.jpg" srcset="/img/photos/200/teq/full/teq-157864.jpg 1x, /img/photos/300/teq/full/teq-157864.jpg 2x" alt="The Doonan, Doonan, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/the-doonan/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-157864.jpg" srcset="/img/photos/200/teq/full/teq-157864.jpg 1x, /img/photos/300/teq/full/teq-157864.jpg 2x" alt="The Doonan, Doonan, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
       <p class="more"><a href="/whats-on/">Everything on this week</a></p>
@@ -1848,6 +1849,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/noosa.js?v=64bbc880" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>

@@ -373,7 +373,7 @@
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -470,6 +470,7 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -1177,7 +1178,7 @@
       </li>
       <li class="pl nopic" data-id="lola-noosa" data-t="bars">
         <div class="what">
-          <h3><a href="https://www.lolanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=lola-noosa" rel="noopener">Lola</a></h3>
+          <h3><a href="/places/lola-noosa/">Lola</a></h3>
           <p class="where">Cocktail bar and club · Hastings St, Noosa Heads</p>
           <p class="now" data-h='[[[1140,1440,1]],[],[],[],[[1140,1440,1]],[[1140,1560,1]],[[1140,1560,1]]]' hidden></p>
           <p class="blurb">A cocktail lounge and club upstairs on Hastings St, Thursday to Sunday from 7pm.</p>
@@ -1352,7 +1353,7 @@
       </li>
       <li class="pl nopic" data-id="sunshine-beach-surf-club" data-t="bars p2 water book breakfast">
         <div class="what">
-          <h3><a href="https://surfclub.sunshinebeachslsc.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=sunshine-beach-surf-club" rel="noopener">Sunshine Beach Surf Club</a></h3>
+          <h3><a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a></h3>
           <p class="where">Surf club · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Duke St, Sunshine Beach</p>
           <p class="now" data-h='[[[480,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1320,1]],[[480,1320,1]]]' hidden></p>
           <p class="blurb">The surf club&#39;s restaurant and bar right over Sunshine Beach, with an ocean-view deck and a kids&#39; club.</p>
@@ -1559,9 +1560,9 @@
   <section id="quick" aria-labelledby="h-quick">
     <h2 id="h-quick">Quick answers</h2>
     <dl class="facts">
-      <div><dt>On the water</dt><dd><a href="/places/sails/">Sails</a>, <a href="/places/bistro-c/">Bistro C</a>, <a href="/places/rickys/">Rickys River Bar</a>, <a href="/places/noosa-boathouse/">Noosa Boathouse</a>, <a href="/places/season/">Season</a>, <a href="/places/lucios-marina/">Lucio&#39;s Marina</a>, <a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a>, <a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a> and <a href="https://surfclub.sunshinebeachslsc.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=sunshine-beach-surf-club" rel="noopener">Sunshine Beach Surf Club</a>.</dd></div>
-      <div><dt>Breakfast</dt><dd><a href="/places/outer-square/">Outer Square</a>, <a href="https://www.minesunshine.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=mine-sunshine" rel="noopener">Mine</a>, <a href="https://surfclub.sunshinebeachslsc.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=sunshine-beach-surf-club" rel="noopener">Sunshine Beach Surf Club</a> and <a href="https://www.noosasprings.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=relish-noosa-springs" rel="noopener">Relish</a>.</dd></div>
-      <div><dt>Book online</dt><dd><a href="/places/sails/">Sails</a>, <a href="/places/bistro-c/">Bistro C</a>, <a href="/places/rickys/">Rickys River Bar</a>, <a href="/places/noosa-boathouse/">Noosa Boathouse</a>, <a href="/places/sum-yung-guys/">Sum Yung Guys</a>, <a href="/places/season/">Season</a>, <a href="/places/locale/">Locale</a>, <a href="/places/light-years/">Light Years</a>, <a href="/places/somedays-pizza/">Somedays Pizza</a>, <a href="/places/lucios-marina/">Lucio&#39;s Marina</a>, <a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a>, <a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a>, <a href="/places/land-and-sea/">Land &amp; Sea Brewery</a>, <a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a>, <a href="/places/boiling-pot-brewery/">Boiling Pot Brewing Co</a>, <a href="/places/copperhead-brewery/">Copperhead Brewery</a>, <a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a>, <a href="/places/imperial-hotel-eumundi/">Imperial Hotel</a>, <a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a>, <a href="/places/new-york-minute/">New York Minute</a>, <a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a>, <a href="/places/the-doonan/">The Doonan</a>, <a href="/places/mapleton-public-house/">Mapleton Public House</a>, <a href="/places/pomona-distilling/">Pomona Distilling Co</a>, <a href="/places/aromas-noosa/">Aromas</a>, <a href="/places/heads-of-noosa-brewing/">Heads of Noosa Brewing Co</a>, <a href="/places/trattoria-benati/">Trattoria Benati</a>, <a href="/places/ten-hastings/">10 Hastings</a>, <a href="/places/outer-square/">Outer Square</a>, <a href="/places/park-and-cove/">Park &amp; Cove</a>, <a href="https://www.embassyxo.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=embassy-xo" rel="noopener">Embassy XO</a>, <a href="https://www.coyanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=coya-noosa" rel="noopener">Coya</a>, <a href="https://surfclub.sunshinebeachslsc.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=sunshine-beach-surf-club" rel="noopener">Sunshine Beach Surf Club</a> and <a href="https://www.noosasprings.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=relish-noosa-springs" rel="noopener">Relish</a>.</dd></div>
+      <div><dt>On the water</dt><dd><a href="/places/sails/">Sails</a>, <a href="/places/bistro-c/">Bistro C</a>, <a href="/places/rickys/">Rickys River Bar</a>, <a href="/places/noosa-boathouse/">Noosa Boathouse</a>, <a href="/places/season/">Season</a>, <a href="/places/lucios-marina/">Lucio&#39;s Marina</a>, <a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a>, <a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a> and <a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a>.</dd></div>
+      <div><dt>Breakfast</dt><dd><a href="/places/outer-square/">Outer Square</a>, <a href="https://www.minesunshine.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=mine-sunshine" rel="noopener">Mine</a>, <a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a> and <a href="https://www.noosasprings.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=relish-noosa-springs" rel="noopener">Relish</a>.</dd></div>
+      <div><dt>Book online</dt><dd><a href="/places/sails/">Sails</a>, <a href="/places/bistro-c/">Bistro C</a>, <a href="/places/rickys/">Rickys River Bar</a>, <a href="/places/noosa-boathouse/">Noosa Boathouse</a>, <a href="/places/sum-yung-guys/">Sum Yung Guys</a>, <a href="/places/season/">Season</a>, <a href="/places/locale/">Locale</a>, <a href="/places/light-years/">Light Years</a>, <a href="/places/somedays-pizza/">Somedays Pizza</a>, <a href="/places/lucios-marina/">Lucio&#39;s Marina</a>, <a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a>, <a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a>, <a href="/places/land-and-sea/">Land &amp; Sea Brewery</a>, <a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a>, <a href="/places/boiling-pot-brewery/">Boiling Pot Brewing Co</a>, <a href="/places/copperhead-brewery/">Copperhead Brewery</a>, <a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a>, <a href="/places/imperial-hotel-eumundi/">Imperial Hotel</a>, <a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a>, <a href="/places/new-york-minute/">New York Minute</a>, <a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a>, <a href="/places/the-doonan/">The Doonan</a>, <a href="/places/mapleton-public-house/">Mapleton Public House</a>, <a href="/places/pomona-distilling/">Pomona Distilling Co</a>, <a href="/places/aromas-noosa/">Aromas</a>, <a href="/places/heads-of-noosa-brewing/">Heads of Noosa Brewing Co</a>, <a href="/places/trattoria-benati/">Trattoria Benati</a>, <a href="/places/ten-hastings/">10 Hastings</a>, <a href="/places/outer-square/">Outer Square</a>, <a href="/places/park-and-cove/">Park &amp; Cove</a>, <a href="https://www.embassyxo.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=embassy-xo" rel="noopener">Embassy XO</a>, <a href="https://www.coyanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=coya-noosa" rel="noopener">Coya</a>, <a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a> and <a href="https://www.noosasprings.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=relish-noosa-springs" rel="noopener">Relish</a>.</dd></div>
       <div><dt>With the dog</dt><dd><a href="/places/light-years/">Light Years</a> and <a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a>.</dd></div>
     </dl>
     <p class="text">Hours change over the holidays. Each place's page has its holiday hours where the venue has posted them, and <a href="/christmas-day/">what's open on Christmas Day</a> has its own page.</p>
@@ -1588,7 +1589,7 @@
   "@context": "https://schema.org",
   "@type": "ItemList",
   "@id": "https://noosaapp.com.au/where-to-eat/#list",
-  "numberOfItems": 53,
+  "numberOfItems": 55,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1749,162 +1750,174 @@
     {
       "@type": "ListItem",
       "position": 27,
+      "name": "Lola",
+      "url": "https://noosaapp.com.au/places/lola-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 28,
       "name": "Rickys River Bar",
       "url": "https://noosaapp.com.au/places/rickys/"
     },
     {
       "@type": "ListItem",
-      "position": 28,
+      "position": 29,
       "name": "Noosa Boathouse",
       "url": "https://noosaapp.com.au/places/noosa-boathouse/"
     },
     {
       "@type": "ListItem",
-      "position": 29,
+      "position": 30,
       "name": "Sum Yung Guys",
       "url": "https://noosaapp.com.au/places/sum-yung-guys/"
     },
     {
       "@type": "ListItem",
-      "position": 30,
+      "position": 31,
       "name": "Clandestino Coffee",
       "url": "https://noosaapp.com.au/places/clandestino/"
     },
     {
       "@type": "ListItem",
-      "position": 31,
+      "position": 32,
       "name": "Vault Espresso",
       "url": "https://noosaapp.com.au/places/vault-espresso/"
     },
     {
       "@type": "ListItem",
-      "position": 32,
+      "position": 33,
       "name": "Deadly Espresso Noosa River",
       "url": "https://noosaapp.com.au/places/deadly-espresso-river/"
     },
     {
       "@type": "ListItem",
-      "position": 33,
+      "position": 34,
       "name": "Belmondos Organic Market",
       "url": "https://noosaapp.com.au/places/belmondos/"
     },
     {
       "@type": "ListItem",
-      "position": 34,
+      "position": 35,
       "name": "Amo Gelato",
       "url": "https://noosaapp.com.au/places/amo-gelato/"
     },
     {
       "@type": "ListItem",
-      "position": 35,
+      "position": 36,
       "name": "Noosa Yacht and Rowing Club",
       "url": "https://noosaapp.com.au/places/noosa-yacht-club/"
     },
     {
       "@type": "ListItem",
-      "position": 36,
+      "position": 37,
       "name": "Land & Sea Brewery",
       "url": "https://noosaapp.com.au/places/land-and-sea/"
     },
     {
       "@type": "ListItem",
-      "position": 37,
+      "position": 38,
       "name": "Boiling Pot Brewing Co",
       "url": "https://noosaapp.com.au/places/boiling-pot-brewery/"
     },
     {
       "@type": "ListItem",
-      "position": 38,
+      "position": 39,
       "name": "Heads of Noosa Brewing Co",
       "url": "https://noosaapp.com.au/places/heads-of-noosa-brewing/"
     },
     {
       "@type": "ListItem",
-      "position": 39,
+      "position": 40,
+      "name": "Sunshine Beach Surf Club",
+      "url": "https://noosaapp.com.au/places/sunshine-beach-surf-club/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 41,
       "name": "Outer Square",
       "url": "https://noosaapp.com.au/places/outer-square/"
     },
     {
       "@type": "ListItem",
-      "position": 40,
+      "position": 42,
       "name": "Peregian Beach Hotel",
       "url": "https://noosaapp.com.au/places/peregian-beach-hotel/"
     },
     {
       "@type": "ListItem",
-      "position": 41,
+      "position": 43,
       "name": "The Captain's Daughter",
       "url": "https://noosaapp.com.au/places/captains-daughter/"
     },
     {
       "@type": "ListItem",
-      "position": 42,
+      "position": 44,
       "name": "Lucio's Marina",
       "url": "https://noosaapp.com.au/places/lucios-marina/"
     },
     {
       "@type": "ListItem",
-      "position": 43,
+      "position": 45,
       "name": "Royal Mail Hotel",
       "url": "https://noosaapp.com.au/places/royal-mail-tewantin/"
     },
     {
       "@type": "ListItem",
-      "position": 44,
+      "position": 46,
       "name": "Apollonian Hotel",
       "url": "https://noosaapp.com.au/places/apollonian-hotel/"
     },
     {
       "@type": "ListItem",
-      "position": 45,
+      "position": 47,
       "name": "The Doonan",
       "url": "https://noosaapp.com.au/places/the-doonan/"
     },
     {
       "@type": "ListItem",
-      "position": 46,
+      "position": 48,
       "name": "Flaxton Gardens",
       "url": "https://noosaapp.com.au/places/flaxton-gardens/"
     },
     {
       "@type": "ListItem",
-      "position": 47,
+      "position": 49,
       "name": "Eumundi Coffee Roasters",
       "url": "https://noosaapp.com.au/places/eumundi-coffee/"
     },
     {
       "@type": "ListItem",
-      "position": 48,
+      "position": 50,
       "name": "Flying West Coffee Roasters",
       "url": "https://noosaapp.com.au/places/flying-west/"
     },
     {
       "@type": "ListItem",
-      "position": 49,
+      "position": 51,
       "name": "Copperhead Brewery",
       "url": "https://noosaapp.com.au/places/copperhead-brewery/"
     },
     {
       "@type": "ListItem",
-      "position": 50,
+      "position": 52,
       "name": "Matso's Eumundi",
       "url": "https://noosaapp.com.au/places/matsos-eumundi/"
     },
     {
       "@type": "ListItem",
-      "position": 51,
+      "position": 53,
       "name": "Imperial Hotel",
       "url": "https://noosaapp.com.au/places/imperial-hotel-eumundi/"
     },
     {
       "@type": "ListItem",
-      "position": 52,
+      "position": 54,
       "name": "Mapleton Public House",
       "url": "https://noosaapp.com.au/places/mapleton-public-house/"
     },
     {
       "@type": "ListItem",
-      "position": 53,
+      "position": 55,
       "name": "Pomona Distilling Co",
       "url": "https://noosaapp.com.au/places/pomona-distilling/"
     }
@@ -2024,6 +2037,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/noosa.js?v=64bbc880" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@
       "name": "What's open in Noosa on Christmas Day",
       "description": "Which restaurants, bars and things to do in Noosa are open on Christmas Day 2026, with hours from each venue's own site, plus Boxing Day, the ferry and the free bus.",
       "inLanguage": "en-AU",
-      "dateModified": "2026-12-23",
+      "dateModified": "2026-12-24",
       "isPartOf": {
         "@id": "https://noosaapp.com.au/#site"
       },
@@ -373,7 +373,7 @@
     .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
     .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
     .ev .what { grid-column: 1; grid-row: 2; }
-    .ev .ev-p { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
     .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
     .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
     .rows .v { max-width: none; text-align: left; }
@@ -470,6 +470,7 @@
   .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
   .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
   .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .plus::after { content: ""; position: absolute; inset: -5px; }
   .plus:hover { background: var(--tint); }
@@ -527,7 +528,7 @@
 </head>
 <body>
 <!-- Built by scripts/build-pages.mjs from the Noosa App's own listings. Don't edit by hand: the next build replaces it. -->
-<!-- built 2026-12-23 -->
+<!-- built 2026-12-24 -->
 <header class="top over">
   <div class="wrap">
     <a class="brand" href="/" aria-label="the Noosa App, home">
@@ -550,7 +551,7 @@
 <div class="hero dim">
   <img src="/img/p/own-jasmin-christmas-on-hastings-1-1400.jpg" srcset="/img/p/own-jasmin-christmas-on-hastings-1-800.jpg 800w, /img/p/own-jasmin-christmas-on-hastings-1-1400.jpg 1400w, /img/p/own-jasmin-christmas-on-hastings-1-2000.jpg 2000w" sizes="(max-width: 700px) 240vw, 100vw" alt="Christmas on Hastings Street" fetchpriority="high" decoding="async">
   <div class="wrap">
-    <div class="pills"><a class="glass" href="/whats-on/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>What's on</a><span class="glass"><span>Updated <time datetime="2026-12-23">Wednesday 23 December 2026</time></span></span></div>
+    <div class="pills"><a class="glass" href="/whats-on/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>What's on</a><span class="glass"><span>Updated <time datetime="2026-12-24">Thursday 24 December 2026</time></span></span></div>
     <h1>What's open in Noosa on Christmas Day</h1>
     <p class="sub"><time datetime="2026-12-25">Friday 25 December 2026</time>, and Boxing Day</p>
   </div>
@@ -580,11 +581,11 @@
       <h2 id="h-open">Open on Christmas Day</h2>
       <p class="text">Each of these names Christmas Day on its own website, with these hours. Christmas lunch usually needs a booking, so ring ahead.</p>
       <ul class="rows split">
-        <li><div><strong><a href="https://www.missmoneypennysnoosa.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=miss-moneypennys" rel="noopener">Miss Moneypenny&#39;s</a></strong><span class="s">Hastings St, Noosa Heads</span></div><div class="v">11am to 8pm</div></li>
-        <li><div><strong><a href="https://newyorkminute.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=new-york-minute" rel="noopener">New York Minute</a></strong><span class="s">Noosa Junction, Noosa Heads</span></div><div class="v">5pm to midnight</div></li>
-        <li><div><strong><a href="https://www.parkandcovenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=park-and-cove" rel="noopener">Park &amp; Cove</a></strong><span class="s">Viewland Dr, Noosa Heads</span></div><div class="v">7am to 10am and noon to 4pm</div></li>
-        <li><div><strong><a href="https://royalmailtewantin.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=royal-mail-tewantin" rel="noopener">Royal Mail Hotel</a></strong><span class="s">Poinciana Ave, Tewantin</span></div><div class="v">11:30am to 3pm</div></li>
-        <li><div><strong><a href="https://www.sailsnoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=sails" rel="noopener">Sails</a></strong><span class="s">Hastings St, Noosa Heads</span></div><div class="v">10:30am to 6pm</div></li>
+        <li><div><strong><a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a></strong><span class="s">Hastings St, Noosa Heads</span></div><div class="v">11am to 8pm</div></li>
+        <li><div><strong><a href="/places/new-york-minute/">New York Minute</a></strong><span class="s">Noosa Junction, Noosa Heads</span></div><div class="v">5pm to midnight</div></li>
+        <li><div><strong><a href="/places/park-and-cove/">Park &amp; Cove</a></strong><span class="s">Viewland Dr, Noosa Heads</span></div><div class="v">7am to 10am and noon to 4pm</div></li>
+        <li><div><strong><a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a></strong><span class="s">Poinciana Ave, Tewantin</span></div><div class="v">11:30am to 3pm</div></li>
+        <li><div><strong><a href="/places/sails/">Sails</a></strong><span class="s">Hastings St, Noosa Heads</span></div><div class="v">10:30am to 6pm</div></li>
       </ul>
     </section>
 
@@ -592,28 +593,28 @@
       <h2 id="h-shut">Closed on Christmas Day</h2>
       <p class="text">These have said so on their own sites.</p>
       <ul class="rows cols">
-        <li><strong><a href="https://www.apollonianhotel.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=apollonian-hotel" rel="noopener">Apollonian Hotel</a></strong><span class="s">Boreen Point</span></li>
-        <li><strong><a href="https://australiazoo.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=australia-zoo" rel="noopener">Australia Zoo</a></strong><span class="s">Beerwah, about an hour south</span></li>
-        <li><strong><a href="https://clandestino.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=clandestino" rel="noopener">Clandestino Coffee</a></strong><span class="s">Rene St, Noosaville</span></li>
-        <li><strong><a href="https://www.eumundimeats.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=eumundi-meats" rel="noopener">Eumundi Meats</a></strong><span class="s">Rene St, Noosaville</span></li>
-        <li><strong><a href="https://fairhill.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=fairhill-adventure-gardens" rel="noopener">Fairhill Adventure Gardens</a></strong><span class="s">Ninderry</span></li>
-        <li><strong><a href="https://flaxtongardens.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=flaxton-gardens" rel="noopener">Flaxton Gardens</a></strong><span class="s">Flaxton</span></li>
-        <li><strong><a href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=halse-lodge-bar" rel="noopener">Halse Lodge Bar</a></strong><span class="s">Halse Ln, Noosa Heads</span></li>
-        <li><strong><a href="https://www.headsofnoosa.com.au/pages/taproom?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=heads-of-noosa-brewing" rel="noopener">Heads of Noosa Brewing Co</a></strong><span class="s">Rene St, Noosaville</span></li>
-        <li><strong><a href="https://ikatanspa.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=ikatan-day-spa" rel="noopener">Ikatan Balinese Day Spa</a></strong><span class="s">Doonan</span></li>
-        <li><strong><a href="https://www.landandseabrewery.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=land-and-sea" rel="noopener">Land &amp; Sea Brewery</a></strong><span class="s">Noosaville</span></li>
-        <li><strong><a href="https://www.lightyearsasiandiner.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=light-years" rel="noopener">Light Years</a></strong><span class="s">Noosa Junction, Noosa Heads</span></li>
-        <li><strong><a href="https://learntosurf.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=merricks-surf" rel="noopener">Merrick&#39;s Learn to Surf</a></strong><span class="s">Noosa Spit, Noosa Heads</span></li>
+        <li><strong><a href="/places/apollonian-hotel/">Apollonian Hotel</a></strong><span class="s">Boreen Point</span></li>
+        <li><strong><a href="/places/australia-zoo/">Australia Zoo</a></strong><span class="s">Beerwah, about an hour south</span></li>
+        <li><strong><a href="/places/clandestino/">Clandestino Coffee</a></strong><span class="s">Rene St, Noosaville</span></li>
+        <li><strong><a href="/places/eumundi-meats/">Eumundi Meats</a></strong><span class="s">Rene St, Noosaville</span></li>
+        <li><strong><a href="/places/fairhill-adventure-gardens/">Fairhill Adventure Gardens</a></strong><span class="s">Ninderry</span></li>
+        <li><strong><a href="/places/flaxton-gardens/">Flaxton Gardens</a></strong><span class="s">Flaxton</span></li>
+        <li><strong><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a></strong><span class="s">Halse Ln, Noosa Heads</span></li>
+        <li><strong><a href="/places/heads-of-noosa-brewing/">Heads of Noosa Brewing Co</a></strong><span class="s">Rene St, Noosaville</span></li>
+        <li><strong><a href="/places/ikatan-day-spa/">Ikatan Balinese Day Spa</a></strong><span class="s">Doonan</span></li>
+        <li><strong><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a></strong><span class="s">Noosaville</span></li>
+        <li><strong><a href="/places/light-years/">Light Years</a></strong><span class="s">Noosa Junction, Noosa Heads</span></li>
+        <li><strong><a href="/places/merricks-surf/">Merrick&#39;s Learn to Surf</a></strong><span class="s">Noosa Spit, Noosa Heads</span></li>
         <li><strong><a href="https://www.noosaaquaticcentre.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=noosa-aquatic-centre" rel="noopener">Noosa Aquatic Centre</a></strong><span class="s">Sunshine Beach</span></li>
-        <li><strong><a href="https://www.noosasurfclub.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=noosa-surf-club" rel="noopener">Noosa Heads Surf Club</a></strong><span class="s">Main Beach, Noosa Heads</span></li>
+        <li><strong><a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a></strong><span class="s">Main Beach, Noosa Heads</span></li>
         <li><strong><a href="https://noosaminigolf.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=noosa-mini-golf" rel="noopener">Noosa Mini Golf</a></strong><span class="s">Goldburg Ct, Noosaville</span></li>
-        <li><strong><a href="https://www.noosaregionalgallery.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=noosa-regional-gallery" rel="noopener">Noosa Regional Gallery</a></strong><span class="s">Pelican St, Tewantin</span></li>
-        <li><strong><a href="https://www.nyrc.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=noosa-yacht-club" rel="noopener">Noosa Yacht and Rowing Club</a></strong><span class="s">Gympie Terrace, Noosaville</span></li>
-        <li><strong><a href="https://pomonadistilling.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=pomona-distilling" rel="noopener">Pomona Distilling Co</a></strong><span class="s">Pomona</span></li>
-        <li><strong><a href="https://www.rickys.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=rickys" rel="noopener">Rickys River Bar</a></strong><span class="s">Noosa Sound, Noosaville</span></li>
-        <li><strong><a href="https://thegcontemporary.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=the-g-contemporary" rel="noopener">The G Contemporary</a></strong><span class="s">Hastings St, Noosa Heads</span></li>
-        <li><strong><a href="https://www.gingerfactory.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=ginger-factory" rel="noopener">The Ginger Factory</a></strong><span class="s">Yandina</span></li>
-        <li><strong><a href="https://vaultespresso.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=vault-espresso" rel="noopener">Vault Espresso</a></strong><span class="s">Project Ave, Noosaville</span></li>
+        <li><strong><a href="/places/noosa-regional-gallery/">Noosa Regional Gallery</a></strong><span class="s">Pelican St, Tewantin</span></li>
+        <li><strong><a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a></strong><span class="s">Gympie Terrace, Noosaville</span></li>
+        <li><strong><a href="/places/pomona-distilling/">Pomona Distilling Co</a></strong><span class="s">Pomona</span></li>
+        <li><strong><a href="/places/rickys/">Rickys River Bar</a></strong><span class="s">Noosa Sound, Noosaville</span></li>
+        <li><strong><a href="/places/the-g-contemporary/">The G Contemporary</a></strong><span class="s">Hastings St, Noosa Heads</span></li>
+        <li><strong><a href="/places/ginger-factory/">The Ginger Factory</a></strong><span class="s">Yandina</span></li>
+        <li><strong><a href="/places/vault-espresso/">Vault Espresso</a></strong><span class="s">Project Ave, Noosaville</span></li>
       </ul>
     </section>
 
@@ -629,11 +630,11 @@
       <h2 id="h-boxing-day">Boxing Day, <time datetime="2026-12-26">Saturday 26 December</time></h2>
       <p class="text">Most places are back to their usual hours. These have posted something different.</p>
       <ul class="rows split">
-        <li><div><strong><a href="https://noosaheadsboathire.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=boardwalk-boat-hire" rel="noopener">Boardwalk Boat Hire</a></strong><span class="s">Hastings St, Noosa Heads · its summer holiday hours</span></div><div class="v">8am to 5pm</div></li>
-        <li><div><strong><a href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=halse-lodge-bar" rel="noopener">Halse Lodge Bar</a></strong><span class="s">Halse Ln, Noosa Heads · its summer holiday hours</span></div><div class="v">11am to 9pm</div></li>
+        <li><div><strong><a href="/places/boardwalk-boat-hire/">Boardwalk Boat Hire</a></strong><span class="s">Hastings St, Noosa Heads · its summer holiday hours</span></div><div class="v">8am to 5pm</div></li>
+        <li><div><strong><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a></strong><span class="s">Halse Ln, Noosa Heads · its summer holiday hours</span></div><div class="v">11am to 9pm</div></li>
         <li><div><strong><a href="https://www.noosa.qld.gov.au/Services-and-Facilities/Parks-and-Facilities/Hinterland-Adventure-Playground?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=hinterland-playground" rel="noopener">Hinterland Adventure Playground</a></strong><span class="s">Cooroy · its summer holiday hours</span></div><div class="v">6am to 7pm</div></li>
-        <li><div><strong><a href="https://www.landandseabrewery.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=land-and-sea" rel="noopener">Land &amp; Sea Brewery</a></strong><span class="s">Noosaville · its summer holiday hours</span></div><div class="v">11:30am till late</div></li>
-        <li><div><strong><a href="https://pomonadistilling.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=pomona-distilling" rel="noopener">Pomona Distilling Co</a></strong><span class="s">Pomona</span></div><div class="v">11am to 9pm</div></li>
+        <li><div><strong><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a></strong><span class="s">Noosaville · its summer holiday hours</span></div><div class="v">11:30am till late</div></li>
+        <li><div><strong><a href="/places/pomona-distilling/">Pomona Distilling Co</a></strong><span class="s">Pomona</span></div><div class="v">11am to 9pm</div></li>
       </ul>
       <p class="text">Closed on Boxing Day: Apollonian Hotel, Clandestino Coffee, Eumundi Markets, Eumundi Meats, Fairhill Adventure Gardens, Flaxton Gardens, Heads of Noosa Brewing Co, Ikatan Balinese Day Spa, Noosa Aquatic Centre, Noosa Regional Gallery, The G Contemporary and Vault Espresso.</p>
       <p class="text">On in Noosa on Boxing Day:</p>
@@ -641,117 +642,117 @@
         <li class="ev" id="2026-12-26-noosa-parkrun-420" data-day="2026-12-26" data-r="420-480" data-g="1">
           <p class="when"><time datetime="2026-12-26T07:00+10:00">From 7am</time></p>
           <div class="what">
-            <h3>Free 5 km run or walk</h3>
-            <p class="where"><a href="https://www.parkrun.com.au/noosa/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=noosa-parkrun" rel="noopener">Noosa parkrun</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
+            <h3><a href="/places/noosa-parkrun/">Free 5 km run or walk</a></h3>
+            <p class="where"><a href="/places/noosa-parkrun/">Noosa parkrun</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
             <p class="blurb">A free 5 km walk, jog or run. Register once on parkrun&#39;s site and bring your barcode.</p>
           </div>
-          <span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+          <a class="ev-l" href="/places/noosa-parkrun/" tabindex="-1" aria-hidden="true"><span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span></a>
         </li>
         <li class="ev" id="2026-12-26-pomona-country-markets-420" data-day="2026-12-26" data-r="420-720">
           <p class="when"><time datetime="2026-12-26T07:00+10:00">7am to noon</time></p>
           <div class="what">
-            <h3>Pomona Country Markets</h3>
+            <h3><a href="/places/pomona-country-markets/">Pomona Country Markets</a></h3>
             <p class="blurb">Plants, produce, coffee and cakes, and vintage finds in the park.</p>
             <p class="credit">Pictured: Mount Cooroora on the skyline, Noosa Hinterland, Queensland. Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-143236.jpg" srcset="/img/photos/200/teq/full/teq-143236.jpg 1x, /img/photos/300/teq/full/teq-143236.jpg 2x" alt="Mount Cooroora on the skyline, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/pomona-country-markets/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-143236.jpg" srcset="/img/photos/200/teq/full/teq-143236.jpg 1x, /img/photos/300/teq/full/teq-143236.jpg 2x" alt="Mount Cooroora on the skyline, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-kenilworth-market-480" data-day="2026-12-26" data-r="480-780" data-g="1">
           <p class="when"><time datetime="2026-12-26T08:00+10:00">From 8am</time></p>
           <div class="what">
-            <h3>Kenilworth Market</h3>
+            <h3><a href="/places/kenilworth-market/">Kenilworth Market</a></h3>
             <p class="blurb">Country stalls in the village park, just along from the bakery.</p>
             <p class="credit">Pictured: Kenilworth Town Park in 2008, where the market is held. Photo: Mattinbgn, CC BY-SA 3.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/kenilworth-park.jpg" srcset="/img/photos/200/free/kenilworth-park.jpg 1x, /img/photos/300/free/kenilworth-park.jpg 2x" alt="Kenilworth Town Park in 2008, where the market is held" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/kenilworth-market/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/kenilworth-park.jpg" srcset="/img/photos/200/free/kenilworth-park.jpg 1x, /img/photos/300/free/kenilworth-park.jpg 2x" alt="Kenilworth Town Park in 2008, where the market is held" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-pomona-distilling-780" data-day="2026-12-26" data-r="780-960">
           <p class="when"><time datetime="2026-12-26T13:00+10:00">1pm to 4pm</time></p>
           <div class="what">
-            <h3>Live music in the garden bar</h3>
-            <p class="where"><a href="https://pomonadistilling.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=pomona-distilling" rel="noopener">Pomona Distilling Co</a></p>
+            <h3><a href="/places/pomona-distilling/">Live music in the garden bar</a></h3>
+            <p class="where"><a href="/places/pomona-distilling/">Pomona Distilling Co</a></p>
             <p class="blurb">Local musos in the garden bar, with the smokehouse going.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-151125.jpg" srcset="/img/photos/200/teq/full/teq-151125.jpg 1x, /img/photos/300/teq/full/teq-151125.jpg 2x" alt="Pomona Distilling Co, Pomona, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/pomona-distilling/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-151125.jpg" srcset="/img/photos/200/teq/full/teq-151125.jpg 1x, /img/photos/300/teq/full/teq-151125.jpg 2x" alt="Pomona Distilling Co, Pomona, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-matsos-eumundi-840" data-day="2026-12-26" data-r="840-1020">
           <p class="when"><time datetime="2026-12-26T14:00+10:00">2pm to 5pm</time></p>
           <div class="what">
-            <h3>Live music in the brewpub</h3>
-            <p class="where"><a href="https://matsos.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=matsos-eumundi" rel="noopener">Matso&#39;s Eumundi</a></p>
+            <h3><a href="/places/matsos-eumundi/">Live music in the brewpub</a></h3>
+            <p class="where"><a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a></p>
             <p class="blurb">A local musician every Saturday and Sunday arvo.</p>
             <p class="credit">Photo: Matso&#39;s</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%">
+          <a class="ev-l" href="/places/matsos-eumundi/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="Matso&#39;s Eumundi" width="96" height="96" loading="lazy" decoding="async" style="object-position: 50% 55%"></a>
         </li>
         <li class="ev" id="2026-12-26-the-doonan-840" data-day="2026-12-26" data-r="840-1080">
           <p class="when"><time datetime="2026-12-26T14:00+10:00">2pm to 6pm</time></p>
           <div class="what">
-            <h3>Live music in the garden</h3>
-            <p class="where"><a href="https://thedoonan.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=the-doonan" rel="noopener">The Doonan</a></p>
+            <h3><a href="/places/the-doonan/">Live music in the garden</a></h3>
+            <p class="where"><a href="/places/the-doonan/">The Doonan</a></p>
             <p class="blurb">A local musician on the lawn, with $3 oysters through the arvo.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-157864.jpg" srcset="/img/photos/200/teq/full/teq-157864.jpg 1x, /img/photos/300/teq/full/teq-157864.jpg 2x" alt="The Doonan, Doonan, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/the-doonan/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-157864.jpg" srcset="/img/photos/200/teq/full/teq-157864.jpg 1x, /img/photos/300/teq/full/teq-157864.jpg 2x" alt="The Doonan, Doonan, Noosa Hinterland, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-peregian-beach-hotel-870" data-day="2026-12-26" data-r="870-1050" data-g="1">
           <p class="when"><time datetime="2026-12-26T14:30+10:00">From 2:30pm</time></p>
           <div class="what">
-            <h3>Live music</h3>
-            <p class="where"><a href="https://peregianbeachhotel.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=peregian-beach-hotel" rel="noopener">Peregian Beach Hotel</a></p>
+            <h3><a href="/places/peregian-beach-hotel/">Live music</a></h3>
+            <p class="where"><a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a></p>
             <p class="blurb">Local musicians at the pub every weekend, rain, hail or shine.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-151117.jpg" srcset="/img/photos/200/teq/full/teq-151117.jpg 1x, /img/photos/300/teq/full/teq-151117.jpg 2x" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/peregian-beach-hotel/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-151117.jpg" srcset="/img/photos/200/teq/full/teq-151117.jpg 1x, /img/photos/300/teq/full/teq-151117.jpg 2x" alt="Peregian Beach Hotel, Peregian Beach, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-halse-lodge-bar-900" data-day="2026-12-26" data-r="900-1080">
           <p class="when"><time datetime="2026-12-26T15:00+10:00">3pm to 6pm</time></p>
           <div class="what">
-            <h3>Live music on the veranda</h3>
-            <p class="where"><a href="https://halselodgenoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=halse-lodge-bar" rel="noopener">Halse Lodge Bar</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
+            <h3><a href="/places/halse-lodge-bar/">Live music on the veranda</a></h3>
+            <p class="where"><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
             <p class="blurb">Local acts on the lodge&#39;s timber veranda, upbeat Saturdays and easy Sundays.</p>
             <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
           </div>
-          <img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/halse-lodge-bar/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="Halse Lodge, Noosa Heads, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-beach-road-4-pines-1170" data-day="2026-12-26" data-r="1170-1350">
           <p class="when"><time datetime="2026-12-26T19:30+10:00">7:30pm to 10:30pm</time></p>
           <div class="what">
-            <h3>Live bands</h3>
-            <p class="where"><a href="https://4pinesbeer.com.au/venues/noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=beach-road-4-pines" rel="noopener">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
+            <h3><a href="/places/beach-road-4-pines/">Live bands</a></h3>
+            <p class="where"><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
             <p class="blurb">Saturday night bands in Noosa Junction.</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/beach-road-4-pines/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="Beach Road by 4 Pines" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-noosa-surf-club-1170" data-day="2026-12-26" data-r="1170-1350" data-g="1">
           <p class="when"><time datetime="2026-12-26T19:30+10:00">From 7:30pm</time></p>
           <div class="what">
-            <h3>Saturday night live music</h3>
-            <p class="where"><a href="https://www.noosasurfclub.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=noosa-surf-club" rel="noopener">Noosa Heads Surf Club</a> <span class="kind" aria-hidden="true">·</span> Main Beach</p>
+            <h3><a href="/places/noosa-surf-club/">Saturday night live music</a></h3>
+            <p class="where"><a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a> <span class="kind" aria-hidden="true">·</span> Main Beach</p>
             <p class="blurb">Live music on a Saturday night, over Main Beach.</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg" srcset="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg 1x, /img/photos/300/own/sam-noosa-surf-club-1-v3.jpg 2x" alt="Noosa Heads Surf Club" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/noosa-surf-club/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg" srcset="/img/photos/200/own/sam-noosa-surf-club-1-v3.jpg 1x, /img/photos/300/own/sam-noosa-surf-club-1-v3.jpg 2x" alt="Noosa Heads Surf Club" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-royal-mail-tewantin-1230" data-day="2026-12-26" data-r="1230-1410" data-g="1">
           <p class="when"><time datetime="2026-12-26T20:30+10:00">From 8:30pm</time></p>
           <div class="what">
-            <h3>Live bands</h3>
-            <p class="where"><a href="https://royalmailtewantin.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=royal-mail-tewantin" rel="noopener">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
+            <h3><a href="/places/royal-mail-tewantin/">Live bands</a></h3>
+            <p class="where"><a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a> <span class="kind" aria-hidden="true">·</span> Tewantin</p>
             <p class="blurb">Bands in the Sports Bar from 8.30pm.</p>
             <p class="credit">Photo: Kgbo, CC BY-SA 4.0, cropped</p>
           </div>
-          <img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/royal-mail-tewantin/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-26-new-york-minute-1260" data-day="2026-12-26" data-r="1260-1440">
           <p class="when"><time datetime="2026-12-26T21:00+10:00">9pm to midnight</time></p>
           <div class="what">
-            <h3>DJ night</h3>
-            <p class="where"><a href="https://newyorkminute.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=christmas_web&amp;utm_content=new-york-minute" rel="noopener">New York Minute</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
+            <h3><a href="/places/new-york-minute/">DJ night</a></h3>
+            <p class="where"><a href="/places/new-york-minute/">New York Minute</a> <span class="kind" aria-hidden="true">·</span> Noosa Junction</p>
             <p class="blurb">A DJ on till midnight.</p>
             <p class="credit">Photo: New York Minute</p>
           </div>
-          <img class="thumb" src="/img/photos/200/own/biz-new-york-minute-1.jpg" srcset="/img/photos/200/own/biz-new-york-minute-1.jpg 1x, /img/photos/300/own/biz-new-york-minute-1.jpg 2x" alt="New York Minute" width="96" height="96" loading="lazy" decoding="async">
+          <a class="ev-l" href="/places/new-york-minute/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/biz-new-york-minute-1.jpg" srcset="/img/photos/200/own/biz-new-york-minute-1.jpg 1x, /img/photos/300/own/biz-new-york-minute-1.jpg 2x" alt="New York Minute" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
       </ul>
     </section>
@@ -886,6 +887,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=ac36d87b" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
+<script src="/js/noosa.js?v=64bbc880" defer data-root="/" data-trip="js/trip.js?v=adac981a"></script>
 </body>
 </html>
