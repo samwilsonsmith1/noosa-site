@@ -41,7 +41,7 @@ Times and hours on these pages come from each venue's own website or Noosa Counc
 - [Noosa's beaches](https://noosaapp.com.au/beaches/): which beaches have lifeguards, the national park bays and where dogs can go
 - [Walks and lookouts in Noosa](https://noosaapp.com.au/walks/): the Coastal Walk, the national park, the hinterland climbs and the great walks
 - [Noosa Ferry times](https://noosaapp.com.au/ferry-times/): today's and tomorrow's departures from every stop between Tewantin and Hastings St, fares and how to pay, from the ferry's own timetable
-- [Noosa bus times](https://noosaapp.com.au/bus-times/): which Translink bus goes where around Noosa (routes 620, 622, 626, 627, 628, 630, 631 and 632), with a link to each one's live timetable
+- [Noosa bus times](https://noosaapp.com.au/bus-times/): which Translink bus goes where around Noosa (routes 620, 622, 626, 627, 628, 629, 630, 631 and 632), with a link to each one's live timetable
 - [Noosa with the dog](https://noosaapp.com.au/dog-friendly/): the beaches with a dog area on Noosa Council's list, and the venues and days out where dogs are welcome
 - [Places in the Noosa App](https://noosaapp.com.au/places/): a page for each place, at https://noosaapp.com.au/places/<place>/, with photos, opening hours, bookings, what's on there and how to get there
 - [Map of Noosa](https://noosaapp.com.au/map/): about 200 places on one map, with filters for what's open now, what's on today, food, beaches and walks
