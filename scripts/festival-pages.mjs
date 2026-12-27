@@ -197,7 +197,7 @@ ${h.appCard('Never miss a good weekend', 'The Noosa App shows what’s on today,
     const photos = photosOf(e).slice(0, 3);
     const coming = dated.includes(e);
     const figure = (p, i) => `    <figure>${img(p, String(p.caption ?? '').trim() || e.name, i > 0)}${caption(p) ? `<figcaption>${esc(caption(p))}</figcaption>` : ''}</figure>`;
-    const gallery = photos.length ? `  <div class="gallery${photos.length === 1 ? ' one' : photos.length === 2 ? ' two' : ''}">\n${photos.map(figure).join('\n')}\n  </div>` : '';
+    const gallery = photos.length ? `  <div class="gallery${photos.length === 1 ? ' one' : photos.length === 2 ? ' two' : ''}" id="top-photo">\n${photos.map(figure).join('\n')}\n  </div>` : '';
     const map = venue ? h.placeMap(venue) : undefined;
     const ideas = (Array.isArray(e.ideas) ? e.ideas : []).map((i) => [data.places.get(i.placeId), i.line]).filter(([p, line]) => p && line);
     const more = [...dated, ...others].filter((x) => x !== e).slice(0, 3);
