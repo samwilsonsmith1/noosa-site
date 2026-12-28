@@ -85,7 +85,7 @@
 
   // ---------------------------------------------------------------- the ground
 
-  const land = {};
+  const land = {}; // by kind: { p: all of it as one Path2D, parts: a ring each, { p, x0, y0, x1, y1 } }
   const roads = [[], [], [], []]; // by size, biggest first: chunks { p: Path2D, x0, y0, x1, y1 }
   const named = [];
   const TILE = 2400;
@@ -146,8 +146,13 @@
   function build(m) {
     G = { w: m.w, h: m.h, west: m.west, north: m.north, unit: m.unit };
     for (const key of ['sea', 'water', 'park', 'forest', 'green', 'sand']) {
-      land[key] = new Path2D();
-      for (const ring of m[key]) unpack(ring, land[key], true);
+      land[key] = { p: new Path2D(), parts: [] };
+      for (const ring of m[key]) {
+        const part = Object.assign(fresh(), { p: new Path2D() });
+        unpack(ring, part.p, true, part);
+        land[key].p.addPath(part.p);
+        land[key].parts.push(part);
+      }
     }
     for (let r = 0; r < 4; r++) roads[r] = chunks(m.roads.filter((x) => x[0] === r), (x) => x[2]);
     land.tracks = chunks(m.tracks, (x) => x);
@@ -167,11 +172,6 @@
     const t = Math.min(1.15, Math.max(-0.2, (z - 10) / 7));
     return WIDE[r][0] * (WIDE[r][1] / WIDE[r][0]) ** t;
   };
-  const inView = (c, m = 0) => {
-    const hw = W / 2 / V.s + m;
-    const hh = H / 2 / V.s + m;
-    return c.x1 > V.x - hw && c.x0 < V.x + hw && c.y1 > V.y - hh && c.y0 < V.y + hh;
-  };
   const world = () => ctx.setTransform(V.s * dpr, 0, 0, V.s * dpr, (W / 2 - V.x * V.s) * dpr, (H / 2 - V.y * V.s) * dpr);
   const screen = () => ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -181,49 +181,113 @@
   const shown = new Map(); // a word on the map -> how far it has faded in
   let moving = false;
 
+  // Drawing the ground (every shore, park and road) is the slow part, far too slow to do for each
+  // frame of a drag or a pinch on a phone. So it's drawn once onto a sheet a bit bigger than the
+  // map, and while the map moves the sheet is slid and stretched, with the pins and words drawn
+  // fresh on top. A new sheet is drawn when the view runs off this one or has zoomed well past it,
+  // and a sharp one as soon as the map is still.
+  const sheet = document.createElement('canvas');
+  const ink = sheet.getContext('2d', { alpha: false });
+  let S; // what's on the sheet: its middle { x, y }, scale { s }, size on the screen { w, h } and sharpness { d }
+  const ROOM = 0.25; // of the map's own size, spare on each side
+  const FAR_IN = 1.8; // stretched further than this it's drawn again, even mid-pinch
+  const STILL_MS = 140;
+  let still; // the timer that says the map has stopped
+  const busy = () => !!glide || down.size > 0 || still !== undefined;
+
+  /** Draws the ground for the view, onto the sheet. `d`: pixels to a point, fewer while the map moves. */
+  function lay(d) {
+    const w = Math.ceil(W * (1 + ROOM * 2));
+    const h = Math.ceil(H * (1 + ROOM * 2));
+    S = { x: V.x, y: V.y, s: V.s, w, h, d };
+    if (sheet.width !== Math.round(w * d) || sheet.height !== Math.round(h * d)) {
+      sheet.width = Math.round(w * d);
+      sheet.height = Math.round(h * d);
+    }
+    const z = zoomOf(S.s);
+    const hw = w / 2 / S.s;
+    const hh = h / 2 / S.s;
+    const inView = (c) => c.x1 > S.x - hw && c.x0 < S.x + hw && c.y1 > S.y - hh && c.y0 < S.y + hh;
+    // Only the pieces the sheet can see.
+    const fill = ({ p, parts }) => {
+      const on = parts.filter(inView);
+      if (!on.length) return;
+      let path = p;
+      if (on.length < parts.length) {
+        path = new Path2D();
+        for (const part of on) path.addPath(part.p);
+      }
+      ink.fill(path, 'evenodd');
+    };
+    ink.setTransform(1, 0, 0, 1, 0, 0);
+    ink.globalAlpha = 1;
+    ink.fillStyle = C.land;
+    ink.fillRect(0, 0, sheet.width, sheet.height);
+    ink.setTransform(S.s * d, 0, 0, S.s * d, (w / 2 - S.x * S.s) * d, (h / 2 - S.y * S.s) * d);
+    ink.fillStyle = C.forest;
+    fill(land.forest);
+    ink.fillStyle = C.green;
+    fill(land.green);
+    ink.fillStyle = C.park;
+    fill(land.park);
+    ink.fillStyle = C.water;
+    fill(land.sea);
+    ink.fillRect(G.w - 2, -1e5, G.w * 2, 4e5);
+    fill(land.water);
+    ink.fillStyle = C.sand;
+    if (z > 11) fill(land.sand);
+    ink.lineCap = 'round';
+    ink.lineJoin = 'round';
+    if (z >= 12.6) {
+      ink.strokeStyle = C.track;
+      ink.globalAlpha = Math.min(1, (z - 12.6) * 1.5) * 0.75;
+      ink.lineWidth = 1.2 / S.s;
+      ink.setLineDash([3.5 / S.s, 3.5 / S.s]);
+      for (const c of land.tracks) if (inView(c)) ink.stroke(c.p);
+      ink.setLineDash([]);
+      ink.globalAlpha = 1;
+    }
+    const each = [3, 2, 1, 0].filter((r) => z >= FROM[r]).map((r) => ({ r, w: wideAt(r, z), on: roads[r].filter(inView) }));
+    ink.strokeStyle = C.edge;
+    for (const { r, w: wide, on } of each) {
+      ink.globalAlpha = Math.min(1, (z - FROM[r]) * 2 + 0.1);
+      ink.lineWidth = (wide + (z > 13 ? 1.8 : 1.1)) / S.s;
+      for (const c of on) ink.stroke(c.p);
+    }
+    ink.strokeStyle = C.road;
+    for (const { r, w: wide, on } of each) {
+      ink.globalAlpha = Math.min(1, (z - FROM[r]) * 2 + 0.1);
+      ink.lineWidth = wide / S.s;
+      for (const c of on) ink.stroke(c.p);
+    }
+    ink.globalAlpha = 1;
+  }
+  /** The ground under the view: the sheet slid into place, or a new one where this one won't do. */
+  function ground() {
+    const onIt = () => {
+      const [hw, hh] = [W / 2 / V.s, H / 2 / V.s];
+      const [sw, sh] = [S.w / 2 / S.s, S.h / 2 / S.s];
+      return V.x - hw >= S.x - sw && V.x + hw <= S.x + sw && V.y - hh >= S.y - sh && V.y + hh <= S.y + sh;
+    };
+    const same = S && Math.abs(V.s / S.s - 1) < 1e-6;
+    if (busy()) {
+      if (!S || V.s / S.s > FAR_IN || !onIt()) lay(Math.min(dpr, 2));
+    } else if (!same || S.d !== dpr || !onIt()) lay(dpr);
+    const k = V.s / S.s;
+    let x = (toX(S.x) - (S.w / 2) * k) * dpr;
+    let y = (toY(S.y) - (S.h / 2) * k) * dpr;
+    // At its own scale it goes on whole pixels, so it's as sharp as if it were drawn there.
+    if (Math.abs(k - 1) < 1e-6) [x, y] = [Math.round(x), Math.round(y)];
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(sheet, x, y, (sheet.width / S.d) * k * dpr, (sheet.height / S.d) * k * dpr);
+  }
+
   function draw() {
     const z = zoomOf(V.s);
-    screen();
-    ctx.fillStyle = C.land;
-    ctx.fillRect(0, 0, W, H);
+    ground();
     world();
-    ctx.fillStyle = C.forest;
-    ctx.fill(land.forest, 'evenodd');
-    ctx.fillStyle = C.green;
-    ctx.fill(land.green, 'evenodd');
-    ctx.fillStyle = C.park;
-    ctx.fill(land.park, 'evenodd');
-    ctx.fillStyle = C.water;
-    ctx.fill(land.sea, 'evenodd');
-    ctx.fillRect(G.w - 2, -1e5, G.w * 2, 4e5);
-    ctx.fill(land.water, 'evenodd');
-    ctx.fillStyle = C.sand;
-    if (z > 11) ctx.fill(land.sand, 'evenodd');
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    if (z >= 12.6) {
-      ctx.strokeStyle = C.track;
-      ctx.globalAlpha = Math.min(1, (z - 12.6) * 1.5) * 0.75;
-      ctx.lineWidth = 1.2 / V.s;
-      ctx.setLineDash([3.5 / V.s, 3.5 / V.s]);
-      for (const c of land.tracks) if (inView(c)) ctx.stroke(c.p);
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 1;
-    }
-    const each = [3, 2, 1, 0].filter((r) => z >= FROM[r]).map((r) => ({ r, w: wideAt(r, z), on: roads[r].filter((c) => inView(c)) }));
-    ctx.strokeStyle = C.edge;
-    for (const { r, w: wide, on } of each) {
-      ctx.globalAlpha = Math.min(1, (z - FROM[r]) * 2 + 0.1);
-      ctx.lineWidth = (wide + (z > 13 ? 1.8 : 1.1)) / V.s;
-      for (const c of on) ctx.stroke(c.p);
-    }
-    ctx.strokeStyle = C.road;
-    for (const { r, w: wide, on } of each) {
-      ctx.globalAlpha = Math.min(1, (z - FROM[r]) * 2 + 0.1);
-      ctx.lineWidth = wide / V.s;
-      for (const c of on) ctx.stroke(c.p);
-    }
-    ctx.globalAlpha = 1;
     if (route) {
       const wide = Math.max(3, Math.min(6, 3 + (z - 11) * 0.7));
       ctx.strokeStyle = '#fff';
@@ -410,21 +474,38 @@
     if (glide) ask();
     else if (moving) {
       moving = false;
-      settle();
+      stopping();
     }
+  }
+  /** Once nothing has moved for a moment: the ground drawn sharp, and the list beside the map. */
+  function stopping() {
+    clearTimeout(still);
+    still = setTimeout(() => {
+      still = undefined;
+      if (glide) return;
+      // A finger resting on the map: wait for it to go.
+      if (down.size) return stopping();
+      settle();
+      ask();
+    }, STILL_MS);
   }
   function size() {
     const r = box.getBoundingClientRect();
     if (!r.width || !r.height) return;
+    const sharp = Math.min(window.devicePixelRatio || 1, r.width * r.height > 700000 ? 2 : 3);
+    if (r.width === W && r.height === H && sharp === dpr && S) return;
     W = r.width;
     H = r.height;
-    dpr = Math.min(window.devicePixelRatio || 1, W * H > 700000 ? 2 : 3);
+    dpr = sharp;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    if (G) {
+    S = undefined;
+    // The first drawing waits for the opening view, set just after this.
+    if (G && page.classList.contains('ready')) {
       hold();
       setPins(true);
       draw();
+      settle();
     }
   }
 
@@ -1082,6 +1163,8 @@
     said.textContent = !list.length
       ? mode === 'saved' ? 'Nothing saved yet. Tap the bookmark on a place to keep it here.' : mode === 'on' ? 'Nothing left on today.' : 'Nothing by that name. Try a shorter word, or the street.'
       : near.length ? `${near.length} ${near.length === 1 ? 'place' : 'places'} in view` : 'None in view. Zoom out, or tap a chip again.';
+    // On a phone there's no list beside the map, so none is made (nor its photos fetched).
+    if (!beside.matches) return;
     const now = near.slice(0, MOST);
     const key = now.map((p) => p.i).join() + mode + N.now().mins + (you ? 'y' : '');
     if (key === rows.dataset.key) return;

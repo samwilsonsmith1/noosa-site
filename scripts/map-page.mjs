@@ -429,7 +429,10 @@ export function mapPages(ctx, h) {
   ];
   const off = places.filter((p) => { const [x, y] = grid(Number(p.lat), Number(p.lng)); return x < 0 || y < 0 || x > ground.w || y > ground.h; });
   const line = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  // The ground and the places are asked for with the page, not once its scripts have come and run.
+  const early = [`map/noosa.json?v=${h.version('map/noosa.json')}`, 'map/places.json'].map((src) => `<link rel="preload" href="/${src}" as="fetch" crossorigin>`).join('\n');
   const body = `<main>
+${early}
 <div class="mp" data-ground="map/noosa.json?v=${h.version('map/noosa.json')}" data-walks="map/walks.json?v=${h.version('map/walks.json')}" data-rides="map/rides.json?v=${h.version('map/rides.json')}">
   <div class="mp-side">
     <h1>Map of Noosa</h1>
