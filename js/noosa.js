@@ -545,7 +545,7 @@
 
   // A quick look at a place by holding its photo, and swiping a list's row to add it (js/touch.js).
   if (trip && me.dataset.touch) {
-    const soon = () => (w.requestIdleCallback || setTimeout)(() => need(me.dataset.touch).catch(() => {}));
+    const soon = () => (w.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => need(me.dataset.touch).catch(() => {}), { timeout: 1200 });
     if (d.readyState === 'complete') soon();
     else w.addEventListener('load', soon);
     N.trip$ = () => need(trip).then(() => N.trip);
