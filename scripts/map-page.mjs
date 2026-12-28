@@ -197,9 +197,10 @@ const CSS = `
   }
   @media screen and (prefers-reduced-motion: no-preference) {
     @keyframes card-in { from { opacity: 0; transform: translateY(22px); } }
-    @keyframes pin-in { from { opacity: 0; scale: 0.7; } }
+    /* Fades only: a scale here would shrink a pin's place on the map too, and it flew in from the top left. */
+    @keyframes pin-in { from { opacity: 0; } }
     .mp-card.in { animation: card-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.05); }
-    .pin { animation: pin-in 0.22s ease-out; transform-origin: 50% 100%; }
+    .pin { animation: pin-in 0.22s ease-out; }
     .mp-near.busy svg { animation: breathe-o 1.2s ease-in-out infinite; }
     @keyframes breathe-o { 50% { opacity: 0.35; } }
   }
@@ -429,7 +430,10 @@ export function mapPages(ctx, h) {
   ];
   const off = places.filter((p) => { const [x, y] = grid(Number(p.lat), Number(p.lng)); return x < 0 || y < 0 || x > ground.w || y > ground.h; });
   const line = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  // The ground and the places are asked for with the page, not once its scripts have come and run.
+  const early = [`map/noosa.json?v=${h.version('map/noosa.json')}`, 'map/places.json'].map((src) => `<link rel="preload" href="/${src}" as="fetch" crossorigin>`).join('\n');
   const body = `<main>
+${early}
 <div class="mp" data-ground="map/noosa.json?v=${h.version('map/noosa.json')}" data-walks="map/walks.json?v=${h.version('map/walks.json')}" data-rides="map/rides.json?v=${h.version('map/rides.json')}">
   <div class="mp-side">
     <h1>Map of Noosa</h1>
