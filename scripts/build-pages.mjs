@@ -68,6 +68,7 @@ import { bookFile, onBusLoop, ORDER, usualTime, ways } from './trip-data.mjs';
 import { festivalPages, surfPage } from './festival-pages.mjs';
 import { ownPhotos } from './own-photos.mjs';
 import { lendPhotos } from './free-photos.mjs';
+import { GROW_CSS, growHead } from './grow-cards.mjs';
 
 // The public address and key the app itself ships with (read-only, published rows only).
 const BASE = process.env.SUPABASE_URL || 'https://umktkwggbjhwotnvafjo.supabase.co';
@@ -1330,7 +1331,7 @@ ${pills.length ? `    <p class="eyebrow">${pills.join(' ')}</p>\n` : ''}    <h1>
     picture = `  <img ${main.attrs} alt="${alt(photo)}" fetchpriority="high" decoding="async"${style(photo)}>`;
     caps = capWords(photo) ? `\n  <p class="cap">${capWords(photo)}</p>` : '';
   }
-  return `<div class="hero${dim ? ' dim' : ''}">
+  return `<div class="hero${dim ? ' dim' : ''}" id="top-photo">
 ${picture}
   <div class="wrap">
 ${words}
@@ -1516,10 +1517,11 @@ ${content}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className = 'js';</script>
+${growHead(body.includes('id="top-photo"'))}
 <script type="application/ld+json">
 ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
 </script>
-<style>${CSS}${css}</style>
+<style>${CSS}${GROW_CSS}${css}</style>
 </head>
 <body>
 <!-- Built by scripts/build-pages.mjs from the Noosa App's own listings. Don't edit by hand: the next build replaces it. -->
@@ -2793,6 +2795,7 @@ const homeFile = new URL('index.html', ROOT);
 const home = readFileSync(homeFile, 'utf8');
 const sameEverywhere = [
   ['<!-- menu:start', '<!-- menu:end -->', `<!-- menu:start (filled in by scripts/build-pages.mjs) -->\n    ${menuHtml('/')}\n    <!-- menu:end -->`],
+  ['<!-- grow:start', '<!-- grow:end -->', `<!-- grow:start (filled in by scripts/build-pages.mjs from scripts/grow-cards.mjs) -->\n${growHead(false)}\n<style>${GROW_CSS}</style>\n<!-- grow:end -->`],
   ['<!-- foot:start', '<!-- foot:end -->', `<!-- foot:start (filled in by scripts/build-pages.mjs) -->\n    ${footLists()}\n    <!-- foot:end -->`],
 ].reduce((text, [start, end, block]) => between(text, start, end, block) ?? text, home);
 let nextHome = between(sameEverywhere, '<!-- on-in-noosa:start', STRIP_END, homeStrip({ today, data, nowMins: noosaMinutes(), weekTotal: week.total }));
