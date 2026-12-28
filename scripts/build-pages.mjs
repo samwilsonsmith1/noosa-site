@@ -437,16 +437,26 @@ async function table(name) {
 
 // ---------------------------------------------------------------- listings
 
+/**
+ * A one-off whose spot isn't public yet has no place, only words for where ("Secret spot in
+ * Noosa", `where_text`) and its ticket page. This stands in for its venue: nothing to link to,
+ * no photo and no pin, so it's in the what's on lists and search and nowhere on the map.
+ */
+const noVenue = (event) =>
+  !event.place_id && event.where_text && event.on_date && safeUrl(event.tickets_url)
+    ? { id: `spot-${event.id}`, name: event.where_text, noVenue: true }
+    : undefined;
+
 /** One day's listings: one per event, its sessions that day together, earliest first. */
 function dayOf(data, date, keep = () => true) {
   const rows = [];
   for (const event of data.events) {
     if (!keep(event)) continue;
-    const place = data.places.get(event.place_id);
+    const place = data.places.get(event.place_id) ?? noVenue(event);
     if (!place) continue; // its venue isn't published
     const ranges = listedOn(event, place, date);
     if (ranges.length === 0) continue;
-    rows.push({ event, place, date, ranges, where: townOf(place, data.areas) });
+    rows.push({ event, place, date, ranges, where: place.noVenue ? '' : townOf(place, data.areas) });
   }
   rows.sort((a, b) => a.ranges[0][0] - b.ranges[0][0] || a.place.name.localeCompare(b.place.name));
   return { date, rows };
@@ -1592,17 +1602,18 @@ function eventRow({ event, place, date, ranges, where }, { source = false, campa
   const from = source ? safeUrl(event.source_url) : undefined;
   const links = [
     tickets ? `<a href="${esc(tickets)}" rel="noopener">${esc(ticketWords(tickets))}</a>` : '',
-    from ? `<a href="${esc(from)}" rel="noopener">Source: the venue's own page</a>` : '',
+    from ? `<a href="${esc(from)}" rel="noopener">Source: the ${place.noVenue ? 'organiser' : 'venue'}'s own page</a>` : '',
   ].filter(Boolean);
   const photo = photoFor(place, event);
   const thumb = thumbOf(photo, KIND_ICON[event.kind] ?? 'calendar');
+  // `data-spot`: nowhere to put in a day on /plan/ yet, so js/noosa.js gives it no +.
   // The name, the title and the photo all open the venue's page here, as a tap on a gig does in the app.
   const page = placeHref(place);
   // Said once: a market that is its own venue is just its name, and a town already in the venue's name isn't repeated.
   const same = event.title.trim().toLowerCase() === place.name.trim().toLowerCase();
   const town = where && !place.name.toLowerCase().includes(where.toLowerCase()) ? esc(where) : '';
   const whereLine = same ? town : `${placeName(place, campaign)}${town ? ` <span class="kind" aria-hidden="true">·</span> ${town}` : ''}`;
-  return `        <li class="ev" id="${esc(`${date}-${place.id}-${ranges[0][0]}`)}" data-day="${date}" data-r="${ranges.map((r) => r.join('-')).join()}"${event.ends_estimated ? ' data-g="1"' : ''}>
+  return `        <li class="ev" id="${esc(`${date}-${place.id}-${ranges[0][0]}`)}" data-day="${date}" data-r="${ranges.map((r) => r.join('-')).join()}"${event.ends_estimated ? ' data-g="1"' : ''}${place.noVenue ? ' data-spot' : ''}>
           <p class="when"><time datetime="${stamp(date, ranges[0][0])}">${esc(upFirst(timesWords(event, ranges)))}</time></p>
           <div class="what">
             <h3>${same ? placeName(place, campaign) : page ? `<a href="${page}">${esc(event.title)}</a>` : esc(event.title)}</h3>${whereLine ? `\n            <p class="where">${whereLine}</p>` : ''}${event.blurb ? `\n            <p class="blurb">${esc(event.blurb)}</p>` : ''}${links.length ? `\n            <p class="tix">${links.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}

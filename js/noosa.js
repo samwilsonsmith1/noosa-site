@@ -432,7 +432,7 @@
     });
   }
   // What's on: a round + on each photo puts the venue on that day, at that time.
-  $$('.ev[id][data-day]').forEach((row) => {
+  $$('.ev[id][data-day]:not([data-spot])').forEach((row) => {
     const part = /^\d{4}-\d\d-\d\d-(.+)-(\d+)$/.exec(row.id);
     const pic = $('.ev-l', row) || $('.thumb', row);
     if (!part || !pic || row.dataset.day < N.now().date) return;
