@@ -197,9 +197,10 @@ const CSS = `
   }
   @media screen and (prefers-reduced-motion: no-preference) {
     @keyframes card-in { from { opacity: 0; transform: translateY(22px); } }
-    @keyframes pin-in { from { opacity: 0; scale: 0.7; } }
+    /* Fades only: a scale here would shrink a pin's place on the map too, and it flew in from the top left. */
+    @keyframes pin-in { from { opacity: 0; } }
     .mp-card.in { animation: card-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.05); }
-    .pin { animation: pin-in 0.22s ease-out; transform-origin: 50% 100%; }
+    .pin { animation: pin-in 0.22s ease-out; }
     .mp-near.busy svg { animation: breathe-o 1.2s ease-in-out infinite; }
     @keyframes breathe-o { 50% { opacity: 0.35; } }
   }
