@@ -248,31 +248,133 @@
 
   // ---------------------------------------------------------------- a place, on a day
 
+  /** The day a place starts on: today, or if it's too late for it or it's shut, the next day it's open. */
+  function dayFor(p) {
+    const now = N.now();
+    const usual = p && p.t >= 0 ? p.t : 1080;
+    const outdoors = p && ['beaches', 'walks'].includes(p.c);
+    const late = (date) => {
+      // A walk or a beach whose time of day has gone is for tomorrow.
+      if (outdoors && date === now.date && now.mins > usual + 120) return true;
+      const t = startAt(p, date);
+      return (date === now.date && (now.mins > 1260 || t > 1380)) || hoursWords(p, date, t).shut || hoursWords(p, date, t).late;
+    };
+    return week().find((x) => !late(x) && !(isXmas(x) && p && p.h && !(p.s && p.s[x]))) || N.addDays(now.date, 1);
+  }
+
+  /** The photo a button belongs to: its card's, else the page's own. */
+  function photoOf(a) {
+    if (a.pic) return a.pic;
+    const card = a.closest('li, .ev');
+    return (card && card.querySelector('img')) || $('.shots img, #top-photo img, img#top-photo') || undefined;
+  }
+  const inView = (e) => {
+    const b = e && e.isConnected && e.getBoundingClientRect();
+    return b && b.width > 8 && b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth ? b : undefined;
+  };
+  // The app's own flight (its src/components/PlanFlight.tsx): the photo lifts a little, then curves
+  // down into the Plan, small. Here that's Plan in the menu, or on a phone the note at the foot.
+  const FLY = { ms: 640, most: 176, start: 120, dot: 26, lift: 34, steps: 24, fade: 0.92, land: 0.9 };
+  function fly(pic, before, note) {
+    const plan = $('.nav-plan');
+    const menu = plan && inView(plan);
+    const src = pic && (pic.currentSrc || pic.src);
+    if (N.still || !src || !pic.complete || !d.body.animate) return;
+    const count = plan && plan.querySelector('.n');
+    const now = count && count.textContent;
+    const land = () => {
+      if (!count) return;
+      count.textContent = N.days.all().length;
+      count.style.visibility = '';
+      if (menu) count.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+    };
+    if (menu && before !== now) {
+      count.textContent = before === '0' ? now : before;
+      if (before === '0') count.style.visibility = 'hidden';
+    }
+    const b = pic.spot || inView(pic);
+    // Only the middle of a big photo lifts. A card out of sight sends its photo from the middle of the screen.
+    const w = b ? Math.min(b.width, FLY.most) : FLY.start;
+    const h = b ? Math.min(b.height, w) : FLY.start;
+    const from = b ? [b.left + b.width / 2, b.top + b.height / 2] : [innerWidth / 2, innerHeight * 0.4];
+    // The note may still be on its way up, so where it will sit is worked out from its size.
+    const to = menu ? [menu.left + menu.width / 2, menu.top + menu.height / 2] : [innerWidth / 2 - note.offsetWidth / 2 + 24, innerHeight - 24 - note.offsetHeight / 2];
+    const x = d.createElement('img');
+    x.src = src;
+    x.alt = '';
+    x.setAttribute('aria-hidden', 'true');
+    x.style.cssText = `position:fixed;z-index:90;left:${from[0] - w / 2}px;top:${from[1] - h / 2}px;width:${w}px;height:${h}px;margin:0;border-radius:16px;object-fit:cover;object-position:${getComputedStyle(pic).objectPosition};pointer-events:none;will-change:transform,opacity`;
+    const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+    const up = dy < 0; // on its way to the menu it's already rising
+    const frames = Array.from({ length: FLY.steps + 1 }, (_, i) => {
+      const p = i / FLY.steps;
+      const swell = w < 100 ? 4 * p * (1 - p) ** 2 : 0;
+      const px = dx * p;
+      const py = dy * p * p - (up ? 0 : FLY.lift * 4 * p * (1 - p));
+      return {
+        transform: `translate(${px}px, ${py}px) scale(${1 + (FLY.dot / w - 1) * p + swell})`,
+        borderRadius: `${16 + (w / 2 - 16) * p}px`,
+        opacity: p < FLY.fade ? (b || p > 0.08 ? 1 : p / 0.08) : 1 - (p - FLY.fade) / (1 - FLY.fade),
+      };
+    });
+    d.body.append(x);
+    x.animate(frames, { duration: FLY.ms, easing: 'cubic-bezier(0.5, 0, 0.25, 1)', fill: 'both' }).finished.then(() => x.remove(), () => x.remove());
+    setTimeout(land, FLY.ms * FLY.land);
+  }
+  /** Puts one place in: the sheet clears, its photo goes to the plan, and a note says when it's for. */
+  function drop(stop, name, pic, more) {
+    const before = String(N.days.all().length);
+    const was = N.days.get(stop.i);
+    close();
+    N.days.put([stop]);
+    const words = `${was ? 'Changed to' : 'Added for'} ${N.dayWords(stop.d).replace(/^on /, '')}, ${N.time(stop.t)}`;
+    const note = N.toast(words, more || ['See plan', N.at(`plan/?day=${stop.d}`)]);
+    if (!was) fly(pic, before, note);
+  }
+  const button$ = (id, name, pic, from) => {
+    const b = el('button');
+    b.dataset.add = id;
+    b.dataset.name = name;
+    b.pic = pic;
+    b.from = from;
+    return b;
+  };
+  /** In at its usual time with no questions, or out again: a swipe along its row. */
+  async function quick(id, name, pic, from) {
+    if (N.days.get(id)) {
+      const had = { ...N.days.get(id) };
+      N.days.remove([id]);
+      N.toast(`${name} taken out`, ['Undo', () => N.days.put([had])]);
+      return;
+    }
+    const p = await place(id);
+    const day = dayFor(p);
+    // A plain list shows no photo: a small one sets off from the row all the same.
+    if (!inView(pic) && p && from && from.isConnected && !N.still) {
+      const own = N.photo(p);
+      const r = (from.closest('li') || from).getBoundingClientRect();
+      if (own) {
+        own.loading = 'eager';
+        own.spot = { left: r.left, top: r.top + r.height / 2 - 28, width: 56, height: 56 };
+        await Promise.race([own.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 350))]);
+        pic = own;
+      }
+    }
+    drop({ i: id, d: day, t: startAt(p, day) }, name, pic, ['Change', () => N.trip.open(button$(id, name, pic, from))]);
+  }
+
   async function add(a) {
     const id = a.dataset.add;
     const p = await place(id);
     const name = (p && p.n) || a.dataset.name;
     const has = N.days.get(id);
-    const now = N.now();
     const given = a.dataset.day && { d: a.dataset.day, t: Number(a.dataset.t) };
-    let day = given ? given.d : has ? has.d : now.date;
-    // Too late for it today, or it's shut: the next day it's open.
-    if (!given && !has) {
-      const usual = p && p.t >= 0 ? p.t : 1080;
-      const outdoors = p && ['beaches', 'walks'].includes(p.c);
-      const late = (date) => {
-        // A walk or a beach whose time of day has gone is for tomorrow.
-        if (outdoors && date === now.date && now.mins > usual + 120) return true;
-        const t = startAt(p, date);
-        return (date === now.date && (now.mins > 1260 || t > 1380)) || hoursWords(p, date, t).shut || hoursWords(p, date, t).late;
-      };
-      day = week().find((x) => !late(x) && !(isXmas(x) && p && p.h && !(p.s && p.s[x]))) || N.addDays(now.date, 1);
-    }
+    let day = given ? given.d : has ? has.d : dayFor(p);
     let t = given ? Math.max(300, Math.min(1410, given.t)) : has ? has.t : startAt(p, day);
     let own = !!(given || has); // they've picked a time
     const note = (a.dataset.note && a.dataset.note !== name ? a.dataset.note : '') || (has && has.n) || '';
     const words = say('');
-    const keep = button('', () => put([{ i: id, d: day, t, n: note || undefined }], has ? 'All changed' : 'It’s in your plan', `${name}, ${N.dayWords(day)} at ${N.time(t)}.`), 'tr-go');
+    const keep = button('', () => drop({ i: id, d: day, t, n: note || undefined }, name, photoOf(a)), 'tr-go');
     const clock = time('Time', t, (v) => {
       t = v;
       own = true;
@@ -577,9 +679,12 @@
 
   const KINDS = { go, book, add, borrow, order };
   N.trip = {
+    quick,
+    /** A button for a sheet, for a card or a peek that has none of its own. */
+    button: button$,
     open(a) {
       const kind = Object.keys(KINDS).find((k) => k in a.dataset);
-      opener = a;
+      opener = a.from || a;
       Promise.resolve(KINDS[kind](a)).catch(() => {
         // The files didn't come: the plain link still works.
         if (a.href && !a.target) location.href = a.href;
