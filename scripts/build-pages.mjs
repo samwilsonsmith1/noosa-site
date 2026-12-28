@@ -1558,7 +1558,7 @@ ${body}
     ${footLists()}
   </div>
 </footer>
-${SITE_SCRIPT}${jsTag('js/noosa.js', ` data-trip="js/trip.js?v=${version('js/trip.js')}"`)}${script}</body>
+${SITE_SCRIPT}${jsTag('js/noosa.js', ` data-trip="js/trip.js?v=${version('js/trip.js')}" data-touch="js/touch.js?v=${version('js/touch.js')}"`)}${script}</body>
 </html>
 `;
 }
@@ -2823,7 +2823,7 @@ if (withAround === undefined) console.log('home: no around markers in index.html
 else nextHome = withAround;
 nextHome = own(nextHome);
 // A script's own print goes in its address, so a changed one is never read from an old copy.
-nextHome = nextHome.replace(/src="(js\/[\w-]+\.js)(?:\?v=\w*)?"/g, (_, path) => `src="${path}?v=${version(path)}"`);
+nextHome = nextHome.replace(/(src|data-trip|data-touch)="(js\/[\w-]+\.js)(?:\?v=\w*)?"/g, (_, at, path) => `${at}="${path}?v=${version(path)}"`);
 if (nextHome !== home) {
   writeFileSync(homeFile, nextHome);
   touchSitemap('/', today);

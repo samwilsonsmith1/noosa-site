@@ -494,7 +494,7 @@
   // Both live in files of their own, asked for the first time someone uses them. Without scripts the
   // search button goes to the list of every place, and a photo stays where it is.
   const loaded = {};
-  const need = (src) =>
+  const need = (N.need = (src) =>
     (loaded[src] =
       loaded[src] ||
       new Promise((ok, no) => {
@@ -506,7 +506,7 @@
           no();
         };
         d.head.append(s);
-      }));
+      })));
   // The magnifier in the menu, and the search box on the front page.
   const looks = $$('[data-look]');
   if (looks.length) {
@@ -543,6 +543,14 @@
     d.addEventListener('pointerover', (e) => e.target.closest && e.target.closest(SHEETS) && need(trip).catch(() => {}), { passive: true });
   }
 
+  // A quick look at a place by holding its photo, and swiping a list's row to add it (js/touch.js).
+  if (trip && me.dataset.touch) {
+    const soon = () => (w.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => need(me.dataset.touch).catch(() => {}), { timeout: 1200 });
+    if (d.readyState === 'complete') soon();
+    else w.addEventListener('load', soon);
+    N.trip$ = () => need(trip).then(() => N.trip);
+  }
+
   // An email link does nothing on a computer with no mail app, so the address is copied as well.
   d.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href^="mailto:"]');
@@ -551,18 +559,37 @@
     navigator.clipboard.writeText(to).then(() => N.toast('Email address copied'), () => {});
   });
   let toast;
-  /** A small note at the foot of the page for a moment. */
-  N.toast = (words) => {
+  /** A small note at the foot of the page for a moment. `more` is one thing to do about it: [words, what it does or where it goes]. */
+  N.toast = (words, more) => {
     if (!toast) {
       toast = el('p', 'toast');
       toast.setAttribute('role', 'status');
       d.body.append(toast);
     }
-    toast.textContent = words;
+    toast.replaceChildren(d.createTextNode(words));
+    toast.style.paddingInline = more && innerWidth < 400 ? '18px' : '';
+    if (more) {
+      const [does, act] = more;
+      const b = el(typeof act === 'string' ? 'a' : 'button', 'toast-do', does);
+      if (typeof act === 'string') b.href = act;
+      else {
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          toast.classList.remove('up');
+          act();
+        });
+      }
+      b.style.cssText = 'display:inline-flex;align-items:center;min-height:44px;margin:-12px -10px -12px 8px;padding:0 10px;border:0;background:none;color:#fff;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer';
+      toast.append(b);
+    }
     void toast.offsetWidth;
     toast.classList.add('up');
-    clearTimeout(toast.off);
-    toast.off = setTimeout(() => toast.classList.remove('up'), 2800);
+    const off = (after) => {
+      clearTimeout(toast.off);
+      toast.off = setTimeout(() => (toast.matches(':hover, :focus-within') ? off(1500) : toast.classList.remove('up')), after);
+    };
+    off(more ? 5200 : 2800);
+    return toast;
   };
 
   const shots = $('[data-shots]');
