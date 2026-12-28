@@ -21,6 +21,95 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className = 'js';</script>
+<script>(function () {
+  var d = document, w = window, root = d.documentElement, KEY = 'noosa-grow', tapped;
+  // The home page glides to its own links. Going back must not glide down from the top as well: the
+  // page goes straight to where it was left, with the card in view to fold back into.
+  root.style.scrollBehavior = 'auto';
+  w.addEventListener('pageshow', function () { setTimeout(function () { root.style.scrollBehavior = ''; }, 400); });
+  if (!('onpagereveal' in w)) return;
+  function read() { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function write(o) { try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function path(url) { try { var u = new URL(url, location.href); return u.origin === location.origin ? u.pathname : ''; } catch (e) { return ''; } }
+  function seen(el) {
+    if (!el) return false;
+    var b = el.getBoundingClientRect();
+    return b.width > 0 && b.height > 0 && b.bottom > 40 && b.top < w.innerHeight - 40 && b.right > 0 && b.left < w.innerWidth;
+  }
+  // The photo of the card a link belongs to.
+  function photoOf(a) {
+    var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
+    return seen(img) ? img : undefined;
+  }
+  function loaded(img) { return img.complete && img.naturalWidth > 0; }
+  // Until a photo is here, the one the card was showing stands in for it.
+  function stand(img, now) {
+    if (!img || loaded(img) || !now.src) return;
+    img.style.background = 'url("' + now.src + '") ' + now.at + ' / cover';
+    img.classList.add('held');
+  }
+  function cardFor(to) {
+    var all = d.querySelectorAll('a[href]');
+    for (var i = 0; i < all.length; i++) {
+      var img = path(all[i].href) === to && !all[i].closest('.top, .foot') && photoOf(all[i]);
+      if (img) return img;
+    }
+  }
+  function lead() { var el = d.getElementById('top-photo'); return el && (el.classList.contains('hero') ? el : el.querySelector('img')); }
+  function round(el) {
+    if (el.classList.contains('hero')) return getComputedStyle(el).borderRadius; // square on top, round at its foot
+    for (var i = 0; el && i < 3; i++, el = el.parentElement) {
+      var r = parseFloat(getComputedStyle(el).borderTopLeftRadius);
+      if (r) return r + 'px';
+    }
+    return '0px';
+  }
+  function name(el, change) {
+    el.style.viewTransitionName = 'grow';
+    function off() { el.style.viewTransitionName = ''; }
+    change.finished.then(off, off);
+  }
+  function corners(from, to) { root.style.setProperty('--grow-from', from); root.style.setProperty('--grow-to', to); }
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    var to = a && !a.target && path(a.href), img = to && to !== location.pathname && !a.closest('.top, .foot') && photoOf(a);
+    tapped = img && loaded(img) ? { to: to, img: img } : undefined;
+  }, true);
+  w.addEventListener('pageswap', function (e) {
+    var now = read(), here = location.pathname, t = tapped, el;
+    var next = e.activation && e.activation.entry && path(e.activation.entry.url);
+    tapped = undefined;
+    if (t && (!next || next === t.to) && seen(t.img)) {
+      el = t.img;
+      now = { from: here, to: t.to, src: el.currentSrc || el.src, at: getComputedStyle(el).objectPosition, round: round(el) };
+    } else if (now.to === here && (!next || next === now.from)) {
+      el = lead();
+      if (el) now.lead = round(el);
+    }
+    now.left = here;
+    write(now);
+    if (e.viewTransition && seen(el)) name(el, e.viewTransition);
+  });
+  w.addEventListener('pagereveal', function (e) {
+    if (!e.viewTransition) return;
+    var now = read(), here = location.pathname, el;
+    if (now.left === now.from && here === now.to) {
+      el = lead();
+      if (!seen(el)) return;
+      var img = el.tagName === 'IMG' ? el : el.querySelector('img');
+      stand(img, now);
+      root.classList.add('grown');
+      corners(now.round, round(el));
+    } else if (now.left === now.to && here === now.from) {
+      el = cardFor(now.to);
+      if (!el) return;
+      stand(el, now);
+      corners(now.lead || '0px', round(el));
+    } else return;
+    name(el, e.viewTransition);
+  });
+})();</script>
+<link rel="expect" href="#top-photo" blocking="render">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -531,6 +620,22 @@
     .now.on b::before { animation: live 2.6s ease-out infinite; }
   }
 
+  @keyframes grow-round { from { border-radius: var(--grow-from, 14px); } to { border-radius: var(--grow-to, 14px); } }
+  @keyframes grow-in { from { opacity: 0; } }
+  @keyframes grow-out { to { opacity: 0; } }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(grow) { animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+    ::view-transition-image-pair(grow) { overflow: clip; animation: grow-round 0.46s cubic-bezier(0.32, 0.72, 0, 1) both; }
+    ::view-transition-old(grow), ::view-transition-new(grow) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; animation: none; }
+    ::view-transition-new(grow) { animation: grow-in 0.24s ease 0.06s both; }
+    /* Its other half isn't in view: it only fades. */
+    ::view-transition-old(grow):only-child { animation: grow-out 0.24s ease both; }
+    /* A photo with another standing in for it is already in view: it doesn't fade in again. */
+    img.held, .g-p img.held { opacity: 1; animation: none; }
+    /* A page that was grown into doesn't settle its photo as well. */
+    .js.grown .hero > img, .js.grown .hero > picture img { animation: none; }
+  }
+
   /* A find box: only with scripts on, as it filters in the browser. */
   .find { display: none; }
   .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
@@ -822,7 +927,7 @@
     <button type="button" class="sv wide" data-save="matsos-eumundi" data-name="Matso&#39;s Eumundi" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
   </div>
 
-  <div class="gallery" data-shots="js/photos.js?v=9c4be9bf" data-name="Matso&#39;s Eumundi" data-all="[{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-1.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-2.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-3.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-4.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-5.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-6.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-7.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-8.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-9.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-10.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-11.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-12.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;}]">
+  <div class="gallery" id="top-photo" data-shots="js/photos.js?v=9c4be9bf" data-name="Matso&#39;s Eumundi" data-all="[{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-1.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-2.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-3.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-4.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-5.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-6.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-7.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-8.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-9.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-10.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-11.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;},{&quot;u&quot;:&quot;img/photos/400/own/biz-matsos-eumundi-12.jpg&quot;,&quot;c&quot;:&quot;Photo: Matso&#39;s&quot;}]">
     <figure><img src="/img/photos/400/own/biz-matsos-eumundi-1.jpg" alt="Matso&#39;s Eumundi" width="400" height="300" fetchpriority="high" decoding="async" style="object-position: 50% 55%"><figcaption>Photo: Matso&#39;s</figcaption></figure>
     <figure><img src="/img/photos/400/own/biz-matsos-eumundi-2.jpg" alt="Matso&#39;s Eumundi" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: Matso&#39;s</figcaption></figure>
     <figure><img src="/img/photos/400/own/biz-matsos-eumundi-3.jpg" alt="Matso&#39;s Eumundi" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: Matso&#39;s</figcaption></figure>
@@ -841,8 +946,9 @@
     </a>
     <p class="pm-o"><span>Eumundi</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
     <dl class="facts">
+      <div><dt>Kitchen</dt><dd>Every day: 11am to 8pm</dd></div>
       <div><dt>Lunch</dt><dd>Every day: 11am to 3pm</dd></div>
-      <div><dt>Dinner</dt><dd>Every day: 4pm to 9pm</dd></div>
+      <div><dt>Dinner</dt><dd>Every day: 4pm to 8pm</dd></div>
       <div><dt>Phone</dt><dd><a href="tel:0753191290">07 5319 1290</a></dd></div>
       <div><dt>Price</dt><dd>$$, usual prices for a place of its kind. Our own guide.</dd></div>
       <div><dt>Best time</dt><dd>Lunch</dd></div>
@@ -854,7 +960,6 @@
   <section id="on" aria-labelledby="h-on">
     <h2 id="h-on">What's on at Matso&#39;s Eumundi</h2>
     <ul class="plain">
-      <li><strong>Trivia night</strong>. Wednesdays, from 6pm. Free trivia with Trivia Happens. Book a table.</li>
       <li><strong>Live music in the brewpub</strong>. Saturdays and Sundays, 2pm to 5pm. A local musician every Saturday and Sunday arvo.</li>
     </ul>
     <p class="more"><a href="/whats-on/">Everything on in Noosa this week</a></p>

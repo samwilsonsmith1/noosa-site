@@ -1082,7 +1082,7 @@ ${HOW}`;
       a: String(p.caption ?? '').trim() || undefined,
       c: [`${p.pictured ? 'Pictured: ' : ''}${String(p.caption ?? '').trim()}`, creditWords(p.credit)].filter(Boolean).join(' · ') || undefined,
     }));
-    const gallery = picked.length === 0 ? '' : `  <div class="gallery${picked.length === 1 ? ' one' : picked.length === 2 ? ' two' : ''}" data-shots="js/photos.js?v=${h.version('js/photos.js')}" data-name="${esc(place.name)}" data-all="${esc(JSON.stringify(all))}">\n${picked.map(figure).join('\n')}\n  </div>`;
+    const gallery = picked.length === 0 ? '' : `  <div class="gallery${picked.length === 1 ? ' one' : picked.length === 2 ? ' two' : ''}" id="top-photo" data-shots="js/photos.js?v=${h.version('js/photos.js')}" data-name="${esc(place.name)}" data-all="${esc(JSON.stringify(all))}">\n${picked.map(figure).join('\n')}\n  </div>`;
 
     const chips = [
       (place.tags ?? []).includes('water-view') ? 'Water view' : '',

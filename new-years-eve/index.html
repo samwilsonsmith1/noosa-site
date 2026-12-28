@@ -21,6 +21,95 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className = 'js';</script>
+<script>(function () {
+  var d = document, w = window, root = d.documentElement, KEY = 'noosa-grow', tapped;
+  // The home page glides to its own links. Going back must not glide down from the top as well: the
+  // page goes straight to where it was left, with the card in view to fold back into.
+  root.style.scrollBehavior = 'auto';
+  w.addEventListener('pageshow', function () { setTimeout(function () { root.style.scrollBehavior = ''; }, 400); });
+  if (!('onpagereveal' in w)) return;
+  function read() { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function write(o) { try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function path(url) { try { var u = new URL(url, location.href); return u.origin === location.origin ? u.pathname : ''; } catch (e) { return ''; } }
+  function seen(el) {
+    if (!el) return false;
+    var b = el.getBoundingClientRect();
+    return b.width > 0 && b.height > 0 && b.bottom > 40 && b.top < w.innerHeight - 40 && b.right > 0 && b.left < w.innerWidth;
+  }
+  // The photo of the card a link belongs to.
+  function photoOf(a) {
+    var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
+    return seen(img) ? img : undefined;
+  }
+  function loaded(img) { return img.complete && img.naturalWidth > 0; }
+  // Until a photo is here, the one the card was showing stands in for it.
+  function stand(img, now) {
+    if (!img || loaded(img) || !now.src) return;
+    img.style.background = 'url("' + now.src + '") ' + now.at + ' / cover';
+    img.classList.add('held');
+  }
+  function cardFor(to) {
+    var all = d.querySelectorAll('a[href]');
+    for (var i = 0; i < all.length; i++) {
+      var img = path(all[i].href) === to && !all[i].closest('.top, .foot') && photoOf(all[i]);
+      if (img) return img;
+    }
+  }
+  function lead() { var el = d.getElementById('top-photo'); return el && (el.classList.contains('hero') ? el : el.querySelector('img')); }
+  function round(el) {
+    if (el.classList.contains('hero')) return getComputedStyle(el).borderRadius; // square on top, round at its foot
+    for (var i = 0; el && i < 3; i++, el = el.parentElement) {
+      var r = parseFloat(getComputedStyle(el).borderTopLeftRadius);
+      if (r) return r + 'px';
+    }
+    return '0px';
+  }
+  function name(el, change) {
+    el.style.viewTransitionName = 'grow';
+    function off() { el.style.viewTransitionName = ''; }
+    change.finished.then(off, off);
+  }
+  function corners(from, to) { root.style.setProperty('--grow-from', from); root.style.setProperty('--grow-to', to); }
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    var to = a && !a.target && path(a.href), img = to && to !== location.pathname && !a.closest('.top, .foot') && photoOf(a);
+    tapped = img && loaded(img) ? { to: to, img: img } : undefined;
+  }, true);
+  w.addEventListener('pageswap', function (e) {
+    var now = read(), here = location.pathname, t = tapped, el;
+    var next = e.activation && e.activation.entry && path(e.activation.entry.url);
+    tapped = undefined;
+    if (t && (!next || next === t.to) && seen(t.img)) {
+      el = t.img;
+      now = { from: here, to: t.to, src: el.currentSrc || el.src, at: getComputedStyle(el).objectPosition, round: round(el) };
+    } else if (now.to === here && (!next || next === now.from)) {
+      el = lead();
+      if (el) now.lead = round(el);
+    }
+    now.left = here;
+    write(now);
+    if (e.viewTransition && seen(el)) name(el, e.viewTransition);
+  });
+  w.addEventListener('pagereveal', function (e) {
+    if (!e.viewTransition) return;
+    var now = read(), here = location.pathname, el;
+    if (now.left === now.from && here === now.to) {
+      el = lead();
+      if (!seen(el)) return;
+      var img = el.tagName === 'IMG' ? el : el.querySelector('img');
+      stand(img, now);
+      root.classList.add('grown');
+      corners(now.round, round(el));
+    } else if (now.left === now.to && here === now.from) {
+      el = cardFor(now.to);
+      if (!el) return;
+      stand(el, now);
+      corners(now.lead || '0px', round(el));
+    } else return;
+    name(el, e.viewTransition);
+  });
+})();</script>
+<link rel="expect" href="#top-photo" blocking="render">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -524,6 +613,22 @@
     @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(94,154,106,0.4); } 70%, 100% { box-shadow: 0 0 0 7px rgba(94,154,106,0); } }
     .now.on b::before { animation: live 2.6s ease-out infinite; }
   }
+
+  @keyframes grow-round { from { border-radius: var(--grow-from, 14px); } to { border-radius: var(--grow-to, 14px); } }
+  @keyframes grow-in { from { opacity: 0; } }
+  @keyframes grow-out { to { opacity: 0; } }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(grow) { animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+    ::view-transition-image-pair(grow) { overflow: clip; animation: grow-round 0.46s cubic-bezier(0.32, 0.72, 0, 1) both; }
+    ::view-transition-old(grow), ::view-transition-new(grow) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; animation: none; }
+    ::view-transition-new(grow) { animation: grow-in 0.24s ease 0.06s both; }
+    /* Its other half isn't in view: it only fades. */
+    ::view-transition-old(grow):only-child { animation: grow-out 0.24s ease both; }
+    /* A photo with another standing in for it is already in view: it doesn't fade in again. */
+    img.held, .g-p img.held { opacity: 1; animation: none; }
+    /* A page that was grown into doesn't settle its photo as well. */
+    .js.grown .hero > img, .js.grown .hero > picture img { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -548,7 +653,7 @@
     <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
   </div>
 </header>
-<div class="hero">
+<div class="hero" id="top-photo">
   <img src="/img/p/teq-full-teq-140038-1400.jpg" srcset="/img/p/teq-full-teq-140038-800.jpg 800w, /img/p/teq-full-teq-140038-1400.jpg 1400w, /img/p/teq-full-teq-140038-2000.jpg 2000w" sizes="(max-width: 700px) 240vw, 100vw" alt="Little Cove, Noosa National Park, Queensland" fetchpriority="high" decoding="async">
   <div class="wrap">
     <div class="pills"><a class="glass" href="/whats-on/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>What's on</a><span class="glass"><span>Updated <time datetime="2026-12-28">Monday 28 December 2026</time></span></span></div>
@@ -561,7 +666,7 @@
 <main class="wrap page railed">
   <div class="intro">
     <p class="updated">From the <a href="/">Noosa App</a>, a free local guide to Noosa</p>
-    <p class="lead">14 New Year's Eve events are listed so far for Thursday 31 December 2026, each from the venue's own page, and 2 weekly regulars fall on the night. The free holiday bus runs every 30 minutes through the evening until 1am.</p>
+    <p class="lead">17 New Year's Eve events are listed so far for Thursday 31 December 2026, each from the venue's own page, and 2 weekly regulars fall on the night. The free holiday bus runs every 30 minutes through the evening until 1am.</p>
   </div>
   <aside class="rail">
     <div class="rail-in">
@@ -639,6 +744,16 @@
           </div>
           <a class="ev-l" href="/places/royal-mail-tewantin/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="The Royal Mail Hotel in 2022" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
+        <li class="ev" id="2026-12-31-locale-990" data-day="2026-12-31" data-r="990-1170">
+          <p class="when"><time datetime="2026-12-31T16:30+10:00">4:30pm to 7:30pm</time></p>
+          <div class="what">
+            <h3><a href="/places/locale/">New Year&#39;s Eve early dinner with live music</a></h3>
+            <p class="where"><a href="/places/locale/">Locale</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
+            <p class="blurb">Three courses with live music to start the evening. Kids are welcome at this sitting. Book ahead.</p>
+            <p class="tix"><a href="https://www.localenoosa.com.au/whats-on/" rel="noopener">Source: the venue's own page</a></p>
+          </div>
+          <a class="ev-l" href="/places/locale/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/jasmin-locale-1.jpg" srcset="/img/photos/200/own/jasmin-locale-1.jpg 1x, /img/photos/300/own/jasmin-locale-1.jpg 2x" alt="Locale" width="96" height="96" loading="lazy" decoding="async"></a>
+        </li>
         <li class="ev" id="2026-12-31-imperial-hotel-eumundi-1020" data-day="2026-12-31" data-r="1020-1500">
           <p class="when"><time datetime="2026-12-31T17:00+10:00">5pm to 1am</time></p>
           <div class="what">
@@ -659,6 +774,17 @@
             <p class="credit">Photo: New York Minute</p>
           </div>
           <a class="ev-l" href="/places/new-york-minute/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/biz-new-york-minute-1.jpg" srcset="/img/photos/200/own/biz-new-york-minute-1.jpg 1x, /img/photos/300/own/biz-new-york-minute-1.jpg 2x" alt="New York Minute" width="96" height="96" loading="lazy" decoding="async"></a>
+        </li>
+        <li class="ev" id="2026-12-31-noosa-boathouse-1020" data-day="2026-12-31" data-r="1020-1320">
+          <p class="when"><time datetime="2026-12-31T17:00+10:00">5pm to 10pm</time></p>
+          <div class="what">
+            <h3><a href="/places/noosa-boathouse/">New Year&#39;s Eve dinner on the river</a></h3>
+            <p class="where"><a href="/places/noosa-boathouse/">Noosa Boathouse</a> <span class="kind" aria-hidden="true">·</span> Noosaville</p>
+            <p class="blurb">Early and late dinner sittings, from 5pm and 7:45pm, with fireworks over the river at 9pm. Book ahead.</p>
+            <p class="tix"><a href="https://www.noosaboathouse.com.au/events/2026-nye-dinner-events" rel="noopener">Source: the venue's own page</a></p>
+            <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+          </div>
+          <a class="ev-l" href="/places/noosa-boathouse/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/teq/full/teq-143419.jpg" srcset="/img/photos/200/teq/full/teq-143419.jpg 1x, /img/photos/300/teq/full/teq-143419.jpg 2x" alt="Noosa Boathouse, Noosaville, Queensland" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-31-mapleton-public-house-1080" data-day="2026-12-31" data-r="1080-1440" data-g="1">
           <p class="when"><time datetime="2026-12-31T18:00+10:00">From 6pm</time></p>
@@ -702,6 +828,16 @@
             <p class="tix"><a href="https://www.eventbrite.com.au/e/loco-nye-at-lola-noosa-tickets-2006345861481" rel="noopener">Tickets on Eventbrite</a> <span class="kind" aria-hidden="true">·</span> <a href="https://www.lolanoosa.com.au/nye.html" rel="noopener">Source: the venue's own page</a></p>
           </div>
           <a class="ev-l" href="/places/lola-noosa/" tabindex="-1" aria-hidden="true"><span class="thumb ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span></a>
+        </li>
+        <li class="ev" id="2026-12-31-locale-1200" data-day="2026-12-31" data-r="1200-1470" data-g="1">
+          <p class="when"><time datetime="2026-12-31T20:00+10:00">From 8pm</time></p>
+          <div class="what">
+            <h3><a href="/places/locale/">New Year&#39;s Eve late dinner with a DJ</a></h3>
+            <p class="where"><a href="/places/locale/">Locale</a> <span class="kind" aria-hidden="true">·</span> Noosa Heads</p>
+            <p class="blurb">Four courses from 8pm, then a live DJ into the New Year. Book ahead.</p>
+            <p class="tix"><a href="https://www.localenoosa.com.au/whats-on/" rel="noopener">Source: the venue's own page</a></p>
+          </div>
+          <a class="ev-l" href="/places/locale/" tabindex="-1" aria-hidden="true"><img class="thumb" src="/img/photos/200/own/jasmin-locale-1.jpg" srcset="/img/photos/200/own/jasmin-locale-1.jpg 1x, /img/photos/300/own/jasmin-locale-1.jpg 2x" alt="Locale" width="96" height="96" loading="lazy" decoding="async"></a>
         </li>
         <li class="ev" id="2026-12-31-royal-mail-tewantin-1230" data-day="2026-12-31" data-r="1230-1500">
           <p class="when"><time datetime="2026-12-31T20:30+10:00">8:30pm to 1am</time></p>
@@ -783,6 +919,9 @@
         <li><div><strong><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a></strong><span class="s">Noosaville · its summer holiday hours</span></div><div class="v">11:30am till late</div></li>
         <li><div><strong><a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a></strong><span class="s">Hastings St, Noosa Heads</span></div><div class="v">Noon to 1:45am</div></li>
         <li><div><strong><a href="/places/pomona-distilling/">Pomona Distilling Co</a></strong><span class="s">Pomona</span></div><div class="v">Noon to 3pm</div></li>
+        <li><div><strong><a href="https://www.noosasprings.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=relish-noosa-springs" rel="noopener">Relish</a></strong><span class="s">Noosa Springs, Noosa Heads</span></div><div class="v">6am to 3pm and 5pm to 8:30pm</div></li>
+        <li><div><strong><a href="/places/rickys/">Rickys River Bar</a></strong><span class="s">Noosa Sound, Noosaville</span></div><div class="v">Noon to 4pm</div></li>
+        <li><div><strong><a href="/places/somedays-pizza/">Somedays Pizza</a></strong><span class="s">Noosa Junction, Noosa Heads · its summer holiday hours</span></div><div class="v">Noon to 2:30pm and 5pm to 8:15pm</div></li>
       </ul>
     </section>
 
@@ -802,6 +941,7 @@
         <li><div><strong><a href="https://www.noosa.qld.gov.au/Services-and-Facilities/Parks-and-Facilities/Hinterland-Adventure-Playground?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=nye_web&amp;utm_content=hinterland-playground" rel="noopener">Hinterland Adventure Playground</a></strong><span class="s">Cooroy · its summer holiday hours</span></div><div class="v">6am to 7pm</div></li>
         <li><div><strong><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a></strong><span class="s">Noosaville · its summer holiday hours</span></div><div class="v">11:30am till late</div></li>
         <li><div><strong><a href="/places/pomona-distilling/">Pomona Distilling Co</a></strong><span class="s">Pomona</span></div><div class="v">Noon to 9pm</div></li>
+        <li><div><strong><a href="/places/somedays-pizza/">Somedays Pizza</a></strong><span class="s">Noosa Junction, Noosa Heads · its summer holiday hours</span></div><div class="v">Noon to 2:30pm and 4pm to 8:45pm</div></li>
       </ul>
       <p class="text">Closed on New Year's Day: Clandestino Coffee, Eumundi Meats, Fairhill Adventure Gardens, Flaxton Gardens, Ikatan Balinese Day Spa, Merrick&#39;s Learn to Surf, Noosa Aquatic Centre, Noosa Regional Gallery, The G Contemporary and Vault Espresso.</p>
     </section>

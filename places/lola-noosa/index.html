@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lola, Hastings St, Noosa Heads · Noosa App</title>
-<meta name="description" content="Lola, Hastings St, Noosa Heads. A cocktail lounge and club upstairs on Hastings St, Thursday to Sunday from 7pm. Opening hours and how to get there, from the…">
+<meta name="description" content="Lola, Hastings St, Noosa Heads. A cocktail lounge and club upstairs on Hastings St, every night from 7pm. Opening hours and how to get there, from the Noosa…">
 <link rel="canonical" href="https://noosaapp.com.au/places/lola-noosa/">
 <meta name="apple-itunes-app" content="app-id=6828637417, app-argument=https://noosaapp.com.au/places/lola-noosa/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosa App">
 <meta property="og:locale" content="en_AU">
 <meta property="og:title" content="Lola">
-<meta property="og:description" content="Lola, Hastings St, Noosa Heads. A cocktail lounge and club upstairs on Hastings St, Thursday to Sunday from 7pm. Opening hours and how to get there, from the…">
+<meta property="og:description" content="Lola, Hastings St, Noosa Heads. A cocktail lounge and club upstairs on Hastings St, every night from 7pm. Opening hours and how to get there, from the Noosa…">
 <meta property="og:image" content="https://noosaapp.com.au/img/main-beach.jpg">
 <meta property="og:image:alt" content="Main Beach, Noosa Heads">
 <meta property="og:url" content="https://noosaapp.com.au/places/lola-noosa/">
@@ -21,6 +21,94 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className = 'js';</script>
+<script>(function () {
+  var d = document, w = window, root = d.documentElement, KEY = 'noosa-grow', tapped;
+  // The home page glides to its own links. Going back must not glide down from the top as well: the
+  // page goes straight to where it was left, with the card in view to fold back into.
+  root.style.scrollBehavior = 'auto';
+  w.addEventListener('pageshow', function () { setTimeout(function () { root.style.scrollBehavior = ''; }, 400); });
+  if (!('onpagereveal' in w)) return;
+  function read() { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function write(o) { try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function path(url) { try { var u = new URL(url, location.href); return u.origin === location.origin ? u.pathname : ''; } catch (e) { return ''; } }
+  function seen(el) {
+    if (!el) return false;
+    var b = el.getBoundingClientRect();
+    return b.width > 0 && b.height > 0 && b.bottom > 40 && b.top < w.innerHeight - 40 && b.right > 0 && b.left < w.innerWidth;
+  }
+  // The photo of the card a link belongs to.
+  function photoOf(a) {
+    var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
+    return seen(img) ? img : undefined;
+  }
+  function loaded(img) { return img.complete && img.naturalWidth > 0; }
+  // Until a photo is here, the one the card was showing stands in for it.
+  function stand(img, now) {
+    if (!img || loaded(img) || !now.src) return;
+    img.style.background = 'url("' + now.src + '") ' + now.at + ' / cover';
+    img.classList.add('held');
+  }
+  function cardFor(to) {
+    var all = d.querySelectorAll('a[href]');
+    for (var i = 0; i < all.length; i++) {
+      var img = path(all[i].href) === to && !all[i].closest('.top, .foot') && photoOf(all[i]);
+      if (img) return img;
+    }
+  }
+  function lead() { var el = d.getElementById('top-photo'); return el && (el.classList.contains('hero') ? el : el.querySelector('img')); }
+  function round(el) {
+    if (el.classList.contains('hero')) return getComputedStyle(el).borderRadius; // square on top, round at its foot
+    for (var i = 0; el && i < 3; i++, el = el.parentElement) {
+      var r = parseFloat(getComputedStyle(el).borderTopLeftRadius);
+      if (r) return r + 'px';
+    }
+    return '0px';
+  }
+  function name(el, change) {
+    el.style.viewTransitionName = 'grow';
+    function off() { el.style.viewTransitionName = ''; }
+    change.finished.then(off, off);
+  }
+  function corners(from, to) { root.style.setProperty('--grow-from', from); root.style.setProperty('--grow-to', to); }
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    var to = a && !a.target && path(a.href), img = to && to !== location.pathname && !a.closest('.top, .foot') && photoOf(a);
+    tapped = img && loaded(img) ? { to: to, img: img } : undefined;
+  }, true);
+  w.addEventListener('pageswap', function (e) {
+    var now = read(), here = location.pathname, t = tapped, el;
+    var next = e.activation && e.activation.entry && path(e.activation.entry.url);
+    tapped = undefined;
+    if (t && (!next || next === t.to) && seen(t.img)) {
+      el = t.img;
+      now = { from: here, to: t.to, src: el.currentSrc || el.src, at: getComputedStyle(el).objectPosition, round: round(el) };
+    } else if (now.to === here && (!next || next === now.from)) {
+      el = lead();
+      if (el) now.lead = round(el);
+    }
+    now.left = here;
+    write(now);
+    if (e.viewTransition && seen(el)) name(el, e.viewTransition);
+  });
+  w.addEventListener('pagereveal', function (e) {
+    if (!e.viewTransition) return;
+    var now = read(), here = location.pathname, el;
+    if (now.left === now.from && here === now.to) {
+      el = lead();
+      if (!seen(el)) return;
+      var img = el.tagName === 'IMG' ? el : el.querySelector('img');
+      stand(img, now);
+      root.classList.add('grown');
+      corners(now.round, round(el));
+    } else if (now.left === now.to && here === now.from) {
+      el = cardFor(now.to);
+      if (!el) return;
+      stand(el, now);
+      corners(now.lead || '0px', round(el));
+    } else return;
+    name(el, e.viewTransition);
+  });
+})();</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -30,9 +118,9 @@
       "@id": "https://noosaapp.com.au/places/lola-noosa/#page",
       "url": "https://noosaapp.com.au/places/lola-noosa/",
       "name": "Lola",
-      "description": "Lola, Hastings St, Noosa Heads. A cocktail lounge and club upstairs on Hastings St, Thursday to Sunday from 7pm. Opening hours and how to get there, from the…",
+      "description": "Lola, Hastings St, Noosa Heads. A cocktail lounge and club upstairs on Hastings St, every night from 7pm. Opening hours and how to get there, from the Noosa…",
       "inLanguage": "en-AU",
-      "dateModified": "2026-12-25",
+      "dateModified": "2026-12-28",
       "isPartOf": {
         "@id": "https://noosaapp.com.au/#site"
       },
@@ -531,6 +619,22 @@
     .now.on b::before { animation: live 2.6s ease-out infinite; }
   }
 
+  @keyframes grow-round { from { border-radius: var(--grow-from, 14px); } to { border-radius: var(--grow-to, 14px); } }
+  @keyframes grow-in { from { opacity: 0; } }
+  @keyframes grow-out { to { opacity: 0; } }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(grow) { animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+    ::view-transition-image-pair(grow) { overflow: clip; animation: grow-round 0.46s cubic-bezier(0.32, 0.72, 0, 1) both; }
+    ::view-transition-old(grow), ::view-transition-new(grow) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; animation: none; }
+    ::view-transition-new(grow) { animation: grow-in 0.24s ease 0.06s both; }
+    /* Its other half isn't in view: it only fades. */
+    ::view-transition-old(grow):only-child { animation: grow-out 0.24s ease both; }
+    /* A photo with another standing in for it is already in view: it doesn't fade in again. */
+    img.held, .g-p img.held { opacity: 1; animation: none; }
+    /* A page that was grown into doesn't settle its photo as well. */
+    .js.grown .hero > img, .js.grown .hero > picture img { animation: none; }
+  }
+
   /* A find box: only with scripts on, as it filters in the browser. */
   .find { display: none; }
   .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
@@ -791,7 +895,7 @@
 </head>
 <body>
 <!-- Built by scripts/build-pages.mjs from the Noosa App's own listings. Don't edit by hand: the next build replaces it. -->
-<!-- built 2026-12-25 -->
+<!-- built 2026-12-28 -->
 <header class="top">
   <div class="wrap">
     <a class="brand" href="/" aria-label="the Noosa App, home">
@@ -818,7 +922,7 @@
     <div>
       <h1>Lola</h1>
       <p class="meta">Cocktail bar and club · Hastings St, Noosa Heads</p>
-      <p class="now" data-h='[[[1140,1440,1]],[],[],[],[[1140,1440,1]],[[1140,1560,1]],[[1140,1560,1]]]' hidden></p>
+      <p class="now" data-h='[[[1140,1440,1]],[[1140,1380,1]],[[1140,1380,1]],[[1140,1380,1]],[[1140,1440,1]],[[1140,1560,1]],[[1140,1560,1]]]' hidden></p>
     </div>
     <button type="button" class="sv wide" data-save="lola-noosa" data-name="Lola" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
   </div>
@@ -826,7 +930,7 @@
 
   <div class="pp">
   <div class="pp-a">
-  <p class="about">Lola is a cocktail bar and club upstairs in Bay Village at 18 Hastings Street, Noosa Heads (unit 28A, level 1), where The Rock used to be. The lounge opens at 7pm Thursday to Sunday: globe lights, booths and a bar for cocktails, with live jazz and vinyl on Thursdays. On Fridays and Saturdays the curtains open later in the night onto the main room, with a second bar and a dance floor, and the DJs take it from there till late. Groups of 10 or more can book a booth, the private lounge or more for a function: email hello@lolanoosa.com.au with the date and numbers.</p>
+  <p class="about">Lola is a cocktail bar and club upstairs in Bay Village at 18 Hastings Street, Noosa Heads (unit 28A, level 1), where The Rock used to be. The lounge opens at 7pm every night: globe lights, booths and a bar for cocktails, with live jazz and vinyl on Thursdays. Monday to Wednesday it&#39;s just the lounge. On Fridays and Saturdays the curtains open later in the night onto the main room, with a second bar and a dance floor, and the DJs take it from there till late. Groups of 10 or more can book a booth, the private lounge or more for a function: email hello@lolanoosa.com.au with the date and numbers.</p>
   </div>
   <aside class="pp-s" id="know" aria-label="Good to know">
   <div class="acts"><a class="btn" href="/plan/" data-add="lola-noosa" data-name="Lola"><span class="add-w">Add to plan</span></a>
@@ -839,7 +943,7 @@
     <p class="pm-o"><span>Hastings St, Noosa Heads</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
     <p class="bus"><a href="/free-holiday-bus/">The free holiday bus passes by</a></p>
     <dl class="facts">
-      <div><dt>Open</dt><dd><span class="wk"><span data-d="1" class="shut"><span>Monday</span> <span>Closed</span></span><span data-d="2" class="shut"><span>Tuesday</span> <span>Closed</span></span><span data-d="3" class="shut"><span>Wednesday</span> <span>Closed</span></span><span data-d="4"><span>Thursday</span> <span>7pm till late</span></span><span data-d="5"><span>Friday</span> <span>7pm till late</span></span><span data-d="6"><span>Saturday</span> <span>7pm till late</span></span><span data-d="0"><span>Sunday</span> <span>7pm till late</span></span></span></dd></div>
+      <div><dt>Open</dt><dd>Every day: 7pm till late</dd></div>
       <div><dt>Best time</dt><dd>Night</dd></div>
       <div><dt>Website</dt><dd><a href="https://www.lolanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=lola-noosa" rel="noopener">lolanoosa.com.au</a></dd></div>
       <div><dt>Socials</dt><dd><a href="https://www.instagram.com/lola.noosa/" rel="noopener">Instagram</a></dd></div>
@@ -893,14 +997,14 @@
       </div>
       <div class="app-s" aria-hidden="true"><img src="/img/screen-today.jpg" srcset="/img/screen-today-440.jpg 440w, /img/screen-today.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>
-  <p class="pp-u">Updated <time datetime="2026-12-25">Friday 25 December 2026</time>. Something not right? <a href="/business/?place=lola-noosa&amp;name=Lola">Tell us</a>.</p>
+  <p class="pp-u">Updated <time datetime="2026-12-28">Monday 28 December 2026</time>. Something not right? <a href="/business/?place=lola-noosa&amp;name=Lola">Tell us</a>.</p>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "BarOrPub",
   "@id": "https://noosaapp.com.au/places/lola-noosa/#place",
   "name": "Lola",
-  "description": "Lola is a cocktail bar and club upstairs in Bay Village at 18 Hastings Street, Noosa Heads (unit 28A, level 1), where The Rock used to be. The lounge opens at 7pm Thursday to Sunday: globe lights, booths and a bar for cocktails, with live jazz and vinyl on Thursdays. On Fridays and Saturdays the curtains open later in the night onto the main room, with a second bar and a dance floor, and the DJs take it from there till late. Groups of 10 or more can book a booth, the private lounge or more for a function: email hello@lolanoosa.com.au with the date and numbers.",
+  "description": "Lola is a cocktail bar and club upstairs in Bay Village at 18 Hastings Street, Noosa Heads (unit 28A, level 1), where The Rock used to be. The lounge opens at 7pm every night: globe lights, booths and a bar for cocktails, with live jazz and vinyl on Thursdays. Monday to Wednesday it's just the lounge. On Fridays and Saturdays the curtains open later in the night onto the main room, with a second bar and a dance floor, and the DJs take it from there till late. Groups of 10 or more can book a booth, the private lounge or more for a function: email hello@lolanoosa.com.au with the date and numbers.",
   "url": "https://www.lolanoosa.com.au/",
   "mainEntityOfPage": "https://noosaapp.com.au/places/lola-noosa/#page",
   "address": {
