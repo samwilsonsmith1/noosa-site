@@ -333,6 +333,7 @@ export function mapPages(ctx, h) {
   // Today and the next three days: the home page's switch (js/home.js).
   for (const date of [0, 1, 2, 3].map((n) => h.addDays(today, n))) {
     on[date] = h.dayOf(data, date).rows.flatMap((r) => {
+      if (r.place.noVenue) return []; // no spot told yet, so nothing to put on the map
       // A gig's photo of music there, when it isn't the photo the place itself goes by.
       const its = pathOf(h.photoFor(r.place, r.event));
       const photo = its && its !== pathOf(h.photoFor(r.place)) ? h.photoFor(r.place, r.event) : undefined;
