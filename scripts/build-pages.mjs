@@ -66,6 +66,7 @@ import { mapPages, openLine, openWeeks } from './map-page.mjs';
 import { placeMaps } from './place-map.mjs';
 import { bookFile, onBusLoop, ORDER, usualTime, ways } from './trip-data.mjs';
 import { festivalPages, surfPage } from './festival-pages.mjs';
+import { appTiles } from './app-tiles.mjs';
 import { ownPhotos } from './own-photos.mjs';
 import { lendPhotos } from './free-photos.mjs';
 import { GROW_CSS, growHead } from './grow-cards.mjs';
@@ -2843,6 +2844,11 @@ const small = await fetchOwn([...placeRows, ...bigRows], pagesWritten);
 console.log(`  photos lent to places with none: ${lent}`);
 console.log(`  small photos: ${small.kept} of our own in img/photos/, ${small.fresh} new, ${small.gone} removed`);
 for (const f of small.failed) console.log(`  photo not fetched: ${f}`);
+
+// The mid-size photos the app's Today and Explore cards load (scripts/app-tiles.mjs).
+const tiles = await appTiles({ PHOTOS, ROOT, places: placeRows, bigEvents: bigRows, guides: guideRows });
+console.log(`  app photo cards: ${tiles.kept} in img/tiles/, ${tiles.fresh} new, ${tiles.gone} removed`);
+for (const f of tiles.failed) console.log(`  app photo not made: ${f}`);
 
 // For the workflow: the pages that changed, so it can tell search engines once they're published.
 // (A page taken away is listed as "-/ideas/name/" above; its address is told too, so they drop it.)
