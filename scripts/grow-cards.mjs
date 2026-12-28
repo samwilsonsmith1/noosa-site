@@ -27,6 +27,10 @@ export const GROW_CSS = `
 
 const SCRIPT = `(function () {
   var d = document, w = window, root = d.documentElement, KEY = 'noosa-grow', tapped;
+  // The home page glides to its own links. Going back must not glide down from the top as well: the
+  // page goes straight to where it was left, with the card in view to fold back into.
+  root.style.scrollBehavior = 'auto';
+  w.addEventListener('pageshow', function () { setTimeout(function () { root.style.scrollBehavior = ''; }, 400); });
   if (!('onpagereveal' in w)) return;
   function read() { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function write(o) { try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
