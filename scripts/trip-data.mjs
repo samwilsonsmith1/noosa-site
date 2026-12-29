@@ -31,7 +31,9 @@ export function ways(place, places, areaName) {
 }
 
 const EAT = ['restaurants', 'cafes', 'bars'];
-/** Every place that takes bookings on a page of its own: { id: { n, u, eat, p, o, x, h, s, m } }. */
+/** The group sizes a venue books online, from its own site: [min] or [min, max]. */
+const sizesOf = (p) => (p.booking_min || p.booking_max ? [p.booking_min || 1, p.booking_max || undefined].filter(Boolean) : undefined);
+/** Every place that takes bookings on a page of its own: { id: { n, u, eat, p, o, g, x, h, s, m } }. */
 export function bookFile(places, { safeUrl, weekOf }) {
   const out = {};
   for (const p of places) {
@@ -49,6 +51,7 @@ export function bookFile(places, { safeUrl, weekOf }) {
       eat: EAT.includes(p.category) ? 1 : undefined,
       p: /^[\d +()-]{8,}$/.test(p.phone ?? '') ? p.phone.trim() : undefined,
       o: String(p.booking_note ?? '').trim() || undefined,
+      g: sizesOf(p),
       x: p.books_out ? 1 : undefined,
       h: hours?.week,
       s: hours?.special,
