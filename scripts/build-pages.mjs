@@ -36,6 +36,7 @@
 // Rules these pages keep (the same ones the app keeps):
 // - Every fact is written into the HTML. Nothing is fetched in the browser, so search
 //   engines and AI readers, which mostly don't run JavaScript, see the whole list.
+//   The one exception is the forecast on /weather/, which would be stale by lunch (js/weather.js).
 // - Events come out the way the app works them out (noosa: src/lib/events.ts and
 //   src/lib/hours.ts). If that logic changes there, change it here too. Two things are
 //   stricter here, see `listedOn`: a gig isn't listed on a day its venue has told us it's
@@ -62,6 +63,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { answerPages, LIST_CSS, PIN_SVG } from './answer-pages.mjs';
 import { aroundStrip, busTimesPage } from './bus-page.mjs';
+import { weatherPage } from './weather-page.mjs';
 import { mapPages, openLine, openWeeks } from './map-page.mjs';
 import { placeMaps } from './place-map.mjs';
 import { bookFile, onBusLoop, ORDER, usualTime, ways } from './trip-data.mjs';
@@ -552,6 +554,7 @@ const HERO = {
   '/whats-on/trivia/': 'teq/full/teq-160480.jpg', // the river after sunset
   '/free-holiday-bus/': 'teq/full/teq-159111.jpg', // Main Beach and Hastings Street from above
   '/bus-times/': 'teq/full/teq-160484.jpg', // Main Beach and Hastings Street from over the bay
+  '/weather/': 'own/dad-main-beach-1.jpg',
   '/new-years-eve/': 'teq/full/teq-140038.jpg', // Little Cove at dusk
   '/christmas-day/': 'own/jasmin-christmas-on-hastings-1.jpg', // the lights on Hastings Street
   '/ideas/': 'teq/full/teq-138689.jpg', // the national park headland from above
@@ -1395,6 +1398,7 @@ const footLists = () => `<nav class="fl" aria-label="What's on">
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/bus-times/">Bus times</a>
+      <a href="/weather/">Weather</a>
     </nav>
     <nav class="fl" aria-label="Find a place">
       <p>Find a place</p>
@@ -2527,7 +2531,7 @@ function homeStrip({ today, data, nowMins, weekTotal }) {
       <time class="eyebrow rn-date" datetime="${today}">${dayAndDate(today)}</time>
       <h2 id="onweek-title">Today in Noosa</h2>
     </div>
-    <p class="rn-sun" hidden><span class="rn-icon" aria-hidden="true"></span><span><b class="rn-time"></b><span class="rn-say"></span></span></p>
+    <p class="rn-sun" hidden><span class="rn-icon" aria-hidden="true"></span><span><b class="rn-time"></b><span class="rn-say"></span> · <a href="weather/">The week’s weather</a></span></p>
   </div>
   <div class="rn-two">
   <div class="rn">
@@ -2674,6 +2678,7 @@ save('/whats-on/', week.html, today);
 for (const view of VIEWS.filter((v) => v.kind)) save(view.path, viewPage(view, ctx), today);
 save('/free-holiday-bus/', busPage(ctx), today);
 save('/bus-times/', busTimesPage({ today, built: ctx.built, photo: data.heroes.get('/bus-times/') }, { frame, block, rowsCard, esc, dateSpan, fullDate, addDays, BUS }), today);
+save('/weather/', weatherPage({ built: ctx.built, photo: data.heroes.get('/weather/') }, { frame, block, rowsCard, fromLine, jsTag }), today);
 save('/new-years-eve/', nyePage(ctx), today);
 save('/christmas-day/', christmasPage(ctx), today);
 save('/how-we-check/', howPage(ctx), today);
@@ -2778,6 +2783,7 @@ const PAGES = [
   ['Noosa with the dog', 'Beaches, cafes and days out', '/dog-friendly/', 'dog dogs puppy pet off leash'],
   ['Noosa Ferry times', 'Every stop, today and tomorrow', '/ferry-times/', 'ferry boat timetable river'],
   ['Noosa bus times', 'Which bus goes where, and its timetable', '/bus-times/', 'bus buses timetable translink transport 620 622 626 627 628 629 630 631 632 sunshine peregian eumundi airport train'],
+  ['Noosa weather', 'The next seven days, hour by hour', '/weather/', 'weather forecast rain wind uv tide tides temperature sunny tomorrow'],
   ['Free holiday bus', 'Council’s free summer loop', '/free-holiday-bus/', 'bus transport parking park and ride go noosa'],
   ['Live music this week', 'Who’s playing where', '/whats-on/live-music/', 'gigs bands music tonight'],
   ['Markets this week', 'Days, times and where', '/whats-on/markets/', 'market eumundi farmers'],
