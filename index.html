@@ -770,7 +770,20 @@
   </div>
   <p class="credit" id="hero-credit">Noosa River, Noosa Heads, Queensland · Courtesy of Tourism and Events Queensland</p>
 </header>
-<!-- new-year:start (filled in by scripts/build-pages.mjs) --><!-- new-year:end -->
+<!-- new-year:start (filled in by scripts/build-pages.mjs) -->
+<script type="application/json" id="nye-data">{"nye":"2026-12-31","shows":[{"time":"20:30","look":"down at Coolum"},{"time":"21:00","look":"over the river and at Sunshine"},{"time":"21:00","look":"over the river and at Sunshine"},{"time":"22:00","look":"over the river at Noosa Sound"},{"time":"23:00","look":"over the river at Tewantin"},{"time":"24:00","look":"by Sunshine Beach"}]}</script>
+<script>
+(function () {
+  var t = Date.now() + 36e6 - Date.parse('2026-12-31T00:00:00Z'), hero = document.getElementById('hero');
+  if (t < 0 || t >= 29 * 36e5) return;
+  hero.classList.add('nye');
+  var s = document.createElement('script');
+  s.src = 'js/new-year.js?v=3c49d0d1';
+  s.onerror = function () { hero.classList.remove('nye'); };
+  document.head.appendChild(s);
+})();
+</script>
+<!-- new-year:end -->
 
 <main>
 <section class="wrap ways" aria-labelledby="ways-title">
@@ -808,12 +821,14 @@
   </div>
   <div class="rn-two">
   <div class="rn">
-    <div class="rn-h"><h3>On today</h3></div>
+    <div class="rn-h"><h3>On tomorrow</h3></div>
     <ul class="onweek-list">
-        <li><img class="thumb" src="/img/photos/200/own/jasmin-imperial-hotel-eumundi-1.jpg" srcset="/img/photos/200/own/jasmin-imperial-hotel-eumundi-1.jpg 1x, /img/photos/300/own/jasmin-imperial-hotel-eumundi-1.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">From 6:30pm</span><strong><a href="whats-on/#2026-12-29-imperial-hotel-eumundi-1110">Trivia Tuesday</a></strong><span>Imperial Hotel</span></div></li>
-        <li><img class="thumb" src="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg" srcset="/img/photos/200/own/sam-beach-road-4-pines-1-v2.jpg 1x, /img/photos/300/own/sam-beach-road-4-pines-1-v2.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">From 8pm</span><strong><a href="whats-on/#2026-12-29-beach-road-4-pines-1200">Caliente Jam</a></strong><span>Beach Road by 4 Pines</span></div></li>
+        <li><img class="thumb" src="/img/photos/200/teq/full/teq-157867.jpg" srcset="/img/photos/200/teq/full/teq-157867.jpg 1x, /img/photos/300/teq/full/teq-157867.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">7:30am to 2pm</span><strong><a href="whats-on/#2026-12-30-eumundi-markets-450">Eumundi Markets</a></strong><small>Photo courtesy of Tourism and Events Queensland</small></div></li>
+        <li><img class="thumb" src="/img/photos/200/own/biz-noosa-beach-yoga-1.jpg" srcset="/img/photos/200/own/biz-noosa-beach-yoga-1.jpg 1x, /img/photos/300/own/biz-noosa-beach-yoga-1.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">8am to 9am</span><strong><a href="whats-on/#2026-12-30-noosa-beach-yoga-480">Outdoor yoga in Noosa Woods</a></strong><span>Noosa Beach Yoga</span><small>Photo: Noosa Beach Yoga</small></div></li>
+        <li><img class="thumb" src="/img/photos/200/free/royal-mail.jpg" srcset="/img/photos/200/free/royal-mail.jpg 1x, /img/photos/300/free/royal-mail.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">Noon to 2pm</span><strong><a href="whats-on/#2026-12-30-royal-mail-tewantin-720">Free kids entertainment: Elsa and Anna</a></strong><span>Royal Mail Hotel</span><small>Photo: Kgbo, CC BY-SA 4.0, cropped</small></div></li>
+        <li><img class="thumb" src="/img/photos/200/own/biz-land-and-sea-1.jpg" srcset="/img/photos/200/own/biz-land-and-sea-1.jpg 1x, /img/photos/300/own/biz-land-and-sea-1.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">From 6pm</span><strong><a href="whats-on/#2026-12-30-land-and-sea-1080">Trivia night</a></strong><span>Land &amp; Sea Brewery</span><small>Photo: Land &amp; Sea Brewery</small></div></li>
     </ul>
-    <p class="rn-all"><a href="whats-on/#2026-12-29">What’s on this week</a></p>
+    <p class="rn-all"><a href="whats-on/#2026-12-30">See all 7 tomorrow</a></p>
   </div>
   <a class="fest" href="festivals/"><img src="/img/p/teq-full-teq-159111-1400.jpg" srcset="/img/p/teq-full-teq-159111-800.jpg 800w, /img/p/teq-full-teq-159111-1400.jpg 1400w, /img/p/teq-full-teq-159111-2000.jpg 2000w" sizes="(max-width: 899px) 92vw, 480px" alt="" loading="lazy" decoding="async"><span class="fest-b"><strong>Festivals and big events</strong><span>Next up: Noosa Summer Swim, 20 to 21 February 2027</span><small>Photo courtesy of Tourism and Events Queensland</small></span></a>
   </div>
