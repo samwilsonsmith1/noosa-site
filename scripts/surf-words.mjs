@@ -268,44 +268,43 @@ export const SURF_CODE = [
 export const SURF_SOURCES =
   'From Surf Life Saving’s Beachsafe, Queensland Parks, Visit Noosa and surf forecast guides, checked 5 Nov 2026.';
 
-export const ETIQUETTE_INTRO = 'The waves here get busy. Four simple things keep it fun, and stop people getting hurt.';
+export const ETIQUETTE_INTRO = 'Four things to know before you paddle out.';
 
-/** The four that matter most, each with its picture (surf-drawings.json, made by the app's scripts/surf-drawings.mjs). `shows` is the picture in words. */
+/** The four that matter most, each with its picture (img/surf-scenes and surf-scenes.json, made by the app's scripts/surf-scenes). `shows` is the picture in words. */
 export const ETIQUETTE_RULES = [
   {
     id: 'inside',
     title: 'Closest to the break has it',
-    text: 'The surfer nearest the white water gets the wave. Everyone else pulls back.',
-    shows: 'Two surfers paddle for the same wave. The one beside the white water has it, the other pulls back.',
+    text: 'Whoever is nearest the white water gets the wave. Everyone else pulls back.',
+    shows: 'From above: two surfers paddle for the same wave. The one beside the white water gets up and rides it, the other pulls back.',
   },
   {
     id: 'dropIn',
     title: 'Don’t drop in',
-    text: 'Once someone is up and riding, it’s their wave. Taking off in front of them is how people get hurt.',
-    shows: 'A surfer is riding a wave and another takes off right in front of them.',
+    text: 'Never take off in front of someone already riding. It’s how people get hurt.',
+    shows: 'From above: a surfer is riding a wave and another takes off right in front of them.',
   },
   {
     id: 'snake',
-    title: 'Don’t snake',
-    text: 'Paddling round someone to get inside them is pushing in. Wait your turn.',
-    shows: 'A surfer paddles round someone who is waiting, to get closer to where the wave breaks.',
+    title: 'Don’t push in',
+    text: 'Paddling round someone to get closer to the break is called snaking. Wait your turn.',
+    shows: 'From above: a surfer waits for a wave while another paddles round behind them to get closer to the break.',
   },
   {
     id: 'wide',
     title: 'Paddle out wide',
-    text: 'Go round the people riding, not through them. Caught by a big one? Take the white water and hold on to your board.',
-    shows: 'A surfer paddles out round the end of the wave, well away from someone riding it.',
+    text: 'Go round the people riding, never through them, and hold on to your board.',
+    shows: 'From above: a surfer paddles out from the beach, round the end of the wave and well clear of someone riding it.',
   },
 ];
 
 /** The rest, a line each. */
 export const ETIQUETTE_MORE = [
-  { title: 'Wear a leg rope', text: 'Every time. A loose board can knock someone out.' },
-  { title: 'Start at Main Beach', text: 'Learn by the groyne, where the surf schools go, before you try the points. Never push a learner in front of someone riding.' },
+  { title: 'Wear a leg rope', text: 'A loose board can knock someone out.' },
+  { title: 'Learning? Start at Main Beach', text: 'By the groyne, where the surf schools go.' },
   { title: 'Give swimmers room', text: 'Keep well away from them, and from the flags.' },
-  { title: 'Say g’day', text: 'The points are the locals’ home break. Be polite, take your turn and don’t expect every wave.' },
-  { title: 'On something bigger?', text: 'Paddleboards are heavy, so go wide and share the waves around. Boats and jet skis, stay well clear of surfers.' },
-  { title: 'Not sure? Sit it out', text: 'Watch from the beach first, and only go out if you’re confident in the conditions.' },
+  { title: 'Share the waves', text: 'Say g’day, take turns, and go wide on a paddleboard.' },
+  { title: 'Not sure? Sit it out', text: 'Watch from the beach, and only go out if you’re confident.' },
 ];
 
 export const ETIQUETTE_SOURCE =
