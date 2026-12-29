@@ -4,7 +4,7 @@
 // the next build; the surf guide's words are in surf-words.mjs.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { CSS as LISTS } from './answer-pages.mjs';
-import { ETIQUETTE, ETIQUETTE_INTRO, ETIQUETTE_SOURCE, ETIQUETTE_URL, SURF_BREAKS, SURF_GROUPS, SURF_SOURCES } from './surf-words.mjs';
+import { ETIQUETTE_INTRO, ETIQUETTE_MORE, ETIQUETTE_RULES, ETIQUETTE_SOURCE, ETIQUETTE_URL, SURF_BREAKS, SURF_GROUPS, SURF_SOURCES } from './surf-words.mjs';
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
@@ -47,14 +47,21 @@ const SURF_CSS = `${LISTS}
   .bk .go { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 16px; font-size: 15px; font-weight: 600; }
   .bk .go a { display: inline-block; padding: 5px 0; }
   .et { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; }
-  .et > div { padding: 20px 22px; background: var(--surface); border-radius: 20px; }
-  .et h3 { font-size: 17px; }
-  .et p { margin: 8px 0 0; font-size: 15px; color: var(--ink-soft); }
+  .et-r { overflow: hidden; background: var(--surface); border-radius: 20px; }
+  .et-r svg { display: block; width: 100%; height: auto; }
+  .et-r text { font-family: inherit; font-size: 12px; font-weight: 600; }
+  .et-r > div { padding: 16px 22px 20px; }
+  .et h3 { font-size: 18px; }
+  .et p { margin: 4px 0 0; font-size: 15px; color: var(--ink-soft); }
+  .et-m { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; margin: 12px 0 0; padding: 22px; background: var(--surface); border-radius: 20px; }
+  .et-m dt { font-size: 15px; font-weight: 600; color: var(--ink); }
+  .et-m dd { margin: 2px 0 0; font-size: 15px; color: var(--ink-soft); }
   @media (max-width: 700px) {
     .bk { grid-template-columns: minmax(0, 1fr); padding: 14px 14px 20px; }
     .bk-p img { aspect-ratio: 3 / 2; }
     .bk-b { padding: 14px 6px 0; }
-    .et { grid-template-columns: minmax(0, 1fr); }
+    .et, .et-m { grid-template-columns: minmax(0, 1fr); }
+    .et-m { gap: 16px; }
   }
 `;
 
@@ -319,6 +326,22 @@ ${h.appCard(`Plan around it`, 'See what’s on that week, borrow a local’s day
 // First Point is at the eastern end of Main Beach, away from Main Beach's own pin.
 const AT = { 'first-point': { lat: -26.3851, lng: 153.0936 } };
 
+// The etiquette pictures: the app's own (its scripts/surf-drawings.mjs writes surf-drawings.json
+// for both), in the app's colours (src/theme.ts there).
+const DRAWN = JSON.parse(readFileSync(new URL('surf-drawings.json', import.meta.url), 'utf8'));
+const INKS = { sea: '#BFE0EA', surface: '#FFFFFF', sandShore: '#EFE7D8', lagunaSoft: '#6E97A8', laguna: '#3F6E82', ink: '#1F2D35', sandBg: '#EFEBE3' };
+
+function surfDrawing(id, label) {
+  const { shapes, labels } = DRAWN.drawings[id];
+  const hue = (name) => {
+    if (!INKS[name]) throw new Error(`surf-drawings.json uses a colour the site doesn't have: ${name}`);
+    return INKS[name];
+  };
+  const paths = shapes.map((s) => `<path d="${s.d}" fill="${s.fill ? hue(s.fill) : 'none'}"${s.stroke ? ` stroke="${hue(s.stroke)}" stroke-width="${s.width}"` : ''}${s.dash ? ` stroke-dasharray="${s.dash.join(' ')}"` : ''}${s.round ? ' stroke-linecap="round" stroke-linejoin="round"' : ''}${s.opacity ? ` opacity="${s.opacity}"` : ''}/>`);
+  const names = labels.map((l) => `<text x="${l.x}" y="${l.y}" text-anchor="middle" fill="${INKS.ink}">${l.text}</text>`);
+  return `<svg viewBox="0 0 ${DRAWN.width} ${DRAWN.height}" role="img" aria-label="${label}">${paths.join('')}${names.join('')}</svg>`;
+}
+
 export function surfPage(ctx, h) {
   const { today, data, built } = ctx;
   const { esc } = h;
@@ -363,7 +386,7 @@ export function surfPage(ctx, h) {
       name: 'Noosa surf guide',
       crumbs: [['Things to do in Noosa', '/things-to-do/']],
       type: 'Article',
-      modified: '2026-11-13',
+      modified: '2026-12-29',
       built,
       css: SURF_CSS,
       foot: 'First Point photo by Leon Alexandre Schouller on Unsplash.',
@@ -395,12 +418,13 @@ ${rows.map(row).join('\n')}`,
 
 ${h.block(
   'etiquette',
-  'Before you paddle out',
+  'Surf etiquette',
   '',
   `      <p class="text">${esc(ETIQUETTE_INTRO)}</p>
       <div class="et">
-${ETIQUETTE.map((s) => `        <div><h3>${esc(s.title)}</h3>${s.lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div>`).join('\n')}
+${ETIQUETTE_RULES.map((s) => `        <div class="et-r">${surfDrawing(s.id, esc(s.shows))}<div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></div>`).join('\n')}
       </div>
+      <dl class="et-m">${ETIQUETTE_MORE.map((s) => `<div><dt>${esc(s.title)}</dt><dd>${esc(s.text)}</dd></div>`).join('')}</dl>
       <p class="foot"><span>${esc(ETIQUETTE_SOURCE)}</span><a href="${ETIQUETTE_URL}" rel="noopener">Read theirs</a></p>`,
 )}
 
