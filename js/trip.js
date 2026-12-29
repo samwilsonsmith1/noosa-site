@@ -26,6 +26,7 @@
   .tr-c button, .tr-c input { min-height: 44px; min-width: 44px; padding: 0 15px; border: 1px solid transparent; border-radius: 44px; background: var(--surface, #fff); color: var(--ink-soft, #41535C); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
   .tr-c button:hover { border-color: var(--knob, #A9B7BC); }
   .tr-c button[aria-pressed="true"] { background: var(--ink, #1F2D35); color: #fff; }
+  .tr-c button:disabled { border-color: transparent; background: none; color: var(--muted, #5C6E77); text-decoration: line-through; opacity: 0.6; cursor: default; }
   .tr-c input { max-width: 170px; }
   .tr-g { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; padding: 8px 8px 8px 20px; background: var(--surface, #fff); border-radius: 20px; }
   .tr-g > span { min-width: 0; font-size: 15px; font-weight: 600; }
@@ -123,17 +124,21 @@
   }
   const close = () => box && box.close();
 
-  /** One of several, as chips. */
+  /** One of several, as chips: [value, words, why it can't be picked]. */
   function choice(name, list, value, act) {
     const f = el('fieldset');
     const row = el('div', 'tr-c');
     f.append(el('legend', '', name), row);
-    const chips = list.map(([v, words]) => {
+    const chips = list.map(([v, words, off]) => {
       const b = button(words, () => {
         chips.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
         act(v);
       });
       b.setAttribute('aria-pressed', String(v === value));
+      if (off) {
+        b.disabled = true;
+        b.setAttribute('aria-label', `${words}, ${off}`);
+      }
       return b;
     });
     row.append(...chips);
@@ -175,10 +180,11 @@
     return date === now ? 'Today' : date === N.addDays(now, 1) ? 'Tomorrow' : N.shortDay(date);
   };
   const week = () => [0, 1, 2, 3, 4, 5, 6].map((n) => N.addDays(N.now().date, n));
-  const days = (value, act, name = 'Which day') => {
+  /** The next seven days. `off` says why a day can't be picked, or nothing when it can. */
+  const days = (value, act, off = () => undefined, name = 'Which day') => {
     const list = week();
     if (!list.includes(value)) list.push(value);
-    const f = choice(name, list.map((x) => [x, dayName(x)]), value, act);
+    const f = choice(name, list.map((x) => [x, dayName(x), off(x)]), value, act);
     return f;
   };
   const rangesOn = (h, s, date) => (s && s[date]) || (h && h[new Date(`${date}T00:00:00Z`).getUTCDay()]) || undefined;
@@ -463,7 +469,12 @@
     ['lunch', 'Lunch', 660, 930, 750],
     ['dinner', 'Dinner', 960, 1320, 1110],
   ];
-  /** The meals a venue does on a day, with a time to ask for: [{ id, name, t }]. */
+  const overlap = (list, spans) => list.flatMap(([a, z]) => spans.map(([c, y]) => [Math.max(a, c), Math.min(z, y)])).filter(([a, z]) => z - a >= 30);
+  /**
+   * The meals a venue does on a day, with a time to ask for: [{ id, name, t, late }]. On a day with
+   * hours of its own (a holiday), a meal is on where it fits inside them: at that weekday's times, or
+   * the times it's on through the rest of the week. `late` is when under two hours of it are left.
+   */
   function mealsOn(b, date) {
     const now = N.now();
     const early = date === now.date ? now.mins + 30 : 0;
@@ -472,15 +483,23 @@
       const own = b.m && b.m[id];
       // Without meal times of their own a venue is asked about lunch and dinner only.
       if (b.m ? !own : id === 'breakfast') return [];
-      const open = special || (own ? rangesOn(own, undefined, date) : rangesOn(b.h, undefined, date));
-      // No hours to go by: ask anyway, and let their page say.
-      if (!open && !b.h) return early > to - 30 ? [] : [{ id, name, t: quarter(Math.max(ask, early)) }];
-      for (const r of open || []) {
-        const [s, e] = own && !special ? r : [Math.max(r[0], from), Math.min(r[1], to)];
-        if (e - s < 30 || early > e - 30) continue;
-        return [{ id, name, t: quarter(Math.min(Math.max(ask, s, early), e - 30)) }];
+      let spans;
+      if (own) {
+        spans = rangesOn(own, undefined, date) || [];
+        if (special) {
+          const all = own.flat();
+          if (!spans.length && all.length) spans = [[Math.min(...all.map((r) => r[0])), Math.max(...all.map((r) => r[1]))]];
+          spans = overlap(special, spans);
+        }
+      } else {
+        const open = rangesOn(b.h, b.s, date);
+        // No hours to go by: ask anyway, and let their page say.
+        spans = open || !b.h ? overlap(open || [[from, to]], [[from, to]]) : [];
       }
-      return [];
+      const span = spans.find(([s, e]) => e - s >= 30 && early <= e - 30);
+      if (!span) return [];
+      const [s, e] = span;
+      return [{ id, name, t: quarter(Math.min(Math.max(ask, s, early), e - 30)), late: early > e - 90 }];
     });
   }
 
@@ -496,8 +515,15 @@
     const system = systemOf(b.u);
     const named = system || hostOf(b.u);
     const list = week();
-    let day = list.includes(a.dataset.day) ? a.dataset.day : list.find((x) => mealsOn(b, x).length && !isXmas(x)) || list[0];
-    let people = 2;
+    // Start on the first day with a meal that isn't nearly over; a day they can't do can't be picked.
+    const first = (is) => list.find((x) => !isXmas(x) && mealsOn(b, x).some(is));
+    let day = list.includes(a.dataset.day) ? a.dataset.day : first((m) => !m.late) || first(() => true) || list[0];
+    const off = (x) => (mealsOn(b, x).length ? undefined : x === N.now().date ? 'nothing left to book' : 'no bookings');
+    // The group sizes they take online (places.booking_min and booking_max), else 1 to 6.
+    const least = b.g ? b.g[0] : 1;
+    const most = (b.g && b.g[1]) || Math.max(6, least);
+    const sizes = Array.from({ length: most - least + 1 }, (_, i) => least + i);
+    let people = Math.max(2, least);
     let meal = a.dataset.meal;
     const wrap = el('div');
     const words = say('');
@@ -507,7 +533,7 @@
     const now = () => mealsOn(b, day).find((m) => m.id === meal) || mealsOn(b, day)[0] || { t: 1110 };
     function show() {
       const meals = mealsOn(b, day);
-      if (!meals.some((m) => m.id === meal)) meal = meals.length ? (meals.find((m) => m.id === 'dinner' && meals.length > 1 && N.now().mins > 840) || meals[0]).id : undefined;
+      if (!meals.some((m) => m.id === meal)) meal = meals.length ? (meals.find((m) => m.id === 'dinner' && meals.length > 1 && N.now().mins > 840) || meals.find((m) => !m.late) || meals[0]).id : undefined;
       const on = day === N.now().date ? 'today' : N.dayWords(day);
       wrap.replaceChildren();
       if (meals.length) wrap.append(choice('Which meal', meals.map((m) => [m.id, m.name]), meal, (v) => { meal = v; show(); }));
@@ -521,6 +547,7 @@
       const notes = [];
       if (isXmas(day) && meals.length && !(b.s && b.s[day])) notes.push('We don’t have their hours for Christmas Day, so check with them first.');
       if (system === 'NowBookIt' && meals.length > 1 && meal !== meals[0].id) notes.push(`Their page opens on ${meals[0].name}. Tap ${m.name} at the top, then pick a time.`);
+      if (m.late && day === N.now().date) notes.push(`It’s late for ${m.name.toLowerCase()} today, so they may have nothing left.`);
       if (b.o) notes.push(b.o);
       fits.textContent = notes.join(' ');
       fits.hidden = !notes.length;
@@ -532,7 +559,7 @@
       const p = el('p', 'tr-s');
       const tel = b.p && link(b.p, `tel:${b.p.replace(/[^\d+]/g, '')}`);
       if (b.x && tel) p.append('Nothing free? Call ', tel, ' and ask about cancellations. ');
-      p.append('More than 6? ', ...(tel && !b.x ? ['Call ', tel, '.'] : ['Ask them.']));
+      p.append(`More than ${most}? `, ...(tel && !b.x ? [b.g && b.g[1] ? 'Ask them on ' : 'Call ', tel, '.'] : ['Ask them.']));
       p.style.margin = '14px 0 0';
       return p;
     }
@@ -541,8 +568,8 @@
       sheet(
         `Book a table`,
         b.n,
-        choice('How many', [1, 2, 3, 4, 5, 6].map((n) => [n, String(n)]), people, (v) => { people = v; show(); }),
-        days(day, (v) => { day = v; show(); }),
+        choice('How many', sizes.map((n) => [n, String(n)]), people, (v) => { people = v; show(); }),
+        days(day, (v) => { day = v; show(); }, off),
         wrap,
         words,
         fits,
