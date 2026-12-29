@@ -358,6 +358,20 @@
   .find b { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 52px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 600; transition: background-color 0.25s ease; }
   .find:hover b { background: #2B3C46; }
   .hero-text .glass { align-self: flex-start; }
+  /* New Year's Eve only: js/new-year.js. The river at dusk with fireworks drawn over it. */
+  .hero.nye { background-image: url(img/new-year/river-dusk-2000.jpg); background-position: 45% 50%; }
+  @media (max-width: 760px) { .hero.nye { background-image: url(img/new-year/river-dusk-1400.jpg); } }
+  .hero.nye video, .hero.nye .hero-tools, .hero.nye .credit { display: none; }
+  .hero.nye:not(.nye-in) .hero-text { visibility: hidden; }
+  .hero.nye h1 { font-size: clamp(38px, min(5vw, 8vh), 74px); line-height: 1.06; max-width: 14em; }
+  @media (max-width: 760px) { .hero.nye .say { display: none; } }
+  .nye-count { margin: 0; font-size: clamp(15px, 1.4vw, 18px); font-weight: 600; }
+  .nye-go { align-self: flex-start; display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 52px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
+  .nye-go:hover { color: var(--ink); background: #EEF1F1; }
+  .nye-sky, .nye-sky > * { position: absolute; pointer-events: none; }
+  .nye-sky { inset: 0; overflow: hidden; }
+  .nye-sky svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .nye-sky i { width: 4px; height: 4px; border-radius: 4px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; background: var(--ink); color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; white-space: nowrap; text-decoration: none; }
   .btn { transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .btn:hover { background: #2B3C46; color: #fff; }
@@ -756,6 +770,7 @@
   </div>
   <p class="credit" id="hero-credit">Noosa River, Noosa Heads, Queensland · Courtesy of Tourism and Events Queensland</p>
 </header>
+<!-- new-year:start (filled in by scripts/build-pages.mjs) --><!-- new-year:end -->
 
 <main>
 <section class="wrap ways" aria-labelledby="ways-title">
@@ -926,7 +941,7 @@
         <span class="name">noosa</span>
         <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
         <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>
-        <p>Video courtesy of Tourism and Events Queensland. Sunshine Beach photo by MC Kontext on Unsplash. Photos in the app screens courtesy of Tourism and Events Queensland, Globalsurfwiki on Wikimedia Commons (CC BY-SA 4.0), and our own. Map © Google.</p>
+        <p>Video courtesy of Tourism and Events Queensland. Sunshine Beach and river at dusk photos by MC Kontext on Unsplash. Photos in the app screens courtesy of Tourism and Events Queensland, Globalsurfwiki on Wikimedia Commons (CC BY-SA 4.0), and our own. Map © Google.</p>
       </div>
       <!-- foot:start (filled in by scripts/build-pages.mjs) -->
     <nav class="fl" aria-label="What's on">
@@ -1048,6 +1063,7 @@
   });
   // The video starts once the page itself has loaded, so it never holds up the words or the still.
   function start() {
+    if (hero.classList.contains('nye')) return; // New Year's Eve has its own top photo
     video.src = tall ? 'video/hero-tall.mp4' : 'video/hero-wide.mp4';
     var play = video.play();
     if (play && play.catch) play.catch(function () {});

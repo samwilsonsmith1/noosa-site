@@ -72,6 +72,7 @@ import { appTiles } from './app-tiles.mjs';
 import { ownPhotos } from './own-photos.mjs';
 import { lendPhotos } from './free-photos.mjs';
 import { GROW_CSS, growHead } from './grow-cards.mjs';
+import { HOME, NYE, NYE_READ, SHOWS } from './new-year.mjs';
 
 // The public address and key the app itself ships with (read-only, published rows only).
 const BASE = process.env.SUPABASE_URL || 'https://umktkwggbjhwotnvafjo.supabase.co';
@@ -316,9 +317,10 @@ const SELLERS = [
   [/eventbrite\./i, 'Eventbrite'],
   [/trybooking\./i, 'TryBooking'],
 ];
-const ticketWords = (url) => {
+/** `noPlace`: an event with no place of ours. Its link is the organiser's page, which may sell nothing. */
+const ticketWords = (url, noPlace) => {
   const seller = SELLERS.find(([re]) => re.test(url))?.[1];
-  return seller ? `Tickets on ${seller}` : 'Tickets';
+  return seller ? `Tickets on ${seller}` : noPlace ? 'Details' : 'Tickets';
 };
 
 /** The venue's own site with our tags, so they see visits as "noosaapp / referral". */
@@ -1608,7 +1610,7 @@ function eventRow({ event, place, date, ranges, where }, { source = false, campa
   const tickets = safeUrl(event.tickets_url);
   const from = source ? safeUrl(event.source_url) : undefined;
   const links = [
-    tickets ? `<a href="${esc(tickets)}" rel="noopener">${esc(ticketWords(tickets))}</a>` : '',
+    tickets ? `<a href="${esc(tickets)}" rel="noopener">${esc(ticketWords(tickets, place.noVenue))}</a>` : '',
     from ? `<a href="${esc(from)}" rel="noopener">Source: the ${place.noVenue ? 'organiser' : 'venue'}'s own page</a>` : '',
   ].filter(Boolean);
   const photo = photoFor(place, event);
@@ -2270,7 +2272,20 @@ function nyePage({ today, data, built }) {
       ? `We list New Year's Eve here from early December, once venues post their plans on their own sites. Nothing is listed for ${fullDate(nye)} yet.`
       : `${oneOffs.length === 0 ? 'No one-off New Year\'s Eve events are listed yet' : `${oneOffs.length === 1 ? 'One New Year\'s Eve event is' : `${oneOffs.length} New Year's Eve events are`} listed so far`} for ${fullDate(nye)}, each from the venue's own page${weekly.length ? `, and ${weekly.length === 1 ? 'one weekly regular falls' : `${weekly.length} weekly regulars fall`} on the night` : ''}.${busLate ? ' The free holiday bus runs every 30 minutes through the evening until 1am.' : ''}`;
 
+  // The fireworks in order and the late buses, once a year from scripts/new-year.mjs.
+  const checked = !early && NYE === nye;
+  const showTime = (t) => (t === '24:00' ? 'Midnight' : clock(minutesOf(t)));
+  const fireworks = checked
+    ? SHOWS.map((s) => {
+        const place = s.placeId ? data.places.get(s.placeId) : undefined;
+        if (s.placeId && !place) return '';
+        const name = place ? placeName(place, 'nye_web') : `<a href="${esc(s.url)}" rel="noopener">${esc(s.where)}</a>`;
+        return `        <li><div><strong>${name}</strong><span class="s">${esc(s.note)}</span></div><div class="v">${showTime(s.time)}</div></li>`;
+      }).filter(Boolean)
+    : [];
+
   const travel = [];
+  if (checked) for (const h of HOME) travel.push(`<li><strong>${esc(h.title)}.</strong> ${esc(h.line)} Source: <a href="${esc(h.url)}" rel="noopener">${esc(h.source)}</a>, read ${fullDate(NYE_READ)}.</li>`);
   if (busLate) {
     travel.push(
       `<li><strong>The free bus runs late.</strong> Council's free Go Noosa Loop Bus (route 065) runs every 15 minutes till 7pm, then every 30 minutes through the evening until 1am on New Year's Day, past Hastings Street and the park and ride at the AFL Grounds on Weyba Road. <a href="/free-holiday-bus/">Dates, times and stops</a>.</li>`,
@@ -2290,6 +2305,7 @@ function nyePage({ today, data, built }) {
           rowsCard(fest.map((e) => `        <li><strong><a href="/festivals/${esc(e.id)}/">${esc(e.name)}</a></strong>${e.where_text ? `, ${esc(e.where_text)}` : ''}.${e.blurb ? ` ${esc(e.blurb)}` : ''}</li>`)),
         )
       : '',
+    fireworks.length ? block('fireworks', 'Fireworks', 'In order through the night. Wet or windy weather can change them, so check before you head out.', rowsCard(fireworks, 'split')) : '',
     oneOffs.length ? block('events', "New Year's Eve events", "Listed from each venue's own page. Tickets and door rules are theirs, so check before you go.", eventCard(oneOffs, options)) : '',
     weekly.length
       ? block('weekly', 'Also on that night', "These run every week and fall on New Year's Eve this year. We haven't seen the venue say anything different for the night, so check with them.", eventCard(weekly, options))
@@ -2828,6 +2844,26 @@ else if (guideRows.length) nextHome = withIdeas;
 const withAround = between(nextHome, '<!-- around:start', '<!-- around:end -->', `<!-- around:start (filled in by scripts/build-pages.mjs, twice a day: don't edit between these two lines) -->\n${aroundStrip(ctx, { BUS, esc, addDays, fullDate, ferry: answers.ferry })}\n<!-- around:end -->`);
 if (withAround === undefined) console.log('home: no around markers in index.html, bus and ferry left out');
 else nextHome = withAround;
+// On New Year's Eve, and till 5am the next day, the visitor's browser swaps the top photo and its
+// words for the night's own (js/new-year.js). Only in the page for the few weeks before.
+const nyeHead =
+  today >= addDays(NYE, -21) && today <= addDays(NYE, 1)
+    ? `
+<script type="application/json" id="nye-data">${JSON.stringify({ nye: NYE, shows: SHOWS.map(({ time, look }) => ({ time, look })) })}</script>
+<script>
+(function () {
+  var t = Date.now() + 36e6 - Date.parse('${NYE}T00:00:00Z'), hero = document.getElementById('hero');
+  if (t < 0 || t >= 29 * 36e5) return;
+  hero.classList.add('nye');
+  var s = document.createElement('script');
+  s.src = 'js/new-year.js?v=${version('js/new-year.js')}';
+  s.onerror = function () { hero.classList.remove('nye'); };
+  document.head.appendChild(s);
+})();
+</script>
+`
+    : ' ';
+nextHome = between(nextHome, '<!-- new-year:start', '<!-- new-year:end -->', `<!-- new-year:start (filled in by scripts/build-pages.mjs) -->${nyeHead}<!-- new-year:end -->`) ?? nextHome;
 nextHome = own(nextHome);
 // A script's own print goes in its address, so a changed one is never read from an old copy.
 nextHome = nextHome.replace(/(src|data-trip|data-touch)="(js\/[\w-]+\.js)(?:\?v=\w*)?"/g, (_, at, path) => `${at}="${path}?v=${version(path)}"`);
