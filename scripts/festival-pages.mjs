@@ -13,6 +13,56 @@ const CSS = `${LISTS}
   .fest-when span { margin-left: 10px; font-size: 14px; font-weight: 600; letter-spacing: 0; vertical-align: 2px; }
 `;
 
+// The surf etiquette scenes' movement, from the app's surf-scenes.json (see surfScene below).
+const SCENES = JSON.parse(readFileSync(new URL('surf-scenes.json', import.meta.url), 'utf8'));
+const pct = (n) => `${Number((n * 100).toFixed(2))}%`;
+const SCENE_CSS = (() => {
+  const { width, height, surfer, seconds, scenes } = SCENES;
+  const frames = [];
+  const fade = (name, at) => frames.push(`  @keyframes ${name} { 0%, ${pct(at)} { opacity: 0; } ${pct(at + 0.035)}, 100% { opacity: 1; } }`);
+  for (const [id, scene] of Object.entries(scenes)) {
+    for (const { who, path, shows } of scene.surfers) {
+      const step = (t, i) => `${pct(t)}{transform:translate(${pct((path.x[i] - surfer.width / 2) / surfer.width)},${pct((path.y[i] - surfer.height / 2) / surfer.height)}) rotate(${path.r[i]}deg)}`;
+      frames.push(`  @keyframes wv-${id}-${who} { ${path.t.map(step).join('')} }`);
+      for (const [pose, spans] of Object.entries(shows)) {
+        const on = spans.flatMap(([from, to]) => [
+          ...(from > 0 ? [[from - 0.006, 0], [from, 1]] : [[0, 1]]),
+          ...(to < 1 ? [[to - 0.003, 1], [to + 0.003, 0]] : [[1, 1]]),
+        ]);
+        if (on[0][0] > 0) on.unshift([0, 0]);
+        if (on.at(-1)[0] < 1) on.push([1, 0]);
+        frames.push(`  @keyframes wv-${id}-${who}-${pose} { ${on.map(([t, v]) => `${pct(t)}{opacity:${v}}`).join('')} }`);
+      }
+    }
+    scene.notes.forEach((n, i) => fade(`wv-${id}-n${i}`, n.at));
+    if (scene.trail) fade(`wv-${id}-way`, scene.trail.at);
+  }
+  return `  .wv { position: relative; overflow: hidden; aspect-ratio: ${width} / ${height}; background: #2F7F90; }
+  .wv img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; border-radius: 0; }
+  .wv .wv-b, .wv .wv-f { object-fit: cover; }
+  .wv-a, .wv-w { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wv-w path { fill: none; stroke: #fff; stroke-width: 2.2; stroke-dasharray: 0.1 7; stroke-linecap: round; opacity: 0.85; }
+  .wv-s { position: absolute; left: 0; top: 0; width: ${pct(surfer.width / width)}; height: ${pct(surfer.height / height)}; }
+  .wv span { position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; translate: -50% -50%; background: var(--surface); border-radius: 99px; font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; color: var(--ink); }
+  .wv i { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); }
+  .wv i.ok { background: #3F6E82; }
+  .wv i svg { width: 10px; height: 10px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .wv-a, .wv-w, .wv-s, .wv-s img, .wv span { animation: ${seconds}s linear infinite; }
+  .wv-a { animation-name: wv-seam; }
+  .wv .wv-f { animation: wv-flow 5.2s linear infinite; }
+  .wv .wv-f2 { animation-delay: -2.6s; }
+  @keyframes wv-seam { 0%, 100% { opacity: 0; } 4.5%, 95.5% { opacity: 1; } }
+  @keyframes wv-flow { 0% { opacity: 0; transform: translateX(-2.6%); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateX(2.6%); } }
+${frames.join('\n')}
+  @media (prefers-reduced-motion: reduce) {
+    /* Every page turns all animation off here, so each part has to insist on being held, not dropped. */
+    .wv .wv-a, .wv .wv-w, .wv .wv-s, .wv .wv-s img, .wv span { animation-duration: ${seconds}s !important; animation-timing-function: linear !important; animation-iteration-count: infinite !important; animation-play-state: paused !important; animation-delay: var(--still) !important; }
+    .wv .wv-a { animation-name: wv-seam !important; }
+    .wv .wv-f { opacity: 0.5; }
+    .wv .wv-f2 { display: none; }
+  }`;
+})();
+
 const SURF_CSS = `${LISTS}
   .sm { position: relative; margin: 28px 0 0; }
   .sm-m { position: relative; overflow: hidden; border-radius: 20px; }
@@ -48,12 +98,12 @@ const SURF_CSS = `${LISTS}
   .bk .go a { display: inline-block; padding: 5px 0; }
   .et { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; }
   .et-r { overflow: hidden; background: var(--surface); border-radius: 20px; }
-  .et-r svg { display: block; width: 100%; height: auto; }
-  .et-r text { font-family: inherit; font-size: 12px; font-weight: 600; }
-  .et-r > div { padding: 16px 22px 20px; }
+  .et-w { padding: 16px 22px 20px; }
+${SCENE_CSS}
   .et h3 { font-size: 18px; }
   .et p { margin: 4px 0 0; font-size: 15px; color: var(--ink-soft); }
   .et-m { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; margin: 12px 0 0; padding: 22px; background: var(--surface); border-radius: 20px; }
+  .et-m > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .et-m dt { font-size: 15px; font-weight: 600; color: var(--ink); }
   .et-m dd { margin: 2px 0 0; font-size: 15px; color: var(--ink-soft); }
   @media (max-width: 700px) {
@@ -62,6 +112,7 @@ const SURF_CSS = `${LISTS}
     .bk-b { padding: 14px 6px 0; }
     .et, .et-m { grid-template-columns: minmax(0, 1fr); }
     .et-m { gap: 16px; }
+    .wv span { font-size: 12px; }
   }
 `;
 
@@ -326,20 +377,18 @@ ${h.appCard(`Plan around it`, 'See what’s on that week, borrow a local’s day
 // First Point is at the eastern end of Main Beach, away from Main Beach's own pin.
 const AT = { 'first-point': { lat: -26.3851, lng: 153.0936 } };
 
-// The etiquette pictures: the app's own (its scripts/surf-drawings.mjs writes surf-drawings.json
-// for both), in the app's colours (src/theme.ts there).
-const DRAWN = JSON.parse(readFileSync(new URL('surf-drawings.json', import.meta.url), 'utf8'));
-const INKS = { sea: '#BFE0EA', surface: '#FFFFFF', sandShore: '#EFE7D8', lagunaSoft: '#6E97A8', laguna: '#3F6E82', ink: '#1F2D35', sandBg: '#EFEBE3' };
-
-function surfDrawing(id, label) {
-  const { shapes, labels } = DRAWN.drawings[id];
-  const hue = (name) => {
-    if (!INKS[name]) throw new Error(`surf-drawings.json uses a colour the site doesn't have: ${name}`);
-    return INKS[name];
-  };
-  const paths = shapes.map((s) => `<path d="${s.d}" fill="${s.fill ? hue(s.fill) : 'none'}"${s.stroke ? ` stroke="${hue(s.stroke)}" stroke-width="${s.width}"` : ''}${s.dash ? ` stroke-dasharray="${s.dash.join(' ')}"` : ''}${s.round ? ' stroke-linecap="round" stroke-linejoin="round"' : ''}${s.opacity ? ` opacity="${s.opacity}"` : ''}/>`);
-  const names = labels.map((l) => `<text x="${l.x}" y="${l.y}" text-anchor="middle" fill="${INKS.ink}">${l.text}</text>`);
-  return `<svg viewBox="0 0 ${DRAWN.width} ${DRAWN.height}" role="img" aria-label="${label}">${paths.join('')}${names.join('')}</svg>`;
+// The etiquette pictures: the wave from above with the surfers moving on it, the app's own. Its
+// scripts/surf-scenes/build.sh writes surf-scenes.json and img/surf-scenes/ for both: change them
+// there. It's all CSS, so it plays with scripts off; Reduce Motion holds each at its telling moment.
+function surfScene(id, label) {
+  const { still, surfers, notes, trail } = SCENES.scenes[id];
+  const img = (name, cls) => `<img class="${cls}" src="/img/surf-scenes/${name}" alt="" loading="lazy" decoding="async">`;
+  const at = (x, y) => `left:${pct(x / SCENES.width)};top:${pct(y / SCENES.height)}`;
+  const people = surfers.map(({ who, shows }) => `<div class="wv-s" style="animation-name:wv-${id}-${who}!important">${Object.keys(shows).map((pose) => `<img src="/img/surf-scenes/${who}-${pose}.webp" alt="" loading="lazy" decoding="async" style="animation-name:wv-${id}-${who}-${pose}!important">`).join('')}</div>`);
+  const marks = { true: '<i class="ok"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></i>', false: '<i><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></i>' };
+  const words = notes.map((n, i) => `<span style="${at(n.x, n.y)};animation-name:wv-${id}-n${i}!important">${marks[n.ok] ?? ''}${n.text}</span>`);
+  const way = trail ? `<svg class="wv-w" viewBox="0 0 ${SCENES.width} ${SCENES.height}" style="animation-name:wv-${id}-way!important"><path d="${trail.d}"/></svg>` : '';
+  return `<div class="wv" role="img" aria-label="${label}" style="--still:-${(still * SCENES.seconds).toFixed(2)}s">${img(`${id}.jpg`, 'wv-b')}${img(`${id}-flow.webp`, 'wv-f')}${img(`${id}-flow.webp`, 'wv-f wv-f2')}<div class="wv-a">${way}${people.join('')}${words.join('')}</div></div>`;
 }
 
 export function surfPage(ctx, h) {
@@ -422,7 +471,7 @@ ${h.block(
   '',
   `      <p class="text">${esc(ETIQUETTE_INTRO)}</p>
       <div class="et">
-${ETIQUETTE_RULES.map((s) => `        <div class="et-r">${surfDrawing(s.id, esc(s.shows))}<div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></div>`).join('\n')}
+${ETIQUETTE_RULES.map((s) => `        <div class="et-r">${surfScene(s.id, esc(s.shows))}<div class="et-w"><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></div>`).join('\n')}
       </div>
       <dl class="et-m">${ETIQUETTE_MORE.map((s) => `<div><dt>${esc(s.title)}</dt><dd>${esc(s.text)}</dd></div>`).join('')}</dl>
       <p class="foot"><span>${esc(ETIQUETTE_SOURCE)}</span><a href="${ETIQUETTE_URL}" rel="noopener">Read theirs</a></p>`,
