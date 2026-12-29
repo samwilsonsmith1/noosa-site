@@ -268,63 +268,48 @@ export const SURF_CODE = [
 export const SURF_SOURCES =
   'From Surf Life Saving’s Beachsafe, Queensland Parks, Visit Noosa and surf forecast guides, checked 5 Nov 2026.';
 
-export const ETIQUETTE_INTRO =
-  'Main Beach, the points, Alexandria Bay and Sunshine are part of the Noosa World Surfing Reserve. People surf here every day, so a few simple rules keep it fun for everyone.';
+export const ETIQUETTE_INTRO = 'The waves here get busy. Four simple things keep it fun, and stop people getting hurt.';
 
-export const ETIQUETTE = [
+/** The four that matter most, each with its picture (surf-drawings.json, made by the app's scripts/surf-drawings.mjs). `shows` is the picture in words. */
+export const ETIQUETTE_RULES = [
   {
-    title: 'Whose wave it is',
-    lines: [
-      'The surfer closest to where the wave is breaking has it.',
-      'Once someone is up and riding, it’s their wave. Pull back, even if you’re already paddling.',
-    ],
+    id: 'inside',
+    title: 'Closest to the break has it',
+    text: 'The surfer nearest the white water gets the wave. Everyone else pulls back.',
+    shows: 'Two surfers paddle for the same wave. The one beside the white water has it, the other pulls back.',
   },
   {
-    title: 'No dropping in, no snaking',
-    lines: [
-      'Taking off in front of someone already on the wave is a drop in. It’s the quickest way to hurt someone, and the lineup won’t forget it.',
-      'Snaking is paddling round people to sit inside them, or past those who’ve been waiting. Wait your turn.',
-    ],
+    id: 'dropIn',
+    title: 'Don’t drop in',
+    text: 'Once someone is up and riding, it’s their wave. Taking off in front of them is how people get hurt.',
+    shows: 'A surfer is riding a wave and another takes off right in front of them.',
   },
   {
-    title: 'Paddling out',
-    lines: [
-      'Go wide, through the white water or the channel, away from where people are riding.',
-      'Caught inside by a set? Stay in the white water, duck dive or roll your board over, and wait for a gap.',
-    ],
+    id: 'snake',
+    title: 'Don’t snake',
+    text: 'Paddling round someone to get inside them is pushing in. Wait your turn.',
+    shows: 'A surfer paddles round someone who is waiting, to get closer to where the wave breaks.',
   },
   {
-    title: 'Hang on to your board',
-    lines: [
-      'Wear a leg rope every time. A loose board can knock someone out.',
-      'Never throw your board to get under a wave. Hold on to it.',
-    ],
-  },
-  {
-    title: 'Know your limits',
-    lines: [
-      'Learn at Main Beach by the groyne, where the surf schools go, before you try the points.',
-      'On a big day, watch from the beach first. If you’re not sure, don’t go out.',
-      'When you go, commit to your take off and paddle hard.',
-    ],
-  },
-  {
-    title: 'Respect the locals',
-    lines: ['The points are their home break, and they’ll get more waves than you. Sit in with them, say g’day and take your turn.'],
-  },
-  {
-    title: 'Share the water',
-    lines: [
-      'Keep well away from swimmers and the flags.',
-      'Don’t push learners into the path of someone already riding.',
-      'On a stand up paddleboard, remember how big and heavy it is. Paddle wide, don’t hog the peak, and only go out if you’re confident in the conditions.',
-      'Boats and jet skis: stay well wide of surfers.',
-    ],
+    id: 'wide',
+    title: 'Paddle out wide',
+    text: 'Go round the people riding, not through them. Caught by a big one? Take the white water and hold on to your board.',
+    shows: 'A surfer paddles out round the end of the wave, well away from someone riding it.',
   },
 ];
 
+/** The rest, a line each. */
+export const ETIQUETTE_MORE = [
+  { title: 'Wear a leg rope', text: 'Every time. A loose board can knock someone out.' },
+  { title: 'Start at Main Beach', text: 'Learn by the groyne, where the surf schools go, before you try the points. Never push a learner in front of someone riding.' },
+  { title: 'Give swimmers room', text: 'Keep well away from them, and from the flags.' },
+  { title: 'Say g’day', text: 'The points are the locals’ home break. Be polite, take your turn and don’t expect every wave.' },
+  { title: 'On something bigger?', text: 'Paddleboards are heavy, so go wide and share the waves around. Boats and jet skis, stay well clear of surfers.' },
+  { title: 'Not sure? Sit it out', text: 'Watch from the beach first, and only go out if you’re confident in the conditions.' },
+];
+
 export const ETIQUETTE_SOURCE =
-  'Our summary of the Noosa World Surfing Reserve’s surf codes (Community Surf Safe, Surf Board Riding, Surf Life Saving and Stand Up Paddle), read 13 Nov 2026.';
+  'Our own words, from the Noosa World Surfing Reserve’s surf codes, read 29 Dec 2026. The reserve takes in Main Beach, the points, Alexandria Bay and Sunshine.';
 
 /** Their own page. */
 export const ETIQUETTE_URL = 'https://www.noosaworldsurfingreserve.com.au/community-surf-safe/';
