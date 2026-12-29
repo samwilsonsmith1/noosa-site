@@ -158,7 +158,7 @@
     const body = m < 0.55 ? 'Knee high' : m < 0.85 ? 'Thigh high' : m < 1.15 ? 'Waist high' : m < 1.45 ? 'Chest high' : m < 1.75 ? 'Head high' : 'Over your head';
     return `${body} and ${texture === 'messy' ? 'messy' : 'a bit bumpy'} at ${where}`;
   }
-  /** Each turn of the tide on a day, from the hourly sea level: { high, mins }. */
+  /** Each turn of the tide on a day, from the hourly sea level: { high, mins, level }. */
   function tidesOn(sea, date) {
     const t = (sea && sea.hourly && sea.hourly.time) || [];
     const v = (sea && sea.hourly && sea.hourly.sea_level_height_msl) || [];
@@ -169,10 +169,15 @@
       const high = b > a && b >= c;
       if (!high && !(b < a && b <= c)) continue;
       const bend = a - 2 * b + c;
-      out.push({ high, mins: Math.max(0, Math.min(1439, Math.round((Number(t[i].slice(11, 13)) + (bend ? (a - c) / (2 * bend) : 0)) * 60))) });
+      const off = bend ? (a - c) / (2 * bend) : 0;
+      out.push({ high, mins: Math.max(0, Math.min(1439, Math.round((Number(t[i].slice(11, 13)) + off) * 60))), level: b - (bend * off * off) / 2 });
     }
     return out;
   }
+
+  // The model's sea level as a height above the lowest tide (live.ts): its own average here is 0.36 m,
+  // and mean sea level at Noosa Head is 1.16 m above the lowest tide.
+  const metres = (level) => `${(Math.round((level - 0.36 + 1.16) * 10) / 10).toFixed(1)} m`;
 
   const NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -203,6 +208,7 @@
       const day = new Date(`${date}T00:00:00Z`);
       return [{
         date, sky, sun, hours, hi: Math.round(d.hi), lo: Math.round(d.lo), chance: near(d.chance, 10),
+        num: day.getUTCDate(),
         name: NAMES[day.getUTCDay()], full: `${NAMES[day.getUTCDay()]} ${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]}`,
         words: wordsOf(d, wet, from, sky), suits: suitsOf(d, wet, sky),
         rows: [['Rain', rainLine(d)], ['Wind', windLine(d, hours)], ['UV', uvLine(d, hours)], ...(surf ? [['Surf at 8am', surf]] : [])],
@@ -348,6 +354,117 @@
     }
   }
 
+  // ---------------------------------------------------------------- the week's tides (tideWeek.ts)
+
+  const tideBox = document.querySelector('.wt');
+  function tides(sea) {
+    const list = days.map((d) => ({ ...d, tides: tidesOn(sea, d.date).map((t) => ({ ...t, day: d, light: t.mins >= d.sun.rise && t.mins <= d.sun.set })) }));
+    while (list.length && !list.at(-1).tides.length) list.pop(); // a day the sea's forecast doesn't reach
+    const turns = list.flatMap((d, i) => d.tides.map((t) => ({ ...t, at: i * 1440 + t.mins })));
+    if (!tideBox || list.length < 2 || !turns.length) return;
+    const today = N.now().date;
+    const top = turns.reduce((a, b) => (b.level > a.level ? b : a));
+    const low = turns.reduce((a, b) => (b.level < a.level ? b : a));
+    const span = list.length * 1440;
+
+    // One smooth wave: half a cosine from each turn to the next. The turns either side of the week
+    // carry it to the edges.
+    const ends = [...turns];
+    const next = tidesOn(sea, nextDay(list.at(-1).date))[0];
+    ends.unshift({ at: turns[0].at - 372, level: (turns[1] || turns[0]).level });
+    ends.push(next ? { at: span + next.mins, level: next.level } : { at: turns.at(-1).at + 372, level: ends.at(-2).level });
+    const levelAt = (m) => {
+      const i = ends.findIndex((e) => e.at > m);
+      if (i <= 0) return ends.at(i ? -1 : 0).level;
+      const [a, b] = [ends[i - 1], ends[i]];
+      return a.level + ((b.level - a.level) * (1 - Math.cos((Math.PI * (m - a.at)) / (b.at - a.at)))) / 2;
+    };
+
+    const when = (t) => `${t.day.date === today ? 'today' : `${t.day.name.slice(0, 3)} ${t.day.num}`} at ${N.time(t.mins)}`;
+    const read = (t) => `${t.day.name.slice(0, 3)} ${t.day.num} · ${t.high ? 'High' : 'Low'} ${N.time(t.mins)}, ${metres(t.level)}`;
+    $('.wt-sub', tideBox).textContent = `Highest ${when(top)}, lowest ${when(low)}.`;
+    const line = $('.wt-say', tideBox);
+    const wave = $('.wt-wave', tideBox);
+    let on = null;
+    function paint() {
+      const w = wave.clientWidth;
+      if (!w) return;
+      const x = (m) => (m / span) * w;
+      const y = (v) => 86 - ((v - low.level) / (top.level - low.level || 1)) * 58;
+      let d = '';
+      for (let m = 0; m <= span; m += 20) d += `${m ? 'L' : 'M'}${x(m).toFixed(1)} ${y(levelAt(m)).toFixed(1)}`;
+      const inside = (v) => clamp(v, 18, w - 18);
+      const n = N.now();
+      const t = on === null ? null : turns[on];
+      // On a phone the days are a list below, so the wave names them itself.
+      const names = window.matchMedia('(min-width: 760px)').matches
+        ? ''
+        : list.map((q, i) => `<text class="t" x="${x((i + 0.5) * 1440)}" y="126">${q.date === today ? 'Today' : q.name.slice(0, 3)}</text>`).join('');
+      wave.innerHTML = `<svg width="${w}" height="132" viewBox="0 0 ${w} 132" aria-hidden="true">${names}<path class="a" d="${d}V108H0Z"/>${list
+        .slice(1)
+        .map((_, i) => `<path class="s" d="M${x((i + 1) * 1440)} 28V108"/>`)
+        .join('')}<path class="l" d="${d}"/>${
+        t
+          ? `<circle class="dot" cx="${x(t.at)}" cy="${y(t.level)}" r="5"/>`
+          : `<text class="n" x="${inside(x(top.at))}" y="18">${metres(top.level)}</text><text class="n" x="${inside(x(low.at))}" y="103">${metres(low.level)}</text>${
+              list[0].date === n.date ? `<circle class="now" cx="${x(n.mins)}" cy="${y(levelAt(n.mins))}" r="5"/>` : ''
+            }`
+      }</svg>`;
+    }
+    function choose(i) {
+      if (i === on && line.textContent) return;
+      on = i;
+      line.textContent = i === null ? `${touch ? 'Drag' : 'Move'} along the week to read each tide` : read(turns[i]);
+      line.classList.toggle('on', i !== null);
+      wave.setAttribute('aria-valuemin', '1');
+      wave.setAttribute('aria-valuemax', String(turns.length));
+      wave.setAttribute('aria-valuenow', String((i || 0) + 1));
+      wave.setAttribute('aria-valuetext', read(turns[i || 0]));
+      paint();
+    }
+    const near = (e) => {
+      const r = wave.getBoundingClientRect();
+      const m = ((e.clientX - r.left) / r.width) * span;
+      choose(turns.reduce((best, t, i) => (Math.abs(t.at - m) < Math.abs(turns[best].at - m) ? i : best), 0));
+    };
+    wave.addEventListener('pointerdown', near);
+    wave.addEventListener('pointermove', near);
+    ['pointerleave', 'pointercancel', 'blur'].forEach((name) => wave.addEventListener(name, () => choose(null)));
+    wave.addEventListener('pointerup', (e) => e.pointerType !== 'mouse' && choose(null));
+    wave.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      choose(clamp(on === null ? 0 : on + step, 0, turns.length - 1));
+    });
+
+    // Morning first, arvo and evening second, so a day with only one still lines up.
+    const cell = (all) =>
+      [all.find((t) => t.mins < 720), all.find((t) => t.mins >= 720)].map((t) => (t ? el('span', t.light ? 'day' : '', N.time(t.mins)) : el('span')));
+    const rows = list.map((d) => {
+      const tr = el('tr');
+      tr.setAttribute('role', 'row'); // laid out as columns on a wide screen, still read as a table
+      const name = el('th', '', d.date === today ? 'Today' : `${d.name.slice(0, 3)} ${d.num}`);
+      name.scope = 'row';
+      name.setAttribute('role', 'rowheader');
+      tr.append(name);
+      [true, false].forEach((high) => {
+        const td = el('td');
+        td.setAttribute('role', 'cell');
+        td.dataset.l = high ? 'High' : 'Low';
+        td.append(...cell(d.tides.filter((t) => t.high === high)));
+        tr.append(td);
+      });
+      return tr;
+    });
+    $('tbody', tideBox).replaceChildren(...rows);
+    tideBox.hidden = false;
+    choose(null);
+    if (window.ResizeObserver) new ResizeObserver(paint).observe(wave);
+    if (location.hash === '#tides') tideBox.scrollIntoView();
+  }
+  const nextDay = (date) => new Date(Date.parse(`${date}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
+
   function fill(week) {
     const today = N.now().date;
     days = daysOf(week, today).slice(0, 7);
@@ -370,6 +487,7 @@
     show(days.find((d) => `#${d.date}` === location.hash) || days[0]);
     if (window.ResizeObserver) new ResizeObserver(draw).observe(chart);
     if (document.fonts) document.fonts.ready.then(draw);
+    tides(week.sea);
   }
 
   load()

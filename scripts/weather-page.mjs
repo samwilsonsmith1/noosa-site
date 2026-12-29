@@ -6,8 +6,8 @@ export function weatherPage({ built, photo }, h) {
   const { block, rowsCard } = h;
   return h.frame({
     path: '/weather/',
-    title: 'Noosa weather: the next seven days, hour by hour',
-    description: 'The Noosa forecast for the next seven days: temperature and rain hour by hour, wind, UV, surf, tides, sunrise and sunset, and what each day suits.',
+    title: 'Noosa weather and tide times: the next seven days',
+    description: 'The Noosa forecast for the next seven days, hour by hour: temperature, rain, wind, UV and surf, and high and low tide times for the week.',
     name: 'Noosa weather',
     modified: built,
     built,
@@ -20,6 +20,20 @@ export function weatherPage({ built, photo }, h) {
       <p class="wx-wait" role="status">Getting the forecast</p>
       <noscript><p class="text">The forecast needs scripts turned on. The <a href="${BOM}" rel="noopener">Bureau of Meteorology</a> has one that doesn’t.</p></noscript>
       <p class="wx-by">Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a>. For warnings, go by the <a href="${BOM}" rel="noopener">Bureau of Meteorology</a>.</p>
+    </section>
+
+    <section class="wt" id="tides" aria-labelledby="tides-h" hidden>
+      <h2 id="tides-h">The week’s tides</h2>
+      <p class="wt-sub"></p>
+      <div class="wt-card">
+        <p class="wx-say wt-say"></p>
+        <div class="wt-wave" tabindex="0" role="slider" aria-label="The week’s tides, one after another"></div>
+        <table role="table">
+          <thead><tr><td></td><th scope="col">High</th><th scope="col">Low</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="wx-note">Daylight tides are in bold. All of these are estimates for Laguna Bay, not for boating or crossing the bar.</p>
+      </div>
     </section>
 
 ${block(
@@ -84,6 +98,43 @@ const CSS = `  .wx-days { display: none; grid-template-columns: repeat(7, minmax
   .wx-turns b { display: block; font-size: 16px; font-weight: 600; color: var(--ink); }
   .wx-note, .wx-by { margin: 18px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
   .wx-by { margin-top: 14px; }
+  .wt { margin-top: 48px; scroll-margin-top: 96px; }
+  .wt h2 { margin: 0; }
+  .wt-sub { margin: 6px 0 16px; color: var(--ink-soft); }
+  .wt-card { padding: 28px 32px 24px; background: var(--surface); border-radius: 20px; }
+  .wt-say { margin-top: 0; margin-bottom: 4px; }
+  .wt-wave { height: 132px; overflow: hidden; border-radius: 12px; cursor: crosshair; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+  .wt-wave svg { display: block; }
+  .wt-wave .a { fill: var(--tint); opacity: 0.6; }
+  .wt-wave .s { stroke: var(--surface); }
+  .wt-wave .l { fill: none; stroke: var(--laguna); stroke-width: 2; stroke-linejoin: round; }
+  .wt-wave .dot { fill: var(--ink); }
+  .wt-wave .now { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+  .wt-wave text { text-anchor: middle; font-size: 13px; font-weight: 600; fill: var(--ink); }
+  .wt-wave .t { font-size: 12px; font-weight: 400; fill: var(--muted); }
+  .wt table { width: 100%; margin-top: 14px; border-collapse: collapse; table-layout: fixed; font-size: 15px; line-height: 1.4; }
+  .wt th, .wt td { padding: 11px 0; white-space: nowrap; text-align: left; font-weight: 400; color: var(--muted); }
+  .wt thead td { width: 20%; }
+  .wt thead th { padding-top: 0; font-size: 13px; }
+  .wt tbody tr { border-top: 1px solid var(--hairline); }
+  .wt tbody th { font-weight: 600; color: var(--ink); }
+  .wt td span { display: inline-block; width: 50%; }
+  .wt td .day { font-weight: 600; color: var(--ink); }
+  /* With room, each day's times sit under its own part of the wave. */
+  @media (min-width: 760px) {
+    .wt table, .wt tbody { display: block; }
+    .wt thead { display: none; }
+    .wt tbody { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .wt tbody tr { display: block; border-top: 0; }
+    .wt tbody th, .wt tbody td { display: block; padding: 0 4px; text-align: center; }
+    .wt tbody th { padding-bottom: 8px; }
+    .wt tbody td { padding-bottom: 12px; }
+    .wt tbody td::before { content: attr(data-l); display: block; font-size: 13px; }
+    .wt td span { display: block; width: auto; }
+    .wt tbody td { min-height: 76px; }
+    .wt-wave { height: 110px; }
+    .wt td span:empty { display: none; }
+  }
   @media (min-width: 1000px) {
     .wx.ready .wx-day { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 48px; }
     .wx-told { display: flex; flex-direction: column; justify-content: flex-end; }
@@ -95,6 +146,9 @@ const CSS = `  .wx-days { display: none; grid-template-columns: repeat(7, minmax
     .wx-days b { font-size: 16px; }
     .wx-day { padding: 22px 18px 20px; }
     .wx-day h3 { font-size: 22px; }
+    .wt-card { padding: 22px 18px 20px; }
+    .wt table { font-size: clamp(11.5px, 3.6vw, 14px); }
+    .wt thead td { width: 18%; }
     .wx-turns { gap: 6px; font-size: 12px; }
     .wx-turns b { font-size: 14px; letter-spacing: -0.01em; }
   }
