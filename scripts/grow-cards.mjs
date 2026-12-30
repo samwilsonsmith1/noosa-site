@@ -43,7 +43,8 @@ const SCRIPT = `(function () {
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.

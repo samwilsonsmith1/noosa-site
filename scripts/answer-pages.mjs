@@ -18,8 +18,10 @@
 //
 // Rules, on top of the ones at the head of build-pages.mjs:
 // - A place only gets a page when it has a photo of our own that these pages may show
-//   (`photoFits`), or when it's a venue in What's on. Any other place on Google's photos
-//   alone is listed by name with a link to its own website, and nothing more.
+//   (`photoFits`), or when Google has one (`googleOf`), or when it's a venue in What's on.
+// - Google's photos are filled in live by js/google-photos.js, never written into a page, and
+//   never beside our own drawn map: on a place's own page the map waits in a <template> and only
+//   comes out when no photo does. They're left out of the structured data.
 // - Hours are the venue's own (`hours`, `special_hours`, `meal_times`). "Till late" stays
 //   "till late": our own guess at when that is (`late_close`) is never shown.
 // - Prices are our own $ signs, compared with places of the same kind. No drink prices or deals.
@@ -182,6 +184,8 @@ export const LIST_CSS = `
   .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
   .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gp-t.ph { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--knob); }
+  .gp-t.ph svg { width: 28px; height: 28px; }
   .tl li:hover img { transform: scale(1.035); }
   .tl h3 { margin-top: 10px; font-size: 16px; }
   .tl h3 a { color: inherit; text-decoration: none; }
@@ -338,6 +342,11 @@ export const CSS = `${LIST_CSS}
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
+  .gp-b.ph svg { width: 34px; height: 34px; }
+  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
+  .gallery .gm a { color: inherit; }
+  html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -397,6 +406,7 @@ export const CSS = `${LIST_CSS}
   .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
   .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
   .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
@@ -470,9 +480,11 @@ export function answerPages(ctx, h) {
   // a venue in What's on has a page even without one (`placeHref` in build-pages.mjs).
   const paged = new Map(places.filter((p) => h.placeHref(p)).map((p) => [p.id, p]));
   const pages = new Map([...paged].filter(([, p]) => h.photoFor(p)));
+  /** The ones with a photo to show, ours or Google's. */
+  const pictured = new Map([...paged].filter(([id, p]) => pages.has(id) || h.googleOf(p)));
   const pathOf = (place) => (paged.has(place.id) ? `/places/${place.id}/` : undefined);
-  /** A photo of the place itself first, then one of the spot it's in, then none; the app's own order within each. */
-  const shows = (p) => (!pages.has(p.id) ? 0 : /^Pictured/.test(h.photoFor(p).credit ?? '') ? 1 : 2);
+  /** A photo of the place itself first, then one of the spot it's in, then Google's, then none; the app's own order within each. */
+  const shows = (p) => (!pages.has(p.id) ? (pictured.has(p.id) ? 1 : 0) : /^Pictured/.test(h.photoFor(p).credit ?? '') ? 2 : 3);
   const pagesFirst = (rows) => [...rows].sort((a, b) => shows(b) - shows(a) || (a.sort ?? 0) - (b.sort ?? 0));
 
   // ---------------------------------------------------------------- hours in words
@@ -629,6 +641,11 @@ ${viewSwitch}${chips ? `\n<button type="button" class="f f-more" aria-expanded="
   function placeTile(place, full = false) {
     const photo = h.photoFor(place);
     const hours = h.weekOf(place);
+    if (!photo) {
+      return `      <li data-id="${esc(place.id)}"><span class="ph-w">${h.googleTile(place, 'gp-t')}</span>
+        <h3>${nameLink(place)}</h3>
+        <p class="where">${esc([whatOf(place), priceOf(place), whereOf(place)].filter(Boolean).join(' · '))}</p>${hours ? `\n        ${h.openLine(hours)}` : ''}</li>`;
+    }
     return `      <li${full ? ` data-id="${esc(place.id)}"` : ''}><span class="ph-w"><img src="${esc(photo.small.replace('/copies/200/', `/copies/${photo.most}/`))}" alt="${esc(photo.alt)}" width="400" height="300" loading="lazy" decoding="async"${photo.position ? ` style="object-position: ${esc(photo.position)}"` : ''}></span>
         <h3>${nameLink(place)}</h3>
         <p class="where">${esc([whatOf(place), priceOf(place), full ? whereOf(place) : ''].filter(Boolean).join(' · '))}</p>${hours ? `\n        ${h.openLine(hours)}` : ''}${photo.credit ? `\n        <p class="credit">${esc(photo.credit)}</p>` : ''}</li>`;
@@ -637,17 +654,20 @@ ${viewSwitch}${chips ? `\n<button type="button" class="f f-more" aria-expanded="
   /** One place in a list. `tag` is a small label after the name, `hours` adds its hours line. */
   function placeRow(place, { tag, hours = false, quiet = false, more, extra = false } = {}) {
     const photo = pages.has(place.id) ? h.photoFor(place) : undefined;
+    const google = !photo && h.googleOf(place);
     const open = hours ? hoursShort(place) : undefined;
     const book = hours ? safeUrl(place.booking_url) : undefined;
     const facts = [open ? esc(open) : '', book ? `<a href="${esc(book)}" rel="noopener" data-book="${esc(place.id)}"${EAT.includes(place.category) ? '>Book a table' : ' data-tour>Book online'}</a>` : ''].filter(Boolean);
-    return `      <li class="pl${photo ? '' : ' nopic'}${extra ? ' x' : ''}" data-id="${esc(place.id)}" data-t="${traits(place)}">
+    return `      <li class="pl${photo || google ? '' : ' nopic'}${extra ? ' x' : ''}" data-id="${esc(place.id)}" data-t="${traits(place)}">
         <div class="what">
           <h3>${nameLink(place)}${tag ? ` <span class="tag${quiet ? ' quiet' : ''}">${esc(tag)}</span>` : ''}</h3>
           <p class="where">${metaOf(place)}</p>${hours && h.weekOf(place) ? `\n          ${h.openLine(h.weekOf(place))}` : ''}${place.blurb ? `\n          <p class="blurb">${esc(place.blurb)}</p>` : ''}${facts.length ? `\n          <p class="hours">${facts.join(' <span class="kind" aria-hidden="true">·</span> ')}</p>` : ''}${more ? `\n          <p class="say">${esc(more)}</p>` : ''}${photo?.credit ? `\n          <p class="credit">${esc(photo.credit)}</p>` : ''}
         </div>${
           photo
             ? `\n        <img class="thumb" src="${esc(photo.small.replace('/copies/200/', `/copies/${photo.most}/`))}" alt="${esc(photo.alt)}" width="400" height="300" loading="lazy" decoding="async"${photo.position ? ` style="object-position: ${esc(photo.position)}"` : ''}>`
-            : ''
+            : google
+              ? `\n        ${h.googleTile(place, 'thumb')}`
+              : ''
         }
       </li>`;
   }
@@ -714,7 +734,7 @@ ${inner}
     const all = places.filter((p) => EAT.includes(p.category));
     const kindRank = (p) => EAT.indexOf(p.category);
     const areas = [...new Set(all.map((p) => p.area))].sort((a, b) => areaRank(a) - areaRank(b));
-    const inArea = (id) => [...all.filter((p) => p.area === id)].sort((a, b) => Number(pages.has(b.id)) - Number(pages.has(a.id)) || kindRank(a) - kindRank(b) || (a.sort ?? 0) - (b.sort ?? 0));
+    const inArea = (id) => [...all.filter((p) => p.area === id)].sort((a, b) => Math.min(shows(b), 2) - Math.min(shows(a), 2) || kindRank(a) - kindRank(b) || (a.sort ?? 0) - (b.sort ?? 0));
     const n = (cat) => all.filter((p) => p.category === cat).length;
     const tagged = (tag) => pagesFirst(all.filter((p) => (p.tags ?? []).includes(tag)));
     const quick = [
@@ -1005,8 +1025,8 @@ ${h.appCard(
 
   function indexPage() {
     const path = '/places/';
-    const groups = INDEX.map(([cat, heading]) => ({ cat, heading, rows: [...pages.values()].filter((p) => p.category === cat).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.rows.length > 0);
-    const head = { h1: `Places in the Noosa App`, sub: `${pages.size} places with a page of their own` };
+    const groups = INDEX.map(([cat, heading]) => ({ cat, heading, rows: [...pictured.values()].filter((p) => p.category === cat).sort((a, b) => Number(pages.has(b.id)) - Number(pages.has(a.id)) || a.name.localeCompare(b.name)) })).filter((g) => g.rows.length > 0);
+    const head = { h1: `Places in the Noosa App`, sub: `${pictured.size} places with a page of their own` };
     const intro = `${h.updatedLine(today)}
   <p class="lead">Every place here has its own page with photos, opening hours where it has them, what's on there and how to get there. For the lists by what you feel like, start with <a href="/things-to-do/">things to do</a>, <a href="/where-to-eat/">where to eat</a>, <a href="/beaches/">beaches</a> or <a href="/walks/">walks</a>.</p>
 
@@ -1034,7 +1054,7 @@ ${HOW}`;
       page({
         path,
         title: 'Places in Noosa: every beach, walk, cafe and tour',
-        description: `${pages.size} places in and around Noosa with a page of their own: photos, opening hours, what's on there and how to get there. From the Noosa App, picked by locals.`,
+        description: `${pictured.size} places in and around Noosa with a page of their own: photos, opening hours, what's on there and how to get there. From the Noosa App, picked by locals.`,
         name: 'Places in the Noosa App',
         head,
         intro,
@@ -1084,7 +1104,9 @@ ${HOW}`;
       a: String(p.caption ?? '').trim() || undefined,
       c: [`${p.pictured ? 'Pictured: ' : ''}${String(p.caption ?? '').trim()}`, creditWords(p.credit)].filter(Boolean).join(' · ') || undefined,
     }));
-    const gallery = picked.length === 0 ? '' : `  <div class="gallery${picked.length === 1 ? ' one' : picked.length === 2 ? ' two' : ''}" id="top-photo" data-shots="js/photos.js?v=${h.version('js/photos.js')}" data-name="${esc(place.name)}" data-all="${esc(JSON.stringify(all))}">\n${picked.map(figure).join('\n')}\n  </div>`;
+    // None of ours: Google's, asked for by the visitor's browser (js/google-photos.js).
+    const google = picked.length === 0 && h.googleOf(place);
+    const gallery = google ? `  <div class="gallery one gp-top"><figure>${h.googleTile(place, 'gp-b')}</figure></div>` : picked.length === 0 ? '' : `  <div class="gallery${picked.length === 1 ? ' one' : picked.length === 2 ? ' two' : ''}" id="top-photo" data-shots="js/photos.js?v=${h.version('js/photos.js')}" data-name="${esc(place.name)}" data-all="${esc(JSON.stringify(all))}">\n${picked.map(figure).join('\n')}\n  </div>`;
 
     const chips = [
       (place.tags ?? []).includes('water-view') ? 'Water view' : '',
@@ -1204,7 +1226,9 @@ ${[
 
     const hoursNow = h.weekOf(place);
     const map = pin ? h.placeMap(place, { route: place.route }) : undefined;
-    const mapCard = map
+    // Google's photos can't sit beside a map that isn't Google's, so with one up top the map is a link,
+    // and the drawn one waits in case no photo comes.
+    const ownMap = map
       ? `    <a class="pm" href="/map/?place=${place.id}" aria-label="${esc(place.name)} on the map">
       ${map.svg}
       <span class="pm-pin" style="left: ${(map.x * 100).toFixed(1)}%; top: ${(map.y * 100).toFixed(1)}%; --c: ${PIN[eat ? 'eat' : place.category] ?? PIN.eat}">${PIN_SVG}</span>
@@ -1212,6 +1236,12 @@ ${[
     </a>
     <p class="pm-o"><span>${esc(where)}</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>`
       : `    <p class="pm-o"><span>${esc(where)}</span></p>`;
+    const mapCard = google && map
+      ? `    <p class="pm-o pm-link"><span>${esc(where)}</span> <a href="/map/?place=${place.id}">Find it on our map</a></p>
+    <template id="own-map">
+${ownMap}
+    </template>`
+      : ownMap;
 
     // What to do about it, the main one first: book where they take bookings, else add it to a day.
     const go = h.waysTo(place);

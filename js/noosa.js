@@ -543,6 +543,9 @@
     d.addEventListener('pointerover', (e) => e.target.closest && e.target.closest(SHEETS) && need(trip).catch(() => {}), { passive: true });
   }
 
+  // Google's photos where a place has none of ours (js/google-photos.js).
+  if (me && me.dataset.google && $('[data-gp]')) need(me.dataset.google).catch(() => {});
+
   // A quick look at a place by holding its photo, and swiping a list's row to add it (js/touch.js).
   if (trip && me.dataset.touch) {
     const soon = () => (w.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => need(me.dataset.touch).catch(() => {}), { timeout: 1200 });
