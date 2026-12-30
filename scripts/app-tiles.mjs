@@ -36,7 +36,8 @@ export async function appTiles({ PHOTOS, ROOT, places, bigEvents, guides, more =
   const jobs = [];
   for (const url of wanted) {
     const p = known.get(url);
-    if (!url.startsWith(PHOTOS) || !p?.w || !p.h) continue;
+    // A gallery's art on this website (scripts/gallery-photos.mjs) has no original in Supabase.
+    if (!url.startsWith(PHOTOS) || p?.whole || !p?.w || !p.h) continue;
     const path = url.slice(PHOTOS.length);
     const names = SIZES.filter((s) => Math.min(p.w, p.h) >= s * MIN_GAIN).map((s) => [s, `${s}/${path}`]);
     for (const [, name] of names) keep.add(name);

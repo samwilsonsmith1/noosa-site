@@ -29,6 +29,7 @@
 //   venue's own site. Nothing is added to them here.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { pickPages } from './pick-pages.mjs';
+import { PARKING } from './parking-page.mjs';
 import { planPage } from './plan-page.mjs';
 import { weekendPage } from './weekend-page.mjs';
 import { SURF_BREAKS } from './surf-words.mjs';
@@ -1077,9 +1078,9 @@ ${HOW}`;
       return `    <figure><img src="${esc(src)}" alt="${esc(String(p.caption ?? '').trim() || place.name)}" width="400" height="300"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${focus}>${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
     };
     // Every photo we hold of it, for the full-screen look (js/photos.js): the biggest small copy of each,
-    // which the build always keeps (scripts/own-photos.mjs).
+    // which the build always keeps (scripts/own-photos.mjs), or the whole picture of a gallery's art.
     const all = [...picked, ...mine.filter((p) => !picked.includes(p))].map((p) => ({
-      u: p.url.replace(h.PHOTOS, `img/photos/${Math.max(...p.sizes)}/`),
+      u: p.whole ?? p.url.replace(h.PHOTOS, `img/photos/${Math.max(...p.sizes)}/`),
       a: String(p.caption ?? '').trim() || undefined,
       c: [`${p.pictured ? 'Pictured: ' : ''}${String(p.caption ?? '').trim()}`, creditWords(p.credit)].filter(Boolean).join(' · ') || undefined,
     }));
@@ -1229,6 +1230,9 @@ ${[
     const acts = `  <div class="acts">${main1}${tiles.length ? `\n    <div class="act-r">${tiles.join('')}</div>` : ''}</div>`;
     // The free holiday bus, while it runs.
     const bus = h.BUS.from <= today && today <= h.BUS.to && h.onBusLoop(place) ? `\n    <p class="bus"><a href="/free-holiday-bus/">The free holiday bus passes by</a></p>` : '';
+    // By the car parks that go early, as in the app.
+    const fills = PARKING.near.find((n) => n.places.includes(place.id));
+    const parking = fills ? `\n    <p class="bus">${esc(fills.text)} <a href="/parking/">Where to park</a></p>` : '';
     // What can be ordered ahead from their own shop.
     const shop = h.ORDER[place.id];
     const packs = shop?.packs.filter((p) => !p.until || today <= p.until) ?? [];
@@ -1261,7 +1265,7 @@ ${gallery}
   </div>
   <aside class="pp-s" id="know" aria-label="Good to know">
 ${acts}
-${mapCard}${bus}${order}${
+${mapCard}${bus}${parking}${order}${
       facts.length
         ? `
     <dl class="facts">
