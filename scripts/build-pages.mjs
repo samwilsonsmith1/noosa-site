@@ -2855,10 +2855,13 @@ const nyeHead =
   var t = Date.now() + 36e6 - Date.parse('${NYE}T00:00:00Z'), hero = document.getElementById('hero');
   if (t < -864e5 || t >= 29 * 36e5) return;
   hero.classList.add('nye');
-  var s = document.createElement('script');
-  s.src = 'js/new-year.js?v=${version('js/new-year.js')}';
-  s.onerror = function () { hero.classList.remove('nye'); };
-  document.head.appendChild(s);
+  ['js/fireworks.js?v=${version('js/fireworks.js')}', 'js/new-year.js?v=${version('js/new-year.js')}'].forEach(function (src) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = false;
+    s.onerror = function () { hero.classList.remove('nye'); };
+    document.head.appendChild(s);
+  });
 })();
 </script>
 `

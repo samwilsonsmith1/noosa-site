@@ -3,11 +3,12 @@
 // for the last ten seconds, and the brush turkey in a paper crown along the foot of the window.
 // js/noosa.js only fetches this from 30 December (Sam: "Can you add the nye to everyone now") to 1 January. The app's own are in its
 // src/store/fireworks.ts, FireworkShow, Midnight and PartyTurkey: keep the two in feel. No yellow
-// here. Reduce Motion: fireworks fade in and out where they hang, and the turkey stands still.
+// here. js/fireworks.js, fetched first, draws each one. Reduce Motion: fireworks fade in and out where they hang, and the turkey stands still.
 (() => {
   const N = window.Noosa;
-  if (!N || N.party) return;
+  if (!N || N.party || !window.NoosaFireworks) return;
   const { el } = N;
+  const F = window.NoosaFireworks;
   const d = document;
   const NYE = N.nye;
   const YEAR = Number(NYE.slice(0, 4)) + 1;
@@ -29,8 +30,7 @@
   .pty::before { content: ""; position: absolute; inset: 0; background: rgba(14,25,32,0.62); opacity: 0; transition: opacity 0.7s ease; }
   .pty.dim::before { opacity: 1; transition-duration: 0.26s; }
   .pty > * { position: absolute; }
-  .pty svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .pty i { width: 4px; height: 4px; border-radius: 4px; }
+  .pty .all { left: 0; top: 0; width: 100%; height: 100%; }
   .mid { position: fixed; inset: 0; z-index: 94; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(14,25,32,0.95); color: #fff; font: 400 18px/1.4 Manrope, system-ui, sans-serif; text-align: center; cursor: pointer; }
   .mid-in { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 0 24px; }
   .mid p { margin: 0; }
@@ -48,11 +48,12 @@
 
   // ---------------------------------------------------------------- one firework
 
-  const BRIGHT = [['#F59A8F', '#FFD0C8'], ['#F4F7F7', '#FFFFFF'], ['#BBA4F2', '#DCCFFF'], ['#8FD0DA', '#D3F1F4']];
-  const DEEP = [['#D9705F', '#C2543F'], ['#8367CB', '#6A4DB8'], ['#3F6E82', '#2F6F80']]; // on a pale page
-  const wobble = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  // Which, and in what colours, one after another.
+  const BRIGHT = [['chrys', 'violet'], ['peony', 'rose'], ['willow', 'silver'], ['cross', 'sea']];
+  const DEEP = [['chrys', 'deepRose'], ['peony', 'deepSea'], ['chrys', 'deepViolet']]; // ink, on a pale page
   const OUT = 'cubic-bezier(0.12, 0.7, 0.2, 1)';
-  const RISE = 620, OPEN = 900, FADE = 1300, STILL = 2600;
+  const RISE = 620, STILL = 2600;
+  const MOST = 18; // at once
   let made = 0;
 
   let layer;
@@ -68,7 +69,7 @@
     // Over an open sheet too: the last one shown is on top.
     if (layer.showPopover) {
       if (!layer.matches(':popover-open')) layer.showPopover();
-      else if (d.querySelector('dialog[open]') && !layer.childElementCount) {
+      else if (d.querySelector('dialog[open]') && !up.length) {
         layer.hidePopover();
         layer.showPopover();
       }
@@ -76,66 +77,91 @@
     return layer;
   }
 
-  function burst(x, y, { side = 210, deep = false, delay = 0, rise = 0 } = {}) {
-    const n = ++made;
-    const to = sky();
-    if (to.childElementCount > 40) return;
-    const [tint, core] = (deep ? DEEP : BRIGHT)[n % (deep ? DEEP : BRIGHT).length];
-    const willow = n % 3 === 0;
-    const seed = (n % 6) + 1;
-    let trails = '';
-    let tips = '';
-    const ring = (count, reach, turn, spark) => {
-      for (let i = 0; i < count; i++) {
-        const a = ((i + turn) / count) * Math.PI * 2 + (wobble(i + seed) - 0.5) * 0.1;
-        const far = reach * (0.86 + wobble(i * 3 + seed) * 0.14);
-        const px = (100 + Math.cos(a) * far).toFixed(1);
-        const py = (100 + Math.sin(a) * far * 0.94 + (willow ? 26 : 7)).toFixed(1);
-        trails += `M100 100Q${(100 + Math.cos(a) * far * 0.6).toFixed(1)} ${(100 + Math.sin(a) * far * 0.6).toFixed(1)} ${px} ${py}`;
-        tips += `<circle cx="${px}" cy="${py}" r="${(spark * (0.7 + wobble(i * 7 + seed) * 0.6)).toFixed(2)}" fill="${i % 3 ? tint : core}"/>`;
+  const up = [];
+  const all = el('canvas', 'all');
+  const g = all.getContext('2d');
+  const sharp = F.sharpness();
+  let going = 0;
+
+  function frame(now) {
+    const w = innerWidth;
+    const h = innerHeight;
+    const k = sharp.k;
+    if (all.width !== Math.round(w * k) || all.height !== Math.round(h * k)) {
+      all.width = Math.round(w * k);
+      all.height = Math.round(h * k);
+    }
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.clearRect(0, 0, w, h);
+    for (let i = up.length - 1; i >= 0; i--) if (now > up[i].opens + up[i].made.life * 1000) up.splice(i, 1);
+    for (const f of up) {
+      const t = (now - f.opens) / 1000;
+      g.save();
+      if (f.shade) {
+        // Kept to the photo, with a patch of night behind it so its light shows over a sunny one.
+        g.beginPath();
+        g.rect(f.shade.left, f.shade.top + f.shade.at - scrollY, f.shade.width, f.shade.height);
+        g.clip();
+        const a = 0.72 * Math.min(1, Math.max(0, now - f.goes) / 260) * Math.min(1, (f.made.life - t) / 0.9);
+        const r = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.side * 0.8);
+        r.addColorStop(0, `rgba(14,25,32,${a})`);
+        r.addColorStop(0.5, `rgba(14,25,32,${a * 0.62})`);
+        r.addColorStop(1, 'rgba(14,25,32,0)');
+        g.fillStyle = r;
+        g.fillRect(f.x - f.side, f.y - f.side, f.side * 2, f.side * 2);
       }
-    };
-    ring(willow ? 22 : 26, 72, 0, 1.6);
-    if (!willow) ring(14, 44, 0.5, 1.2);
-    const box = el('div');
-    box.style.cssText = `left:${x - side / 2}px;top:${y - side / 2}px;width:${side}px;height:${side}px;opacity:0`;
-    box.innerHTML = `<svg viewBox="0 0 200 200"><defs><radialGradient id="pt${n}" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="84"><stop offset=".08" stop-color="${core}" stop-opacity="0"/><stop offset=".45" stop-color="${core}" stop-opacity=".6"/><stop offset="1" stop-color="${tint}"/></radialGradient><radialGradient id="pg${n}"><stop offset="0" stop-color="${tint}" stop-opacity="${deep ? 0.14 : 0.3}"/><stop offset="1" stop-color="${tint}" stop-opacity="0"/></radialGradient></defs><g><circle cx="100" cy="100" r="100" fill="url(#pg${n})"/><path d="${trails}" stroke="url(#pt${n})" stroke-width="1.2" stroke-linecap="round" fill="none"/></g>${tips}</svg>`;
-    to.append(box);
-    const done = () => box.remove();
-    if (still) {
-      box.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.25 }, { opacity: 0.9, offset: 0.6 }, { opacity: 0 }], { duration: STILL, delay }).finished.then(done, done);
-      return;
+      if (t >= 0) F.paint(g, f.made, f.x, f.y, f.side * 0.44, t, !f.deep);
+      else if (f.rise && now > f.goes) {
+        const into = 1 + (t * 1000) / RISE;
+        const left = (1 - into) ** 2.4;
+        F.comet(g, f.x, f.y + f.rise * left, 40 + 70 * left, 1 - into ** 6 * 0.6, now / 1000, !f.deep);
+      }
+      g.restore();
     }
-    const wait = delay + (rise ? RISE : 0);
-    if (rise) {
-      const spark = el('i');
-      spark.style.cssText = `left:${x - 2}px;top:${y - 2}px;background:${tint};opacity:0`;
-      to.append(spark);
-      spark.animate([{ opacity: 0.95, transform: `translateY(${rise}px)` }, { opacity: 0.6, transform: 'none' }], { duration: RISE, delay, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' }).finished.then(() => spark.remove(), () => spark.remove());
-    }
-    const all = OPEN + FADE;
-    box.querySelector('g').animate([{ opacity: 1 }, { opacity: 0.9, offset: (OPEN * 0.8) / all }, { opacity: 0, offset: 0.78 }, { opacity: 0 }], { duration: all, delay: wait });
-    box.animate(
-      [
-        { opacity: 1, transform: 'scale(.1)', easing: OUT },
-        { opacity: 0.92, transform: 'none', offset: OPEN / all },
-        { opacity: 0, transform: `translateY(${side * 0.05}px)` },
-      ],
-      { duration: all, delay: wait },
-    ).finished.then(done, done);
+    sharp.frame(now);
+    going = up.length ? requestAnimationFrame(frame) : 0;
   }
 
-  // The big show: when (ms), across, down, size.
-  const VOLLEY = [[0, 0.5, 0.3, 0.8], [420, 0.2, 0.2, 0.56], [840, 0.8, 0.24, 0.6], [1300, 0.34, 0.44, 0.66], [1720, 0.72, 0.47, 0.54], [2160, 0.5, 0.17, 0.62], [2600, 0.16, 0.36, 0.5], [2980, 0.84, 0.38, 0.52], [3400, 0.5, 0.33, 1]];
+  function burst(x, y, { side = 300, deep = false, shade, delay = 0, rise = 0, kind } = {}) {
+    const n = ++made;
+    const to = sky();
+    if (up.length >= MOST) return;
+    const set = deep ? DEEP : BRIGHT;
+    const [what, tint] = (!deep && BRIGHT.find((b) => b[0] === kind)) || set[n % set.length];
+    const one = F.make(what, tint, (n % 9) + 1);
+    if (still) {
+      // Wide open where it hangs, fading in and out.
+      const c = el('canvas');
+      const px = Math.round(side * sharp.k);
+      c.width = c.height = px;
+      c.style.cssText = `left:${x - side / 2}px;top:${y - side / 2}px;width:${side}px;height:${side}px;opacity:0`;
+      F.paint(c.getContext('2d'), one, px / 2, px / 2, px * 0.44, 0.85, !deep);
+      to.append(c);
+      const done = () => c.remove();
+      c.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: STILL, delay }).finished.then(done, done);
+      return;
+    }
+    if (all.parentNode !== to) to.append(all);
+    const goes = performance.now() + delay;
+    up.push({ x, y, side, deep, shade, rise, made: one, goes, opens: goes + (rise ? RISE : 0) });
+    going = going || requestAnimationFrame(frame);
+  }
+
+  // The big show: when (ms), across, down, size, which. Three great willows to finish. The app's `volley`.
+  const VOLLEY = [
+    [0, 0.5, 0.3, 1, 'chrys'], [420, 0.2, 0.2, 0.7, 'peony'], [780, 0.8, 0.24, 0.74, 'cross'], [1250, 0.32, 0.44, 0.84, 'willow'],
+    [1650, 0.74, 0.47, 0.7, 'chrys'], [2050, 0.5, 0.17, 0.8, 'peony'], [2500, 0.16, 0.34, 0.66, 'cross'], [2800, 0.84, 0.36, 0.7, 'peony'],
+    [3250, 0.46, 0.4, 0.84, 'chrys'], [4000, 0.22, 0.26, 0.95, 'willow'], [4150, 0.78, 0.26, 0.95, 'willow'], [4600, 0.5, 0.33, 1.25, 'willow'],
+  ];
   let dims = 0;
   function show({ dim = true, deep = false } = {}) {
     const w = innerWidth;
     const h = innerHeight;
-    VOLLEY.forEach(([delay, x, y, size]) => burst(x * w, y * h, { side: Math.min(size * w, size * 460), delay, rise: h * 0.34, deep }));
+    VOLLEY.forEach(([delay, x, y, size, kind]) => burst(x * w, y * h, { side: size * Math.min(w, h * 0.72, 640), delay, rise: h * 0.34, deep, kind }));
     if (!dim || inside) return;
     dims++;
     layer.classList.add('dim');
-    setTimeout(() => --dims || layer.classList.remove('dim'), 3400 + RISE + OPEN + FADE / 2);
+    setTimeout(() => --dims || layer.classList.remove('dim'), 4600 + RISE + 2300);
   }
   N.party = { at: (x, y, more) => on() && burst(x, y, more), show };
 
@@ -225,7 +251,10 @@
       h1.parentElement.append(a);
       const top = d.querySelector('#top-photo img, img#top-photo');
       const b = top && top.getBoundingClientRect();
-      if (b && b.bottom > 80 && b.top < innerHeight) setTimeout(() => burst(b.left + b.width / 2, b.top + b.height * 0.42, { side: 250, deep: true }), 900);
+      if (b && b.bottom > 80 && b.top < innerHeight) setTimeout(() => {
+        const r = top.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height * 0.44, { side: Math.min(420, r.height * 1.15), shade: { left: r.left, top: r.top, width: r.width, height: r.height, at: scrollY } });
+      }, 900);
     }, () => {});
 
   // ---------------------------------------------------------------- midnight
@@ -268,8 +297,8 @@
     p.big.textContent = YEAR;
     p.last.textContent = 'Happy New Year, Noosa.';
     pop(p.big);
-    [0, 1, 2].forEach((i) => setTimeout(() => inside && show(), i * 3900));
-    setTimeout(p.shut, 14000);
+    [0, 1, 2].forEach((i) => setTimeout(() => inside && show(), i * 5000));
+    setTimeout(p.shut, 18000);
   }
   function count() {
     const p = page();
@@ -315,7 +344,7 @@
     img.style.transform = `translateX(${-12 * T.side}px)`;
     b.addEventListener('click', () => {
       const r = b.getBoundingClientRect();
-      burst(r.left + r.width / 2, r.top - 40, { side: 150, deep: true });
+      burst(r.left + r.width / 2, r.top - 40, { side: 200, deep: true });
       if (!still) img.animate([{ translate: '0 0' }, { translate: '0 -14px', offset: 0.35, easing: 'ease-in' }, { translate: '0 0' }], { duration: 380, easing: 'ease-out' });
     });
     img.onload = async () => {

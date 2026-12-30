@@ -289,7 +289,7 @@
     const count = plan && plan.querySelector('.n');
     const now = count && count.textContent;
     const land = () => {
-      if (N.party) N.party.at(to[0], to[1], { side: 110, deep: true });
+      if (N.party) N.party.at(to[0], to[1], { side: 150, deep: true });
       if (!count) return;
       count.textContent = N.days.all().length;
       count.style.visibility = '';

@@ -1,8 +1,9 @@
 // New Year's Eve on the home page (Sam, 29 Dec 2026): all of 31 December and till 5am on the 1st
 // (and the day before, worded for tomorrow: Sam, 30 Dec 2026) the top photo is the river at dusk with fireworks drawn over it, a countdown and the next show.
 // index.html only fetches this file on the day. The words and rules are the app's
-// (src/lib/newYear.ts), and the drawing is its Fireworks.tsx, in white, blush and lilac here (no
-// yellow on the site). Reduce Motion: two hang still in the sky.
+// (src/lib/newYear.ts), and the display is its Fireworks.tsx, with silver for its gold (no yellow
+// on the site), drawn live by js/fireworks.js, which index.html fetches first. Reduce Motion: three
+// hang still in the sky.
 (() => {
   const hero = document.getElementById('hero');
   const data = document.getElementById('nye-data');
@@ -65,7 +66,8 @@
       say.textContent = was.say;
       eyebrow.remove();
       go.remove();
-      sky?.remove();
+      sky.remove();
+      play();
       clearInterval(timer);
       return;
     }
@@ -79,96 +81,130 @@
 
   // ---------------------------------------------------------------- the fireworks
 
+  const F = window.NoosaFireworks;
   const PHOTO = { ratio: 2048 / 1357, waterline: 0.395 };
-  const LOOP = 11000;
-  const RISE = 900, OPEN = 1500, FADE = 1700;
-  const BLUSH = ['#F59A8F', '#FFD0C8'], LILAC = ['#BBA4F2', '#DCCFFF'], WHITE = ['#F4F7F7', '#FFFFFF'], SEA = ['#9FD6CD', '#DDF3EF'];
-  const BURSTS = [
-    { at: 0, x: 0.3, y: 0.56, size: 1, tint: WHITE, still: true },
-    { at: 0.17, x: 0.74, y: 0.48, size: 0.82, tint: BLUSH, still: true },
-    { at: 0.32, x: 0.5, y: 0.54, size: 0.66, willow: true, tint: LILAC },
-    { at: 0.46, x: 0.18, y: 0.5, size: 0.7, willow: true, tint: SEA },
-    { at: 0.52, x: 0.82, y: 0.52, size: 0.94, willow: true, tint: WHITE },
-    { at: 0.62, x: 0.46, y: 0.54, size: 1.06, tint: LILAC },
-  ];
-  const GLINTS = [[4, 9, 0, 0.8], [14, 17, 3, 0.75], [26, 12, -6, 0.65], [38, 22, 2, 0.55], [52, 13, 7, 0.45], [66, 18, -4, 0.36], [84, 10, 4, 0.26], [104, 13, -2, 0.18], [126, 7, 2, 0.1]];
+  const LOOP = 14, RISE = 0.9; // seconds
+  // When each goes up, across the photo, down the sky, size. `still` ones hang there with Reduce Motion.
+  const SHELLS = [
+    { at: 0, x: 0.36, y: 0.5, size: 1, kind: 'willow', tint: 'silver', still: true },
+    { at: 1.1, x: 0.76, y: 0.42, size: 0.78, kind: 'chrys', tint: 'violet', still: true },
+    { at: 2.3, x: 0.2, y: 0.56, size: 0.6, kind: 'peony', tint: 'rose', still: true },
+    { at: 3.6, x: 0.58, y: 0.46, size: 0.86, kind: 'cross', tint: 'sea' },
+    { at: 4.9, x: 0.26, y: 0.44, size: 0.84, kind: 'chrys', tint: 'violet' },
+    { at: 5.5, x: 0.8, y: 0.54, size: 0.66, kind: 'peony', tint: 'rose' },
+    { at: 6.9, x: 0.5, y: 0.42, size: 0.92, kind: 'peony', tint: 'rose' },
+    { at: 8.1, x: 0.16, y: 0.5, size: 0.72, kind: 'cross', tint: 'sea' },
+    { at: 8.7, x: 0.82, y: 0.46, size: 0.9, kind: 'willow', tint: 'silver' },
+    { at: 9.4, x: 0.46, y: 0.46, size: 1.12, kind: 'willow', tint: 'silver' },
+  ].map((b, i) => ({ ...b, made: F.make(b.kind, b.tint, i + 1) }));
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wobble = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  const HELD = 0.85; // the moment they hang at, wide open
 
-  function shape(b, seed) {
-    const drop = b.willow ? 26 : 7;
-    let trails = '';
-    let tips = '';
-    const ring = (count, reach, turn, spark) => {
-      for (let i = 0; i < count; i++) {
-        const a = ((i + turn) / count) * Math.PI * 2 + (wobble(i + seed) - 0.5) * 0.1;
-        const far = reach * (0.86 + wobble(i * 3 + seed) * 0.14);
-        const x = (100 + Math.cos(a) * far).toFixed(1);
-        const y = (100 + Math.sin(a) * far * 0.94 + drop).toFixed(1);
-        trails += `M100 100Q${(100 + Math.cos(a) * far * 0.6).toFixed(1)} ${(100 + Math.sin(a) * far * 0.6).toFixed(1)} ${x} ${y}`;
-        tips += `<circle cx="${x}" cy="${y}" r="${(spark * (0.7 + wobble(i * 7 + seed) * 0.6)).toFixed(2)}" fill="${i % 3 ? b.tint[0] : b.tint[1]}"/>`;
-      }
-    };
-    ring(b.willow ? 22 : 26, 72, 0, 1.4);
-    if (!b.willow) ring(14, 44, 0.5, 1.1);
-    return { trails, tips };
-  }
+  const sky = document.createElement('canvas');
+  sky.className = 'nye-sky';
+  sky.setAttribute('aria-hidden', 'true');
+  const g = sky.getContext('2d');
+  // A small copy of the sky, stretched back out in ripples: its softness is the water's.
+  const small = document.createElement('canvas');
+  const sg = small.getContext('2d');
+  const SMALL = 7;
+  const sharp = F.sharpness();
+  let size; // { w, water, reach, top, side }
 
-  let sky;
-  function draw() {
-    if (at() === undefined) return;
+  function measure() {
     const w = hero.clientWidth;
     const h = hero.clientHeight;
-    const next = document.createElement('div');
-    next.className = 'nye-sky';
-    next.setAttribute('aria-hidden', 'true');
     const water = h / 2 + (PHOTO.waterline - 0.5) * Math.max(h, w / PHOTO.ratio);
     // The menu sits over the top of the photo, so the sky starts under it.
-    const top = 70;
+    const top = 62;
     const deep = water - top;
-    if (deep < 80) return;
-    const pieces = [];
-    BURSTS.forEach((b, i) => {
-      if (still && !b.still) return;
-      const side = Math.min(w * 0.52, deep * 1.08) * b.size;
+    if (deep < 80) return void (size = undefined);
+    const tall = Math.min(h, water + deep * 1.15);
+    size = { w, water, tall, top, deep, side: Math.min(w * 0.86, deep * 1.3) };
+    sky.style.height = `${tall}px`;
+    sky.width = Math.round(w * sharp.k);
+    sky.height = Math.round(tall * sharp.k);
+    small.width = Math.ceil(w / SMALL);
+    small.height = Math.ceil(water / SMALL);
+  }
+
+  function frame(t) {
+    const { w, water, tall, top, deep, side } = size;
+    g.setTransform(sharp.k, 0, 0, sharp.k, 0, 0);
+    g.clearRect(0, 0, w, tall);
+    let any = false;
+    for (const b of SHELLS) {
+      if (still && !b.still) continue;
+      const since = still ? RISE + HELD : t - b.at;
+      if (since < 0 || since > RISE + b.made.life) continue;
       const x = w * (w >= 900 ? 0.36 + b.x * 0.62 : b.x); // clear of the words on a wide screen
       const y = top + deep * b.y;
-      const glint = side * 0.5;
-      const { trails, tips } = shape(b, i + 1);
-      const [tint, core] = b.tint;
-      const box = document.createElement('div');
-      box.style.cssText = `left:${x - side / 2}px;top:${y - side / 2}px;width:${side}px;height:${side}px;${still ? 'opacity:.8' : 'opacity:0'}`;
-      box.innerHTML = `<svg viewBox="0 0 200 200"><defs><radialGradient id="nt${i}" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="84"><stop offset=".08" stop-color="${core}" stop-opacity="0"/><stop offset=".45" stop-color="${core}" stop-opacity=".55"/><stop offset="1" stop-color="${tint}"/></radialGradient><radialGradient id="ng${i}"><stop offset="0" stop-color="${tint}" stop-opacity=".3"/><stop offset=".5" stop-color="${tint}" stop-opacity=".1"/><stop offset="1" stop-color="${tint}" stop-opacity="0"/></radialGradient></defs><g><circle cx="100" cy="100" r="100" fill="url(#ng${i})"/><path d="${trails}" stroke="url(#nt${i})" stroke-width="1" stroke-linecap="round" fill="none"/></g>${tips}</svg>`;
-      const lit = document.createElement('div');
-      lit.style.cssText = `left:${x - glint / 2}px;top:${water + 8}px;width:${glint}px;height:${glint * 1.5}px;${still ? 'opacity:.5' : 'opacity:0'}`;
-      lit.innerHTML = `<svg viewBox="0 0 100 150">${GLINTS.map(([gy, half, dx, o]) => `<path d="M${50 + dx - half} ${gy}h${half * 2}" stroke="${tint}" stroke-opacity="${o}" stroke-width="2" stroke-linecap="round"/>`).join('')}</svg>`;
-      next.append(box, lit);
-      if (still) return;
-      const spark = document.createElement('i');
-      spark.style.cssText = `left:${x - 2}px;top:${y - 2}px;background:${tint};opacity:0`;
-      next.append(spark);
-      const up = b.at, open = up + RISE / LOOP, full = open + OPEN / LOOP, gone = full + FADE / LOOP;
-      const out = 'cubic-bezier(0.12, 0.7, 0.2, 1)';
-      const E = 0.0005;
-      pieces.push(
-        [spark, [{ offset: 0, opacity: 0, transform: `translateY(${water - y}px)` }, { offset: up + E, opacity: 0.9, transform: `translateY(${water - y}px)`, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' }, { offset: open, opacity: 0.6, transform: 'none' }, { offset: open + E, opacity: 0, transform: 'none' }, { offset: 1, opacity: 0 }]],
-        [box, [{ offset: 0, opacity: 0, transform: 'scale(.12)' }, { offset: open, opacity: 0, transform: 'scale(.12)' }, { offset: open + E, opacity: 1, transform: 'scale(.12)', easing: out }, { offset: full, opacity: 0.88, transform: `translateY(${side * 0.02}px) scale(1)` }, { offset: gone, opacity: 0, transform: `translateY(${side * 0.09}px) scale(1)` }, { offset: 1, opacity: 0, transform: `translateY(${side * 0.09}px) scale(1)` }]],
-        [box.querySelector('g'), [{ offset: 0, opacity: 1 }, { offset: full - 0.04, opacity: 0.9 }, { offset: full + (gone - full) * 0.55, opacity: 0 }, { offset: 1, opacity: 0 }]],
-        [lit, [{ offset: 0, opacity: 0 }, { offset: open, opacity: 0 }, { offset: open + 0.017, opacity: 1 }, { offset: full, opacity: 0.7 }, { offset: gone, opacity: 0 }, { offset: 1, opacity: 0 }]],
-      );
-    });
-    if (sky) sky.replaceWith(next);
-    else hero.querySelector('.fade-top').before(next);
-    sky = next;
-    runs = pieces.map(([el, frames]) => el.animate(frames, { duration: LOOP, iterations: Infinity }));
-    if (!seen) runs.forEach((r) => r.pause());
+      any = true;
+      if (since < RISE) {
+        const left = (1 - since / RISE) ** 2.4;
+        const at = y + (water - y) * left;
+        g.save();
+        g.beginPath();
+        g.rect(0, 0, w, water); // the hills hide where it starts
+        g.clip();
+        F.comet(g, x, at, Math.min(110, deep * 0.4) * (0.4 + left * 0.6), Math.min(1, since * 8) * (1 - (since / RISE) ** 6 * 0.6), t);
+        g.restore();
+      } else F.paint(g, b.made, x, y, (side * b.size * 0.88) / 2, since - RISE);
+    }
+    if (!any) return;
+    sg.clearRect(0, 0, small.width, small.height);
+    sg.drawImage(sky, 0, 0, w * sharp.k, water * sharp.k, 0, 0, small.width, small.height);
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    const STEP = 3;
+    for (let y = 0; y < tall - water; y += STEP) {
+      const far = y / (tall - water);
+      const from = small.height * (1 - far * 0.98) - 1; // upside down, squashed a touch
+      if (from < 0) break;
+      const ripple = Math.sin(y * (0.5 - far * 0.26) + t * 6) * 0.5 + Math.sin(y * 0.21 - t * 4.3 + 2) * 0.5;
+      const a = Math.max(0, 0.5 + ripple * 0.62) * (1 - far) ** 0.8;
+      if (a < 0.02) continue;
+      const off = Math.sin(y * 0.33 + t * 7) * (2 + far * 11);
+      g.globalAlpha = Math.min(1, a);
+      g.drawImage(small, 0, from, small.width, 1, off, water + 2 + y, w, STEP);
+      // Once more where no words sit on it.
+      if (w >= 900) g.drawImage(small, 0, from, small.width, 1, off * 0.6, water + 2 + y, w, STEP);
+    }
+    g.restore();
   }
+
   // Nothing runs while the header's off the screen.
-  let runs = [];
+  let going = 0;
   let seen = true;
+  let began = performance.now();
+  let away = 0;
+  function run(now) {
+    going = requestAnimationFrame(run);
+    if (!size) return;
+    frame(Math.max(0, (now - began) / 1000) % LOOP);
+    if (sharp.frame(now)) measure();
+  }
+  function play() {
+    const should = seen && !still && sky.isConnected;
+    if (should && !going) {
+      if (away) began += performance.now() - away;
+      going = requestAnimationFrame(run);
+    } else if (!should && going) {
+      cancelAnimationFrame(going);
+      going = 0;
+      away = performance.now();
+    }
+  }
+  function draw() {
+    if (at() === undefined) return;
+    if (!sky.isConnected) hero.querySelector('.fade-top').before(sky);
+    measure();
+    if (still && size) frame(0);
+    play();
+  }
   new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
-    runs.forEach((r) => (seen ? r.play() : r.pause()));
+    play();
   }).observe(hero);
 
   let timer;
