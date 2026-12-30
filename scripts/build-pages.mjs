@@ -2289,6 +2289,7 @@ function nyePage({ today, data, built }) {
   const weekly = day.rows.filter((r) => !r.event.on_date);
   const hours = early ? nothing : holidayHours(data, nye, (place) => EAT_AND_DRINK.has(place.category));
   const after = early ? nothing : holidayHours(data, nyd);
+  const dayAfter = early ? [] : dayOf(data, nyd).rows;
   const fest = data.bigEvents.filter((e) => e.id !== 'go-noosa-free-bus' && e.starts_on && e.starts_on <= nye && (e.ends_on || e.starts_on) >= nye);
   const busLate = !early && BUS.nye === nye;
   const options = { source: true, campaign: 'nye_web' };
@@ -2340,10 +2341,11 @@ function nyePage({ today, data, built }) {
     travel.length ? block('travel', 'Getting there and home', '', rowsCard(travel.map((t) => `        ${t}`))) : '',
     hours.open.length ? block('hours', "Hours on New Year's Eve", 'Restaurants and bars that have posted their own hours for the day.', rowsCard(hours.open.map((h) => hoursLine(h, data, 'nye_web')), 'split')) : '',
     hours.shut.length ? block('shut', "Closed on New Year's Eve", '', rowsCard(hours.shut.map((p) => shutLine(p, data, 'nye_web')), 'cols')) : '',
+    dayAfter.length ? block('new-years-day', `New Year's Day, ${dayAndDate(nyd)}`, 'Long lunches, live music and a few easy starts to the year. Tickets and bookings are with each venue.', eventCard(dayAfter, options)) : '',
     after.open.length || after.shut.length
       ? block(
-          'new-years-day',
-          `New Year's Day, ${dayAndDate(nyd)}`,
+          'new-years-day-hours',
+          "New Year's Day hours",
           'What venues have told us about the morning after. Anywhere not listed, check with them.',
           `${after.open.length ? rowsCard(after.open.map((h) => hoursLine(h, data, 'nye_web')), 'split') : ''}${after.shut.length ? `\n      <p class="text">Closed on New Year's Day: ${list(after.shut.map((p) => esc(p.name)))}.</p>` : ''}`,
         )
