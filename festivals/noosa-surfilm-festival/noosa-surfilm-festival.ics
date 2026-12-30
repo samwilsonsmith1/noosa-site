@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Noosa App//Festivals//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:noosa-surfilm-festival-2027-08-13@noosaapp.com.au
+DTSTAMP:20270813T000000Z
+DTSTART;VALUE=DATE:20270813
+DTEND;VALUE=DATE:20270815
+SUMMARY:Noosa International Surfilm Festival
+LOCATION:The J and Noosa Event Cinemas\, Noosa\, Queensland
+DESCRIPTION:Two days of surf films and Q&As.\nhttps://noosaapp.com.au/festi
+ vals/noosa-surfilm-festival/
+URL:https://noosaapp.com.au/festivals/noosa-surfilm-festival/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

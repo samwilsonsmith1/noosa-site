@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Noosa App//Festivals//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:noosa-alive-2027-07-30@noosaapp.com.au
+DTSTAMP:20270730T000000Z
+DTSTART;VALUE=DATE:20270730
+DTEND;VALUE=DATE:20270809
+SUMMARY:Noosa Alive
+LOCATION:Venues around Noosa\, Noosa\, Queensland
+DESCRIPTION:Ten days of theatre\, music\, talks and art.\nhttps://noosaapp.
+ com.au/festivals/noosa-alive/
+URL:https://noosaapp.com.au/festivals/noosa-alive/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
