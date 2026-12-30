@@ -13,6 +13,7 @@
 
   const LIMITS_FROM = 8 * 60; // the limits run from 8am to 5pm
   const LIMITS_TO = 17 * 60;
+  const NO_SLEEPING = 'Just no sleeping in the car.'; // staying on isn't staying the night
   const NIGHT_FROM = 22 * 60; // and a night spot shuts from 10pm to 4am
   const NIGHT_TO = 4 * 60;
   const SURF_EASES = 17 * 60 + 30;
@@ -71,13 +72,27 @@
       const end = Math.max(mins, LIMITS_FROM) + s.hours * 60;
       return mins >= LIMITS_TO || end >= LIMITS_TO ? night : end;
     }
+    /** What you really get when it's more than the sign's hours, or undefined when it isn't. */
+    function longerWords(s, mins) {
+      if (!s.hours || s.always || s.paid) return undefined;
+      const by = moveBy(s, mins);
+      if (by === undefined || by === NIGHT_FROM) return 'Stay the evening';
+      return mins < LIMITS_FROM ? `Stay till ${N.clock(by)}` : undefined;
+    }
+    /** The number in a pin: the hours you'd get if you parked then, or nothing once you needn't move. */
+    function limitShort(s, mins) {
+      if (!s.hours) return undefined;
+      if (s.paid) return `${s.hours}h`;
+      const by = moveBy(s, mins);
+      return by === undefined || (by === NIGHT_FROM && !s.always) ? undefined : `${Math.floor((by - mins) / 60) || 1}h`;
+    }
     function stayWords(s, mins) {
       const by = moveBy(s, mins);
-      if (s.hours === 0) return by === undefined ? 'Stay as long as you like.' : 'Stay as long as you like by day.';
+      if (s.hours === 0) return by === undefined ? `Stay as long as you like. ${NO_SLEEPING}` : 'Stay as long as you like till 10pm.';
       if (s.paid) return `Free till ${N.clock(early(by ?? mins))}, then you pay.`;
       if (s.always && by === NIGHT_FROM) return `Be gone by ${N.clock(by)}.`;
-      if (!s.always && mins >= LIMITS_TO) return 'No limit after 5pm.';
-      if (by === undefined) return 'The limit stops at 5pm, so you’re right for the rest of the day.';
+      if (!s.always && mins >= LIMITS_TO) return `The limit stopped at 5pm, so you’re right for the evening. ${NO_SLEEPING}`;
+      if (by === undefined) return `The limit stops at 5pm, so you’re right into the evening. ${NO_SLEEPING}`;
       if (!s.always && mins < LIMITS_FROM) return `The clock starts at 8am, so you’re right till ${N.clock(by)}.`;
       return `Park at ${N.clock(early(mins))} and you’re right till ${N.clock(early(by))}.`;
     }
@@ -88,9 +103,10 @@
       return by === undefined || by - mins >= Number(stay) * 60;
     }
     const limitWords = (s) => (s.hours === 0 ? 'No time limit' : s.paid ? s.limit : `${s.hours} hour limit`);
+    const stayFor = (n) => longerWords(n.spot, n.mins) ?? limitWords(n.spot);
     const spotNow = (spot, { date, mins, surfUp }) => {
       const full = fullAt(spot.id, date, mins, surfUp);
-      return { spot, full, level: levelOf(full), shut: shutAt(spot, date, mins) };
+      return { spot, full, level: levelOf(full), shut: shutAt(spot, date, mins), mins };
     };
     /** How hard it is by the beach, taking the timed car parks there together. */
     function beachFull({ date, mins, surfUp }) {
@@ -127,7 +143,7 @@
     const whenWords = (w) => (w.live ? 'Right now' : `${dayName(w.date, w.today)}, ${N.clock(w.mins)}`);
 
     return {
-      ...D, DAY_FROM, DAY_TO, DAYS_AHEAD, STAYS, COLOUR, spotsOn, dayWords, fullAt, levelOf, moveBy, stayWords, canStay, limitWords, spotNow, beachFull, bestBets, ranked, whenOf, whenWords, dayName, dayKind,
+      ...D, DAY_FROM, DAY_TO, DAYS_AHEAD, STAYS, COLOUR, spotsOn, dayWords, fullAt, levelOf, moveBy, stayWords, longerWords, limitShort, stayFor, canStay, limitWords, spotNow, beachFull, bestBets, ranked, whenOf, whenWords, dayName, dayKind,
       where: (s) => B.spots[s.id].where,
       counted: (id) => B.spots[id].counted,
     };
@@ -177,11 +193,12 @@
   /** What's inside a pin, and what it's called out loud. `more` is how many share it. */
   function pinInside(n, { on, more = 1 } = {}) {
     const { spot, full, shut, level } = n;
-    const inside = more > 1 ? SIGN : shut ? SHUT : spot.hours ? `<b>${spot.hours}h</b>` : FOREVER(on ? 21 : 17);
+    const long = P.limitShort(spot, n.mins);
+    const inside = more > 1 ? SIGN : shut ? SHUT : long ? `<b>${long}</b>` : FOREVER(on ? 21 : 17);
     return {
       html: `${on ? '' : ring(36, 3.5, shut ? undefined : full, colourOf(n))}${inside}${more > 1 ? `<i>${more}</i>` : ''}`,
       colour: colourOf(n),
-      say: more > 1 ? `${more} car parks, ${level.name.toLowerCase()} at best. Zoom in` : [spot.name, shut ? 'closed' : level.name.toLowerCase(), P.limitWords(spot)].join(', '),
+      say: more > 1 ? `${more} car parks, ${level.name.toLowerCase()} at best. Zoom in` : [spot.name, ...(shut ? ['closed'] : [level.name.toLowerCase(), P.stayFor(n).toLowerCase()])].join(', '),
     };
   }
   const level = (l) => {
@@ -197,7 +214,7 @@
     const t = el('span', 'pk-t');
     const m = el('span', 'mp-m');
     if (n.shut) m.append(n.spot.shut?.words || 'Closed');
-    else m.append(level(n.level), ` · ${P.limitWords(n.spot)}`);
+    else m.append(level(n.level), ` · ${P.stayFor(n)}`);
     t.append(el('strong', '', n.spot.name), m);
     if (more) t.append(el('span', 'mp-m', P.where(n.spot)));
     b.append(t);
@@ -364,7 +381,7 @@
       const a = el('a', '', 'Parking guide');
       a.href = N.at(`parking/${spot ? `#${spot.area === 'ride' ? 'park-and-ride' : spot.area}` : ''}`);
       const words = spot && !P.counted(spot.id) ? P.estimate.guess : P.estimate.short;
-      p.append(el('span', '', how ? `${words}. The fuller the ring, the harder it is.` : words), a);
+      p.append(el('span', '', how ? `${words}. The fuller the ring, the harder it is. The number’s how long you get.` : words), a);
       return p;
     }
     return {
@@ -406,6 +423,9 @@
       r.replaceChildren();
       if (n.shut) return;
       r.append(level(n.level));
+      // More than the sign's hours, if you parked then.
+      const longer = P.longerWords(spot, w.mins);
+      if (longer) r.append(` · ${longer}`);
       const d = r.closest('li').querySelector('.pk-dot');
       if (d) d.innerHTML = dotFor(n);
     });
