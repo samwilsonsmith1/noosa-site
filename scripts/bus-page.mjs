@@ -1,10 +1,12 @@
 // The ordinary buses round Noosa: /bus-times/, and the "Getting around" strip on the home page
-// (just above the ideas for a day), which also holds the free holiday bus and the ferry.
+// (just above the ideas for a day), which also holds the free holiday bus, the ferry and parking.
 //
 // We never copy a bus's times: Translink changes them for school holidays, public holidays and
 // roadworks, so each route links to Translink's own live timetable. What a route is and where it
 // stops was read from those pages on ROUTES_READ. Read them again when a route changes. The same
 // routes are in the app (its src/lib/buses.ts): change them together.
+
+import { PARK_ICON } from './parking-page.mjs';
 
 export const ROUTES_READ = '2026-12-24';
 const TIMETABLE = (route) => `https://jp.translink.com.au/plan-your-journey/timetables/bus/T/${route}`;
@@ -147,9 +149,15 @@ export function aroundStrip({ today }, h) {
       <p class="go-now">50 cents a trip</p>
       <p class="go-m">Tewantin, Sunshine Beach, Peregian, Eumundi Markets and the airport</p>
     </li>`);
+  cards.push(`    <li class="go">
+      <span class="go-i">${svg(PARK_ICON)}</span>
+      <h3><a href="/parking/">Where to park</a></h3>
+      <p class="go-now">Car parks, limits and when they fill</p>
+      <p class="go-m">Main Beach, the national park, Noosa Junction and the river</p>
+    </li>`);
   return `<section class="wrap around-now" id="getting-around" aria-labelledby="around-title">
   <div class="ideas-head">
-    <h2 id="around-title">Bus and ferry times</h2>
+    <h2 id="around-title">Bus, ferry and parking</h2>
   </div>
   <ul class="gos">
 ${cards.join('\n')}

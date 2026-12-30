@@ -1,0 +1,112 @@
+{
+  "read": "2026-12-30",
+  "list": "https://www.noosa.qld.gov.au/Community/Local-Laws/Parking-Regulations/Car-Parks",
+  "holidays": "https://www.noosa.qld.gov.au/Community/Transport-and-roads/Go-Noosa-Sustainable-Transport/Plan-your-holiday-travel",
+  "count": "https://www.noosa.qld.gov.au/files/assets/public/v/1/community/documents/noosa_parking_and_traffic_survey_2018.pdf",
+  "lead": "Most parking in Noosa is free. Near the beach there are time limits from 8am to 5pm, and on a busy day the spots go early.",
+  "ride": {
+    "name": "AFL Grounds park and ride",
+    "at": [-26.404518, 153.077226],
+    "on": "Leave the car at the AFL Grounds on Weyba Road, then hop on the free bus to Hastings Street. There are more than 400 free spaces.",
+    "off": "Over the Christmas holidays Council runs a free park and ride from the AFL Grounds on Weyba Road, with a free bus to Hastings Street. It’s finished for this summer.",
+    "times": [
+      { "when": "7am to 7pm", "often": "Every 15 min" },
+      { "when": "7pm to 10pm", "often": "Every 30 min" },
+      { "when": "New Year’s Eve", "often": "Every 30 min in the evening, till 1am", "to": "2026-12-31" }
+    ]
+  },
+  "notices": [
+    { "to": "2026-12-31", "title": "New Year’s Eve", "text": "Council is limiting cars on Hastings Street from 9pm to 2am." },
+    { "to": "2027-01-04", "title": "Surf Club car park", "text": "Closed for parking until Tuesday 5 January." },
+    { "to": "2027-01-26", "title": "Noosa Junction Car Park", "text": "You get six hours instead of two, until 26 January." }
+  ],
+  "when": [
+    { "time": "By 6:30am", "title": "National park", "text": "On a busy day it’s full by 6:30 to 7am." },
+    { "time": "By 8am", "title": "Main Beach", "text": "There’s more parking here, so you get a bit longer. It fills by about 8 to 8:30am." },
+    { "time": "9am to 3:30pm", "title": "The hard part of the day", "text": "Nearly everything by the beach is taken. Go for the bus or the ferry, or park further out." },
+    { "time": "After 4pm", "title": "It eases off", "text": "Spots open up round Main Beach. The national park can stay full past 5pm when there’s surf." }
+  ],
+  "areas": [
+    {
+      "id": "main-beach",
+      "name": "Main Beach and Hastings Street",
+      "text": "The closest, and the first to go after the national park.",
+      "spots": [
+        { "name": "Lions Car Park", "limit": "4 hours", "at": [-26.38853, 153.09069] },
+        { "name": "The Maze", "note": "By the Police Beat", "limit": "3 hours", "at": [-26.38772, 153.09125] },
+        { "name": "Surf Club", "limit": "3 hours", "shut": { "to": "2027-01-04", "words": "Closed till 5 Jan" }, "at": [-26.38662, 153.09147] },
+        { "name": "Noosa Woods", "limit": "3 hours", "at": [-26.38602, 153.08517] },
+        { "name": "Claude Batten Drive", "note": "No stopping 10pm to 4am", "limit": "No limit by day", "easy": true, "at": [-26.38503, 153.084] },
+        { "name": "Noosa Spit", "note": "The far end of Claude Batten Drive. No stopping 10pm to 4am", "limit": "4 hours", "at": [-26.38236, 153.07996] },
+        { "name": "Noosa Parade", "limit": "2 hours" },
+        { "name": "Village on Hastings", "note": "Private, in from Noosa Parade", "limit": "30 min free, then paid" }
+      ]
+    },
+    {
+      "id": "national-park",
+      "name": "The national park",
+      "text": "The car park at the end of Park Road is small and fills first. It’s about a kilometre along the boardwalk from Hastings Street, so you can park in town and walk.",
+      "spots": [
+        { "name": "National park entrance", "note": "The end of Park Road", "limit": "4 hours", "at": [-26.38181, 153.09881] },
+        { "name": "Park Road", "note": "On the street", "limit": "2 hours" },
+        { "name": "Laguna Lookout", "note": "The end of Viewland Drive", "limit": "4 hours", "at": [-26.39112, 153.09563] }
+      ]
+    },
+    {
+      "id": "junction",
+      "name": "Noosa Junction",
+      "text": "Up the hill from Hastings Street, about a 20 minute walk. The 620 and 627 buses go down for 50 cents.",
+      "spots": [
+        { "name": "Lanyana Way", "limit": "No limit", "easy": true },
+        { "name": "Noosa Cinema", "note": "Some spots have no limit", "limit": "3 hours", "at": [-26.39719, 153.09134] },
+        { "name": "Cooyar Street", "limit": "2 or 6 hours" },
+        { "name": "Noosa Professional Centre", "note": "Some spots have no limit", "limit": "1 or 2 hours" },
+        { "name": "Girraween Sports Complex", "note": "South of the Junction", "limit": "No limit", "easy": true, "at": [-26.41182, 153.09326] }
+      ]
+    },
+    {
+      "id": "river",
+      "name": "Noosaville and Tewantin",
+      "text": "Park up here and take the Noosa Ferry. From Tewantin to Hastings Street it’s 35 to 45 minutes.",
+      "spots": [
+        { "name": "Albert Street, Noosaville", "limit": "No limit", "easy": true, "at": [-26.39835, 153.06338] },
+        { "name": "Gympie Terrace, Noosaville", "note": "Some spots have no limit", "limit": "2 hours", "at": [-26.39753, 153.06354] },
+        { "name": "Council Chambers, Tewantin", "limit": "No limit", "easy": true },
+        { "name": "Noosa Marina, Tewantin", "note": "Put your number plate in for the free hours. There’s free street parking outside", "limit": "3 hours free, then paid", "at": [-26.394472, 153.041652] }
+      ]
+    },
+    {
+      "id": "east",
+      "name": "Sunshine Beach to Peregian",
+      "text": "A swim without the hunt. The surf club still gets busy on a good beach day.",
+      "spots": [
+        { "name": "Sunshine Beach Surf Club", "limit": "No limit", "easy": true, "at": [-26.40593, 153.11207] },
+        { "name": "Bicentennial Drive, Sunshine Beach", "limit": "No limit", "easy": true },
+        { "name": "Webb Road, Sunshine Beach", "limit": "No limit", "easy": true },
+        { "name": "Aquatic Centre, Sunrise Beach", "limit": "No limit", "easy": true, "at": [-26.40722, 153.09837] },
+        { "name": "Kingfisher Drive, Peregian Beach", "limit": "4 hours" },
+        { "name": "Digital Hub, Peregian Beach", "limit": "No limit", "easy": true }
+      ]
+    }
+  ],
+  "surf": [
+    "Good surf makes parking a lot harder, especially at the national park. The points break right along the track, so surfers are there at first light.",
+    "Council counted cars on a Saturday of great surf in February 2018. The national park was more than 80% full by 6:30am, and close to full from about 11am to 5:30pm."
+  ],
+  "kind": [
+    { "title": "Be patient and smile", "text": "Everyone’s after the same spot." },
+    { "title": "Ask if they’re leaving", "text": "See someone walking back with sandy feet? Just ask." },
+    { "title": "Say thanks", "text": "A wave and a thank you go a long way." }
+  ],
+  "rules": [
+    "The limits run from 8am to 5pm. The sign where you park always wins.",
+    "Council put the fine for overstaying up to $125 in 2025, and its camera cars read number plates.",
+    "No parking on nature strips or across driveways, and no sleeping in the car overnight."
+  ],
+  "secret": {
+    "title": "There’s a secret one too",
+    "text": "We keep a few spots of our own for when all of this is full. Send us a message on Instagram and we’ll send you the secret parking guide.",
+    "button": "Message @noosaapp",
+    "url": "https://ig.me/m/noosaapp"
+  }
+}
