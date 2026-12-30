@@ -14,8 +14,8 @@
 //   ideas/                 the app's guides ("Ideas for a day"), and ideas/<guide id>/ for each
 //   free-holiday-bus/      Council's free summer loop bus (facts in BUS below)
 //   bus-times/             Translink's routes round Noosa, each with a link to its own timetable
-//   parking/               car parks, their limits and when they fill (scripts/parking.json, the app's own file)
 //                          (scripts/bus-page.mjs, with the home page's bus and ferry strip)
+//   parking/               car parks, their limits and when they fill (scripts/parking.json, the app's own file)
 //   new-years-eve/         what's on that night, late hours and getting home
 //   christmas-day/         what's open on Christmas Day and Boxing Day
 //   how-we-check/          who makes the guide and how the facts are checked
@@ -2179,7 +2179,7 @@ ${block(
   '',
   `      <p class="text">Leave the car at the AFL Grounds on Weyba Road and catch the free bus into Noosa Heads. Council says there are more than 400 spaces, and its plans for the summer include a temporary bus stop with a marquee, seats and lighting, and a drop-off area.</p>
       <p class="text">Noosa Junction is the other place to leave a car: from ${dateSpan(BUS.junctionParking.from, BUS.junctionParking.to)} the Noosa Junction car park's limit goes from two hours to six. From the Junction's bus station, routes 620 and 627 run to Noosa Heads bus station, for Hastings Street and Main Beach. Those are ordinary Translink buses, at 50 cents a trip.</p>
-      <p class="text"><a href="/parking/">Where to park in Noosa</a> has the rest: every car park, its limit and when it fills.</p>`,
+      <p class="text"><a href="/parking/">Where to park in Noosa</a> has the rest: the car parks, their limits and when they fill.</p>`,
 )}
 
 ${block(
