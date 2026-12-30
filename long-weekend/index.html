@@ -1,0 +1,2051 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The perfect long weekend in Noosa: a 3 day itinerary, stop by stop · Noosa App</title>
+<meta name="description" content="Three days in Noosa planned by locals: the first swim, Eumundi Markets, the river, the national park walk and a long lunch to finish. Pick your weekend and it works around what’s open.">
+<link rel="canonical" href="https://noosaapp.com.au/long-weekend/">
+<meta name="apple-itunes-app" content="app-id=6828637417, app-argument=https://noosaapp.com.au/long-weekend/">
+<script>if (location.search) document.querySelector('meta[name="apple-itunes-app"]').content = 'app-id=6828637417, app-argument=' + location.href</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Noosa App">
+<meta property="og:locale" content="en_AU">
+<meta property="og:title" content="The perfect long weekend">
+<meta property="og:description" content="Three days in Noosa planned by locals: the first swim, Eumundi Markets, the river, the national park walk and a long lunch to finish. Pick your weekend and it works around what’s open.">
+<meta property="og:image" content="https://noosaapp.com.au/img/p/teq-full-teq-140034-1400.jpg">
+<meta property="og:image:alt" content="Noosa Boardwalk at First Point, Noosa Heads, Queensland">
+<meta property="og:url" content="https://noosaapp.com.au/long-weekend/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F3F5F5">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className = 'js';</script>
+<script>(function () {
+  var d = document, w = window, root = d.documentElement, KEY = 'noosa-grow', tapped;
+  // The home page glides to its own links. Going back must not glide down from the top as well: the
+  // page goes straight to where it was left, with the card in view to fold back into.
+  root.style.scrollBehavior = 'auto';
+  w.addEventListener('pageshow', function () { setTimeout(function () { root.style.scrollBehavior = ''; }, 400); });
+  if (!('onpagereveal' in w)) return;
+  function read() { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function write(o) { try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function path(url) { try { var u = new URL(url, location.href); return u.origin === location.origin ? u.pathname : ''; } catch (e) { return ''; } }
+  function seen(el) {
+    if (!el) return false;
+    var b = el.getBoundingClientRect();
+    return b.width > 0 && b.height > 0 && b.bottom > 40 && b.top < w.innerHeight - 40 && b.right > 0 && b.left < w.innerWidth;
+  }
+  // The photo of the card a link belongs to.
+  function photoOf(a) {
+    var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
+    return seen(img) ? img : undefined;
+  }
+  function loaded(img) { return img.complete && img.naturalWidth > 0; }
+  // Until a photo is here, the one the card was showing stands in for it.
+  function stand(img, now) {
+    if (!img || loaded(img) || !now.src) return;
+    img.style.background = 'url("' + now.src + '") ' + now.at + ' / cover';
+    img.classList.add('held');
+  }
+  function cardFor(to) {
+    var all = d.querySelectorAll('a[href]');
+    for (var i = 0; i < all.length; i++) {
+      var img = path(all[i].href) === to && !all[i].closest('.top, .foot') && photoOf(all[i]);
+      if (img) return img;
+    }
+  }
+  function lead() { var el = d.getElementById('top-photo'); return el && (el.classList.contains('hero') ? el : el.querySelector('img')); }
+  function round(el) {
+    if (el.classList.contains('hero')) return getComputedStyle(el).borderRadius; // square on top, round at its foot
+    for (var i = 0; el && i < 3; i++, el = el.parentElement) {
+      var r = parseFloat(getComputedStyle(el).borderTopLeftRadius);
+      if (r) return r + 'px';
+    }
+    return '0px';
+  }
+  function name(el, change) {
+    el.style.viewTransitionName = 'grow';
+    function off() { el.style.viewTransitionName = ''; }
+    change.finished.then(off, off);
+  }
+  function corners(from, to) { root.style.setProperty('--grow-from', from); root.style.setProperty('--grow-to', to); }
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    var to = a && !a.target && path(a.href), img = to && to !== location.pathname && !a.closest('.top, .foot') && photoOf(a);
+    tapped = img && loaded(img) ? { to: to, img: img } : undefined;
+  }, true);
+  w.addEventListener('pageswap', function (e) {
+    var now = read(), here = location.pathname, t = tapped, el;
+    var next = e.activation && e.activation.entry && path(e.activation.entry.url);
+    tapped = undefined;
+    if (t && (!next || next === t.to) && seen(t.img)) {
+      el = t.img;
+      now = { from: here, to: t.to, src: el.currentSrc || el.src, at: getComputedStyle(el).objectPosition, round: round(el) };
+    } else if (now.to === here && (!next || next === now.from)) {
+      el = lead();
+      if (el) now.lead = round(el);
+    }
+    now.left = here;
+    write(now);
+    if (e.viewTransition && seen(el)) name(el, e.viewTransition);
+  });
+  w.addEventListener('pagereveal', function (e) {
+    if (!e.viewTransition) return;
+    var now = read(), here = location.pathname, el;
+    if (now.left === now.from && here === now.to) {
+      el = lead();
+      if (!seen(el)) return;
+      var img = el.tagName === 'IMG' ? el : el.querySelector('img');
+      stand(img, now);
+      root.classList.add('grown');
+      corners(now.round, round(el));
+    } else if (now.left === now.to && here === now.from) {
+      el = cardFor(now.to);
+      if (!el) return;
+      stand(el, now);
+      corners(now.lead || '0px', round(el));
+    } else return;
+    name(el, e.viewTransition);
+  });
+})();</script>
+<link rel="expect" href="#top-photo" blocking="render">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://noosaapp.com.au/long-weekend/#page",
+      "url": "https://noosaapp.com.au/long-weekend/",
+      "name": "The perfect long weekend",
+      "description": "Three days in Noosa planned by locals: the first swim, Eumundi Markets, the river, the national park walk and a long lunch to finish. Pick your weekend and it works around what’s open.",
+      "inLanguage": "en-AU",
+      "dateModified": "2026-12-30",
+      "isPartOf": {
+        "@id": "https://noosaapp.com.au/#site"
+      },
+      "publisher": {
+        "@id": "https://noosaapp.com.au/#org"
+      },
+      "about": {
+        "@type": "Place",
+        "name": "Noosa, Queensland, Australia"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://noosaapp.com.au/#org",
+      "name": "Noosa App",
+      "url": "https://noosaapp.com.au/",
+      "description": "The Noosa App is a free local guide to Noosa, Queensland, for iPhone.",
+      "logo": "https://noosaapp.com.au/img/icon.png",
+      "email": "noosaapp@gmail.com",
+      "sameAs": [
+        "https://apps.apple.com/app/noosa-app-local-guide/id6828637417",
+        "https://www.instagram.com/noosaapp/"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Noosa App",
+          "item": "https://noosaapp.com.au/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Ideas for a day",
+          "item": "https://noosaapp.com.au/ideas/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "The perfect long weekend",
+          "item": "https://noosaapp.com.au/long-weekend/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-latin.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  :root { --bg: #F3F5F5; --surface: #FFFFFF; --ink: #1F2D35; --ink-soft: #3B4950; --muted: #5D6A71; --hairline: #E1E6E8; --border: #D5DDE0; --line: #CFD8DB; --knob: #8FA0A6; --laguna: #3F6E82; --ph: #E9EEF0; --tint: #E6EFF2; --gut: 48px; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  a { color: var(--laguna); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color 0.2s ease, text-decoration-color 0.2s ease; }
+  a, button, label { -webkit-tap-highlight-color: transparent; }
+  ::selection { background: rgba(63,110,130,0.2); }
+  a:hover { color: #2F5566; }
+  :focus-visible { outline: 2px solid var(--laguna); outline-offset: 3px; border-radius: 6px; }
+  [hidden] { display: none !important; }
+  svg { display: block; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--gut); }
+
+  .top { position: relative; z-index: 20; }
+  .top.over { position: absolute; left: 0; right: 0; top: 0; }
+  /* With scripts on, the menu stays put as the page scrolls: over the photo at first, then on a
+     bar of the page's own grey once the words reach it (the app's pages do the same). */
+  .js { --stick: 76px; }
+  .js .top { position: sticky; top: 0; }
+  .js .top.over { position: fixed; }
+  .top { transition: background-color 0.3s ease, box-shadow 0.3s ease, -webkit-backdrop-filter 0.3s ease, backdrop-filter 0.3s ease; }
+  .top.stuck { background-color: rgba(243,245,245,0.84); -webkit-backdrop-filter: saturate(1.6) blur(20px); backdrop-filter: saturate(1.6) blur(20px); box-shadow: inset 0 -1px 0 rgba(31,45,53,0.07); }
+  .top .wrap { position: relative; display: flex; align-items: center; gap: 8px; min-height: 76px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; text-decoration: none; color: var(--ink); }
+  .brand, .nav a, .pill, .menu { transition: color 0.3s ease, background-color 0.3s ease, opacity 0.3s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .brand:hover { color: var(--ink); }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .brand span { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
+  .nav { display: flex; align-items: center; gap: 2px; }
+  .nav a, .pill { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: var(--ink-soft); text-decoration: none; }
+  .nav a:hover { color: var(--ink); }
+  .nav a[aria-current] { color: var(--ink); font-weight: 600; }
+  .pill { margin-left: 6px; padding: 0 20px; font-weight: 600; white-space: nowrap; color: #fff; background: var(--ink); }
+  .pill:hover { color: #fff; background: #2B3C46; }
+  /* On a computer, Get the app also offers a code to scan with the phone. Never on a touch screen. */
+  .get-w { position: relative; display: inline-flex; margin-left: 6px; }
+  .get-w .pill { margin-left: 0; }
+  .scan, .scan-in { display: none; }
+  @media (hover: hover) and (pointer: fine) and (min-width: 801px) {
+    .scan { position: absolute; top: calc(100% + 10px); right: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 168px; padding: 14px 14px 12px; background: #fff; border: 1px solid var(--hairline); border-radius: 18px; font-size: 12.5px; font-weight: 500; line-height: 1.35; color: var(--ink-soft); text-align: center; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s 0.18s; pointer-events: none; }
+    .scan img { display: block; width: 132px; height: 132px; }
+    .get-w:hover .scan, .get-w:focus-within .scan { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+    .scan-in { display: flex; align-items: center; gap: 14px; font-size: 14px; line-height: 1.45; color: var(--muted); text-align: left; }
+    .scan-in img { display: block; flex: none; width: 84px; height: 84px; padding: 6px; background: #fff; border: 1px solid var(--hairline); border-radius: 14px; }
+  }
+  .menu { display: none; width: 44px; height: 44px; margin-left: 4px; padding: 0; border: 0; border-radius: 999px; background: rgba(31,45,53,0.06); color: var(--ink); cursor: pointer; align-items: center; justify-content: center; }
+  .menu svg { width: 22px; height: 22px; }
+  .look { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 44px; color: var(--ink-soft); }
+  .look svg { width: 21px; height: 21px; }
+  .look:hover { color: var(--ink); background: rgba(31,45,53,0.05); }
+  .over:not(.stuck) .brand, .over:not(.stuck) .brand:hover, .over:not(.stuck) .nav a, .over:not(.stuck) .look, .over:not(.stuck) .menu { color: #fff; }
+  .over:not(.stuck) .look:hover { background: rgba(255,255,255,0.18); }
+  .over:not(.stuck) .nav a { opacity: 0.9; }
+  .over:not(.stuck) .nav a:hover, .over:not(.stuck) .nav a[aria-current] { opacity: 1; }
+  .over:not(.stuck) .pill, .over:not(.stuck) .menu { background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .over:not(.stuck) .pill:hover { background: rgba(255,255,255,0.28); }
+
+  .hero { position: relative; height: clamp(460px, 64vh, 640px); overflow: hidden; border-radius: 0 0 32px 32px; background: #22323A; color: #fff; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero::before, .hero::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
+  .hero::before { top: 0; height: 180px; background: linear-gradient(rgba(18,28,34,0.5), rgba(18,28,34,0)); }
+  .hero::after { bottom: 0; height: 78%; background: linear-gradient(rgba(18,28,34,0), rgba(18,28,34,0.22) 38%, rgba(18,28,34,0.74)); }
+  .hero.dim::before { height: 220px; background: linear-gradient(rgba(18,28,34,0.72), rgba(18,28,34,0)); }
+  .hero.dim::after { height: 100%; background: linear-gradient(rgba(18,28,34,0.12), rgba(18,28,34,0.5) 42%, rgba(18,28,34,0.86)); }
+  .hero .wrap { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding-bottom: 52px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .glass { display: inline-flex; align-items: center; gap: 0; min-height: 36px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,0.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
+  a.glass { gap: 6px; min-height: 44px; padding: 0 16px 0 10px; }
+  a.glass { transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  a.glass:hover { color: #fff; background: rgba(255,255,255,0.28); }
+  .glass svg { width: 18px; height: 18px; }
+  h1 { margin: 0; font-weight: 300; letter-spacing: -0.035em; line-height: 1.04; }
+  .hero h1 { margin-top: 20px; max-width: 15em; font-size: clamp(40px, 5.4vw, 68px); text-wrap: balance; }
+  .hero .sub { margin: 16px 0 0; max-width: 36em; font-size: 20px; line-height: 1.45; color: rgba(255,255,255,0.94); }
+  .cap { position: absolute; z-index: 2; right: var(--gut); bottom: 18px; margin: 0; font-size: 12px; color: rgba(255,255,255,0.82); text-align: right; }
+  .cap.tall { display: none; }
+  .head { padding-top: 36px; }
+  .head .eyebrow { margin: 0; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .head h1 { margin-top: 12px; font-size: clamp(40px, 5.4vw, 64px); }
+  .head .sub { margin: 16px 0 0; max-width: 36em; font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
+
+  .page { padding-top: 56px; padding-bottom: 96px; display: flex; flex-direction: column; }
+  .intro { order: 1; margin-bottom: 36px; }
+  .intro:empty { display: none; }
+  .lead { margin: 0; max-width: 42em; font-size: 19px; line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; }
+  .lead + .lead { margin-top: 12px; }
+  .rail, .rail-in { display: contents; }
+  .content { order: 9; min-width: 0; }
+  .content:not(.flow) > * + * { margin-top: 56px; }
+  section { scroll-margin-top: calc(92px + var(--stick, 0px)); }
+  .rl { display: none; }
+  .rg ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .rg a { display: flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: 999px; font-size: 15px; font-weight: 500; color: var(--ink-soft); text-decoration: none; }
+  .rg a { transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .rg a:hover { border-color: var(--ink); color: var(--ink); }
+  .rg.week .d, .rg.week .n { transition: color 0.25s ease; }
+  .rg.kinds { order: 2; margin-bottom: 6px; }
+  .rg.kinds ul { flex-wrap: nowrap; gap: 0; max-width: 460px; padding: 4px; background: var(--surface); border-radius: 999px; }
+  .rg.kinds li { flex: 1 1 auto; }
+  .rg.kinds a { justify-content: center; padding: 0 8px; border: 0; font-size: 14px; white-space: nowrap; }
+  .rg.kinds a[aria-current] { background: var(--ink); color: #fff; font-weight: 600; }
+  .rg.season { order: 3; margin-bottom: 6px; }
+  .rg.season ul { gap: 0 20px; padding: 0 4px; }
+  .rg.season a { padding: 0; border: 0; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .rg .lg { display: none; }
+  .rg.week { order: 4; position: sticky; top: var(--stick, 0px); z-index: 4; margin: 0 calc(-1 * var(--gut)) 24px; padding: 8px var(--gut); background: rgba(243,245,245,0.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .rg.week ul { flex-wrap: nowrap; gap: 4px; }
+  .rg.week li { flex: 1 1 0; min-width: 0; }
+  .rg.week a { flex-direction: column; justify-content: center; min-height: 54px; padding: 0; border: 0; border-radius: 14px; }
+  .rg.week .d { font-size: 12px; line-height: 1.3; color: var(--muted); }
+  .rg.week .n { font-size: 17px; line-height: 1.3; font-weight: 600; color: var(--ink); }
+  .rg.week .c { display: none; }
+  .rg.week a.on { background: var(--ink); }
+  .rg.week a.on .d, .rg.week a.on .n { color: #fff; }
+  .rg.toc { display: none; }
+  .rg.facts { order: 2; margin-bottom: 36px; }
+  .rg.facts dl { margin: 0; padding: 4px 20px; background: var(--surface); border-radius: 20px; }
+  .rg.facts dl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; padding: 13px 0; border-top: 1px solid var(--hairline); font-size: 15px; }
+  .rg.facts dl > div:first-child { border-top: 0; }
+  .rg.facts dt { color: var(--muted); }
+  .rg.facts dd { margin: 0; font-weight: 600; }
+
+  /* Pages that bring their own <main> (scripts/answer-pages.mjs): one plain column, no photo on top. */
+  .flow { width: 100%; max-width: 820px; margin: 0 auto; }
+  .flow > section, .flow > .app { margin-top: 56px; }
+  .flow > h1 { font-size: clamp(40px, 5.4vw, 60px); }
+  .flow .back { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 6px; font-size: 14px; font-weight: 600; text-decoration: none; }
+  .updated { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--laguna); }
+  .updated span { display: inline-block; margin-right: 14px; }
+  .updated a { color: inherit; text-underline-offset: 3px; }
+  .range { margin: 14px 0 0; font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
+  .flow .lead { margin-top: 20px; font-size: 18px; }
+  .flow .lead + .lead { margin-top: 10px; }
+  .flow h2 + .count { margin: -8px 0 14px; white-space: normal; }
+  .pl .thumb { width: 104px; height: 104px; }
+  .flow .tag { display: inline-flex; padding: 3px 10px; background: var(--tint); color: var(--laguna); font-size: 13px; }
+  .plain { margin: 0; padding: 4px 24px; list-style: none; background: var(--surface); border-radius: 20px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+  .plain > li { padding: 14px 0; border-top: 1px solid var(--hairline); }
+  .plain > li:first-child { border-top: 0; }
+  .plain strong { font-weight: 600; color: var(--ink); }
+  .flow .more { margin: 10px 0 0; }
+  .sh { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 16px; }
+  h2 { margin: 0 0 14px; font-size: 26px; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
+  .sh h2 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  h2.day { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 16px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+  .foot a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .foot a:hover { color: var(--laguna); text-decoration-color: currentColor; }
+  .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
+  .count { margin: 0; font-size: 14px; color: var(--muted); }
+  .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .more svg { width: 18px; height: 18px; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .more:hover svg { transform: translateX(3px); }
+  .text { margin: 0 0 14px; max-width: 44em; font-size: 16px; line-height: 1.65; color: var(--ink-soft); text-wrap: pretty; }
+  .text:last-child { margin-bottom: 0; }
+  .card + .text, .rows + .text, .facts + .text { margin-top: 14px; }
+
+  .card, .rows, .facts { margin: 0; padding: 4px 24px; list-style: none; background: var(--surface); border-radius: 20px; }
+  .ev { display: grid; grid-template-columns: 128px minmax(0, 1fr) 96px; column-gap: 20px; align-items: start; padding: 20px 0; border-top: 1px solid var(--hairline); scroll-margin-top: calc(92px + var(--stick, 0px)); }
+  .ev:first-child { border-top: 0; }
+  .when { margin: 2px 0 0; font-size: 15px; line-height: 1.45; font-weight: 600; font-variant-numeric: tabular-nums; }
+  h3 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
+  .ev h3 a { color: inherit; text-decoration: none; }
+  .ev h3 a:hover { color: var(--laguna); }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a:hover { color: var(--laguna); }
+  .where { margin: 3px 0 0; font-size: 15px; color: var(--ink-soft); }
+  .where a, .at a, .rows strong a { color: inherit; text-decoration-color: var(--line); }
+  .where a:hover, .at a:hover, .rows strong a:hover { color: var(--laguna); text-decoration-color: currentColor; }
+  .kind { color: var(--muted); }
+  .blurb { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+  .tix { margin: 10px 0 0; font-size: 14px; font-weight: 600; }
+  .credit { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
+  .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
+  .thumb.ph svg { width: 26px; height: 26px; }
+  .day-n { margin: 0 0 14px; }
+  .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
+  .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+  .rows > li:first-child { border-top: 0; }
+  .rows strong { font-weight: 600; color: var(--ink); }
+  .rows .s { display: block; font-size: 14px; color: var(--muted); }
+  .rows.split > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: baseline; }
+  .rows .v { max-width: 22em; font-weight: 600; color: var(--ink); text-align: right; }
+  .facts > div { display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 20px; padding: 16px 0; border-top: 1px solid var(--hairline); }
+  .facts > div:first-child { border-top: 0; }
+  .facts dt { font-size: 15px; font-weight: 600; }
+  .facts dd { margin: 0; font-size: 15px; color: var(--ink-soft); }
+
+  .guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .guides > li:nth-child(3n+1) { grid-column: 1 / -1; }
+  .g { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--surface); border-radius: 20px; color: inherit; text-decoration: none; }
+  .g { transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .g:hover { color: inherit; }
+  .g-p { aspect-ratio: 1 / 1; overflow: hidden; background: var(--ph); color: var(--knob); display: flex; align-items: center; justify-content: center; }
+  .guides > li:nth-child(3n+1) .g-p { aspect-ratio: 16 / 10; }
+  .g-p img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .g-p svg { width: 28px; height: 28px; }
+  .g:hover .g-p img { transform: scale(1.035); }
+  .g-b { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
+  .g-o { font-size: 12px; font-weight: 600; color: var(--laguna); }
+  .g-t { font-size: 16px; line-height: 1.3; }
+  .g-s { display: none; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+  .g-m { margin-top: auto; padding-top: 6px; font-size: 12px; color: var(--muted); }
+  .g-c { font-size: 11px; color: var(--muted); }
+  .guides > li:nth-child(3n+1) .g-b { gap: 6px; padding: 16px 18px 18px; }
+  .guides > li:nth-child(3n+1) .g-o { font-size: 13px; }
+  .guides > li:nth-child(3n+1) .g-t { font-size: 20px; letter-spacing: -0.015em; }
+  .guides > li:nth-child(3n+1) .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
+
+  .lw-card { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); margin: 0 0 20px; overflow: hidden; background: var(--surface); border-radius: 24px; color: inherit; text-decoration: none; }
+  .lw-card:hover { color: inherit; }
+  .lw-pic { position: relative; min-height: 280px; overflow: hidden; background: var(--ph, #E9EEF0); }
+  .lw-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .lw-card:hover .lw-pic img { transform: scale(1.03); }
+  .lw-words { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px; padding: 28px 36px; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
+  .lw-words strong { font-size: 28px; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; color: var(--ink); }
+  .lw-words b { margin-top: 6px; font-weight: 600; color: var(--laguna); }
+  .lw-card:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .lw-words small { font-size: 11px; line-height: 1.4; color: var(--muted); }
+  @media (max-width: 700px) {
+    .lw-card { grid-template-columns: minmax(0, 1fr); border-radius: 20px; }
+    .lw-pic { min-height: 0; aspect-ratio: 16 / 10; }
+    .lw-words { gap: 6px; padding: 18px 20px 20px; font-size: 15px; }
+    .lw-words strong { font-size: 21px; }
+  }
+
+  .borrow { margin: 0 0 22px; }
+  .stops { margin: 0; padding: 0; list-style: none; }
+  .stop { display: grid; grid-template-columns: 22px minmax(0, 1fr); }
+  .st-t { grid-column: 2; grid-row: 1; margin: 0 0 6px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--laguna); }
+  .st-t small { margin-left: 6px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .st-l { grid-column: 1; grid-row: 1 / span 2; position: relative; }
+  .st-l::before { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 1.5px; background: var(--line); }
+  .stop:first-child .st-l::before { top: 8px; }
+  .stop:last-child .st-l::before { bottom: auto; height: 8px; }
+  .st-l::after { content: ""; position: absolute; left: 0; top: 5px; width: 9px; height: 9px; border-radius: 999px; background: var(--knob); outline: 4px solid var(--bg); }
+  .st-c { grid-column: 2; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; align-items: start; margin: 0 0 22px; padding: 16px 18px; background: var(--surface); border-radius: 18px; }
+  .stop:last-child .st-c { margin-bottom: 0; }
+  .st-c .thumb { width: 76px; height: 76px; border-radius: 12px; }
+  .st-n { margin: 4px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
+  .st-m { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  .st-m a { font-weight: 600; text-decoration: none; }
+
+  .app { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 28px 24px 0; background: var(--surface); border-radius: 24px; }
+  .app-t { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .app-i { width: 52px; height: 52px; border-radius: 13px; }
+  .app h2 { margin: 4px 0 0; font-size: 26px; }
+  .app p { margin: 0; max-width: 30em; font-size: 16px; color: var(--ink-soft); }
+  .app .small { font-size: 13px; color: var(--muted); }
+  .btn { display: inline-flex; align-items: center; min-height: 50px; margin-top: 4px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; }
+  .btn { transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .btn:hover { background: #2B3C46; color: #fff; }
+  .pill:active, .btn:active, .menu:active, a.glass:active, .rg a:active { transform: scale(0.96); transition-duration: 0.3s, 0.3s, 0.3s, 0.09s; }
+  .btn:active, a.glass:active { transition-duration: 0.25s, 0.09s; }
+  .rg a:active { transition-duration: 0.25s, 0.25s, 0.25s, 0.09s; }
+  .g:active { transform: scale(0.985); transition-duration: 0.09s; }
+  .fl a { transition: color 0.2s ease; }
+  .app-s { align-self: center; width: 216px; height: 236px; margin-top: 28px; overflow: hidden; border: 6px solid var(--ink); border-bottom: 0; border-radius: 34px 34px 0 0; background: var(--bg); }
+  .app-s img { display: block; width: 100%; height: auto; }
+
+  footer.foot { display: block; margin: 16px auto 0; padding-bottom: 56px; }
+  .foot-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding-top: 36px; border-top: 1px solid var(--border); }
+  .foot-b { grid-column: 1 / -1; }
+  .foot .name { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+  .foot-b p { margin: 8px 0 0; max-width: 34em; font-size: 13px; color: var(--muted); }
+  .fl p { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
+  .fl a { display: block; padding: 11px 0; font-size: 14px; line-height: 22px; color: var(--ink-soft); text-decoration: none; }
+  .fl a:hover { color: var(--laguna); }
+
+  .brand, .menu { flex: none; }
+  .nav a, .pill { white-space: nowrap; }
+  /* Below this the menu folds behind its button, with room to spare for "Saved 12" above it. */
+  @media (min-width: 1001px) and (max-width: 1120px) { .top .wrap { padding: 0 28px; } .nav { gap: 0; } .nav a { padding: 0 10px; } }
+  @media (max-width: 1000px) {
+    .js .menu { display: inline-flex; }
+    .look { margin-left: 0; }
+    .js .nav { display: none; position: absolute; right: var(--gut); top: calc(100% - 4px); z-index: 8; min-width: 232px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; background: var(--surface); border-radius: 20px; box-shadow: 0 6px 24px rgba(31,45,53,0.08); }
+    .js .open .nav { display: flex; transform-origin: top right; animation: menu-in 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .js .nav a, .js .over .nav a, .js .over:not(.stuck) .nav a { min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; color: var(--ink); opacity: 1; }
+    .js .nav a[aria-current] { background: var(--bg); }
+    html:not(.js) .top .wrap { flex-wrap: wrap; padding-top: 10px; }
+    html:not(.js) .nav { order: 3; flex-wrap: wrap; width: 100%; }
+  }
+  @media (max-width: 389px) { .top .pill { padding: 0 13px; font-size: 14px; } }
+  @media (max-width: 374px) { .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .top .pill { padding: 0 11px; font-size: 14px; } }
+
+  @media (max-width: 800px) {
+    :root { --gut: 20px; }
+    .js { --stick: 64px; }
+    .top .wrap { min-height: 64px; }
+    .hero { height: clamp(420px, 68vh, 560px); border-radius: 0 0 28px 28px; }
+    .hero .wrap { padding-bottom: 62px; }
+    .hero h1, .head h1 { font-size: clamp(34px, 9.6vw, 46px); letter-spacing: -0.03em; }
+    .hero .sub, .head .sub { margin-top: 12px; font-size: 17px; }
+    .cap { left: var(--gut); right: var(--gut); bottom: 14px; font-size: 11px; line-height: 1.4; text-align: left; }
+    .page { padding-top: 32px; padding-bottom: 72px; }
+    .intro { margin-bottom: 28px; }
+    .lead { font-size: 17px; }
+    .content:not(.flow) > * + * { margin-top: 48px; }
+    .flow > section, .flow > .app { margin-top: 48px; }
+    h2 { font-size: 23px; }
+    .card, .rows, .facts { padding: 2px 18px; }
+    .none { padding: 18px; }
+    .ev { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 14px; padding: 18px 0; }
+    .ev .when { grid-column: 1; grid-row: 1; margin: 0 0 4px; font-size: 14px; color: var(--laguna); }
+    .ev .what { grid-column: 1; grid-row: 2; }
+    .ev .ev-p, .ev > .ev-l { grid-column: 2; grid-row: 1 / span 2; }
+    .ev .thumb { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; border-radius: 12px; }
+    .rows.split > li, .facts > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+    .rows .v { max-width: none; text-align: left; }
+    .cap.wide { display: none; }
+    .cap.tall { display: block; }
+  }
+  @media (min-width: 700px) {
+    .rows.cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+    .rows.cols > li:nth-child(2) { border-top: 0; }
+    .guides { gap: 20px; }
+    .guides > li:nth-child(3n+1) { grid-column: auto; }
+    .g-p, .guides > li:nth-child(3n+1) .g-p { aspect-ratio: 5 / 4; }
+    .g-b, .guides > li:nth-child(3n+1) .g-b { gap: 6px; padding: 18px 20px 20px; }
+    .g-o, .guides > li:nth-child(3n+1) .g-o { font-size: 13px; }
+    .g-t, .guides > li:nth-child(3n+1) .g-t { font-size: 20px; letter-spacing: -0.015em; }
+    .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .g-m, .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
+    .g-c { font-size: 11.5px; }
+    .guides.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stop { grid-template-columns: 92px 30px minmax(0, 1fr); }
+    .st-t { grid-column: 1; grid-row: 1; margin: 0; padding-top: 19px; text-align: right; font-size: 15px; color: var(--ink); }
+    .st-t small { display: block; margin: 2px 0 0; font-size: 12px; }
+    .st-l { grid-column: 2; grid-row: 1; }
+    .st-l::before { left: 50%; margin-left: -0.75px; }
+    .stop:first-child .st-l::before { top: 26px; }
+    .stop:last-child .st-l::before { height: 26px; }
+    .st-l::after { left: 50%; top: 24px; margin-left: -4.5px; }
+    .st-c { grid-column: 3; grid-row: 1; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 18px; margin-bottom: 12px; padding: 18px 20px; }
+    .st-c .thumb { width: 104px; height: 104px; border-radius: 14px; }
+    .app { display: grid; grid-template-columns: minmax(0, 1fr) 232px; column-gap: 40px; align-items: center; padding: 44px 48px 0; }
+    .app-t { padding-bottom: 44px; }
+    .app h2 { font-size: 28px; }
+    .app-s { align-self: end; width: 232px; height: 292px; margin-top: 0; }
+    .foot-in { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; padding-top: 40px; }
+    .fl a { padding: 6px 0; }
+  }
+  @media (min-width: 700px) and (max-width: 999px) {
+    .guides.three { gap: 12px; }
+    .guides.three .g-s { display: none; }
+    .guides.three .g-b, .guides.three > li:nth-child(3n+1) .g-b { padding: 14px 16px 16px; }
+    .guides.three .g-t, .guides.three > li:nth-child(3n+1) .g-t { font-size: 17px; }
+  }
+  @media (min-width: 1000px) {
+    .foot-in { grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 32px; }
+    .foot-b { grid-column: auto; }
+    .guides { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .page { display: block; }
+    .page.railed { display: grid; grid-template-columns: 232px minmax(0, 1fr); column-gap: 72px; align-items: start; }
+    .railed > .intro { grid-column: 2; grid-row: 1; }
+    .railed > .rail { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: stretch; }
+    .railed > .content { grid-column: 2; grid-row: 2; }
+    .rail-in { display: flex; flex-direction: column; gap: 28px; position: sticky; top: calc(28px + var(--stick, 0px)); }
+    section, .ev { scroll-margin-top: calc(28px + var(--stick, 0px)); }
+    .rl { display: block; margin: 0 0 6px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .rg, .rg.kinds, .rg.season, .rg.week, .rg.facts { position: static; margin: 0; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .rg.toc { display: block; }
+    .rg.week { order: 3; }
+    .rg.season { order: 4; }
+    .rg .lg { display: inline; }
+    .rg .sm { display: none; }
+    .rg ul, .rg.week ul, .rg.kinds ul, .rg.season ul { flex-direction: column; flex-wrap: nowrap; gap: 2px; max-width: none; padding: 0; background: none; border-radius: 0; }
+    .rg a, .rg.week a, .rg.kinds a, .rg.season a { flex-direction: row; justify-content: flex-start; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--ink-soft); }
+    .rg a:hover { background: rgba(31,45,53,0.04); }
+    .rg a.on, .rg.kinds a[aria-current], .rg.week a.on { background: var(--surface); color: var(--ink); font-weight: 600; }
+    .rg.week .d, .rg.week .n, .rg.week a.on .d, .rg.week a.on .n { font-size: 15px; line-height: 1.6; font-weight: inherit; color: inherit; }
+    .rg.week a.today .n { display: none; }
+    .rg.week .c { display: block; margin-left: auto; font-size: 13px; font-weight: 500; color: var(--muted); }
+    .rg.facts dl { padding: 0 12px; background: none; }
+    .rg.facts dl > div { grid-template-columns: minmax(0, 1fr); row-gap: 0; padding: 12px 0; }
+    .rg.facts dt { font-size: 13px; }
+  }
+
+  /* What js/noosa.js fills in: open or shut, what's on right now, the bookmarks. */
+  .now { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+  .now b { font-weight: 600; color: var(--ink); }
+  .now b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 8px; background: var(--knob); }
+  .now.on b { color: #3E6B47; }
+  .now.on b::before { background: #5E9A6A; }
+  .sv { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 40px; background: none; color: var(--knob); font: inherit; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .sv::after { content: ""; position: absolute; inset: -2px; }
+  .sv:hover { color: var(--laguna); background: rgba(63,110,130,0.08); }
+  .sv:active { transform: scale(0.9); }
+  .sv[aria-pressed="true"] { color: var(--laguna); }
+  .sv[aria-pressed="true"] svg { fill: currentColor; }
+  .sv.wide { width: auto; min-height: 50px; padding: 0 22px 0 18px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .nav-saved svg { display: none; }
+  @media (min-width: 1001px) and (max-width: 1360px) {
+    .nav.mine a[href="/business/"] { display: none; }
+    .nav.both .nav-saved .w { display: none; }
+    .nav.both .nav-saved svg { display: block; }
+    .nav.both .nav-saved .n { margin-left: 4px; }
+  }
+  .nav-saved .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--laguna); color: #fff; font-size: 12px; font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; margin: 0; padding: 12px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s; }
+  .toast.up { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .ev-p { position: relative; display: block; }
+  .ev-l { display: block; }
+  .plus { position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 36px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .plus::after { content: ""; position: absolute; inset: -5px; }
+  .plus:hover { background: var(--tint); }
+  .plus:active { transform: scale(0.9); }
+  .plus .tick, .plus.in .add { display: none; }
+  .plus.in .tick { display: inline; }
+  .plus.in { background: var(--ink); color: #fff; }
+  .live { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: #E3EFE5; color: #35603E; font-size: 12px; font-weight: 600; }
+  .ev.over { opacity: 0.55; }
+  .ev.over .plus { display: none; }
+  .ev.over .live { background: var(--ph); color: var(--muted); }
+
+  /* Small motion: a little everywhere, never a lot anywhere. All of it waits on scripts being on
+     (a page with none is whole and still), and none of it runs with Reduce Motion. */
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes settle { from { transform: scale(1.05); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes breathe { 50% { background-color: #F1F4F5; } }
+  @keyframes arrive { from { opacity: 0.3; } }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* One page to the next: the menu holds still, the page changes softly underneath. */
+    @view-transition { navigation: auto; }
+    .top { view-transition-name: site-top; }
+    .rg.kinds a[aria-current] { view-transition-name: kinds-on; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; animation-timing-function: ease; }
+    ::view-transition-group(kinds-on) { animation-duration: 0.36s; animation-timing-function: cubic-bezier(0.3, 1.2, 0.5, 1); }
+    /* The top of a page settles in: the photo eases back a touch, the words rise one after another. */
+    .js .hero > img, .js .hero > picture img { animation: settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .js .hero .wrap > *, .js .head > *, .js .flow > .back, .js .flow > .updated, .js .flow > h1, .js .flow > .range, .js .flow > .lead { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .js .hero .wrap > :nth-child(1), .js .head > :nth-child(1) { animation-delay: 0.08s; }
+    .js .hero .wrap > :nth-child(2), .js .head > :nth-child(2), .js .flow > h1 { animation-delay: 0.16s; }
+    .js .hero .wrap > :nth-child(3), .js .head > :nth-child(3), .js .flow > .range, .js .flow > .lead { animation-delay: 0.24s; }
+    .js .hero .wrap > :nth-child(n+4), .js .head > :nth-child(n+4) { animation-delay: 0.32s; }
+    .js .hero .cap { animation: fade 0.9s ease 0.5s both; }
+    /* Further down, each part comes up as it's scrolled to (scripts add .rv to what starts out of view). */
+    .rv { opacity: 0; transform: translateY(18px); }
+    .rv.in { opacity: 1; transform: none; transition: opacity 0.6s ease var(--d, 0s), transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s); }
+    .stop.rv .st-l::after { transform: scale(0); }
+    .stop.rv.in .st-l::after { transform: none; transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--d, 0s) + 0.18s); }
+    .app.rv .app-s { transform: translateY(28px); }
+    .app.rv.in .app-s { transform: none; transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--d, 0s) + 0.12s); }
+    /* A photo still on its way breathes softly, then comes in over it. */
+    img.wait { animation: breathe 1.8s ease-in-out infinite; }
+    img.came { animation: arrive 0.5s ease both; }
+    .g-p img.wait { animation: none; opacity: 0; }
+    .g-p img.came { animation: fade 0.6s ease both; }
+    .g-p:has(img.wait) { animation: breathe 1.8s ease-in-out infinite; }
+    @keyframes pop { 40% { transform: scale(1.28); } }
+    .sv.pop svg { animation: pop 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(94,154,106,0.4); } 70%, 100% { box-shadow: 0 0 0 7px rgba(94,154,106,0); } }
+    .now.on b::before { animation: live 2.6s ease-out infinite; }
+  }
+
+  @keyframes grow-round { from { border-radius: var(--grow-from, 14px); } to { border-radius: var(--grow-to, 14px); } }
+  @keyframes grow-in { from { opacity: 0; } }
+  @keyframes grow-out { to { opacity: 0; } }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(grow) { animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+    ::view-transition-image-pair(grow) { overflow: clip; animation: grow-round 0.46s cubic-bezier(0.32, 0.72, 0, 1) both; }
+    ::view-transition-old(grow), ::view-transition-new(grow) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; animation: none; }
+    ::view-transition-new(grow) { animation: grow-in 0.24s ease 0.06s both; }
+    /* Its other half isn't in view: it only fades. */
+    ::view-transition-old(grow):only-child { animation: grow-out 0.24s ease both; }
+    /* A photo with another standing in for it is already in view: it doesn't fade in again. */
+    img.held, .g-p img.held { opacity: 1; animation: none; }
+    /* A page that was grown into doesn't settle its photo as well. */
+    .js.grown .hero > img, .js.grown .hero > picture img { animation: none; }
+  }
+
+  /* A find box: only with scripts on, as it filters in the browser. */
+  .find { display: none; }
+  .js .find { position: relative; display: flex; align-items: center; max-width: 420px; margin-top: 22px; color: var(--muted); }
+  .find svg { position: absolute; left: 18px; pointer-events: none; }
+  .find input { width: 100%; min-height: 50px; padding: 0 20px 0 46px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; transition: border-color 0.2s ease; }
+  .find input::placeholder { color: var(--muted); }
+  .find input:focus { outline: none; border-color: var(--ink); }
+  /* Places as photo tiles. */
+  .tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
+  .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tl li:hover img { transform: scale(1.035); }
+  .tl h3 { margin-top: 10px; font-size: 16px; }
+  .tl h3 a { color: inherit; text-decoration: none; }
+  .tl h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+  .tl .where { margin-top: 1px; font-size: 14px; color: var(--muted); }
+  .tl .now { margin-top: 2px; }
+  .tl .credit { margin-top: 4px; font-size: 11px; }
+  @media (max-width: 899px) { .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } .tl h3 { font-size: 15px; } .tl .where { font-size: 13px; } }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
+  .jump a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; border: 1px solid var(--border); color: var(--ink-soft); font-size: 15px; font-weight: 500; text-decoration: none; }
+  .jump a:hover { border-color: var(--ink); color: var(--ink); }
+  .pl { display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 16px; padding: 18px 0; border-top: 1px solid var(--hairline); }
+  .pl:first-child { border-top: 0; }
+  .pl { position: relative; }
+  .pl .sv { position: absolute; right: 5px; top: 23px; width: 30px; height: 30px; background: rgba(255,255,255,0.94); }
+  .pl .sv::after { inset: -7px; }
+  .pl .sv svg { width: 16px; height: 16px; }
+  .pl.nopic .sv { right: 0; top: 14px; }
+  .pl.nopic .what { padding-right: 44px; }
+  .pl.nopic { grid-template-columns: minmax(0, 1fr); }
+  .pl h3 a { color: var(--ink); text-decoration: none; }
+  .pl h3 a:hover { text-decoration: underline; }
+  .pl .hours { margin: 6px 0 0; font-size: 14px; color: var(--ink-soft); }
+  .pl .tag { margin-left: 2px; vertical-align: 1px; }
+  .tag.quiet { background: var(--bg); color: var(--muted); }
+  .more { margin: 12px 0 0; font-size: 15px; font-weight: 600; }
+  .content:not(.flow) h2 + .count { margin: -8px 0 14px; white-space: normal; }
+  .content:not(.flow) .tag { display: inline-flex; padding: 3px 10px; background: var(--tint); color: var(--laguna); font-size: 13px; }
+  /* The ferry's times: a stop a line, every departure beside it. */
+  .way-h { margin: 22px 0 10px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .ft { margin: 0; padding: 4px 20px; background: var(--surface); border-radius: 18px; list-style: none; }
+  .ft li { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 6px 16px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--hairline); }
+  .ft li:first-child { border-top: 0; }
+  .ft-s { font-size: 15px; font-weight: 600; }
+  .ft-s small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+  .ft-s .kind { font-weight: 400; color: var(--muted); }
+  .content:not(.flow) .ft-now { margin: 0 0 14px; white-space: normal; }
+  .ft .times { display: flex; flex-wrap: wrap; gap: 4px 2px; margin-left: -9px; font-variant-numeric: tabular-nums; }
+  .ft time { padding: 3px 9px; border-radius: 999px; font-size: 14.5px; color: var(--ink-soft); white-space: nowrap; }
+  .ft .arr time { color: var(--muted); }
+  .ft time.gone { color: var(--muted); opacity: 0.55; }
+  .ft time.next { background: var(--ink); color: #fff; font-weight: 600; }
+  .ft-days dt { white-space: nowrap; }
+  @media (max-width: 560px) {
+    .ft { padding: 2px 16px; }
+    .ft li { grid-template-columns: minmax(0, 1fr); }
+    .ft-s small { display: inline; margin-left: 6px; }
+  }
+  .content:not(.flow) #find-none, #find-none { margin-top: 14px; white-space: normal; }
+  .finding section.none, .finding .pv li.none { display: none; }
+  /* Every place: photos, or the same places as a plain list. */
+  .find-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
+  .find-row .find { flex: 1 1 280px; margin: 0; }
+  .view { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #E6EBEC; }
+  .view[hidden] { display: none; }
+  .view button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+  .view button:hover { color: var(--ink); }
+  .view button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; }
+  .view svg { width: 18px; height: 18px; }
+  .tl.pv { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; }
+  .pv .sv { position: absolute; z-index: 1; right: 10px; top: 10px; width: 36px; height: 36px; background: rgba(255,255,255,0.94); }
+  .pv .sv::after { inset: -4px; }
+  .pv .sv svg { width: 18px; height: 18px; }
+  @media (max-width: 899px) { .tl.pv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; } }
+  .as-list .tl.pv { display: block; columns: 2; column-gap: 32px; padding: 6px 24px; background: var(--surface); border-radius: 20px; }
+  .as-list .pv li { display: block; break-inside: avoid; padding: 12px 0; box-shadow: 0 1px 0 var(--hairline); }
+  .as-list .pv li:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  .as-list .pv h3 { margin: 0; }
+  .as-list .pv .ph-w, .as-list .pv .now, .as-list .pv .credit, .as-list .pv .sv { display: none; }
+  @media (max-width: 700px) { .as-list .tl.pv { columns: 1; padding: 4px 18px; } }
+  .finding .rv { opacity: 1; transform: none; }
+  /* Filters over a long list. */
+  .filters { display: flex; flex-direction: column; gap: 8px; margin: 24px 0 0; }
+  .f-g { display: flex; flex-wrap: wrap; gap: 8px; }
+  .f { min-height: 44px; padding: 0 17px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .f:hover { border-color: var(--ink); color: var(--ink); }
+  .f:active { transform: scale(0.96); }
+  .f[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .f-r { display: flex; align-items: center; gap: 14px; min-height: 28px; margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+  .f-clear { min-height: 44px; margin: -8px 0; padding: 0 4px; border: 0; background: none; color: var(--laguna); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  /* Over a list: the switch on the right, the filters on the left. */
+  .tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px 24px; margin-top: 24px; }
+  .tools .filters { grid-column: 1; grid-row: 1; margin: 0; }
+  .tools .view { grid-column: 2; grid-row: 1; justify-self: end; }
+  .tools:not(.has-f) .view { grid-column: 1; justify-self: start; }
+  .js .tools .f-more { display: none; }
+  /* A list as photos: the same rows, each a photo with its words under it. Places with no photo of ours
+     go in a row of their own at the end, as words. */
+  .pl .say { margin: 6px 0 0; font-size: 14px; color: var(--ink-soft); }
+  html:not(.as-list) .pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; padding: 0; border-radius: 0; background: none; }
+  html:not(.as-list) .pics .pl { display: flex; flex-direction: column; padding: 0; border: 0; }
+  html:not(.as-list) .pics .thumb { order: -1; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 18px; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.3s ease; }
+  html:not(.as-list) .pics .pl:hover .thumb { filter: brightness(1.05); }
+  html:not(.as-list) .pics .what { padding: 10px 0 0; }
+  html:not(.as-list) .pics h3 { font-size: 16px; }
+  html:not(.as-list) .pics h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+  html:not(.as-list) .pics h3 a:hover { text-decoration: none; }
+  html:not(.as-list) .pics .tag { position: absolute; z-index: 1; left: 10px; top: 10px; margin: 0; background: rgba(255,255,255,0.94); color: var(--laguna); }
+  html:not(.as-list) .pics .tag.quiet { color: var(--ink-soft); }
+  html:not(.as-list) .pics .where { margin-top: 1px; font-size: 14px; color: var(--muted); }
+  html:not(.as-list) .pics .now { margin-top: 2px; }
+  html:not(.as-list) .pics .blurb { margin-top: 4px; font-size: 14px; line-height: 1.5; }
+  html:not(.as-list) .pics .hours { display: none; }
+  html:not(.as-list) .pics .credit { margin-top: 4px; font-size: 11px; }
+  html:not(.as-list) .pics .sv { z-index: 1; right: 10px; top: 10px; width: 36px; height: 36px; }
+  html:not(.as-list) .pics .nopic { padding-top: 14px; border-top: 1px solid var(--border); }
+  html:not(.as-list) .pics .nopic .what { padding: 0 36px 0 0; }
+  html:not(.as-list) .pics .nopic .sv { right: -6px; top: 8px; background: none; }
+  html:not(.as-list) .pics .nopic .tag { position: static; background: none; padding: 0; color: var(--muted); font-weight: 500; }
+  html:not(.as-list) .pics .pl:not(.nopic) + .nopic { grid-column-start: 1; }
+  @media (max-width: 899px) {
+    html:not(.as-list) .pics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+    html:not(.as-list) .pics h3 { font-size: 15px; }
+    html:not(.as-list) .pics .where { font-size: 13px; }
+  }
+  @media (max-width: 799px) {
+    .tools { grid-template-columns: auto auto minmax(0, 1fr); gap: 12px 8px; }
+    .tools .view { grid-column: 1; }
+    .js .tools .f-more { display: inline-flex; align-items: center; grid-column: 2; grid-row: 1; min-height: 52px; }
+    .js .tools .f-more[hidden] { display: none; }
+    .tools .filters { grid-column: 1 / -1; grid-row: 2; }
+    .js .tools .filters:not(.up) .f-g { display: none; }
+    .js .tools .filters:not(.up) .f-r:not(.has) { display: none; }
+    html:not(.as-list) .pics .blurb, html:not(.as-list) .pics .nopic .blurb { display: none; }
+    html:not(.as-list) .pics .tag { max-width: calc(100% - 62px); padding: 3px 9px; font-size: 11.5px; line-height: 1.35; border-radius: 12px; }
+  }
+  .pl.x, .filtering section.none, .pl.none { display: none; }
+  html:not(.as-list) .pics .pl.none, html:not(.filtering):not(.as-list) body:not(.filtering) .pics .pl.x { display: none; }
+  .filtering .pl.x:not(.none) { display: grid; }
+  .filtering .rv { opacity: 1; transform: none; }
+  .as-list .filtering .pl:not(.none) { border-top: 1px solid var(--hairline); }
+  .as-list .filtering .pl.first { border-top: 0; }
+  .js .intro .has-f ~ .jump { display: none; }
+  .f-jump { appearance: none; -webkit-appearance: none; width: auto; max-width: 116px; padding-right: 36px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%235F6E76' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; }
+  .intro .jump { margin-top: 20px; }
+  .intro .note { max-width: 42em; margin-top: 16px; }
+  @media (min-width: 1000px) { .railed .intro .jump, .railed .f-jump { display: none; } }
+  .meta { margin: 10px 0 0; font-size: 18px; color: var(--ink-soft); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+  .gallery { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 28px 0 0; }
+  .gallery figure { position: relative; }
+  .gallery .shot { display: block; width: 100%; padding: 0; border: 0; border-radius: 14px; background: none; cursor: zoom-in; overflow: hidden; }
+  .gallery .shot:focus-visible { outline-offset: 2px; border-radius: 14px; }
+  .gallery .shot img { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gallery .shot:hover img { transform: scale(1.02); }
+  .gallery .all { position: absolute; right: 10px; bottom: 10px; min-height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 0 16px 0 13px; border: 0; border-radius: 40px; background: rgba(255,255,255,0.94); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .gallery .pic { position: relative; display: block; }
+  .gallery.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery.one { grid-template-columns: minmax(0, 400px); }
+  .gallery figure { margin: 0; }
+  .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
+  .gallery.one img { aspect-ratio: 3 / 2; }
+  .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+  .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
+  .btn.line { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .btn.line:hover { background: var(--ink); color: #fff; }
+  .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
+  .note strong { display: block; color: var(--ink); }
+  /* A place's own page: its words on the left, what you need to go there on the right. */
+  .flow.wide { max-width: none; }
+  .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .pp-h h1 { font-size: clamp(36px, 5vw, 60px); }
+  .pp-h .now { margin-top: 8px; font-size: 16px; }
+  .pp-h .sv { flex: none; }
+  .pp { display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto 1fr; column-gap: 64px; margin-top: 32px; }
+  .pp-a { grid-column: 1; }
+  .pp-b { grid-column: 1; grid-row: 2; }
+  .pp-s { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(20px + var(--stick, 0px)); }
+  .pp .pp-a > :first-child { margin-top: 0; }
+  .pp .about { margin-top: 18px; font-size: 19px; line-height: 1.6; text-wrap: pretty; }
+  .pp .chips + .about { margin-top: 18px; }
+  .pp .note { margin-top: 20px; }
+  .pp-b > section { margin-top: 44px; }
+  .pp .acts { display: block; margin: 0 0 14px; }
+  .pp .acts .btn { width: 100%; justify-content: center; min-height: 52px; margin: 0; padding: 0 18px; font-size: 16px; white-space: nowrap; }
+  .act-r { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+  .act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 72px; padding: 10px 4px; border-radius: 18px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; transition: background-color 0.25s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .act:hover { background: var(--tint); color: var(--ink); }
+  .act:active { transform: scale(0.96); }
+  .act svg { width: 22px; height: 22px; color: var(--laguna); }
+  .here { margin: 6px 0 0; font-size: 16px; color: var(--ink-soft); }
+  .here b { font-weight: 600; color: var(--ink); }
+  .bus { margin: 2px 4px 0; font-size: 14.5px; }
+  .order { margin-top: 14px; padding: 18px 20px 8px; background: var(--surface); border-radius: 20px; }
+  .order h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .order > p { margin: 4px 0 6px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .order ul { margin: 0; padding: 0; list-style: none; }
+  .order li + li { border-top: 1px solid var(--hairline); }
+  .order li a { display: block; padding: 12px 24px 12px 0; color: var(--ink); text-decoration: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238FA0A6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3l5 5-5 5'/%3E%3C/svg%3E") no-repeat right center; }
+  .order li strong { display: block; font-size: 15px; font-weight: 600; }
+  .order li span { font-size: 13.5px; color: var(--muted); }
+  .order li a:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .pp .facts { margin-top: 14px; padding: 4px 20px; }
+  .pp .facts > div { grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
+  .pp .facts dt, .pp .facts dd { font-size: 14.5px; }
+  .pp .facts dd { overflow-wrap: anywhere; }
+  .wk { display: block; }
+  .wk > span { display: grid; grid-template-columns: 88px minmax(0, 1fr); padding: 1px 0; }
+  .wk .shut { color: var(--muted); }
+  .wk .today { font-weight: 600; color: var(--ink); }
+  .pm { position: relative; display: block; overflow: hidden; aspect-ratio: 640 / 420; border-radius: 20px; background: #F1F4F1; }
+  .pm > svg { width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pm:hover > svg { transform: scale(1.02); }
+  .pm-n { font: 500 20px Manrope, sans-serif; fill: #5F6E76; stroke: #fff; stroke-width: 5; paint-order: stroke; text-anchor: middle; }
+  .pm-pin { position: absolute; width: 38px; height: 46px; margin: -44px 0 0 -19px; }
+  .pm-pin path { fill: var(--c); stroke: #fff; stroke-width: 2.4; }
+  .pm-pin circle { fill: #fff; }
+  .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
+  .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
+  .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .pp-n { margin: 22px 0 0; }
+  .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
+  .pp-u a { color: inherit; }
+  @media (max-width: 999px) {
+    .pp { display: block; margin-top: 24px; }
+    .pp-s { position: static; margin-top: 28px; }
+    .pp .about { font-size: 17px; }
+  }
+  @media (max-width: 560px) {
+    .pp-h .sv.wide { width: 48px; min-height: 48px; padding: 0; }
+    .pp-h .sv-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .pp-h { align-items: flex-start; gap: 12px; }
+  }
+  .steps { margin: 14px 0 0; padding: 4px 20px 4px 40px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--ink-soft); }
+  .steps li { padding: 12px 0; border-top: 1px solid var(--hairline); }
+  .steps li:first-child { border-top: 0; }
+  .steps strong { color: var(--ink); }
+  .cols { columns: 2; column-gap: 32px; }
+  .cols li { break-inside: avoid; }
+  @media (max-width: 700px) {
+    .pl { grid-template-columns: minmax(0, 1fr) 80px; column-gap: 14px; padding: 16px 0; }
+    .pl .thumb { width: 80px; height: 80px; border-radius: 12px; }
+    .meta { font-size: 16px; }
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+    .gallery:not(.two) figure:first-child { grid-column: 1 / -1; }
+    .gallery:not(.two) figure:first-child img { aspect-ratio: 3 / 2; }
+    .gallery.one { grid-template-columns: minmax(0, 1fr); }
+    .about { font-size: 16px; }
+    .cols { columns: 1; }
+  }
+
+  .head .sub { max-width: 34em; }
+  .pd-w { display: grid; gap: 28px; margin-top: 8px; }
+  .pd { min-width: 0; }
+  .pd[hidden], .pd-w [hidden] { display: none; }
+  .pd-q { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .pd-q legend { padding: 0; margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+  .pd-q + .pd-q { margin-top: 20px; }
+  .pd-c { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pd-ask { padding: 22px 22px 24px; background: var(--surface); border-radius: 24px; }
+  .pd-ask .f { background: var(--bg); border-color: transparent; }
+  .pd-ask .f:hover { border-color: var(--knob); }
+  .pd-ask .f[aria-pressed="true"] { background: var(--ink); }
+  .pd-t { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 22px; scroll-margin-top: calc(18px + var(--stick, 0px)); }
+  .pd-t h2 { margin: 0; }
+  .pd-t p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+  .pd-g { display: flex; gap: 8px; }
+  .pd-g button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 46px; min-height: 46px; padding: 0 18px; border: 1px solid var(--border); border-radius: 46px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .pd-g button:hover { border-color: var(--knob); }
+  .pd-g button:active { transform: scale(0.96); }
+  .pd-g button.rnd { padding: 0; }
+  .pd-g svg, .pd-do svg { flex: none; width: 17px; height: 17px; }
+  .pd-l { margin: 0; padding: 0; list-style: none; }
+  .pd-s { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); padding-bottom: 28px; }
+  .pd-s::before { content: ""; position: absolute; left: 84px; top: 12px; bottom: -12px; width: 1.5px; background: var(--line); }
+  .pd-s:last-child::before { display: none; }
+  .pd-s::after { content: ""; position: absolute; left: 80px; top: 8px; width: 9.5px; height: 9.5px; border-radius: 10px; background: var(--laguna); box-shadow: 0 0 0 4px var(--bg); }
+  .pd-h { padding-top: 1px; font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.01em; }
+  .pd-h small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+  .pd-b { position: relative; margin-left: 10px; display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 0; overflow: hidden; background: var(--surface); border-radius: 22px; }
+  .pd-b.nopic { grid-template-columns: minmax(0, 1fr); }
+  .pd-p { position: relative; min-height: 176px; background: var(--ph); }
+  .pd-p img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pd-x { display: flex; flex-direction: column; min-width: 0; padding: 16px 20px 12px; }
+  .pd-x h3 { margin: 0; padding-right: 40px; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+  .pd-x h3 a { color: var(--ink); text-decoration: none; }
+  .pd-x h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .pd-m { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+  .pd-i { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+  .pd-n { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; font-weight: 600; color: var(--laguna); }
+  .pd-n a { color: inherit; }
+  .pd-b .credit { margin: 6px 0 0; font-size: 11px; }
+  .pd-a { display: flex; flex-wrap: wrap; gap: 0 2px; margin: auto 0 0 -12px; padding-top: 6px; }
+  .pd-ask .f .has { display: none; width: 7px; height: 7px; margin-left: 8px; border-radius: 7px; background: var(--laguna); }
+  .pd-ask .f.some .has { display: inline-block; vertical-align: 1px; }
+  .pd-ask .f.some[aria-pressed="true"] .has { background: #fff; }
+  .pd-a button, .pd-a a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 44px; background: none; color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .pd-a button:hover, .pd-a a:hover { background: var(--bg); color: var(--ink); }
+  .pd-a svg { width: 17px; height: 17px; }
+  .pd-a button[aria-pressed="true"] { color: var(--laguna); }
+  .pd-a .off { min-width: 44px; justify-content: center; margin-left: auto; color: var(--muted); }
+  .pd-n.gig { font-weight: 500; }
+  .pd-n.wet { font-weight: 500; color: var(--ink-soft); }
+  .pd-back { margin: 0 0 22px 106px; font-size: 14.5px; color: var(--muted); }
+  .pd-back button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--laguna); font: inherit; font-weight: 600; cursor: pointer; }
+  .pd-b .sv { position: absolute; right: 12px; top: 10px; }
+  .pd-e { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 16px; color: var(--ink-soft); }
+  .pd-do { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0 106px; }
+  .pd-do .btn { gap: 8px; min-height: 48px; margin: 0; padding: 0 20px; font-size: 15px; border: 1px solid var(--ink); font-family: inherit; cursor: pointer; }
+  .pd-u { margin: 14px 0 0 106px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+  .pd-on { margin: 26px 0 0 106px; }
+  .pd-on h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+  .pd-on ul { margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+  .pd-on li { padding: 4px 0; }
+  .pd-link { flex-basis: 100%; }
+  .pd-link input { width: 100%; max-width: 480px; min-height: 48px; padding: 0 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
+  @media (min-width: 1000px) {
+    .pd-w { grid-template-columns: 324px minmax(0, 1fr); gap: 48px; align-items: start; }
+    .pd-ask { position: sticky; top: calc(16px + var(--stick, 0px)); }
+  }
+  @media (max-width: 700px) {
+    .pd-ask { padding: 18px 16px 20px; border-radius: 20px; }
+    .pd-ask .f { padding: 0 14px; }
+    .pd-s { grid-template-columns: minmax(0, 1fr); padding: 0 0 24px 22px; }
+    .pd-s::before { left: 4px; top: 12px; }
+    .pd-s::after { left: 0; top: 7px; }
+    .pd-h { margin-bottom: 8px; }
+    .pd-h small { display: inline; margin-left: 8px; }
+    .pd-b { margin-left: 0; grid-template-columns: minmax(0, 1fr); }
+    .pd-p { min-height: 0; aspect-ratio: 16 / 10; }
+    .pd-b .sv { background: rgba(255,255,255,0.94); }
+    .pd-b.nopic .sv { background: none; }
+    .pd-b:not(.nopic) h3 { padding-right: 0; }
+    .pd-do, .pd-u, .pd-on, .pd-back { margin-left: 22px; }
+    .pd-a { margin: 4px -8px 0; }
+    .pd-a button, .pd-a a { padding: 0 6px; gap: 5px; }
+    .pd-t { margin-bottom: 18px; }
+  }
+  /* The arrow alone, so the row stays on one line. */
+  @media (max-width: 389px) {
+    .pd-a a { min-width: 44px; justify-content: center; }
+    .pd-a a span { display: none; }
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @keyframes pd-in { from { opacity: 0; transform: translateY(14px); } }
+    .pd-s.in .pd-b { animation: pd-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i) * 45ms); }
+  }
+  @media print {
+    .top, .foot, .app, .pd-ask, .pd-do, .pd-a, .toast, .tr, .pd-b .sv, #ideas, .pd-g, .pd-back { display: none !important; }
+    .pd-w { display: block; }
+    .pd-s { break-inside: avoid; padding-bottom: 12px; }
+    .pd-p { min-height: 110px; }
+  }
+
+  .lw { margin-top: 8px; }
+  .js .lw-w:not(.on), .lw .pd-b:not(.on), .lw [hidden] { display: none; }
+  .js .lw-w > h2 { display: none; }
+  .lw-w + .lw-w { margin-top: 56px; }
+  .lw-tip { margin: 22px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
+  .lw-d + .lw-d { margin-top: 32px; }
+  .lw-t { margin: 0 0 20px; }
+  .lw-t .d { margin: 0 0 2px; font-size: 14.5px; font-weight: 600; color: var(--laguna); }
+  .lw-t h3 { margin: 0; font-size: 26px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; }
+  .lw-t p { margin: 4px 0 0; max-width: 40em; font-size: 15px; line-height: 1.5; color: var(--muted); }
+  .lw-t .hol { color: var(--ink-soft); }
+  .lw .pd-x h4 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; }
+  .lw .pd-x h4 a { color: var(--ink); text-decoration: none; }
+  .lw .pd-x h4 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .lw .pd-s.sun .pd-h small { font-weight: 600; color: var(--ink-soft); }
+  .lw .pd-h small { padding-right: 24px; line-height: 1.4; white-space: normal; }
+  .lw .lw-or { margin: 8px 0 0 10px; }
+  .js .lw .lw-or { display: none; }
+  .lw .pd-do, .lw .pd-u { margin-left: 106px; }
+  .lw .pd-u + .pd-u { margin-top: 6px; }
+  .lw-f { margin: 8px 0 0; }
+  @media (max-width: 700px) {
+    .lw-t h3 { font-size: 22px; }
+    .lw .pd-do, .lw .pd-u { margin-left: 0; }
+    .lw .pd-h small { padding-right: 0; }
+    .lw .pd-do .btn { flex: 1 1 100%; justify-content: center; }
+  }
+  @media print { .lw .pd-b:not(.on), .lw-w:not(.on) { display: none; } }
+</style>
+</head>
+<body>
+<!-- Built by scripts/build-pages.mjs from the Noosa App's own listings. Don't edit by hand: the next build replaces it. -->
+<!-- built 2026-12-30 -->
+<header class="top over">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="the Noosa App, home">
+      <img src="/img/icon.png" alt="" width="36" height="36">
+      <span>noosa</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/whats-on/">What's on</a>
+      <a href="/where-to-eat/">Where to eat</a>
+      <a href="/things-to-do/">Things to do</a>
+      <a href="/ideas/">Ideas for a day</a>
+      <a href="/map/">Map</a>
+      <a href="/business/">For businesses</a>
+    </nav>
+    <a class="look" href="/places/" data-look="/js/search.js?v=ede65dde" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></a>
+    <span class="get-w"><a class="pill" href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">Get the app</a><span class="scan" aria-hidden="true"><img src="/img/qr-app.svg" alt="" width="132" height="132" loading="lazy" decoding="async"><span>Point your phone’s camera here</span></span></span>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+  </div>
+</header>
+<div class="hero" id="top-photo">
+  <img src="/img/p/teq-full-teq-140034-1400.jpg" srcset="/img/p/teq-full-teq-140034-800.jpg 800w, /img/p/teq-full-teq-140034-1400.jpg 1400w, /img/p/teq-full-teq-140034-2000.jpg 2000w" sizes="(max-width: 700px) 240vw, 100vw" alt="Noosa Boardwalk at First Point, Noosa Heads, Queensland" fetchpriority="high" decoding="async">
+  <div class="wrap">
+    <h1>The perfect long weekend</h1>
+    <p class="sub">Three days in Noosa, stop by stop</p>
+  </div>
+  <p class="cap">Noosa Boardwalk at First Point, Noosa Heads, Queensland · Photo courtesy of Tourism and Events Queensland</p>
+</div>
+
+<main class="wrap page">
+  <div class="intro">
+    <p class="updated">From the <a href="/">Noosa App</a>, a free local guide to Noosa</p>
+    <p class="lead">Three days in Noosa, stop by stop: the swim, the markets, the river, the national park and a long lunch to finish. Pick your weekend and it sorts itself around what’s open.</p>
+  </div>
+  <div class="content">
+  <div class="pd-w lw" id="weekend">
+    <div class="pd-ask">
+      <fieldset class="pd-q" hidden>
+        <legend>Which weekend</legend>
+        <div class="pd-c" data-dates></div>
+      </fieldset>
+      <fieldset class="pd-q" hidden>
+        <legend>Which three days</legend>
+        <div class="pd-c"><button type="button" class="f" data-w="fri" aria-pressed="false">Friday to Sunday</button><button type="button" class="f" data-w="sat" aria-pressed="false">Saturday to Monday</button></div>
+      </fieldset>
+      <p class="lw-tip">Book the two dinners and the last lunch before you come. The rest you can wing.</p>
+    </div>
+    <div class="pd">
+    <div class="lw-w on" data-way="fri">
+      <h2>Friday to Sunday</h2>
+      <section class="lw-d" data-day="0" aria-labelledby="h-fri-0">
+        <div class="lw-t">
+          <p class="d">Day one</p>
+          <h3 id="h-fri-0">Settle in</h3>
+          <p>Get here for lunch and don’t plan much else.<span class="sky"></span></p>
+          <p class="hol" hidden></p>
+        </div>
+        <ol class="pd-l">
+        <li class="pd-s" data-key="arrive" data-at="750" data-stay="45" data-meal="lunch">
+          <div class="pd-h"><span class="t">12:30pm</span><small>Lunch by the sand</small></div>
+          <div>
+          <div class="pd-b on" data-p="bistro-c" data-n="Bistro C" data-h="[[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1350,1]],[[660,1350,1]]]" data-k="[[[660,900],[1005,1290]],[[660,900],[1005,1290]],[[660,900],[1005,1290]],[[660,900],[1005,1290]],[[660,900],[1005,1290]],[[660,900],[1005,1290]],[[660,900],[1005,1290]]]">
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-143247.jpg" alt="Bistro C, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/bistro-c/">Bistro C</a></h4>
+              <p class="pd-m">Modern Australian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Drop the bags and go straight to a table looking over Main Beach.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.sevenrooms.com/explore/bistrocnoosaheads/reservations/create/search/" rel="noopener" data-book="bistro-c" data-meal="lunch" aria-label="Book a table at Bistro C"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Bistro C for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Bistro%20C%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJZ0zEiJ5pk2sRcIYXsc_bztQ" rel="noopener" data-go="Bistro C" data-apple="https://maps.apple.com/?daddr=-26.386372,153.090560&amp;q=Bistro%20C" aria-label="Directions to Bistro C"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="season" data-n="Season" data-h="[[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1320,1]],[[660,1320,1]]]" data-k="[[[660,930],[1020,1260]],[[660,930],[1020,1260]],[[660,930],[1020,1260]],[[660,930],[1020,1260]],[[660,930],[1020,1260]],[[660,930],[1020,1260]],[[660,930],[1020,1260]]]">
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-143279.jpg" alt="Season, Hastings Street, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/season/">Season</a></h4>
+              <p class="pd-m">Modern Australian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Drop the bags and go straight to a table looking over Main Beach.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://bookings.nowbookit.com/?accountid=19178695-08e9-46b4-929c-ffd4b83b1314&amp;venueid=2118" rel="noopener" data-book="season" data-meal="lunch" aria-label="Book a table at Season"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Season for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Season%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJrQ9m-Z5pk2sROFh791p1lA0" rel="noopener" data-go="Season" data-apple="https://maps.apple.com/?daddr=-26.385889,153.088816&amp;q=Season" aria-label="Directions to Season"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="noosa-surf-club" data-n="Noosa Heads Surf Club" data-h="[[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1380,1]],[[660,1380,1]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/sam-noosa-surf-club-1-v3.jpg" alt="Noosa Heads Surf Club" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a></h4>
+              <p class="pd-m">Surf club · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Main Beach, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Drop the bags and go straight to a table looking over Main Beach.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><button type="button" data-swap hidden aria-label="Swap Noosa Heads Surf Club for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Noosa%20Heads%20Surf%20Club%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJBQ2gMpxpk2sR1QZ2XVHuufE" rel="noopener" data-go="Noosa Heads Surf Club" data-apple="https://maps.apple.com/?daddr=-26.386810,153.091940&amp;q=Noosa%20Heads%20Surf%20Club" aria-label="Directions to Noosa Heads Surf Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <p class="pd-m lw-or">Or Season, or Noosa Heads Surf Club.</p>
+          </div>
+        </li>
+        <li class="pd-s" data-key="swim" data-at="840" data-stay="45">
+          <div class="pd-h"><span class="t">2:00pm</span><small>First swim</small></div>
+          <div>
+          <div class="pd-b on" data-p="main-beach" data-n="Main Beach" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-160484.jpg" alt="Main Beach, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/main-beach/">Main Beach</a></h4>
+              <p class="pd-m">Beach · Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Swim between the flags, then find a bit of sand and stay put.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=-26.386193,153.091937" rel="noopener" data-go="Main Beach" data-apple="https://maps.apple.com/?daddr=-26.386193,153.091937&amp;q=Main%20Beach" aria-label="Directions to Main Beach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="gelato" data-at="945" data-stay="45">
+          <div class="pd-h"><span class="t">3:45pm</span><small>Gelato</small></div>
+          <div>
+          <div class="pd-b on" data-p="massimos" data-n="Massimo&#39;s Gelateria">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-massimos-1.jpg" alt="Massimo&#39;s Gelateria" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/massimos/">Massimo&#39;s Gelateria</a></h4>
+              <p class="pd-m">Gelato · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Walk Hastings Street with one in hand.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Massimo&#39;s%20Gelateria%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJr31_Spxpk2sRypzrUf4j1KI" rel="noopener" data-go="Massimo&#39;s Gelateria" data-apple="https://maps.apple.com/?daddr=-26.387156,153.092703&amp;q=Massimo&#39;s%20Gelateria" aria-label="Directions to Massimo&#39;s Gelateria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s sun" data-key="lookout" data-sun="30" data-stay="45">
+          <div class="pd-h"><span class="t">Sunset</span><small>Get there 30 min before</small></div>
+          <div>
+          <div class="pd-b on" data-p="laguna-lookout" data-n="Laguna Lookout" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-151090.jpg" alt="Laguna Lookout, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/laguna-lookout/">Laguna Lookout</a></h4>
+              <p class="pd-m">Lookout · Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Drive up for the river and Main Beach from above. The car park is small, so don’t leave it late.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=-26.391121,153.095630" rel="noopener" data-go="Laguna Lookout" data-apple="https://maps.apple.com/?daddr=-26.391121,153.095630&amp;q=Laguna%20Lookout" aria-label="Directions to Laguna Lookout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="dinner1" data-at="1155" data-stay="45" data-meal="dinner">
+          <div class="pd-h"><span class="t">7:15pm</span><small>First dinner</small></div>
+          <div>
+          <div class="pd-b on" data-p="light-years" data-n="Light Years" data-h="[[[720,1350,1]],[[1020,1350,1]],[[1020,1350,1]],[[1020,1350,1]],[[1020,1350,1]],[[720,1410,1]],[[720,1410,1]]]" data-k="[[[720,900],[1020,1290]],[[1020,1290]],[[1020,1290]],[[1020,1290]],[[1020,1290]],[[720,900],[1020,1290]],[[720,900],[1020,1290]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-light-years-1.jpg" alt="Light Years" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/light-years/">Light Years</a></h4>
+              <p class="pd-m">Asian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Noosa Junction, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Book this one ahead, especially on a holiday weekend.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://www.sevenrooms.com/explore/lightyearsnoosa/reservations/create/search/" rel="noopener" data-book="light-years" data-meal="dinner" aria-label="Book a table at Light Years"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Light Years for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Light%20Years%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJtczNuwVpk2sRWjo5ybXo9kI" rel="noopener" data-go="Light Years" data-apple="https://maps.apple.com/?daddr=-26.396142,153.089861&amp;q=Light%20Years" aria-label="Directions to Light Years"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="locale" data-n="Locale" data-h="[[[720,1350]],[[960,1350]],[[960,1350]],[[960,1350]],[[960,1350]],[[720,1350]],[[720,1350]]]" data-k="[[[720,900],[960,1290]],[[960,1290]],[[960,1290]],[[960,1290]],[[960,1290]],[[720,900],[960,1290]],[[720,900],[960,1290]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-locale-1.jpg" alt="Locale" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/locale/">Locale</a></h4>
+              <p class="pd-m">Italian · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Hastings St, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Book this one ahead, especially on a holiday weekend.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://www.localenoosa.com.au/make-a-reservation/" rel="noopener" data-book="locale" data-meal="dinner" aria-label="Book a table at Locale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Locale for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Locale%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJjZOfAZ9pk2sRMw_LcXNjl4Q" rel="noopener" data-go="Locale" data-apple="https://maps.apple.com/?daddr=-26.387450,153.092720&amp;q=Locale" aria-label="Directions to Locale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="somedays-pizza" data-n="Somedays Pizza" data-h="[[[960,1215]],[[1020,1215]],[[1020,1215]],[[1020,1215]],[[1020,1215]],[[960,1245]],[[960,1245]]]" data-x="{&quot;2026-12-29&quot;:[[720,870],[1020,1215]],&quot;2026-12-30&quot;:[[720,870],[1020,1215]],&quot;2026-12-31&quot;:[[720,870],[1020,1215]],&quot;2027-01-01&quot;:[[720,870],[960,1245]],&quot;2027-01-02&quot;:[[720,870],[960,1245]],&quot;2027-01-04&quot;:[[720,870],[1020,1215]],&quot;2027-01-05&quot;:[[720,870],[1020,1215]],&quot;2027-01-06&quot;:[[720,870],[1020,1215]],&quot;2027-01-07&quot;:[[720,870],[1020,1215]],&quot;2027-01-08&quot;:[[720,870],[960,1245]],&quot;2027-01-09&quot;:[[720,870],[960,1245]],&quot;2027-01-11&quot;:[[720,870],[1020,1215]],&quot;2027-01-12&quot;:[[720,870],[1020,1215]],&quot;2027-01-13&quot;:[[720,870],[1020,1215]],&quot;2027-01-14&quot;:[[720,870],[1020,1215]],&quot;2027-01-03&quot;:[[720,870],[960,1215]],&quot;2027-01-10&quot;:[[720,870],[960,1215]],&quot;2027-01-15&quot;:[[720,870],[960,1245]]}" data-k="[[[720,870],[960,1215]],[[720,870],[1020,1215]],[[720,870],[1020,1215]],[[720,870],[1020,1215]],[[720,870],[1020,1215]],[[720,870],[960,1245]],[[720,870],[960,1245]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-somedays-pizza-1.jpg" alt="Somedays Pizza" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/somedays-pizza/">Somedays Pizza</a></h4>
+              <p class="pd-m">Pizza · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Junction, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Book this one ahead, especially on a holiday weekend.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://www.opentable.com.au/restref/client/?rid=133307&amp;restref=133307&amp;lang=en-AU" rel="noopener" data-book="somedays-pizza" data-meal="dinner" aria-label="Book a table at Somedays Pizza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Somedays Pizza for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Somedays%20Pizza%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJKW1WAHdpk2sR3fE5FgFW3X8" rel="noopener" data-go="Somedays Pizza" data-apple="https://maps.apple.com/?daddr=-26.396169,153.090022&amp;q=Somedays%20Pizza" aria-label="Directions to Somedays Pizza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <p class="pd-m lw-or">Or Locale, or Somedays Pizza.</p>
+          </div>
+        </li>
+        </ol>
+      </section>
+      <section class="lw-d" data-day="1" aria-labelledby="h-fri-1">
+        <div class="lw-t">
+          <p class="d">Day two</p>
+          <h3 id="h-fri-1">Markets, then the river</h3>
+          <p>Inland first thing, on the water all arvo.<span class="sky"></span></p>
+          <p class="hol" hidden></p>
+        </div>
+        <ol class="pd-l">
+        <li class="pd-s" data-key="markets" data-at="450" data-stay="60">
+          <div class="pd-h"><span class="t">7:30am</span><small>Markets and breakfast</small></div>
+          <div>
+          <div class="pd-b on" data-p="eumundi-markets" data-n="Eumundi Markets" data-h="[[],[],[],[[450,840]],[],[],[[450,840]]]" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-157867.jpg" alt="Eumundi Markets, Eumundi, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/eumundi-markets/">Eumundi Markets</a></h4>
+              <p class="pd-m">Market · Eumundi<span class="lw-o"></span></p>
+              <p class="pd-i">Go early, go hungry, and take a bag. It’s about 20 minutes inland.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Eumundi%20Markets%2C%20Hinterland%2C%20QLD&amp;destination_place_id=ChIJsR5hZcRkk2sRVt79-vaMHyk" rel="noopener" data-go="Eumundi Markets" data-apple="https://maps.apple.com/?daddr=-26.476562,152.952631&amp;q=Eumundi%20Markets" aria-label="Directions to Eumundi Markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="books" data-at="570" data-stay="45">
+          <div class="pd-h"><span class="t">9:30am</span><small>Books and a coffee</small></div>
+          <div>
+          <div class="pd-b on" data-p="berkelouw-eumundi" data-n="Berkelouw Book Barn" data-h="[[[540,960]],[[540,1020]],[[540,1020]],[[480,1020]],[[540,1020]],[[540,1020]],[[480,960]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-berkelouw-eumundi-4.jpg" alt="Berkelouw Book Barn" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/berkelouw-eumundi/">Berkelouw Book Barn</a></h4>
+              <p class="pd-m">Bookshop and cafe · Eumundi<span class="lw-o"></span></p>
+              <p class="pd-i">Across the road from the stalls. Allow longer than you think.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Berkelouw%20Book%20Barn%2C%20Hinterland%2C%20QLD&amp;destination_place_id=ChIJwbxnbcRkk2sR5m3brDPfKAM" rel="noopener" data-go="Berkelouw Book Barn" data-apple="https://maps.apple.com/?daddr=-26.476366,152.951497&amp;q=Berkelouw%20Book%20Barn" aria-label="Directions to Berkelouw Book Barn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="riverLunch" data-at="750" data-stay="45" data-meal="lunch">
+          <div class="pd-h"><span class="t">12:30pm</span><small>Lunch in Noosaville</small></div>
+          <div>
+          <div class="pd-b on" data-p="noosa-yacht-club" data-n="Noosa Yacht and Rowing Club" data-h="[[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1350,1]],[[660,1350,1]]]" data-k="[[[690,870],[1020,1170]],[[690,870],[1020,1170]],[[690,870],[1020,1170]],[[690,870],[1020,1170]],[[690,870],[1020,1200]],[[690,870],[1020,1200]],[[690,870],[1020,1200]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/sam-noosa-yacht-club-2-v2.jpg" alt="Noosa Yacht and Rowing Club" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a></h4>
+              <p class="pd-m">Club · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Terrace, Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">On the river, and fine to just walk in.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://bookings.nowbookit.com/?accountid=69785516-5866-401f-981d-e9983069c3db&amp;venueid=9699" rel="noopener" data-book="noosa-yacht-club" data-meal="lunch" aria-label="Book a table at Noosa Yacht and Rowing Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Noosa Yacht and Rowing Club for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Noosa%20Yacht%20and%20Rowing%20Club%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJkT-dGuRok2sR0ONNb8Xi62o" rel="noopener" data-go="Noosa Yacht and Rowing Club" data-apple="https://maps.apple.com/?daddr=-26.397471,153.055255&amp;q=Noosa%20Yacht%20and%20Rowing%20Club" aria-label="Directions to Noosa Yacht and Rowing Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="land-and-sea" data-n="Land &amp; Sea Brewery" data-h="[[[720,1260,1]],[],[[720,1260,1]],[[720,1260,1]],[[720,1260,1]],[[720,1320,1]],[[720,1320,1]]]" data-x="{&quot;2026-12-29&quot;:[[690,1260,1]],&quot;2026-12-30&quot;:[[690,1260,1]],&quot;2026-12-31&quot;:[[690,1260,1]],&quot;2027-01-01&quot;:[[690,1320,1]],&quot;2027-01-02&quot;:[[690,1320,1]],&quot;2027-01-03&quot;:[[690,1260,1]],&quot;2027-01-04&quot;:[[690,1260,1]],&quot;2027-01-05&quot;:[[690,1260,1]],&quot;2027-01-06&quot;:[[690,1260,1]],&quot;2027-01-07&quot;:[[690,1260,1]],&quot;2027-01-08&quot;:[[690,1320,1]],&quot;2027-01-09&quot;:[[690,1320,1]],&quot;2027-01-10&quot;:[[690,1260,1]],&quot;2027-01-11&quot;:[[690,1260,1]],&quot;2027-01-12&quot;:[[690,1260,1]],&quot;2027-01-13&quot;:[[690,1260,1]],&quot;2027-01-14&quot;:[[690,1260,1]],&quot;2027-01-15&quot;:[[690,1320,1]],&quot;2027-01-16&quot;:[[690,1320,1]],&quot;2027-01-17&quot;:[[690,1260,1]],&quot;2027-01-18&quot;:[[690,1260,1]],&quot;2027-01-19&quot;:[[690,1260,1]],&quot;2027-01-20&quot;:[[690,1260,1]],&quot;2027-01-21&quot;:[[690,1260,1]],&quot;2027-01-22&quot;:[[690,1320,1]],&quot;2027-01-23&quot;:[[690,1320,1]],&quot;2027-01-24&quot;:[[690,1260,1]],&quot;2027-01-25&quot;:[[690,1260,1]],&quot;2027-01-26&quot;:[[690,1260,1]]}" data-k="[[[720,900],[1020,1260]],[],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/biz-land-and-sea-1.jpg" alt="Land &amp; Sea Brewery" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a></h4>
+              <p class="pd-m">Brewery · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">Nothing fancy, just a good feed before the water.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo: Land &amp; Sea Brewery</p>
+              <div class="pd-a"><a href="https://bookings.nowbookit.com/?accountid=d4599abf-ef39-4378-96cf-d620f0a02816&amp;venueid=5700" rel="noopener" data-book="land-and-sea" data-meal="lunch" aria-label="Book a table at Land &amp; Sea Brewery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Land &amp; Sea Brewery for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Land%20%26%20Sea%20Brewery%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJD_GSvMZok2sRvx9-bk0KVI0" rel="noopener" data-go="Land &amp; Sea Brewery" data-apple="https://maps.apple.com/?daddr=-26.408335,153.043335&amp;q=Land%20%26%20Sea%20Brewery" aria-label="Directions to Land &amp; Sea Brewery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <p class="pd-m lw-or">Or Land &amp; Sea Brewery.</p>
+          </div>
+        </li>
+        <li class="pd-s" data-key="paddle" data-at="840" data-stay="120">
+          <div class="pd-h"><span class="t">2:00pm</span><small>Out on the river</small></div>
+          <div>
+          <div class="pd-b on" data-p="pelican-boat-hire" data-n="Pelican Boat Hire" data-h="[[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]]]" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-151110.jpg" alt="Pelican Boat Hire, Noosa River, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/pelican-boat-hire/">Pelican Boat Hire</a></h4>
+              <p class="pd-m">Boat, kayak and paddleboard hire · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Gympie Terrace, Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">A kayak, a paddleboard or a small boat. Stay upriver, well clear of the river mouth, and check what time they want it back.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Pelican%20Boat%20Hire%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJyyDdDh1pk2sRyVhpX9aeMio" rel="noopener" data-go="Pelican Boat Hire" data-apple="https://maps.apple.com/?daddr=-26.397822,153.060346&amp;q=Pelican%20Boat%20Hire" aria-label="Directions to Pelican Boat Hire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s sun" data-key="riverSunset" data-sun="30" data-stay="45">
+          <div class="pd-h"><span class="t">Sunset</span><small>Get there 30 min before</small></div>
+          <div>
+          <div class="pd-b on" data-p="gympie-terrace" data-n="Gympie Terrace" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-140062.jpg" alt="Gympie Terrace, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 45% 60%"></div>
+            <div class="pd-x">
+              <h4><a href="/places/gympie-terrace/">Gympie Terrace</a></h4>
+              <p class="pd-m">Sunset spot · Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">Find a patch of grass on the riverbank and watch it go down.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Gympie%20Terrace%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJSVaieh1pk2sRVL6JPsbUyZw" rel="noopener" data-go="Gympie Terrace" data-apple="https://maps.apple.com/?daddr=-26.397500,153.063000&amp;q=Gympie%20Terrace" aria-label="Directions to Gympie Terrace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="dinner2" data-at="1155" data-stay="45" data-meal="dinner">
+          <div class="pd-h"><span class="t">7:15pm</span><small>The big dinner</small></div>
+          <div>
+          <div class="pd-b on" data-p="noosa-boathouse" data-n="Noosa Boathouse" data-h="[[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1320,1]],[[360,1320,1]]]" data-k="[[[690,900],[1020,1260]],[[690,900],[1020,1260]],[[690,900],[1020,1260]],[[690,900],[1020,1260]],[[690,900],[1020,1260]],[[690,900],[1020,1260]],[[690,900],[1020,1260]]]">
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-143419.jpg" alt="Noosa Boathouse, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/noosa-boathouse/">Noosa Boathouse</a></h4>
+              <p class="pd-m">Seafood · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Terrace, Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">The one to book first.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.noosaboathouse.com.au/book-a-table" rel="noopener" data-book="noosa-boathouse" data-meal="dinner" aria-label="Book a table at Noosa Boathouse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Noosa Boathouse for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Noosa%20Boathouse%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJmdW1e-Jok2sRaYbVaHVaUuw" rel="noopener" data-go="Noosa Boathouse" data-apple="https://maps.apple.com/?daddr=-26.397520,153.061410&amp;q=Noosa%20Boathouse" aria-label="Directions to Noosa Boathouse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="sum-yung-guys" data-n="Sum Yung Guys" data-h="[[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[1020,1245]],[[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]]]" data-k="[[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[1020,1245]],[[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/biz-sum-yung-guys-1.jpg" alt="Sum Yung Guys" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/sum-yung-guys/">Sum Yung Guys</a></h4>
+              <p class="pd-m">Asian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Weyba Rd, Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">The one to book first.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo: Sum Yung Guys</p>
+              <div class="pd-a"><a href="https://www.sevenrooms.com/explore/sumyungguys/reservations/create/search/" rel="noopener" data-book="sum-yung-guys" data-meal="dinner" aria-label="Book a table at Sum Yung Guys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Sum Yung Guys for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Sum%20Yung%20Guys%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJcV26Pthrk2sRi1G9iu6FNvg" rel="noopener" data-go="Sum Yung Guys" data-apple="https://maps.apple.com/?daddr=-26.404004,153.072101&amp;q=Sum%20Yung%20Guys" aria-label="Directions to Sum Yung Guys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <p class="pd-m lw-or">Or Sum Yung Guys.</p>
+          </div>
+        </li>
+        </ol>
+      </section>
+      <section class="lw-d" data-day="2" aria-labelledby="h-fri-2">
+        <div class="lw-t">
+          <p class="d">Day three</p>
+          <h3 id="h-fri-2">Walk, swim, long lunch</h3>
+          <p>The best morning of the lot, so start early.<span class="sky"></span></p>
+          <p class="hol" hidden></p>
+        </div>
+        <ol class="pd-l">
+        <li class="pd-s" data-key="walk" data-at="420" data-stay="120">
+          <div class="pd-h"><span class="t">7:00am</span><small>National park walk</small></div>
+          <div>
+          <div class="pd-b on" data-p="coastal-walk" data-n="Coastal Walk" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-141226.jpg" alt="Coastal walk, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/coastal-walk/">Coastal Walk</a></h4>
+              <p class="pd-m">Walk · Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">From the park entrance at the end of Park Road it’s about ten minutes to Tea Tree Bay. Go on as far as you like, look up for koalas, and take a mate.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=-26.381500,153.098500" rel="noopener" data-go="Coastal Walk" data-apple="https://maps.apple.com/?daddr=-26.381500,153.098500&amp;q=Coastal%20Walk" aria-label="Directions to Coastal Walk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="farmers" data-at="570" data-stay="60">
+          <div class="pd-h"><span class="t">9:30am</span><small>Breakfast at the farmers market</small></div>
+          <div>
+          <div class="pd-b on" data-p="noosa-farmers-market" data-n="Noosa Farmers Market" data-h="[[[420,720]],[],[],[],[],[],[]]" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-142450.jpg" alt="Noosa Farmers Market, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/noosa-farmers-market/">Noosa Farmers Market</a></h4>
+              <p class="pd-m">Market · Weyba Rd, Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">Sundays only, and it packs up at noon.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Noosa%20Farmers%20Market%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJPwyj-BZpk2sRuPrMVQWbIi4" rel="noopener" data-go="Noosa Farmers Market" data-apple="https://maps.apple.com/?daddr=-26.404842,153.078232&amp;q=Noosa%20Farmers%20Market" aria-label="Directions to Noosa Farmers Market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="surfSwim" data-at="645" data-stay="45">
+          <div class="pd-h"><span class="t">10:45am</span><small>Last swim</small></div>
+          <div>
+          <div class="pd-b on" data-p="sunshine-beach" data-n="Sunshine Beach" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-140043.jpg" alt="Sunshine Beach, Noosa, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/sunshine-beach/">Sunshine Beach</a></h4>
+              <p class="pd-m">Beach · Sunshine Beach<span class="lw-o"></span></p>
+              <p class="pd-i">The open beach side. More swell, more room. Swim between the flags.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=-26.406253,153.112981" rel="noopener" data-go="Sunshine Beach" data-apple="https://maps.apple.com/?daddr=-26.406253,153.112981&amp;q=Sunshine%20Beach" aria-label="Directions to Sunshine Beach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="longLunch" data-at="750" data-stay="45" data-meal="lunch">
+          <div class="pd-h"><span class="t">12:30pm</span><small>The long lunch</small></div>
+          <div>
+          <div class="pd-b on" data-p="sails" data-n="Sails" data-h="[[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1380,1]],[[390,660],[720,1380,1]]]" data-k="[[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-sails-1.jpg" alt="Sails" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/sails/">Sails</a></h4>
+              <p class="pd-m">Modern Australian · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Hastings St, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Finish on this one. The drive home can wait.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://www.opentable.com.au/restref/client/?rid=21542&amp;restref=21542&amp;lang=en-AU" rel="noopener" data-book="sails" data-meal="lunch" aria-label="Book a table at Sails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Sails for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Sails%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJH-yuNZxpk2sR_rhG4xqUUGo" rel="noopener" data-go="Sails" data-apple="https://maps.apple.com/?daddr=-26.386932,153.092896&amp;q=Sails" aria-label="Directions to Sails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="rickys" data-n="Rickys River Bar" data-h="[[[720,1320,1]],[],[],[[720,1320,1]],[[720,1320,1]],[[720,1350,1]],[[720,1350,1]]]" data-x="{&quot;2026-12-29&quot;:[[720,1320,1]],&quot;2026-12-31&quot;:[[720,960]],&quot;2027-01-05&quot;:[[720,1320,1]],&quot;2027-01-12&quot;:[[720,1320,1]]}" data-k="[[[720,900],[1020,1260]],[],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]]]">
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-151097.jpg" alt="Rickys River Bar, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/rickys/">Rickys River Bar</a></h4>
+              <p class="pd-m">Modern Australian · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Noosa Sound, Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">Finish on this one. The drive home can wait.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.opentable.com.au/restref/client/?rid=21455&amp;restref=21455&amp;lang=en-AU" rel="noopener" data-book="rickys" data-meal="lunch" aria-label="Book a table at Rickys River Bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Rickys River Bar for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Rickys%20River%20Bar%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJizV6Qwlpk2sR9vSHml6BpOk" rel="noopener" data-go="Rickys River Bar" data-apple="https://maps.apple.com/?daddr=-26.391038,153.078535&amp;q=Rickys%20River%20Bar" aria-label="Directions to Rickys River Bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <p class="pd-m lw-or">Or Rickys River Bar.</p>
+          </div>
+        </li>
+        </ol>
+      </section>
+    </div>
+    <div class="lw-w" data-way="sat">
+      <h2>Saturday to Monday</h2>
+      <section class="lw-d" data-day="0" aria-labelledby="h-sat-0">
+        <div class="lw-t">
+          <p class="d">Day one</p>
+          <h3 id="h-sat-0">Markets on the way in</h3>
+          <p>Eumundi’s just off the highway, so start there.<span class="sky"></span></p>
+          <p class="hol" hidden></p>
+        </div>
+        <ol class="pd-l">
+        <li class="pd-s" data-key="marketsIn" data-at="600" data-stay="60">
+          <div class="pd-h"><span class="t">10:00am</span><small>Markets on the way in</small></div>
+          <div>
+          <div class="pd-b on" data-p="eumundi-markets" data-n="Eumundi Markets" data-h="[[],[],[],[[450,840]],[],[],[[450,840]]]" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-157867.jpg" alt="Eumundi Markets, Eumundi, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/eumundi-markets/">Eumundi Markets</a></h4>
+              <p class="pd-m">Market · Eumundi<span class="lw-o"></span></p>
+              <p class="pd-i">Come hungry. Lunch is whichever stall smells best.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Eumundi%20Markets%2C%20Hinterland%2C%20QLD&amp;destination_place_id=ChIJsR5hZcRkk2sRVt79-vaMHyk" rel="noopener" data-go="Eumundi Markets" data-apple="https://maps.apple.com/?daddr=-26.476562,152.952631&amp;q=Eumundi%20Markets" aria-label="Directions to Eumundi Markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="books" data-at="690" data-stay="45">
+          <div class="pd-h"><span class="t">11:30am</span><small>Books and a coffee</small></div>
+          <div>
+          <div class="pd-b on" data-p="berkelouw-eumundi" data-n="Berkelouw Book Barn" data-h="[[[540,960]],[[540,1020]],[[540,1020]],[[480,1020]],[[540,1020]],[[540,1020]],[[480,960]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-berkelouw-eumundi-4.jpg" alt="Berkelouw Book Barn" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/berkelouw-eumundi/">Berkelouw Book Barn</a></h4>
+              <p class="pd-m">Bookshop and cafe · Eumundi<span class="lw-o"></span></p>
+              <p class="pd-i">Across the road from the stalls. Allow longer than you think.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Berkelouw%20Book%20Barn%2C%20Hinterland%2C%20QLD&amp;destination_place_id=ChIJwbxnbcRkk2sR5m3brDPfKAM" rel="noopener" data-go="Berkelouw Book Barn" data-apple="https://maps.apple.com/?daddr=-26.476366,152.951497&amp;q=Berkelouw%20Book%20Barn" aria-label="Directions to Berkelouw Book Barn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="swim" data-at="840" data-stay="45">
+          <div class="pd-h"><span class="t">2:00pm</span><small>First swim</small></div>
+          <div>
+          <div class="pd-b on" data-p="main-beach" data-n="Main Beach" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-160484.jpg" alt="Main Beach, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/main-beach/">Main Beach</a></h4>
+              <p class="pd-m">Beach · Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Swim between the flags, then find a bit of sand and stay put.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=-26.386193,153.091937" rel="noopener" data-go="Main Beach" data-apple="https://maps.apple.com/?daddr=-26.386193,153.091937&amp;q=Main%20Beach" aria-label="Directions to Main Beach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="gelato" data-at="945" data-stay="45">
+          <div class="pd-h"><span class="t">3:45pm</span><small>Gelato</small></div>
+          <div>
+          <div class="pd-b on" data-p="massimos" data-n="Massimo&#39;s Gelateria">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-massimos-1.jpg" alt="Massimo&#39;s Gelateria" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/massimos/">Massimo&#39;s Gelateria</a></h4>
+              <p class="pd-m">Gelato · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Walk Hastings Street with one in hand.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Massimo&#39;s%20Gelateria%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJr31_Spxpk2sRypzrUf4j1KI" rel="noopener" data-go="Massimo&#39;s Gelateria" data-apple="https://maps.apple.com/?daddr=-26.387156,153.092703&amp;q=Massimo&#39;s%20Gelateria" aria-label="Directions to Massimo&#39;s Gelateria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s sun" data-key="lookout" data-sun="30" data-stay="45">
+          <div class="pd-h"><span class="t">Sunset</span><small>Get there 30 min before</small></div>
+          <div>
+          <div class="pd-b on" data-p="laguna-lookout" data-n="Laguna Lookout" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-151090.jpg" alt="Laguna Lookout, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/laguna-lookout/">Laguna Lookout</a></h4>
+              <p class="pd-m">Lookout · Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Drive up for the river and Main Beach from above. The car park is small, so don’t leave it late.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=-26.391121,153.095630" rel="noopener" data-go="Laguna Lookout" data-apple="https://maps.apple.com/?daddr=-26.391121,153.095630&amp;q=Laguna%20Lookout" aria-label="Directions to Laguna Lookout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="dinner1" data-at="1155" data-stay="45" data-meal="dinner">
+          <div class="pd-h"><span class="t">7:15pm</span><small>First dinner</small></div>
+          <div>
+          <div class="pd-b on" data-p="light-years" data-n="Light Years" data-h="[[[720,1350,1]],[[1020,1350,1]],[[1020,1350,1]],[[1020,1350,1]],[[1020,1350,1]],[[720,1410,1]],[[720,1410,1]]]" data-k="[[[720,900],[1020,1290]],[[1020,1290]],[[1020,1290]],[[1020,1290]],[[1020,1290]],[[720,900],[1020,1290]],[[720,900],[1020,1290]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-light-years-1.jpg" alt="Light Years" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/light-years/">Light Years</a></h4>
+              <p class="pd-m">Asian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Noosa Junction, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Book this one ahead, especially on a holiday weekend.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://www.sevenrooms.com/explore/lightyearsnoosa/reservations/create/search/" rel="noopener" data-book="light-years" data-meal="dinner" aria-label="Book a table at Light Years"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Light Years for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Light%20Years%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJtczNuwVpk2sRWjo5ybXo9kI" rel="noopener" data-go="Light Years" data-apple="https://maps.apple.com/?daddr=-26.396142,153.089861&amp;q=Light%20Years" aria-label="Directions to Light Years"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="locale" data-n="Locale" data-h="[[[720,1350]],[[960,1350]],[[960,1350]],[[960,1350]],[[960,1350]],[[720,1350]],[[720,1350]]]" data-k="[[[720,900],[960,1290]],[[960,1290]],[[960,1290]],[[960,1290]],[[960,1290]],[[720,900],[960,1290]],[[720,900],[960,1290]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-locale-1.jpg" alt="Locale" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/locale/">Locale</a></h4>
+              <p class="pd-m">Italian · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Hastings St, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Book this one ahead, especially on a holiday weekend.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://www.localenoosa.com.au/make-a-reservation/" rel="noopener" data-book="locale" data-meal="dinner" aria-label="Book a table at Locale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Locale for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Locale%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJjZOfAZ9pk2sRMw_LcXNjl4Q" rel="noopener" data-go="Locale" data-apple="https://maps.apple.com/?daddr=-26.387450,153.092720&amp;q=Locale" aria-label="Directions to Locale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="somedays-pizza" data-n="Somedays Pizza" data-h="[[[960,1215]],[[1020,1215]],[[1020,1215]],[[1020,1215]],[[1020,1215]],[[960,1245]],[[960,1245]]]" data-x="{&quot;2026-12-29&quot;:[[720,870],[1020,1215]],&quot;2026-12-30&quot;:[[720,870],[1020,1215]],&quot;2026-12-31&quot;:[[720,870],[1020,1215]],&quot;2027-01-01&quot;:[[720,870],[960,1245]],&quot;2027-01-02&quot;:[[720,870],[960,1245]],&quot;2027-01-04&quot;:[[720,870],[1020,1215]],&quot;2027-01-05&quot;:[[720,870],[1020,1215]],&quot;2027-01-06&quot;:[[720,870],[1020,1215]],&quot;2027-01-07&quot;:[[720,870],[1020,1215]],&quot;2027-01-08&quot;:[[720,870],[960,1245]],&quot;2027-01-09&quot;:[[720,870],[960,1245]],&quot;2027-01-11&quot;:[[720,870],[1020,1215]],&quot;2027-01-12&quot;:[[720,870],[1020,1215]],&quot;2027-01-13&quot;:[[720,870],[1020,1215]],&quot;2027-01-14&quot;:[[720,870],[1020,1215]],&quot;2027-01-03&quot;:[[720,870],[960,1215]],&quot;2027-01-10&quot;:[[720,870],[960,1215]],&quot;2027-01-15&quot;:[[720,870],[960,1245]]}" data-k="[[[720,870],[960,1215]],[[720,870],[1020,1215]],[[720,870],[1020,1215]],[[720,870],[1020,1215]],[[720,870],[1020,1215]],[[720,870],[960,1245]],[[720,870],[960,1245]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-somedays-pizza-1.jpg" alt="Somedays Pizza" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/somedays-pizza/">Somedays Pizza</a></h4>
+              <p class="pd-m">Pizza · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Junction, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Book this one ahead, especially on a holiday weekend.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://www.opentable.com.au/restref/client/?rid=133307&amp;restref=133307&amp;lang=en-AU" rel="noopener" data-book="somedays-pizza" data-meal="dinner" aria-label="Book a table at Somedays Pizza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Somedays Pizza for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Somedays%20Pizza%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJKW1WAHdpk2sR3fE5FgFW3X8" rel="noopener" data-go="Somedays Pizza" data-apple="https://maps.apple.com/?daddr=-26.396169,153.090022&amp;q=Somedays%20Pizza" aria-label="Directions to Somedays Pizza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <p class="pd-m lw-or">Or Locale, or Somedays Pizza.</p>
+          </div>
+        </li>
+        </ol>
+      </section>
+      <section class="lw-d" data-day="1" aria-labelledby="h-sat-1">
+        <div class="lw-t">
+          <p class="d">Day two</p>
+          <h3 id="h-sat-1">National park, then the river</h3>
+          <p>Up early for the walk, on the water all arvo.<span class="sky"></span></p>
+          <p class="hol" hidden></p>
+        </div>
+        <ol class="pd-l">
+        <li class="pd-s" data-key="walk" data-at="420" data-stay="120">
+          <div class="pd-h"><span class="t">7:00am</span><small>National park walk</small></div>
+          <div>
+          <div class="pd-b on" data-p="coastal-walk" data-n="Coastal Walk" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-141226.jpg" alt="Coastal walk, Noosa National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/coastal-walk/">Coastal Walk</a></h4>
+              <p class="pd-m">Walk · Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">From the park entrance at the end of Park Road it’s about ten minutes to Tea Tree Bay. Go on as far as you like, look up for koalas, and take a mate.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=-26.381500,153.098500" rel="noopener" data-go="Coastal Walk" data-apple="https://maps.apple.com/?daddr=-26.381500,153.098500&amp;q=Coastal%20Walk" aria-label="Directions to Coastal Walk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="farmers" data-at="570" data-stay="60">
+          <div class="pd-h"><span class="t">9:30am</span><small>Breakfast at the farmers market</small></div>
+          <div>
+          <div class="pd-b on" data-p="noosa-farmers-market" data-n="Noosa Farmers Market" data-h="[[[420,720]],[],[],[],[],[],[]]" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-142450.jpg" alt="Noosa Farmers Market, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/noosa-farmers-market/">Noosa Farmers Market</a></h4>
+              <p class="pd-m">Market · Weyba Rd, Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">Sundays only, and it packs up at noon.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Noosa%20Farmers%20Market%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJPwyj-BZpk2sRuPrMVQWbIi4" rel="noopener" data-go="Noosa Farmers Market" data-apple="https://maps.apple.com/?daddr=-26.404842,153.078232&amp;q=Noosa%20Farmers%20Market" aria-label="Directions to Noosa Farmers Market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="riverLunch" data-at="750" data-stay="45" data-meal="lunch">
+          <div class="pd-h"><span class="t">12:30pm</span><small>Lunch in Noosaville</small></div>
+          <div>
+          <div class="pd-b on" data-p="noosa-yacht-club" data-n="Noosa Yacht and Rowing Club" data-h="[[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1350,1]],[[660,1350,1]]]" data-k="[[[690,870],[1020,1170]],[[690,870],[1020,1170]],[[690,870],[1020,1170]],[[690,870],[1020,1170]],[[690,870],[1020,1200]],[[690,870],[1020,1200]],[[690,870],[1020,1200]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/sam-noosa-yacht-club-2-v2.jpg" alt="Noosa Yacht and Rowing Club" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a></h4>
+              <p class="pd-m">Club · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Terrace, Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">On the river, and fine to just walk in.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://bookings.nowbookit.com/?accountid=69785516-5866-401f-981d-e9983069c3db&amp;venueid=9699" rel="noopener" data-book="noosa-yacht-club" data-meal="lunch" aria-label="Book a table at Noosa Yacht and Rowing Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Noosa Yacht and Rowing Club for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Noosa%20Yacht%20and%20Rowing%20Club%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJkT-dGuRok2sR0ONNb8Xi62o" rel="noopener" data-go="Noosa Yacht and Rowing Club" data-apple="https://maps.apple.com/?daddr=-26.397471,153.055255&amp;q=Noosa%20Yacht%20and%20Rowing%20Club" aria-label="Directions to Noosa Yacht and Rowing Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="land-and-sea" data-n="Land &amp; Sea Brewery" data-h="[[[720,1260,1]],[],[[720,1260,1]],[[720,1260,1]],[[720,1260,1]],[[720,1320,1]],[[720,1320,1]]]" data-x="{&quot;2026-12-29&quot;:[[690,1260,1]],&quot;2026-12-30&quot;:[[690,1260,1]],&quot;2026-12-31&quot;:[[690,1260,1]],&quot;2027-01-01&quot;:[[690,1320,1]],&quot;2027-01-02&quot;:[[690,1320,1]],&quot;2027-01-03&quot;:[[690,1260,1]],&quot;2027-01-04&quot;:[[690,1260,1]],&quot;2027-01-05&quot;:[[690,1260,1]],&quot;2027-01-06&quot;:[[690,1260,1]],&quot;2027-01-07&quot;:[[690,1260,1]],&quot;2027-01-08&quot;:[[690,1320,1]],&quot;2027-01-09&quot;:[[690,1320,1]],&quot;2027-01-10&quot;:[[690,1260,1]],&quot;2027-01-11&quot;:[[690,1260,1]],&quot;2027-01-12&quot;:[[690,1260,1]],&quot;2027-01-13&quot;:[[690,1260,1]],&quot;2027-01-14&quot;:[[690,1260,1]],&quot;2027-01-15&quot;:[[690,1320,1]],&quot;2027-01-16&quot;:[[690,1320,1]],&quot;2027-01-17&quot;:[[690,1260,1]],&quot;2027-01-18&quot;:[[690,1260,1]],&quot;2027-01-19&quot;:[[690,1260,1]],&quot;2027-01-20&quot;:[[690,1260,1]],&quot;2027-01-21&quot;:[[690,1260,1]],&quot;2027-01-22&quot;:[[690,1320,1]],&quot;2027-01-23&quot;:[[690,1320,1]],&quot;2027-01-24&quot;:[[690,1260,1]],&quot;2027-01-25&quot;:[[690,1260,1]],&quot;2027-01-26&quot;:[[690,1260,1]]}" data-k="[[[720,900],[1020,1260]],[],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/biz-land-and-sea-1.jpg" alt="Land &amp; Sea Brewery" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a></h4>
+              <p class="pd-m">Brewery · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">Nothing fancy, just a good feed before the water.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo: Land &amp; Sea Brewery</p>
+              <div class="pd-a"><a href="https://bookings.nowbookit.com/?accountid=d4599abf-ef39-4378-96cf-d620f0a02816&amp;venueid=5700" rel="noopener" data-book="land-and-sea" data-meal="lunch" aria-label="Book a table at Land &amp; Sea Brewery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Land &amp; Sea Brewery for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Land%20%26%20Sea%20Brewery%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJD_GSvMZok2sRvx9-bk0KVI0" rel="noopener" data-go="Land &amp; Sea Brewery" data-apple="https://maps.apple.com/?daddr=-26.408335,153.043335&amp;q=Land%20%26%20Sea%20Brewery" aria-label="Directions to Land &amp; Sea Brewery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <p class="pd-m lw-or">Or Land &amp; Sea Brewery.</p>
+          </div>
+        </li>
+        <li class="pd-s" data-key="paddle" data-at="840" data-stay="120">
+          <div class="pd-h"><span class="t">2:00pm</span><small>Out on the river</small></div>
+          <div>
+          <div class="pd-b on" data-p="pelican-boat-hire" data-n="Pelican Boat Hire" data-h="[[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]],[[480,1020]]]" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-151110.jpg" alt="Pelican Boat Hire, Noosa River, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/pelican-boat-hire/">Pelican Boat Hire</a></h4>
+              <p class="pd-m">Boat, kayak and paddleboard hire · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Gympie Terrace, Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">A kayak, a paddleboard or a small boat. Stay upriver, well clear of the river mouth, and check what time they want it back.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Pelican%20Boat%20Hire%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJyyDdDh1pk2sRyVhpX9aeMio" rel="noopener" data-go="Pelican Boat Hire" data-apple="https://maps.apple.com/?daddr=-26.397822,153.060346&amp;q=Pelican%20Boat%20Hire" aria-label="Directions to Pelican Boat Hire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s sun" data-key="riverSunset" data-sun="30" data-stay="45">
+          <div class="pd-h"><span class="t">Sunset</span><small>Get there 30 min before</small></div>
+          <div>
+          <div class="pd-b on" data-p="gympie-terrace" data-n="Gympie Terrace" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-140062.jpg" alt="Gympie Terrace, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 45% 60%"></div>
+            <div class="pd-x">
+              <h4><a href="/places/gympie-terrace/">Gympie Terrace</a></h4>
+              <p class="pd-m">Sunset spot · Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">Find a patch of grass on the riverbank and watch it go down.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Gympie%20Terrace%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJSVaieh1pk2sRVL6JPsbUyZw" rel="noopener" data-go="Gympie Terrace" data-apple="https://maps.apple.com/?daddr=-26.397500,153.063000&amp;q=Gympie%20Terrace" aria-label="Directions to Gympie Terrace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="dinner2" data-at="1155" data-stay="45" data-meal="dinner">
+          <div class="pd-h"><span class="t">7:15pm</span><small>The big dinner</small></div>
+          <div>
+          <div class="pd-b on" data-p="noosa-boathouse" data-n="Noosa Boathouse" data-h="[[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1290,1]],[[360,1320,1]],[[360,1320,1]]]" data-k="[[[690,900],[1020,1260]],[[690,900],[1020,1260]],[[690,900],[1020,1260]],[[690,900],[1020,1260]],[[690,900],[1020,1260]],[[690,900],[1020,1260]],[[690,900],[1020,1260]]]">
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-143419.jpg" alt="Noosa Boathouse, Noosaville, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/noosa-boathouse/">Noosa Boathouse</a></h4>
+              <p class="pd-m">Seafood · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Terrace, Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">The one to book first.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.noosaboathouse.com.au/book-a-table" rel="noopener" data-book="noosa-boathouse" data-meal="dinner" aria-label="Book a table at Noosa Boathouse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Noosa Boathouse for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Noosa%20Boathouse%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJmdW1e-Jok2sRaYbVaHVaUuw" rel="noopener" data-go="Noosa Boathouse" data-apple="https://maps.apple.com/?daddr=-26.397520,153.061410&amp;q=Noosa%20Boathouse" aria-label="Directions to Noosa Boathouse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="sum-yung-guys" data-n="Sum Yung Guys" data-h="[[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[1020,1245]],[[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]]]" data-k="[[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[1020,1245]],[[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]],[[720,870],[1020,1245]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/biz-sum-yung-guys-1.jpg" alt="Sum Yung Guys" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/sum-yung-guys/">Sum Yung Guys</a></h4>
+              <p class="pd-m">Asian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Weyba Rd, Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">The one to book first.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo: Sum Yung Guys</p>
+              <div class="pd-a"><a href="https://www.sevenrooms.com/explore/sumyungguys/reservations/create/search/" rel="noopener" data-book="sum-yung-guys" data-meal="dinner" aria-label="Book a table at Sum Yung Guys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Sum Yung Guys for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Sum%20Yung%20Guys%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJcV26Pthrk2sRi1G9iu6FNvg" rel="noopener" data-go="Sum Yung Guys" data-apple="https://maps.apple.com/?daddr=-26.404004,153.072101&amp;q=Sum%20Yung%20Guys" aria-label="Directions to Sum Yung Guys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <p class="pd-m lw-or">Or Sum Yung Guys.</p>
+          </div>
+        </li>
+        </ol>
+      </section>
+      <section class="lw-d" data-day="2" aria-labelledby="h-sat-2">
+        <div class="lw-t">
+          <p class="d">Day three</p>
+          <h3 id="h-sat-2">Swim, long lunch, home</h3>
+          <p>A slow start and a big finish.<span class="sky"></span></p>
+          <p class="hol" hidden></p>
+        </div>
+        <ol class="pd-l">
+        <li class="pd-s" data-key="breakfast" data-at="480" data-stay="45">
+          <div class="pd-h"><span class="t">8:00am</span><small>A slow breakfast</small></div>
+          <div>
+          <div class="pd-b on" data-p="ten-hastings" data-n="10 Hastings" data-h="[[[390,1320,1]],[[390,840],[1020,1320,1]],[[390,840],[1020,1320,1]],[[390,840],[1020,1320,1]],[[390,840],[1020,1320,1]],[[390,840],[960,1380,1]],[[390,1380,1]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-ten-hastings-1.jpg" alt="10 Hastings" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/ten-hastings/">10 Hastings</a></h4>
+              <p class="pd-m">Restaurant and bar · Hastings St, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">No alarm this morning.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><button type="button" data-swap hidden aria-label="Swap 10 Hastings for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=-26.386480,153.087644" rel="noopener" data-go="10 Hastings" data-apple="https://maps.apple.com/?daddr=-26.386480,153.087644&amp;q=10%20Hastings" aria-label="Directions to 10 Hastings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="belmondos" data-n="Belmondos Organic Market" data-h="[[[480,840]],[[390,1050]],[[390,1050]],[[390,1050]],[[390,1050]],[[390,1050]],[[390,960]]]" data-out>
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-belmondos-1.jpg" alt="Belmondos Organic Market" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/belmondos/">Belmondos Organic Market</a></h4>
+              <p class="pd-m">Organic market · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Rene St, Noosaville<span class="lw-o"></span></p>
+              <p class="pd-i">No alarm this morning.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><button type="button" data-swap hidden aria-label="Swap Belmondos Organic Market for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Belmondos%20Organic%20Market%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJ0Tca_ctok2sRyXdOZ4nvQ7M" rel="noopener" data-go="Belmondos Organic Market" data-apple="https://maps.apple.com/?daddr=-26.417550,153.043550&amp;q=Belmondos%20Organic%20Market" aria-label="Directions to Belmondos Organic Market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <p class="pd-m lw-or">Or Belmondos Organic Market.</p>
+          </div>
+        </li>
+        <li class="pd-s" data-key="surfSwim" data-at="570" data-stay="45">
+          <div class="pd-h"><span class="t">9:30am</span><small>Last swim</small></div>
+          <div>
+          <div class="pd-b on" data-p="sunshine-beach" data-n="Sunshine Beach" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-140043.jpg" alt="Sunshine Beach, Noosa, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/sunshine-beach/">Sunshine Beach</a></h4>
+              <p class="pd-m">Beach · Sunshine Beach<span class="lw-o"></span></p>
+              <p class="pd-i">The open beach side. More swell, more room. Swim between the flags.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=-26.406253,153.112981" rel="noopener" data-go="Sunshine Beach" data-apple="https://maps.apple.com/?daddr=-26.406253,153.112981&amp;q=Sunshine%20Beach" aria-label="Directions to Sunshine Beach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        <li class="pd-s" data-key="longLunchMonday" data-at="750" data-stay="45" data-meal="lunch">
+          <div class="pd-h"><span class="t">12:30pm</span><small>The long lunch</small></div>
+          <div>
+          <div class="pd-b on" data-p="sails" data-n="Sails" data-h="[[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1350,1]],[[390,660],[720,1380,1]],[[390,660],[720,1380,1]]]" data-k="[[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]],[[720,900],[1020,1260]]]">
+            <div class="pd-p"><img src="/img/photos/400/own/jasmin-sails-1.jpg" alt="Sails" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/sails/">Sails</a></h4>
+              <p class="pd-m">Modern Australian · <span title="top end">$$$$<span class="sr"> (top end)</span></span> · Hastings St, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Finish on this one. The drive home can wait.</p>
+              <p class="pd-n wet" hidden></p>
+              <div class="pd-a"><a href="https://www.opentable.com.au/restref/client/?rid=21542&amp;restref=21542&amp;lang=en-AU" rel="noopener" data-book="sails" data-meal="lunch" aria-label="Book a table at Sails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Sails for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Sails%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJH-yuNZxpk2sR_rhG4xqUUGo" rel="noopener" data-go="Sails" data-apple="https://maps.apple.com/?daddr=-26.386932,153.092896&amp;q=Sails" aria-label="Directions to Sails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="season" data-n="Season" data-h="[[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1290,1]],[[660,1320,1]],[[660,1320,1]]]" data-k="[[[660,930],[1020,1260]],[[660,930],[1020,1260]],[[660,930],[1020,1260]],[[660,930],[1020,1260]],[[660,930],[1020,1260]],[[660,930],[1020,1260]],[[660,930],[1020,1260]]]">
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-143279.jpg" alt="Season, Hastings Street, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/season/">Season</a></h4>
+              <p class="pd-m">Modern Australian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Finish on this one. The drive home can wait.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://bookings.nowbookit.com/?accountid=19178695-08e9-46b4-929c-ffd4b83b1314&amp;venueid=2118" rel="noopener" data-book="season" data-meal="lunch" aria-label="Book a table at Season"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Season for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Season%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJrQ9m-Z5pk2sROFh791p1lA0" rel="noopener" data-go="Season" data-apple="https://maps.apple.com/?daddr=-26.385889,153.088816&amp;q=Season" aria-label="Directions to Season"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <div class="pd-b" data-p="bistro-c" data-n="Bistro C" data-h="[[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1320,1]],[[660,1350,1]],[[660,1350,1]]]" data-k="[[[660,900],[1005,1290]],[[660,900],[1005,1290]],[[660,900],[1005,1290]],[[660,900],[1005,1290]],[[660,900],[1005,1290]],[[660,900],[1005,1290]],[[660,900],[1005,1290]]]">
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-143247.jpg" alt="Bistro C, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="pd-x">
+              <h4><a href="/places/bistro-c/">Bistro C</a></h4>
+              <p class="pd-m">Modern Australian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Hastings St, Noosa Heads<span class="lw-o"></span></p>
+              <p class="pd-i">Finish on this one. The drive home can wait.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.sevenrooms.com/explore/bistrocnoosaheads/reservations/create/search/" rel="noopener" data-book="bistro-c" data-meal="lunch" aria-label="Book a table at Bistro C"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM4 11h16M8 4v4M16 4v4"/></svg>Book</a><button type="button" data-swap hidden aria-label="Swap Bistro C for somewhere else"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Swap</button><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Bistro%20C%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJZ0zEiJ5pk2sRcIYXsc_bztQ" rel="noopener" data-go="Bistro C" data-apple="https://maps.apple.com/?daddr=-26.386372,153.090560&amp;q=Bistro%20C" aria-label="Directions to Bistro C"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          <p class="pd-m lw-or">Or Season, or Bistro C.</p>
+          </div>
+        </li>
+        <li class="pd-s" data-key="climb" data-at="900" data-stay="45">
+          <div class="pd-h"><span class="t">3:00pm</span><small>One last look</small></div>
+          <div>
+          <div class="pd-b on" data-p="mount-tinbeerwah" data-n="Mount Tinbeerwah" data-out>
+            <div class="pd-p"><img src="/img/photos/400/teq/full/teq-151134.jpg" alt="Mount Tinbeerwah, Tewantin National Park, Queensland" width="400" height="300" loading="lazy" decoding="async" style="object-position: 50% 62%"></div>
+            <div class="pd-x">
+              <h4><a href="/places/mount-tinbeerwah/">Mount Tinbeerwah</a></h4>
+              <p class="pd-m">Walk · Hinterland<span class="lw-o"></span></p>
+              <p class="pd-i">A short climb, just off the road out through Tewantin, for the lakes and the coast in one go.</p>
+              <p class="pd-n wet" hidden></p>
+              <p class="credit">Photo courtesy of Tourism and Events Queensland</p>
+              <div class="pd-a"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=-26.390278,152.975278" rel="noopener" data-go="Mount Tinbeerwah" data-apple="https://maps.apple.com/?daddr=-26.390278,152.975278&amp;q=Mount%20Tinbeerwah" aria-label="Directions to Mount Tinbeerwah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a></div>
+            </div>
+          </div>
+          </div>
+        </li>
+        </ol>
+      </section>
+    </div>
+      <div class="pd-do" hidden></div>
+      <p class="pd-u">Times are a guide. Hours come from each venue’s own website, so give them a ring first if it matters.<span class="by"></span></p>
+      <p class="pd-u">Raining? Swap a day for <a href="/rainy-day/">our wet weather picks</a>. No car? The 630 and 631 buses go to Eumundi, <a href="/bus-times/">see the times</a>. Driving in? <a href="/parking/">Where to park</a>.</p>
+    </div>
+  </div>
+  <script type="application/json" id="weekend-dates">{"named":[{"name":"Easter","saturday":"2027-03-27","plan":"fri"},{"name":"Anzac Day","saturday":"2027-04-24","plan":"sat"},{"name":"Labour Day","saturday":"2027-05-01","plan":"sat"},{"name":"King’s Birthday","saturday":"2027-10-02","plan":"sat"},{"name":"New Year","saturday":"2028-01-01","plan":"sat"},{"name":"Easter","saturday":"2028-04-15","plan":"fri"},{"name":"Labour Day","saturday":"2028-04-29","plan":"sat"},{"name":"King’s Birthday","saturday":"2028-09-30","plan":"sat"}],"holidays":{"2027-01-01":"New Year’s Day","2027-03-26":"Good Friday","2027-03-27":"Easter Saturday","2027-03-28":"Easter Sunday","2027-03-29":"Easter Monday","2027-04-25":"It’s Anzac Day, so some places open later. Check before you go.","2027-04-26":"The Anzac Day Monday","2027-05-03":"Labour Day","2027-10-04":"The King’s Birthday","2027-12-25":"Christmas Day","2027-12-26":"Boxing Day","2027-12-27":"The Christmas Monday","2028-01-01":"New Year’s Day","2028-01-03":"The New Year Monday","2028-04-14":"Good Friday","2028-04-15":"Easter Saturday","2028-04-16":"Easter Sunday","2028-04-17":"Easter Monday","2028-05-01":"Labour Day","2028-10-02":"The King’s Birthday"}}</script>
+
+    <div class="app">
+      <div class="app-t">
+        <img class="app-i" src="/img/icon.png" alt="" width="52" height="52">
+        <h2>Take the weekend with you</h2>
+        <p>In the Noosa App the whole weekend goes into your plan in one tap, beside the tide, the weather and the sunset, with a nudge before each stop if you want one. Free, no account.</p>
+        <a class="btn" href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">Get the Noosa App</a>
+        <p class="small">iPhone and iPad only for now. On Android, this page has every stop.</p>
+        <div class="scan-in"><img src="/img/qr-app.svg" alt="A code to scan for the Noosa App on the App Store" width="84" height="84" loading="lazy" decoding="async"><span>On a computer?<br>Point your phone’s camera at this.</span></div>
+      </div>
+      <div class="app-s" aria-hidden="true"><img src="/img/screen-plan.jpg" srcset="/img/screen-plan-440.jpg 440w, /img/screen-plan.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
+    </div>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TouristTrip",
+  "@id": "https://noosaapp.com.au/long-weekend/#trip",
+  "name": "The perfect long weekend in Noosa",
+  "description": "Three days in Noosa, stop by stop: the swim, the markets, the river, the national park and a long lunch to finish. Pick your weekend and it sorts itself around what’s open.",
+  "url": "https://noosaapp.com.au/long-weekend/",
+  "itinerary": {
+    "@type": "ItemList",
+    "@id": "https://noosaapp.com.au/long-weekend/#list",
+    "numberOfItems": 15,
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Bistro C",
+        "url": "https://noosaapp.com.au/places/bistro-c/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Main Beach",
+        "url": "https://noosaapp.com.au/places/main-beach/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Massimo's Gelateria",
+        "url": "https://noosaapp.com.au/places/massimos/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "Laguna Lookout",
+        "url": "https://noosaapp.com.au/places/laguna-lookout/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 5,
+        "name": "Light Years",
+        "url": "https://noosaapp.com.au/places/light-years/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 6,
+        "name": "Eumundi Markets",
+        "url": "https://noosaapp.com.au/places/eumundi-markets/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 7,
+        "name": "Berkelouw Book Barn",
+        "url": "https://noosaapp.com.au/places/berkelouw-eumundi/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 8,
+        "name": "Noosa Yacht and Rowing Club",
+        "url": "https://noosaapp.com.au/places/noosa-yacht-club/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 9,
+        "name": "Pelican Boat Hire",
+        "url": "https://noosaapp.com.au/places/pelican-boat-hire/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 10,
+        "name": "Gympie Terrace",
+        "url": "https://noosaapp.com.au/places/gympie-terrace/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 11,
+        "name": "Noosa Boathouse",
+        "url": "https://noosaapp.com.au/places/noosa-boathouse/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 12,
+        "name": "Coastal Walk",
+        "url": "https://noosaapp.com.au/places/coastal-walk/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 13,
+        "name": "Noosa Farmers Market",
+        "url": "https://noosaapp.com.au/places/noosa-farmers-market/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 14,
+        "name": "Sunshine Beach",
+        "url": "https://noosaapp.com.au/places/sunshine-beach/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 15,
+        "name": "Sails",
+        "url": "https://noosaapp.com.au/places/sails/"
+      }
+    ]
+  }
+}
+</script>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <div class="foot-in">
+    <div class="foot-b">
+      <span class="name">noosa</span>
+      <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
+      <p>Noosa App is a business name of J Haidenthaler &amp; S.J Wilson-Smith. ABN 42 957 931 637.</p>
+    </div>
+    <nav class="fl" aria-label="What's on">
+      <p>What's on</p>
+      <a href="/whats-on/">This week</a>
+      <a href="/whats-on/live-music/">Live music</a>
+      <a href="/whats-on/markets/">Markets</a>
+      <a href="/whats-on/trivia/">Trivia</a>
+      <a href="/festivals/">Festivals</a>
+      <a href="/free-holiday-bus/">Free holiday bus</a>
+      <a href="/ferry-times/">Ferry times</a>
+      <a href="/bus-times/">Bus times</a>
+      <a href="/parking/">Parking</a>
+      <a href="/weather/">Weather</a>
+    </nav>
+    <nav class="fl" aria-label="Find a place">
+      <p>Find a place</p>
+      <a href="/where-to-eat/">Where to eat</a>
+      <a href="/things-to-do/">Things to do</a>
+      <a href="/beaches/">Beaches</a>
+      <a href="/walks/">Walks and views</a>
+      <a href="/surf/">Surf guide</a>
+      <a href="/around/">Around Noosa</a>
+      <a href="/map/">Map of Noosa</a>
+    </nav>
+    <nav class="fl" aria-label="Plan a day">
+      <p>Plan a day</p>
+      <a href="/long-weekend/">A long weekend</a>
+      <a href="/plan/">Make a day of it</a>
+      <a href="/ideas/">Ideas for a day</a>
+      <a href="/with-kids/">With the kids</a>
+      <a href="/rainy-day/">When it rains</a>
+      <a href="/sunset/">Sunset spots</a>
+      <a href="/dog-friendly/">With the dog</a>
+    </nav>
+    <nav class="fl" aria-label="The app">
+      <p>The app</p>
+      <a href="https://apps.apple.com/app/noosa-app-local-guide/id6828637417">Get the app</a>
+      <a href="/business/">For businesses</a>
+      <a href="/how-we-check/">How we check</a>
+      <a href="/privacy/">Privacy policy</a>
+      <a href="/terms/">Terms of use</a>
+      <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>
+    </nav>
+  </div>
+</footer>
+<script>
+(function () {
+  var d = document, w = window, top = d.querySelector('.top'), b = d.querySelector('.menu');
+  var still = !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function shut() { top.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
+  if (top && b) {
+    b.addEventListener('click', function () { var o = top.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+    d.addEventListener('click', function (e) { if (top.classList.contains('open') && !top.contains(e.target)) shut(); });
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && top.classList.contains('open')) { shut(); b.focus(); } });
+  }
+  // The menu stays put. Over a photo it takes its bar as the page's words reach it, elsewhere as soon as the page moves.
+  var words = d.querySelector('.hero .wrap > :first-child');
+  var links = [].slice.call(d.querySelectorAll('.rg a[href^="#"]'));
+  var secs = links.map(function (a) { return d.getElementById(a.getAttribute('href').slice(1)); });
+  var busy = false;
+  function mark() {
+    busy = false;
+    var bar = top ? top.offsetHeight : 0;
+    if (top) top.classList.toggle('stuck', words ? words.getBoundingClientRect().top < bar + 8 : w.scrollY > 4);
+    if (!links.length) return;
+    var at = -1, first = -1;
+    for (var i = 0; i < links.length; i++) {
+      if (!secs[i] || secs[i].hidden) continue;
+      if (first < 0) first = i;
+      if (secs[i].getBoundingClientRect().top <= 160 + bar) at = i;
+    }
+    if (at < 0) at = first;
+    links.forEach(function (a, i) { a.classList.toggle('on', i === at); });
+  }
+  w.addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
+  w.addEventListener('resize', mark);
+  mark();
+  if (still) return;
+  // Parts further down come up as they're scrolled to.
+  if ('IntersectionObserver' in w) {
+    var fold = w.innerHeight * 0.92;
+    var parts = [].filter.call(d.querySelectorAll('.guides > li, .stop, .steps > li, .content > section, .content > .app, .flow > section, .flow > .app, .foot-in'), function (el) {
+      if (el.tagName === 'SECTION' && el.querySelector('.guides, .stops, .steps')) return false;
+      return el.getBoundingClientRect().top > fold;
+    });
+    var io = new IntersectionObserver(function (entries) {
+      var n = 0;
+      entries.forEach(function (e) {
+        var past = e.boundingClientRect.bottom < 0;
+        if (!e.isIntersecting && !past) return;
+        if (!past) e.target.style.setProperty('--d', Math.min(n++, 5) * 0.07 + 's');
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    parts.forEach(function (el) { el.classList.add('rv'); io.observe(el); });
+  }
+  // A photo still on its way breathes softly, then comes in.
+  [].forEach.call(d.querySelectorAll('img[loading="lazy"]'), function (img) {
+    if (img.complete) return;
+    img.classList.add('wait');
+    function end(ok) { img.classList.remove('wait'); if (ok) img.classList.add('came'); }
+    img.addEventListener('load', function () { end(true); }, { once: true });
+    img.addEventListener('error', function () { end(false); }, { once: true });
+  });
+})();
+</script>
+<script src="/js/noosa.js?v=99037da7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script src="/js/weather.js?v=26cd61f6" defer data-root="/"></script>
+<script src="/js/weekend.js?v=5627afc3" defer data-root="/"></script>
+</body>
+</html>
