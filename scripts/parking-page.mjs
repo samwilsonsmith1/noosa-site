@@ -93,6 +93,17 @@ ${P.ride.times.filter((t) => !t.to || today <= t.to).map((t) => `        <div><d
       `      <ol class="whens">\n${P.when.map((w) => `        <li><p class="t">${esc(w.time)}</p><div><h3>${esc(w.title)}</h3><p>${esc(w.text)}</p></div></li>`).join('\n')}\n      </ol>`,
     ),
     block('surf', 'When the surf’s up', '', `${P.surf.map((t) => `      <p class="text">${esc(t)}</p>`).join('\n')}\n      <p class="acts"><a class="btn-line" href="/surf/">See the surf</a></p>`),
+    block(
+      'longer',
+      P.longer.title,
+      '',
+      `      <p class="text">${esc(P.longer.text)}</p>
+      <dl class="facts">
+${P.longer.rows.map((r) => `        <div><dt>${esc(r.limit)}</dt><dd>${esc(r.early)}<br>${esc(r.late)}</dd></div>`).join('\n')}
+      </dl>
+      <p class="text">${esc(P.longer.but)}</p>
+      <p class="text">${esc(P.longer.camp)}</p>`,
+    ),
     block('car-parks', 'Car parks and time limits', '', `      <p class="text" id="pk-when">Tap one to see it on the map.</p>\n      <div class="lots">\n${P.areas.map(area).join('\n')}\n      </div>`),
     block(
       'how',

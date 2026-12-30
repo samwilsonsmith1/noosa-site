@@ -29,6 +29,17 @@
     { "time": "9am to 3:30pm", "title": "The hard part of the day", "text": "Nearly everything by the beach is taken. Go for the bus or the ferry, or park further out." },
     { "time": "After 4pm", "title": "It eases off", "text": "Spots open up round Main Beach. The national park can stay full past 5pm when there’s surf." }
   ],
+  "longer": {
+    "title": "When you can stay longer",
+    "text": "The clock only runs from 8am to 5pm. Get in early or come late in the arvo and you get more than the sign’s hours.",
+    "rows": [
+      { "limit": "2 hour spots", "early": "Before 8am: right till 10am", "late": "From 3pm: right for the evening" },
+      { "limit": "3 hour spots", "early": "Before 8am: right till 11am", "late": "From 2pm: right for the evening" },
+      { "limit": "4 hour spots", "early": "Before 8am: right till noon", "late": "From 1pm: right for the evening" }
+    ],
+    "but": "Noosa Spit is different: its 4 hours count day and night, and there’s no stopping from 10pm to 4am.",
+    "camp": "That’s for a swim or dinner, not the night. Council doesn’t allow camping or sleeping overnight in your car, on the street or in its car parks."
+  },
   "areas": [
     {
       "id": "main-beach",
@@ -107,10 +118,10 @@
     { "title": "Say thanks", "text": "A wave and a thank you go a long way." }
   ],
   "rules": [
-    "The limits run from 8am to 5pm. The sign where you park always wins.",
+    "The limits run from 8am to 5pm. If the sign where you park says something else, go by the sign.",
     "Council put the fine for overstaying up to $125 in 2025, and its camera cars read number plates.",
     "On the street, face the same way as the traffic and stay off the yellow lines.",
-    "No parking on nature strips or across driveways, and no sleeping in the car overnight."
+    "No parking on nature strips or across driveways, and no camping or sleeping in the car overnight."
   ],
   "levels": [
     { "id": "good", "under": 60, "name": "Good chance", "text": "You should find one." },
