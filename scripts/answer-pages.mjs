@@ -30,6 +30,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { pickPages } from './pick-pages.mjs';
 import { planPage } from './plan-page.mjs';
+import { weekendPage } from './weekend-page.mjs';
 import { SURF_BREAKS } from './surf-words.mjs';
 
 const EAT = ['restaurants', 'cafes', 'bars'];
@@ -1599,9 +1600,10 @@ ${h.appCard(
   for (const [path, wrote] of [['/ferry-times/', ferryPage()], ['/dog-friendly/', dogsPage()]]) if (!wrote) h.drop(path);
   for (const place of paged.values()) placePage(place);
   // A page for each area, with the kids, when it rains, sunset (scripts/pick-pages.mjs), and plan a day.
-  const kit = { places, pages, EAT, INDOORS, SWIM_NOTES, AREA_ORDER, placeCard, tools, jump, section, HOW, itemList, page, put, nameLink, pagesFirst, areaName, inWords };
+  const kit = { places, pages, EAT, INDOORS, SWIM_NOTES, AREA_ORDER, placeCard, tools, jump, section, HOW, itemList, page, put, nameLink, metaOf, pagesFirst, areaName, inWords };
   pickPages(ctx, h, kit);
   planPage(ctx, h, kit);
+  if (!weekendPage(ctx, h, kit)) h.drop('/long-weekend/');
 
   // A place that's gone, or has lost its photos (and has nothing in What's on), loses its page and its line in the sitemap.
   const dir = new URL('places/', h.ROOT);

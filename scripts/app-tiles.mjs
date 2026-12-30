@@ -2,7 +2,8 @@
 // cards load instead of a 1 to 2 MB original (Sam compared them on his iPhone, 28 Dec 2026).
 //
 // Made here from each original, which leaves Supabase once, when the photo is new. Only the photos
-// a card can show: the first of each place and big event, and the covers of guides and events.
+// a card can show: the first of each place and big event, and the covers of guides, events and
+// the long weekend.
 //
 // The app (src/lib/photoSizes.ts, `tileUri`) works out these addresses for itself, so the folder's
 // name, the sizes and MIN_GAIN must stay in step with it. A copy that isn't here costs the app one
@@ -16,12 +17,15 @@ const SIZES = [480, 640, 960];
 const MIN_GAIN = 1.25; // the original's short side is at least this many times the copy's
 const AT_ONCE = 4;
 
-export async function appTiles({ PHOTOS, ROOT, places, bigEvents, guides }) {
+export async function appTiles({ PHOTOS, ROOT, places, bigEvents, guides, more = [] }) {
   const known = new Map();
   for (const owner of [...places, ...bigEvents]) for (const p of owner.owned_photos ?? []) if (p?.url) known.set(p.url, p);
   const wanted = new Set();
   for (const owner of [...places, ...bigEvents]) if (owner.owned_photos?.[0]?.url) wanted.add(owner.owned_photos[0].url);
   for (const owner of [...bigEvents, ...(guides ?? [])]) if (owner.cover_photo) wanted.add(owner.cover_photo);
+
+  // The app's card for the long weekend.
+  for (const url of more) wanted.add(url);
 
   const fileOf = (name) => new URL(DIR + name, ROOT);
   // Copies that came out no lighter than their original aren't kept; listed so they aren't tried again.

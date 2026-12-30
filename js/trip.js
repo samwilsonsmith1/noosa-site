@@ -518,7 +518,8 @@
     const list = week();
     // Start on the first day with a meal that isn't nearly over; a day they can't do can't be picked.
     const first = (is) => list.find((x) => !isXmas(x) && mealsOn(b, x).some(is));
-    let day = list.includes(a.dataset.day) ? a.dataset.day : first((m) => !m.late) || first(() => true) || list[0];
+    // A day further off comes from the long weekend's page.
+    let day = a.dataset.day >= N.now().date && mealsOn(b, a.dataset.day).length ? a.dataset.day : first((m) => !m.late) || first(() => true) || list[0];
     const off = (x) => (mealsOn(b, x).length ? undefined : x === N.now().date ? 'nothing left to book' : 'no bookings');
     // The group sizes they take online (places.booking_min and booking_max), else 1 to 6.
     const least = b.g ? b.g[0] : 1;
