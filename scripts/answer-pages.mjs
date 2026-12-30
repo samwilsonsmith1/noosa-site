@@ -29,6 +29,7 @@
 //   venue's own site. Nothing is added to them here.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { pickPages } from './pick-pages.mjs';
+import { PARKING } from './parking-page.mjs';
 import { planPage } from './plan-page.mjs';
 import { SURF_BREAKS } from './surf-words.mjs';
 
@@ -1228,6 +1229,9 @@ ${[
     const acts = `  <div class="acts">${main1}${tiles.length ? `\n    <div class="act-r">${tiles.join('')}</div>` : ''}</div>`;
     // The free holiday bus, while it runs.
     const bus = h.BUS.from <= today && today <= h.BUS.to && h.onBusLoop(place) ? `\n    <p class="bus"><a href="/free-holiday-bus/">The free holiday bus passes by</a></p>` : '';
+    // By the car parks that go early, as in the app.
+    const fills = PARKING.near.find((n) => n.places.includes(place.id));
+    const parking = fills ? `\n    <p class="bus">${esc(fills.text)} <a href="/parking/">Where to park</a></p>` : '';
     // What can be ordered ahead from their own shop.
     const shop = h.ORDER[place.id];
     const packs = shop?.packs.filter((p) => !p.until || today <= p.until) ?? [];
@@ -1260,7 +1264,7 @@ ${gallery}
   </div>
   <aside class="pp-s" id="know" aria-label="Good to know">
 ${acts}
-${mapCard}${bus}${order}${
+${mapCard}${bus}${parking}${order}${
       facts.length
         ? `
     <dl class="facts">
