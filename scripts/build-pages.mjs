@@ -2844,7 +2844,7 @@ else if (guideRows.length) nextHome = withIdeas;
 const withAround = between(nextHome, '<!-- around:start', '<!-- around:end -->', `<!-- around:start (filled in by scripts/build-pages.mjs, twice a day: don't edit between these two lines) -->\n${aroundStrip(ctx, { BUS, esc, addDays, fullDate, ferry: answers.ferry })}\n<!-- around:end -->`);
 if (withAround === undefined) console.log('home: no around markers in index.html, bus and ferry left out');
 else nextHome = withAround;
-// On New Year's Eve, and till 5am the next day, the visitor's browser swaps the top photo and its
+// From the day before New Year's Eve till 5am on the 1st, the visitor's browser swaps the top photo and its
 // words for the night's own (js/new-year.js). Only in the page for the few weeks before.
 const nyeHead =
   today >= addDays(NYE, -21) && today <= addDays(NYE, 1)
@@ -2853,7 +2853,7 @@ const nyeHead =
 <script>
 (function () {
   var t = Date.now() + 36e6 - Date.parse('${NYE}T00:00:00Z'), hero = document.getElementById('hero');
-  if (t < 0 || t >= 29 * 36e5) return;
+  if (t < -864e5 || t >= 29 * 36e5) return;
   hero.classList.add('nye');
   var s = document.createElement('script');
   s.src = 'js/new-year.js?v=${version('js/new-year.js')}';

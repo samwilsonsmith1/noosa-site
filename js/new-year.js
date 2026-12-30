@@ -1,5 +1,5 @@
 // New Year's Eve on the home page (Sam, 29 Dec 2026): all of 31 December and till 5am on the 1st
-// the top photo is the river at dusk with fireworks drawn over it, a countdown and the next show.
+// (and the day before, worded for tomorrow: Sam, 30 Dec 2026) the top photo is the river at dusk with fireworks drawn over it, a countdown and the next show.
 // index.html only fetches this file on the day. The words and rules are the app's
 // (src/lib/newYear.ts), and the drawing is its Fireworks.tsx, in white, blush and lilac here (no
 // yellow on the site). Reduce Motion: two hang still in the sky.
@@ -11,10 +11,10 @@
   const year = Number(nye.slice(0, 4)) + 1;
   const DAY = 1440;
   const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
-  /** Minutes since the 31st began in Noosa, or nothing outside the night. */
+  /** Minutes since the 31st began in Noosa (under nought the day before), or nothing outside that. */
   const at = () => {
     const m = Math.floor((Date.now() + 36e6 - Date.parse(`${nye}T00:00:00Z`)) / 6e4);
-    return m >= 0 && m < DAY + 300 ? m : undefined;
+    return m >= -DAY && m < DAY + 300 ? m : undefined;
   };
   const clock = (m) => {
     if (m === DAY) return 'at midnight';
@@ -34,6 +34,7 @@
   }
   function line(m) {
     if (m >= DAY) return 'Happy New Year, Noosa.';
+    if (m < 0) return 'New Year’s Eve is tomorrow. Fireworks from 8:30.';
     const down = window.Noosa ? Math.round(window.Noosa.sun(nye).set) : undefined;
     if (down && m >= down - 75 && m < down) return `The last sunset of ${year - 1}, at ${clock(down)}.`;
     if (m < 720) return `The last day of ${year - 1}. Fireworks tonight from 8:30.`;
