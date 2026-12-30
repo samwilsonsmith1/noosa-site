@@ -89,6 +89,10 @@
       ]
     }
   ],
+  "near": [
+    { "text": "The car park is full by 6:30 to 7am on a busy day.", "places": ["coastal-walk", "tea-tree-bay", "granite-bay", "boiling-pot", "dolphin-point", "fairy-pools", "hells-gates", "deadly-espresso-np", "tanglewood-walk", "palm-grove-walk"] },
+    { "text": "The car parks fill by about 8 to 8:30am on a busy day.", "places": ["main-beach", "noosa-surf-club", "noosa-boardwalk"] }
+  ],
   "surf": [
     "Good surf makes parking a lot harder, especially at the national park. The points break right along the track, so surfers are there at first light.",
     "Council counted cars on a Saturday of great surf in February 2018. The national park was more than 80% full by 6:30am, and close to full from about 11am to 5:30pm."
