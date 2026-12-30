@@ -2805,7 +2805,7 @@ const PAGES = [
   ['Live music this week', 'Who’s playing where', '/whats-on/live-music/', 'gigs bands music tonight'],
   ['Markets this week', 'Days, times and where', '/whats-on/markets/', 'market eumundi farmers'],
   ['Trivia this week', 'Which pub, which night', '/whats-on/trivia/', 'quiz trivia'],
-  ['New Year’s Eve in Noosa', 'What’s on and the bus home', '/new-years-eve/', 'nye fireworks new year'],
+  ['New Year’s Eve in Noosa', 'What’s on and the bus home', '/new-years-eve/', 'nye fireworks new year new years 2027 countdown'],
   ['Christmas Day in Noosa', 'Who’s open', '/christmas-day/', 'christmas boxing day open'],
   ['Festivals', 'The big ones through the year', '/festivals/', 'festival events'],
   ['Your saved places', 'Kept in this browser', '/saved/', 'saved list bookmarks'],

@@ -18,6 +18,7 @@
 // Rules: the same as the lists' (scripts/answer-pages.mjs). A venue's "till late" has no finish of
 // its own; the files mark it as such, with our guess beside it only so a page knows when to stop
 // saying "Open now". No page ever shows the guess.
+import { NYE, SHOWS } from './new-year.mjs';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const EAT = ['restaurants', 'cafes', 'bars'];
@@ -365,6 +366,8 @@ export function mapPages(ctx, h) {
   });
   h.own(week.map((r) => r[5]).filter(Boolean).flatMap((path) => [200, 300].map((size) => `${PHOTOS}copies/${size}/${path}`)).join('\n'));
   file('map/search.json', { week, extra: h.extra });
+  // New Year's Eve's fireworks, for js/party.js and the map's chip on the day.
+  file('map/new-year.json', { nye: NYE, shows: SHOWS.map(({ time, placeId }) => ({ time, placeId })) });
 
   // The walks' tracks, on the map's own grid (two metres a step), each point as the step from the last.
   const ground = JSON.parse(readFileSync(new URL('map/noosa.json', ROOT), 'utf8'));
