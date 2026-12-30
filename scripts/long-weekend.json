@@ -1,7 +1,7 @@
 {
-  "about": "The perfect long weekend (Sam, 30 Dec 2026). The same file is noosa-site's scripts/long-weekend.json: change both together. A time is HH:MM, or minutes before that day's sunset. A place is only ever one stop's, so nowhere comes up twice.",
+  "about": "The perfect long weekend (Sam, 30 Dec 2026). The same file is noosa-site's scripts/long-weekend.json: change both together. A time is HH:MM, or minutes before that day's sunset. A place is only ever one stop's, so nowhere comes up twice. `changes` is what a weekend does to the plan: by the month of its Saturday, or while a festival from big_events is on. Later ones win.",
   "title": "The perfect long weekend",
-  "summary": "Three days in Noosa, stop by stop: the swim, the markets, the river, the national park and a long lunch to finish. Pick your weekend and it sorts itself around what’s open.",
+  "summary": "Three days in Noosa, stop by stop: the swim, the markets, the river, the national park and a long lunch to finish. Pick your weekend and it changes with the season, the festivals and what’s open.",
   "tip": "Book the two dinners and the last lunch before you come. The rest you can wing.",
   "cover": { "placeId": "noosa-boardwalk", "photo": "teq/full/teq-140034.jpg" },
   "stops": {
@@ -31,16 +31,116 @@
       "days": [
         { "title": "Settle in", "line": "Get here for lunch and don’t plan much else.", "stops": [["arrive", "12:30"], ["swim", "14:00"], ["gelato", "15:45"], ["lookout", 30], ["dinner1", "19:15"]] },
         { "title": "Markets, then the river", "line": "Inland first thing, on the water all arvo.", "stops": [["markets", "7:30"], ["books", "9:30"], ["riverLunch", "12:30"], ["paddle", "14:00"], ["riverSunset", 30], ["dinner2", "19:15"]] },
-        { "title": "Walk, swim, long lunch", "line": "The best morning of the lot, so start early.", "stops": [["walk", "7:00"], ["farmers", "9:30"], ["surfSwim", "10:45"], ["longLunch", "12:30"]] }
+        { "title": "Walk, swim, long lunch", "line": "The best morning of the lot, so start early.", "stops": [["walk", "6:30"], ["farmers", "9:30"], ["surfSwim", "10:45"], ["longLunch", "12:30"]] }
       ]
     },
     "sat": {
       "label": "Saturday to Monday",
       "days": [
         { "title": "Markets on the way in", "line": "Eumundi’s just off the highway, so start there.", "stops": [["marketsIn", "10:00"], ["books", "11:30"], ["swim", "14:00"], ["gelato", "15:45"], ["lookout", 30], ["dinner1", "19:15"]] },
-        { "title": "National park, then the river", "line": "Up early for the walk, on the water all arvo.", "stops": [["walk", "7:00"], ["farmers", "9:30"], ["riverLunch", "12:30"], ["paddle", "14:00"], ["riverSunset", 30], ["dinner2", "19:15"]] },
+        { "title": "National park, then the river", "line": "Up early for the walk, on the water all arvo.", "stops": [["walk", "6:30"], ["farmers", "9:30"], ["riverLunch", "12:30"], ["paddle", "14:00"], ["riverSunset", 30], ["dinner2", "19:15"]] },
         { "title": "Swim, long lunch, home", "line": "A slow start and a big finish.", "stops": [["breakfast", "8:00"], ["surfSwim", "9:30"], ["longLunchMonday", "12:30"], ["climb", "15:00"]] }
       ]
+    }
+  },
+  "changes": [
+    {
+      "id": "summer", "months": [12, 1, 2], "icon": "sun", "title": "Summer",
+      "line": "Hot by mid-morning and the water’s about 26°. The walk starts at six to beat the heat.",
+      "stops": {
+        "walk": { "time": "6:00", "note": "Off by six, before it heats up. It’s about ten minutes from the park entrance at the end of Park Road to Tea Tree Bay. Take water and a mate, and look up for koalas." }
+      }
+    },
+    { "id": "autumn", "months": [3, 4, 5], "icon": "cloudSun", "title": "Autumn", "line": "The water’s still warm and the heat’s gone out of the days." },
+    {
+      "id": "whales", "months": [6, 7, 8, 9, 10, 11],
+      "stops": {
+        "walk": { "note": "It’s about ten minutes from the park entrance at the end of Park Road to Tea Tree Bay. Carry on to Dolphin Point and look out to sea for whales, then up for koalas. Take a mate." }
+      }
+    },
+    {
+      "id": "whale-boat", "months": [6, 7, 8, 9, 10],
+      "stops": {
+        "paddle": {
+          "say": "Out to see the whales", "places": ["noosa-oceanrider", "pelican-boat-hire"],
+          "notes": { "noosa-oceanrider": "The boat leaves from Gympie Terrace. Book before you come and check what time it goes, then shift the arvo round it." }
+        }
+      }
+    },
+    {
+      "id": "winter", "months": [6, 7, 8], "icon": "tide", "title": "Winter, and the whales are here",
+      "line": "An arvo out to see them takes the paddle’s spot. The water’s about 21°, the days are mild and the nights are cool, so bring a jumper.",
+      "stops": {
+        "walk": { "time": "6:45" },
+        "swim": { "say": "Sand between the toes", "note": "A quick dip or just a walk along the beach. If you go in, swim between the flags." },
+        "surfSwim": { "say": "Last look at the surf", "note": "The open beach side. Walk the sand and watch for a whale blowing. If you go in, swim between the flags." }
+      }
+    },
+    { "id": "early-nights", "months": [5, 6, 7, 8], "stops": { "dinner1": { "time": "18:30" }, "dinner2": { "time": "18:30" } } },
+    { "id": "spring", "months": [9, 10], "icon": "cloudSun", "title": "Spring, and the whales are heading home", "line": "They go past with their calves, so an arvo out to see them takes the paddle’s spot. The water’s warming up." },
+    { "id": "late-spring", "months": [11], "icon": "sun", "title": "Late spring", "line": "Warm enough to swim every day, with the last of the whales going past the headland." },
+    {
+      "id": "swim", "event": "noosa-summer-swim", "short": "Summer Swim",
+      "line": "The ocean races are at Main Beach on the Sunday, so that day’s swim is round at Sunshine Beach.",
+      "stops": { "surfSwim": { "note": "The races are at Main Beach today, so come round to the open side. Swim between the flags." } }
+    },
+    {
+      "id": "surf", "event": "noosa-festival-of-surfing", "short": "Surf festival",
+      "line": "Longboarders at First Point, the national park end of Main Beach. Walk along and watch.",
+      "stops": { "swim": { "say": "A swim and the surf festival", "note": "Wander along to First Point and see what’s on. Then swim between the flags." } }
+    },
+    {
+      "id": "marathon", "event": "runaway-noosa-marathon", "short": "Marathon",
+      "line": "It starts at 6:15am on the Saturday and roads shut around Noosa Heads. Check the closures before you drive anywhere.",
+      "stops": {
+        "markets": { "note": "Roads shut around Noosa Heads for the marathon, so check the closures first. Go hungry and take a bag." },
+        "marketsIn": { "note": "Come hungry, and take your time. The marathon has roads shut around Noosa Heads this morning." }
+      }
+    },
+    {
+      "id": "food", "event": "noosa-food-and-wine", "short": "Food & Wine",
+      "line": "The Festival Village runs all day Saturday and needs a ticket. If you’re going, drop the river that arvo.",
+      "stops": { "dinner1": { "note": "It’s festival weekend, so book this one well ahead." } }
+    },
+    { "id": "alive", "event": "noosa-alive", "short": "Noosa Alive", "line": "Theatre, music, talks and art around town. Pick a show, then book dinner round it." },
+    { "id": "films", "event": "noosa-surfilm-festival", "short": "Surf films", "line": "Surf and ocean films at The J on the Friday and Saturday. Pick a session, then book dinner round it." },
+    { "id": "trail", "event": "great-noosa-trail-walk", "short": "Trail walk", "line": "Three days on foot through the hinterland, Cooroy to Pomona, if you’d rather walk than swim." },
+    {
+      "id": "tri", "event": "noosa-tri", "short": "Triathlon", "usually": ["2027-10-30"],
+      "line": "It’s one of the biggest weekends of the year in town, so book a bed early and check for road closures."
+    }
+  ],
+  "busy": {
+    "peak": {
+      "title": "One of the busiest weekends",
+      "line": "Be at the national park by 6:30am and Main Beach by 8am to get a park, or leave the car where you’re staying.",
+      "tip": "Book the two dinners and the last lunch as soon as you’ve got a bed. On a weekend like this, don’t wing it."
+    },
+    "holidays": {
+      "title": "It’s the school holidays",
+      "line": "More families about, and the beach car parks go early. The national park is full by about 7am.",
+      "tip": "Book the two dinners and the last lunch a couple of weeks out."
+    },
+    "festival": {
+      "title": "Busier than usual",
+      "line": "There’s a crowd in town for it, so park early and walk.",
+      "tip": "Book the two dinners and the last lunch a couple of weeks out."
+    },
+    "usual": {
+      "title": "A normal weekend",
+      "line": "A bit more room than the holidays, but the national park car park still fills by about 7am."
+    }
+  },
+  "bus": { "title": "The free holiday bus is on", "line": "It loops past Hastings Street every 15 minutes from 7am to 7pm, so the car can stay put." },
+  "parking": {
+    "hard": "Parking’s hard to get here around then.",
+    "full": "The car parks here are usually full around then.",
+    "spots": {
+      "lions": ["bistro-c", "season", "noosa-surf-club", "main-beach", "massimos", "sails", "ten-hastings"],
+      "national-park": ["coastal-walk"],
+      "laguna-lookout": ["laguna-lookout"],
+      "sunshine-surf-club": ["sunshine-beach"],
+      "gympie-terrace": ["gympie-terrace", "noosa-yacht-club", "land-and-sea", "pelican-boat-hire", "noosa-oceanrider"]
     }
   },
   "named": [
@@ -63,7 +163,7 @@
     "2027-04-26": "The Anzac Day Monday",
     "2027-05-03": "Labour Day",
     "2027-10-04": "The King’s Birthday",
-    "2027-12-25": "Christmas Day",
+    "2027-12-25": "It’s Christmas Day, so expect most places to be shut, markets included. Book lunch well ahead, or plan on the beach.",
     "2027-12-26": "Boxing Day",
     "2027-12-27": "The Christmas Monday",
     "2028-01-01": "New Year’s Day",
