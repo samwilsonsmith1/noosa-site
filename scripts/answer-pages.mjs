@@ -1076,9 +1076,9 @@ ${HOW}`;
       return `    <figure><img src="${esc(src)}" alt="${esc(String(p.caption ?? '').trim() || place.name)}" width="400" height="300"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${focus}>${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
     };
     // Every photo we hold of it, for the full-screen look (js/photos.js): the biggest small copy of each,
-    // which the build always keeps (scripts/own-photos.mjs).
+    // which the build always keeps (scripts/own-photos.mjs), or the whole picture of a gallery's art.
     const all = [...picked, ...mine.filter((p) => !picked.includes(p))].map((p) => ({
-      u: p.url.replace(h.PHOTOS, `img/photos/${Math.max(...p.sizes)}/`),
+      u: p.whole ?? p.url.replace(h.PHOTOS, `img/photos/${Math.max(...p.sizes)}/`),
       a: String(p.caption ?? '').trim() || undefined,
       c: [`${p.pictured ? 'Pictured: ' : ''}${String(p.caption ?? '').trim()}`, creditWords(p.credit)].filter(Boolean).join(' · ') || undefined,
     }));

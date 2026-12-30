@@ -50,7 +50,8 @@
 //   bucket (ours, a business's own with its OK, or Tourism and Events Queensland's). Never
 //   Google's, which the app shows live and never stores, so none can reach the website, and
 //   never Unsplash's. A credited photo is credited beside it every time. See `photoFor`
-//   (small photos) and `usable` (big ones).
+//   (small photos) and `usable` (big ones). The one other home for them is this site's own
+//   img/gallery/, for a gallery's art with its artist named (scripts/gallery-photos.mjs).
 // - The photo across the top of a page is of Noosa itself, never one venue (HERO below).
 // - No weather, and no yellow: the frangipani dot is the app's "on right now", which a page
 //   built twice a day can't promise.
@@ -73,6 +74,7 @@ import { festivalPages, surfPage } from './festival-pages.mjs';
 import { appTiles } from './app-tiles.mjs';
 import { ownPhotos } from './own-photos.mjs';
 import { lendPhotos } from './free-photos.mjs';
+import { galleryPhotos } from './gallery-photos.mjs';
 import { GROW_CSS, growHead } from './grow-cards.mjs';
 import { HOME, NYE, NYE_READ, SHOWS } from './new-year.mjs';
 
@@ -2678,7 +2680,8 @@ for (const [path, file] of Object.entries(HERO)) {
   else console.log(`photos: ${file} isn't in the app's listings any more, ${path} gets the plain heading`);
 }
 const guides = guidesOf(guideRows, data, index);
-// After the heroes and guides, which only use the app's own photos.
+// After the heroes and guides, which only use the app's own photos in Supabase.
+const art = galleryPhotos(data.places, { PHOTOS, SITE, ROOT });
 const lent = lendPhotos(data.places, { PHOTOS, photoFits });
 
 // The copies of the big photos, made before any page is written so each page can point at them.
@@ -2894,7 +2897,7 @@ if (dropped) console.log(`  left out as drink deals: ${dropped}`);
 // The small photos themselves, once every page has said which it uses.
 const pagesWritten = changed.filter((p) => !p.startsWith('-')).map((p) => new URL(`${p.slice(1)}index.html`, ROOT));
 const small = await fetchOwn([...placeRows, ...bigRows], pagesWritten);
-console.log(`  photos lent to places with none: ${lent}`);
+console.log(`  photos lent to places with none: ${lent}, of galleries' art: ${art}`);
 console.log(`  small photos: ${small.kept} of our own in img/photos/, ${small.fresh} new, ${small.gone} removed`);
 for (const f of small.failed) console.log(`  photo not fetched: ${f}`);
 
