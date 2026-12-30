@@ -560,7 +560,7 @@
     let read;
     /** The night's fireworks: { shows: [{ time, placeId }] }. */
     N.newYear = () => (read = read || fetch(N.at('map/new-year.json')).then((r) => (r.ok ? r.json() : Promise.reject(r.status))));
-    const soon = () => need('js/party.js').catch(() => {});
+    const soon = () => need('js/fireworks.js').then(() => need('js/party.js')).catch(() => {});
     if (d.readyState === 'complete') soon();
     else w.addEventListener('load', soon);
   }
