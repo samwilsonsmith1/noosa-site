@@ -485,6 +485,7 @@
     hold();
     setPins();
     draw();
+    if (sliding) ask();
     if (glide) ask();
     else if (moving) {
       moving = false;
@@ -498,7 +499,7 @@
       still = undefined;
       if (glide) return;
       // A finger resting on the map: wait for it to go.
-      if (down.size) return stopping();
+      if (down.size || sliding) return stopping();
       settle();
       ask();
     }, STILL_MS);
@@ -836,26 +837,112 @@
     const at = (k) => g.of.reduce((sum, p) => sum + p[k], 0) / more;
     return { key: `lot:${g.of.map((p) => p.n.spot.id).join()}`, x: at('X'), y: at('Y'), of: [], lot: true, on: g.on, name: more === 1 ? best.spot.name : undefined, e };
   }
+  // As the map zooms, a group opens out into its places and places slide together into a group
+  // (Sam, 30 Dec 2026), rather than one lot of pins giving way to the next. The app does the same.
+  const SLIDE_MS = 260;
+  const JOIN_MS = 190;
+  const leaving = new Map(); // pins on their way off: { e, x, y, fade, go }
+  let sliding = false; // one of them is still moving
+  let lookOf = ''; // everything the pins were last grouped for but the zoom
+  /** Where a pin is now: at its spot, or on its way there from `go`. */
+  function spotOf(p, now) {
+    if (!p.go) return [p.x, p.y];
+    const t = Math.min(1, Math.max(0, (now - p.go.at) / p.go.ms));
+    if (t >= 1) {
+      p.go = undefined;
+      return [p.x, p.y];
+    }
+    sliding = true;
+    const k = 1 - (1 - t) ** 3;
+    return [p.go.x + (p.x - p.go.x) * k, p.go.y + (p.y - p.go.y) * k];
+  }
+  /** Each pin that's new slides out of the group it was in; each that's gone fades, into its group if it joined one. */
+  function slide(was, now) {
+    const from = new Map();
+    const to = new Map();
+    const names = (p) => p.ids || (p.ids = p.lot ? p.key.slice(4).split(',') : p.of.map((x) => x.i));
+    for (const p of was.values()) for (const i of names(p)) from.set(i, p);
+    for (const p of pins) for (const i of names(p)) to.set(i, p);
+    for (const p of pins) {
+      if (was.get(p.key) === p) continue;
+      const old = from.get(names(p)[0]);
+      if (p.back || !old || names(old).length <= names(p).length || !old.e.isConnected) continue;
+      const [x, y] = spotOf(old, now);
+      p.go = { x, y, at: now, ms: SLIDE_MS };
+    }
+    const stays = new Set(pins);
+    for (const p of was.values()) {
+      if (stays.has(p) || !p.e.isConnected || !p.e.animate) continue;
+      const [x, y] = spotOf(p, now);
+      const home = to.get(names(p)[0]);
+      const joins = home && names(home).length > names(p).length;
+      if (joins) Object.assign(p, { x: home.x, y: home.y, go: { x, y, at: now, ms: JOIN_MS } });
+      p.e.style.pointerEvents = 'none';
+      p.fade = p.e.animate(joins ? [{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: JOIN_MS, fill: 'forwards' });
+      p.fade.onfinish = () => {
+        if (leaving.get(p.key) !== p) return;
+        leaving.delete(p.key);
+        p.e.remove();
+      };
+      leaving.get(p.key)?.e.remove();
+      leaving.set(p.key, p);
+    }
+  }
+  /** Wanted again before it had gone. */
+  function backAgain(id, x, y, now) {
+    const p = leaving.get(id);
+    if (!p) return undefined;
+    leaving.delete(id);
+    p.fade.onfinish = null;
+    p.fade.cancel();
+    p.e.style.pointerEvents = '';
+    const [fx, fy] = spotOf(p, now);
+    return Object.assign(p, { x, y, back: true, go: { x: fx, y: fy, at: now, ms: JOIN_MS } });
+  }
   function setPins(force) {
+    const now = performance.now();
+    sliding = false;
     const step = Math.round(zoomOf(V.s) * 2) / 2;
     const key = park ? `park|${park.id}|${park.stay}|${park.now.date}|${park.now.mins}|${park.now.surfUp}|${step}` : ride ? `${ride.kind}|${ride.at}` : `${step}|${picked ? picked.i : ''}|${mode}|${list.length}`;
     if (force || key !== grouped) {
       grouped = key;
       const was = new Map(pins.map((p) => [p.key, p]));
+      // Only the zoom has changed: they slide. A place picked or a new filter swaps them at once.
+      const look = park ? key.slice(0, key.lastIndexOf('|')) : key.slice(key.indexOf('|'));
+      const zoomed = !force && !N.still && ready && !ride && look === lookOf;
+      lookOf = look;
       // With the ferry or the bus up, its stops have the map to themselves.
-      if (park) pins = lots(step).map(lotFor);
+      if (park)
+        pins = lots(step).map((g) => {
+          if (!zoomed) return lotFor(g);
+          const id = `lot:${g.of.map((p) => p.n.spot.id).join()}`;
+          const old = was.get(id);
+          if (old && old.on === g.on) return old;
+          const p = lotFor(g);
+          return backAgain(id, p.x, p.y, now) || p;
+        });
       else if (ride) pins = rides[ride.kind].s.map(stopFor);
       else pins = groups(step).map((g) => {
         const id = `${g.of.map((p) => p.i).join()}${g.on ? '*' : ''}`;
         const old = force ? undefined : was.get(id);
-        if (old) was.delete(id);
-        return old || { key: id, x: g.X, y: g.Y, of: g.of, on: g.on, e: pinFor(g) };
+        return old || (zoomed && backAgain(id, g.X, g.Y, now)) || { key: id, x: g.X, y: g.Y, of: g.of, on: g.on, e: pinFor(g) };
       });
-      was.forEach((p) => p.e.remove());
+      if (zoomed) slide(was, now);
+      const kept = new Set([...pins, ...leaving.values()]);
+      was.forEach((p) => kept.has(p) || p.e.remove());
+      if (!zoomed) {
+        leaving.forEach((p) => p.e.remove());
+        leaving.clear();
+      }
+    }
+    for (const p of leaving.values()) {
+      const [px, py] = spotOf(p, now);
+      p.e.style.transform = `translate(${toX(px).toFixed(1)}px, ${toY(py).toFixed(1)}px)`;
     }
     for (const p of pins) {
-      const x = toX(p.x);
-      const y = toY(p.y);
+      const [px, py] = spotOf(p, now);
+      const x = toX(px);
+      const y = toY(py);
       const off = x < -40 || x > W + 40 || y < -10 || y > H + 60;
       if (off) {
         if (p.e.isConnected) p.e.remove();
