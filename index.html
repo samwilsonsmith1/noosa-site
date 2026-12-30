@@ -775,10 +775,10 @@
 <script>
 (function () {
   var t = Date.now() + 36e6 - Date.parse('2026-12-31T00:00:00Z'), hero = document.getElementById('hero');
-  if (t < 0 || t >= 29 * 36e5) return;
+  if (t < -864e5 || t >= 29 * 36e5) return;
   hero.classList.add('nye');
   var s = document.createElement('script');
-  s.src = 'js/new-year.js?v=3c49d0d1';
+  s.src = 'js/new-year.js?v=0d40422b';
   s.onerror = function () { hero.classList.remove('nye'); };
   document.head.appendChild(s);
 })();
@@ -1004,7 +1004,7 @@
 </div>
 </main>
 
-<script defer src="js/noosa.js?v=c70310b2" data-trip="js/trip.js?v=b131c2a9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script defer src="js/noosa.js?v=3a34706b" data-trip="js/trip.js?v=b131c2a9" data-touch="js/touch.js?v=98bc9d78"></script>
 <script defer src="js/home.js?v=52ceebe5"></script>
 <script>
 // The menu on small screens.
