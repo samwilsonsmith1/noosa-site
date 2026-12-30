@@ -235,13 +235,16 @@ function rangesOn(event, date) {
  * What this website lists for an event on a date. The app's rule, and then two more, because a page
  * that search engines and AI answers quote should only say what we can stand behind:
  * - Christmas Day: a weekly gig is only listed when it has that day's own times (most venues shut).
- * - Any day: not listed when its venue has told us it's shut that day, or open only at other hours.
+ * - Any day: a weekly gig is not listed when its venue has told us it's shut that day, or open only at other hours.
  */
 function listedOn(event, place, date) {
   const ranges = rangesOn(event, date);
   if (ranges.length === 0) return ranges;
   const weekly = !event.on_date;
   if (weekly && isChristmasDay(date) && specialFor(event.special_hours, date) === undefined) return [];
+  // A one-off has its own times for that date, often after the usual doors shut (a New Year's Eve party at a
+  // distillery that closes at 3pm that day), so only the weekly regulars follow the venue's holiday hours.
+  if (!weekly) return ranges;
   const venue = specialFor(place.special_hours, date);
   if (venue === undefined) return ranges;
   if (/^closed$/i.test(String(venue).trim())) return [];
