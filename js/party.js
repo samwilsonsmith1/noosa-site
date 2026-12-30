@@ -1,7 +1,7 @@
 // New Year's Eve surprises on every page (Sam, 30 Dec 2026: "Go all out for nye", "Fireworks and
 // other Easter eggs throughout"): fireworks where you click or hold a page's top photo, a countdown
 // for the last ten seconds, and the brush turkey in a paper crown along the foot of the window.
-// js/noosa.js only fetches this on 31 December and 1 January. The app's own are in its
+// js/noosa.js only fetches this from 30 December (Sam: "Can you add the nye to everyone now") to 1 January. The app's own are in its
 // src/store/fireworks.ts, FireworkShow, Midnight and PartyTurkey: keep the two in feel. No yellow
 // here. Reduce Motion: fireworks fade in and out where they hang, and the turkey stands still.
 (() => {
@@ -13,7 +13,7 @@
   const YEAR = Number(NYE.slice(0, 4)) + 1;
   const MIDNIGHT = Date.parse(`${NYE}T00:00:00Z`) - 36e6 + 864e5;
   const still = N.still;
-  /** On the night: all of the 31st and till 5am. */
+  /** From the day before till 5am on the 1st. */
   const on = () => Date.now() < MIDNIGHT + 5 * 36e5;
   const kept = (where, key, to) => {
     try {
@@ -220,7 +220,7 @@
       const at = shows.filter((s) => s.placeId === place[1]).map((s) => (s.time === '24:00' ? 'midnight' : N.clock(Number(s.time.slice(0, 2)) * 60 + Number(s.time.slice(3)))));
       const h1 = d.querySelector('main h1, h1');
       if (!at.length || !h1) return;
-      const a = el('a', 'fw-here', `Fireworks here tonight, ${at.join(' and ')}`);
+      const a = el('a', 'fw-here', `Fireworks here ${Date.now() < MIDNIGHT - 864e5 ? 'tomorrow night' : 'tonight'}, ${at.join(' and ')}`);
       a.href = '/new-years-eve/#fireworks';
       h1.parentElement.append(a);
       const top = d.querySelector('#top-photo img, img#top-photo');

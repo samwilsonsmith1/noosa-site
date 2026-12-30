@@ -1117,12 +1117,12 @@
   const rows = $('.mp-list');
   const said = $('.mp-count');
   const chips = $$('.mp-chips button');
-  // On New Year's Eve, one more: the venues with fireworks.
+  // On New Year's Eve and the day before, one more: the venues with fireworks.
   let sky = new Set();
-  const bangs = N.nye && N.now().date === N.nye && chips.length;
+  const bangs = N.nye && N.now().date <= N.nye && chips.length;
   if (bangs) {
     const li = el('li');
-    const c = el('button', '', 'Fireworks');
+    const c = el('button', '', 'NYE fireworks');
     Object.assign(c, { type: 'button' });
     c.dataset.m = 'fireworks';
     c.setAttribute('aria-pressed', 'false');

@@ -551,10 +551,11 @@
     N.trip$ = () => need(trip).then(() => N.trip);
   }
 
-  // New Year's Eve (js/party.js): fetched only on the 31st and the 1st. Next year: change the date.
+  // New Year's Eve (js/party.js): fetched only from the 30th to the 1st (the
+  // day before too, Sam, 30 Dec 2026). Next year: change the date.
   const NYE = '2026-12-31';
   const into = (Date.now() + 36e6 - Date.parse(`${NYE}T00:00:00Z`)) / 36e5; // hours since it began in Noosa
-  if (into >= 0 && into < 48) {
+  if (into >= -24 && into < 48) {
     N.nye = NYE;
     let read;
     /** The night's fireworks: { shows: [{ time, placeId }] }. */
