@@ -11,6 +11,8 @@
 //   map/rides.json    the Noosa Ferry's route, stops and times, and the free holiday bus's loop and
 //                     stops while it's running or about to (from scripts/rides.json, which
 //                     scripts/map/make-rides.py makes, and the timetable the app keeps)
+//   map/parking.json  how full each car park gets by the hour, its limit and its spot, for js/parking.js
+//                     (written by scripts/parking-page.mjs, whose page reads it too)
 //   saved/index.html  the visitor's own list, kept in their browser, or one shared in a link
 // The ground itself, map/noosa.json, is made by hand from OpenStreetMap's data (scripts/map/) and
 // isn't touched by a build.
@@ -18,6 +20,7 @@
 // Rules: the same as the lists' (scripts/answer-pages.mjs). A venue's "till late" has no finish of
 // its own; the files mark it as such, with our guess beside it only so a page knows when to stop
 // saying "Open now". No page ever shows the guess.
+import { PARK_ICON } from './parking-page.mjs';
 import { NYE, SHOWS } from './new-year.mjs';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -169,12 +172,82 @@ const CSS = `
   .mp-r { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
   .mp-r li + li { margin-top: 6px; }
   .mp-r strong { display: block; color: var(--ink); font-weight: 600; }
+  .lot-p { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; pointer-events: auto; will-change: transform; }
+  .lot-p span { position: absolute; left: 4px; top: 4px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 36px; background: #fff; box-shadow: 0 2px 8px rgba(31,45,53,0.14); transition: transform 0.25s ease; }
+  .lot-p:hover span { transform: scale(1.08); }
+  .lot-p b { font-size: 12px; font-weight: 700; }
+  .lot-p i { position: absolute; right: -6px; top: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 18px; background: var(--ink); color: #fff; font-size: 11px; line-height: 18px; font-style: normal; font-weight: 700; text-align: center; }
+  .lot-p.picked span { left: -1px; top: -1px; width: 46px; height: 46px; background: var(--c); color: #fff; box-shadow: 0 0 0 3px #fff, 0 4px 14px rgba(31,45,53,0.24); }
+  .lot-p.picked b { font-size: 15px; }
+  .pk-ring { position: absolute; left: 0; top: 0; }
+  .mp-stays { position: absolute; left: 14px; top: 14px; z-index: 5; display: flex; gap: 8px; max-width: calc(100% - 80px); }
+  .mp-stays[hidden] { display: none; }
+  .mp-stays button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 13px; border: 0; border-radius: 44px; background: none; color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .mp-stays > span { display: flex; border: 1px solid var(--hairline); border-radius: 46px; background: #fff; }
+  .mp-stays > span button { min-height: 42px; }
+  .mp-stays button[aria-pressed="true"], .mp-stays .pk-shut { background: var(--ink); color: #fff; }
+  .mp-stays .pk-shut { gap: 5px; padding: 0 12px; }
+  .mp .pk-b { padding: 6px 16px 14px; }
+  .pk-when { display: flex; align-items: center; margin: 0 -10px; font-size: 15px; }
+  .pk-w { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pk-i { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 44px; background: none; color: var(--ink); cursor: pointer; }
+  .pk-i:hover { background: var(--bg); }
+  .pk-i:disabled { opacity: 0.3; cursor: default; background: none; }
+  .pk-now { min-height: 36px; margin-left: auto; padding: 0 15px; border: 0; border-radius: 36px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .pk-now[hidden] { display: none; }
+  .pk-now[hidden] + .pk-f { margin-left: auto; }
+  .pk-f svg { transition: transform 0.25s ease; }
+  .folded .pk-f svg { transform: rotate(180deg); }
+  .pk-b.folded { padding-bottom: 6px; }
+  .folded > :not(.pk-when) { display: none; }
+  .pk-b.shut > .pk-bars, .pk-b.shut > .pk-h { display: none; }
+  .folded .pk-when .pk-i:not(.pk-f), .folded .pk-now { display: none; }
+  .folded .pk-w { padding-left: 10px; }
+  .folded .pk-now + .pk-f { margin-left: auto; }
+  .pk-bars { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 46px; padding-top: 4px; border-bottom: 1px solid var(--hairline); cursor: pointer; touch-action: none; }
+  .pk-bars i { flex: 1; min-height: 4px; border-radius: 4px 4px 0 0; opacity: 0.36; transition: height 0.25s ease, opacity 0.15s ease; }
+  .pk-bars i.gone { opacity: 0.14; }
+  .pk-bars i.on { opacity: 1; }
+  .pk-bars input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+  .pk-bars:focus-within { outline: 2px solid var(--laguna); outline-offset: 4px; border-radius: 4px; }
+  .pk-bars:active { outline: 0; }
+  .pk-h { position: relative; height: 18px; margin: 3px 0 0; font-size: 12px; line-height: 18px; color: var(--muted); }
+  .pk-h span { position: absolute; transform: translateX(-50%); }
+  .pk-body { position: relative; margin-top: 8px; }
+  .pk-body h2 { margin-right: 44px; font-size: 18px; }
+  .pk-body .mp-w { margin-top: 6px; }
+  .pk-body .mp-w b { font-weight: 600; }
+  .pk-body .pk-long { margin-top: 2px; }
+  .pk-body .pk-long b { color: var(--ink); }
+  .pk-body .mp-a { margin-top: 10px; }
+  .pk-body .mp-a .btn { flex: 1; justify-content: center; }
+  .pk-x { position: absolute; right: -8px; top: -6px; z-index: 1; background: var(--bg); }
+  .pk-go { right: 44px; background: var(--ink); color: #fff; }
+  .pk-go:hover { background: var(--ink); }
+  .pk-body h2.pk-two { margin-right: 92px; }
+  .pk-row { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 5px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .pk-row .pk-ring { position: static; flex: none; }
+  .pk-body h2 ~ .pk-row { margin-top: 2px; }
+  .pk-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.4; }
+  .pk-t strong { font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+  .pk-t .mp-m { margin: 0; font-size: 13px; }
+  .pk-l { font-weight: 600; }
+  .pk-row > svg:last-child:not(.pk-ring) { flex: none; color: var(--muted); }
+  .pk-e { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+  .pk-e a { flex: none; display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0; font-size: 13.5px; font-weight: 600; text-decoration: none; }
+  .pk-e a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .mp-foot { min-height: 40px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
   .mp-foot a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; color: var(--muted); font-weight: 600; text-decoration: none; }
+  @media (max-width: 370px) {
+    .mp-stays { gap: 5px; left: 10px; max-width: calc(100% - 72px); }
+    .mp-stays button { padding: 0 9px; font-size: 13px; }
+    .mp-stays .pk-shut { padding: 0 9px; gap: 2px; }
+  }
   @media (max-width: 899px) {
     .mp-side h1 { font-size: 26px; }
     .mp-side { padding-top: 6px; padding-bottom: 12px; }
     .mp-count { display: none; }
+    .parking .mp-tools .mp-in, .parking .mp-tools .mp-out { display: none; }
     .has-pick .mp-tools { opacity: 0; pointer-events: none; }
     .mp .find input { min-height: 46px; }
   }
@@ -187,6 +260,8 @@ const CSS = `
     .js .mp-list { flex: 1; min-height: 0; display: block; margin: 12px 0 0 -10px; padding: 0 14px 24px 0; overflow-y: auto; list-style: none; border-top: 1px solid var(--hairline); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
     .mp-list button { width: 100%; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; border: 0; border-radius: 16px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
     .mp-list button:hover { background: var(--surface); }
+    .mp-list .pk-row { display: flex; gap: 14px; padding: 9px 10px; }
+    .mp-list .pk-row[aria-pressed="true"] { background: var(--surface); }
     .mp-list img, .mp-list .ph { width: 64px; height: 64px; border-radius: 13px; object-fit: cover; background: var(--ph); display: flex; align-items: center; justify-content: center; }
     .mp-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
     .mp-t strong { font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
@@ -430,6 +505,7 @@ export function mapPages(ctx, h) {
     ...(rides.ferry ? [['ferry', 'Ferry', '#2F7488']] : []),
     // Hidden till the browser's own date says it's running (js/map.js), so it goes by itself.
     ...(rides.bus ? [['bus', 'Free bus', '#2C7A57']] : []),
+    ['parking', 'Parking', '#44728A'],
     ['saved', 'Saved'],
   ];
   const off = places.filter((p) => { const [x, y] = grid(Number(p.lat), Number(p.lng)); return x < 0 || y < 0 || x > ground.w || y > ground.h; });
@@ -438,7 +514,7 @@ export function mapPages(ctx, h) {
   const early = [`map/noosa.json?v=${h.version('map/noosa.json')}`, 'map/places.json'].map((src) => `<link rel="preload" href="/${src}" as="fetch" crossorigin>`).join('\n');
   const body = `<main>
 ${early}
-<div class="mp" data-ground="map/noosa.json?v=${h.version('map/noosa.json')}" data-walks="map/walks.json?v=${h.version('map/walks.json')}" data-rides="map/rides.json?v=${h.version('map/rides.json')}">
+<div class="mp" data-ground="map/noosa.json?v=${h.version('map/noosa.json')}" data-walks="map/walks.json?v=${h.version('map/walks.json')}" data-rides="map/rides.json?v=${h.version('map/rides.json')}" data-parking="map/parking.json?v=${h.version('map/parking.json')}" data-parkjs="js/parking.js?v=${h.version('js/parking.js')}" data-weather="js/weather.js?v=${h.version('js/weather.js')}">
   <div class="mp-side">
     <h1>Map of Noosa</h1>
     <label class="find"><span class="vh">Find a place by name, street or town</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg><input id="map-find" type="search" placeholder="Find a place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
@@ -457,6 +533,14 @@ ${chips.map(([id, name, c]) => `      <li${id === 'bus' ? ' hidden' : ''}><butto
         <button type="button" class="mp-out" aria-label="Zoom out">${line('M5 12h14')}</button>
         <button type="button" class="mp-near" aria-label="Show where I am">${line('M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z')}</button>
       </div>
+      <div class="mp-stays" role="group" aria-label="How long you want to park" hidden>
+        <button type="button" class="pk-shut" aria-label="Close parking and show every place"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PARK_ICON}</svg>${line('M7 7l10 10M17 7L7 17').replace('width="20" height="20"', 'width="16" height="16"')}</button>
+        <span>
+          <button type="button" data-s="2" aria-pressed="false">2 hours</button>
+          <button type="button" data-s="4" aria-pressed="false">4 hours</button>
+          <button type="button" data-s="day" aria-pressed="false">All day</button>
+        </span>
+      </div>
       <p class="mp-oops" role="status" hidden></p>
       <div class="mp-card" role="group" hidden></div>
       <p class="mp-osm">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors</p>
@@ -468,7 +552,7 @@ ${chips.map(([id, name, c]) => `      <li${id === 'bus' ? ' hidden' : ''}><butto
 ${h.block(
   'about-map',
   'About this map',
-  `Every place in the Noosa App, ${places.length} of them, on a map we drew ourselves from OpenStreetMap's data. Tap a pin for its photo, its hours and the way there. Walks show their track, and the ferry${rides.bus ? ' and the free holiday bus show' : ' shows'} every stop. If you ask it where you are, that stays on your device.${rides.bus ? ' The bus stops are from Translink.' : ''}`,
+  `Every place in the Noosa App, ${places.length} of them, on a map we drew ourselves from OpenStreetMap's data. Tap a pin for its photo, its hours and the way there. Walks show their track, and the ferry${rides.bus ? ' and the free holiday bus show' : ' shows'} every stop. Parking shows how likely you are to get a spot at any hour, which is our estimate and not a live count, and how long you can stay: <a href="/parking/">where to park</a> says how we work it out. If you ask it where you are, that stays on your device.${rides.bus ? ' The bus stops are from Translink.' : ''}`,
   `      <p class="text">Rather read a list? <a href="/where-to-eat/">Where to eat</a>, <a href="/things-to-do/">things to do</a>, <a href="/beaches/">beaches</a>, <a href="/walks/">walks and lookouts</a>, or <a href="/places/">every place</a>.</p>${
     off.length ? `\n      <p class="text">North of this map: ${h.list(off.map((p) => { const to = h.placeHref(p) ?? safeUrl(p.website); return to ? `<a href="${esc(to)}">${esc(p.name)}</a>` : esc(p.name); }))}.</p>` : ''
   }`,

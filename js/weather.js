@@ -3,7 +3,7 @@
 // (a day in a few words), dayAhead.ts (rain, wind, UV, surf, tides) and surf.ts (what the wind
 // does to the waves). Change them together.
 //
-// The day planner (/plan/) uses it too, through N.forecast.
+// The day planner (/plan/) uses it too, through N.forecast, and parking (js/parking.js) through N.waves.
 //
 // It reads the copy of the forecast our own server keeps for the app, and asks Open-Meteo itself
 // when that copy is missing, old or short of the detail. Nothing about the visitor is sent.
@@ -227,6 +227,15 @@
   }
 
   /** The next seven days, for the pages that only want a line of it (js/plan.js). */
+  /** The bay's waves at 8am each day, in metres: js/parking.js asks, as good surf fills the national park early. */
+  N.waves = () => load().then(({ sea }) => {
+    const out = {};
+    ((sea && sea.hourly && sea.hourly.time) || []).forEach((t, i) => {
+      const m = sea.hourly.wave_height && sea.hourly.wave_height[i];
+      if (t.endsWith('T08:00') && typeof m === 'number') out[t.slice(0, 10)] = m;
+    });
+    return out;
+  });
   N.forecast = () => load().then((week) => daysOf(week, N.now().date).slice(0, 7));
   if (!box) return;
 
