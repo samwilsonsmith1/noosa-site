@@ -3,7 +3,7 @@
 // what each place is good for, worked out here from the app's own fields. Nothing is sent anywhere.
 //
 // Rules, the app's own: nothing invites a swim where there are no lifeguards; with kids along no
-// bars, spas, open water or board hire, and only beaches with lifeguards; with a dog only places tagged for
+// bars, spas, open water, board hire or long eBike rides, and only beaches with lifeguards; with a dog only places tagged for
 // dogs outdoors; a meal only while that venue serves it; nowhere that needs a 4WD, or a tour of a
 // day or more; no bush track at sunset.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -27,9 +27,15 @@ const CSS = `
   .pd-ask .f { background: var(--bg); border-color: transparent; }
   .pd-ask .f:hover { border-color: var(--knob); }
   .pd-ask .f[aria-pressed="true"] { background: var(--ink); }
-  .pd-t { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin: 0 0 18px; }
+  .pd-t { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 22px; scroll-margin-top: calc(18px + var(--stick, 0px)); }
   .pd-t h2 { margin: 0; }
-  .pd-t button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .pd-t p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+  .pd-g { display: flex; gap: 8px; }
+  .pd-g button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 46px; min-height: 46px; padding: 0 18px; border: 1px solid var(--border); border-radius: 46px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .pd-g button:hover { border-color: var(--knob); }
+  .pd-g button:active { transform: scale(0.96); }
+  .pd-g button.rnd { padding: 0; }
+  .pd-g svg, .pd-do svg { flex: none; width: 17px; height: 17px; }
   .pd-l { margin: 0; padding: 0; list-style: none; }
   .pd-s { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); padding-bottom: 28px; }
   .pd-s::before { content: ""; position: absolute; left: 84px; top: 12px; bottom: -12px; width: 1.5px; background: var(--line); }
@@ -57,10 +63,16 @@ const CSS = `
   .pd-a button, .pd-a a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 44px; background: none; color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
   .pd-a button:hover, .pd-a a:hover { background: var(--bg); color: var(--ink); }
   .pd-a svg { width: 17px; height: 17px; }
+  .pd-a button[aria-pressed="true"] { color: var(--laguna); }
+  .pd-a .off { min-width: 44px; justify-content: center; margin-left: auto; color: var(--muted); }
+  .pd-n.gig { font-weight: 500; }
+  .pd-n.wet { font-weight: 500; color: var(--ink-soft); }
+  .pd-back { margin: 0 0 22px 106px; font-size: 14.5px; color: var(--muted); }
+  .pd-back button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--laguna); font: inherit; font-weight: 600; cursor: pointer; }
   .pd-b .sv { position: absolute; right: 12px; top: 10px; }
   .pd-e { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 16px; color: var(--ink-soft); }
   .pd-do { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0 106px; }
-  .pd-do .btn { min-height: 48px; margin: 0; padding: 0 20px; font-size: 15px; border: 1px solid var(--ink); font-family: inherit; cursor: pointer; }
+  .pd-do .btn { gap: 8px; min-height: 48px; margin: 0; padding: 0 20px; font-size: 15px; border: 1px solid var(--ink); font-family: inherit; cursor: pointer; }
   .pd-u { margin: 14px 0 0 106px; font-size: 14px; line-height: 1.55; color: var(--muted); }
   .pd-on { margin: 26px 0 0 106px; }
   .pd-on h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
@@ -85,16 +97,22 @@ const CSS = `
     .pd-b .sv { background: rgba(255,255,255,0.94); }
     .pd-b.nopic .sv { background: none; }
     .pd-b:not(.nopic) h3 { padding-right: 0; }
-    .pd-do, .pd-u, .pd-on { margin-left: 22px; }
-    .pd-a { justify-content: space-between; margin: 4px -8px 0; }
-    .pd-a button, .pd-a a { padding: 0 8px; gap: 6px; }
+    .pd-do, .pd-u, .pd-on, .pd-back { margin-left: 22px; }
+    .pd-a { margin: 4px -8px 0; }
+    .pd-a button, .pd-a a { padding: 0 6px; gap: 5px; }
+    .pd-t { margin-bottom: 18px; }
+  }
+  /* The arrow alone, so the row stays on one line. */
+  @media (max-width: 389px) {
+    .pd-a a { min-width: 44px; justify-content: center; }
+    .pd-a a span { display: none; }
   }
   @media screen and (prefers-reduced-motion: no-preference) {
     @keyframes pd-in { from { opacity: 0; transform: translateY(14px); } }
     .pd-s.in .pd-b { animation: pd-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i) * 45ms); }
   }
   @media print {
-    .top, .foot, .app, .pd-ask, .pd-do, .pd-a, .toast, .tr, .pd-b .sv, #ideas, .pd-t button { display: none !important; }
+    .top, .foot, .app, .pd-ask, .pd-do, .pd-a, .toast, .tr, .pd-b .sv, #ideas, .pd-g, .pd-back { display: none !important; }
     .pd-w { display: block; }
     .pd-s { break-inside: avoid; padding-bottom: 12px; }
     .pd-p { min-height: 110px; }
@@ -153,7 +171,7 @@ export function planPage(ctx, h, kit) {
       ? p.category !== 'bars' || /surf club|fish and chips/i.test(kind)
       : p.category === 'beaches' ? p.patrol === 'patrolled'
         : p.category === 'walks' && /cliff|steep|climb|scramble|rocky|stairs/i.test(words) ? false
-        : !/spa\b|bath|yoga|pilates|emtb|mountain bike/i.test(kind) && !(WATER.test(kind) && !tags.includes('family')) && !(p.patrol === 'none');
+        : !/spa\b|bath|yoga|pilates|e-?bike|emtb|mountain bike/i.test(kind) && !(WATER.test(kind) && !tags.includes('family')) && !(p.patrol === 'none');
     const meals = Object.fromEntries(['breakfast', 'lunch', 'dinner'].map((m) => [m[0], weekFrom(p.meal_times?.[m], p) ?? (m !== 'breakfast' ? weekFrom(p.meal_times?.kitchen, p) : undefined)]).filter(([, w]) => w));
     const photo = pages.has(p.id) ? h.photoFor(p) : undefined;
     return {
@@ -165,6 +183,8 @@ export function planPage(ctx, h, kit) {
       k: kidsFine ? (tags.includes('kids') || tags.includes('family') || /playground|gelato/i.test(kind) ? 2 : 1) : undefined,
       d: (tags.includes('dogs') || /\bdog\b/i.test(kind)) && !/\bno dogs\b/i.test(words) ? 1 : undefined,
       v: tags.includes('water-view') ? 1 : undefined,
+      // Somewhere to share a table and a few plates, for a day with mates.
+      y: p.category === 'bars' || (eat && /pub|brew|taproom|surf club|pizza/i.test(kind)) ? 1 : undefined,
       e: p.price_level || undefined,
       o: photo && !/^Pictured/.test(photo.credit ?? '') ? 1 : undefined,
       // On a bush track, so not for the end of the day.
@@ -193,7 +213,7 @@ export function planPage(ctx, h, kit) {
     page({
       path,
       title: 'Plan a day in Noosa',
-      description: 'Say who’s coming and what kind of day you’re after, and get a day in Noosa: breakfast, a beach or a walk, lunch, the arvo and dinner, timed to when places are open. Swap what you like, then save or share it.',
+      description: 'Say who’s coming and what kind of day you’re after, and get a day in Noosa: breakfast, a beach or a walk, lunch, the arvo and dinner, timed to when places are open. Swap what you like, keep what you love, then save or share it.',
       name: 'Plan a day in Noosa',
       crumbs: [['Ideas for a day', '/ideas/']],
       head: { h1: 'Plan a day in Noosa', sub: 'Say who’s coming and what you’re after. You get a day that works, timed to when places are open.' },
@@ -216,7 +236,7 @@ ${guides.length >= 3 ? h.block('ideas', 'Or borrow a ready-made day', '', `${h.g
 
 ${h.appCard('Then take it with you', 'In the Noosa App, your day sits beside the tide, the weather and the sunset, with a nudge before each stop if you want one. Free, no account.', 'iPhone and iPad only for now.', 'plan')}`,
       css: CSS,
-      script: h.jsTag('js/plan.js'),
+      script: h.jsTag('js/weather.js') + h.jsTag('js/plan.js'),
     }),
   );
   return rows.length;

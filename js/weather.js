@@ -3,12 +3,14 @@
 // (a day in a few words), dayAhead.ts (rain, wind, UV, surf, tides) and surf.ts (what the wind
 // does to the waves). Change them together.
 //
+// The day planner (/plan/) uses it too, through N.forecast.
+//
 // It reads the copy of the forecast our own server keeps for the app, and asks Open-Meteo itself
 // when that copy is missing, old or short of the detail. Nothing about the visitor is sent.
 (() => {
   const N = window.Noosa;
   const box = document.querySelector('.wx');
-  if (!N || !box) return;
+  if (!N) return;
   const { $, el } = N;
 
   // ---------------------------------------------------------------- the forecast
@@ -211,6 +213,9 @@
         num: day.getUTCDate(),
         name: NAMES[day.getUTCDay()], full: `${NAMES[day.getUTCDay()]} ${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]}`,
         words: wordsOf(d, wet, from, sky), suits: suitsOf(d, wet, sky),
+        // For the day planner: worth being out in, and whether rain's likely around a time (that hour or the next).
+        outdoor: (wet === 'dry' || wet === 'shower') && d.wind < 30, light: d.mm < 2,
+        wetAt: (mins) => all.some((h) => (h.hour === Math.floor(mins / 60) || h.hour === Math.floor(mins / 60) + 1) && isWet(h)),
         rows: [['Rain', rainLine(d)], ['Wind', windLine(d, hours)], ['UV', uvLine(d, hours)], ...(surf ? [['Surf at 8am', surf]] : [])],
         turns: [
           ['Sunrise', sun.rise],
@@ -220,6 +225,10 @@
       }];
     });
   }
+
+  /** The next seven days, for the pages that only want a line of it (js/plan.js). */
+  N.forecast = () => load().then((week) => daysOf(week, N.now().date).slice(0, 7));
+  if (!box) return;
 
   // ---------------------------------------------------------------- drawing it
 
