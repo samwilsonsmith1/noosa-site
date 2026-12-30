@@ -575,6 +575,7 @@
   .ideas-head .btn-line { flex: none; }
   section.around-now { margin-top: 80px; scroll-margin-top: 100px; }
   .gos { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 640px) { .gos:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .go { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; column-gap: 14px; padding: 24px; background: var(--surface); border-radius: 20px; }
   .go-i { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 44px; background: var(--tint, #E6EFF2); color: var(--laguna); }
   .go-i svg { width: 24px; height: 24px; }
@@ -806,7 +807,7 @@
     <li><a href="rainy-day/">When it rains</a></li>
     <li><a href="sunset/">Sunset spots</a></li>
     <li><a href="surf/">Surf</a></li>
-    <li><a href="#getting-around">Bus and ferry times</a></li>
+    <li><a href="#getting-around">Bus, ferry and parking</a></li>
     <li><a href="around/">Area by area</a></li>
   </ul>
 </section>

@@ -15,6 +15,7 @@
 //   free-holiday-bus/      Council's free summer loop bus (facts in BUS below)
 //   bus-times/             Translink's routes round Noosa, each with a link to its own timetable
 //                          (scripts/bus-page.mjs, with the home page's bus and ferry strip)
+//   parking/               car parks, their limits and when they fill (scripts/parking.json, the app's own file)
 //   new-years-eve/         what's on that night, late hours and getting home
 //   christmas-day/         what's open on Christmas Day and Boxing Day
 //   how-we-check/          who makes the guide and how the facts are checked
@@ -63,6 +64,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { answerPages, LIST_CSS, PIN_SVG } from './answer-pages.mjs';
 import { aroundStrip, busTimesPage } from './bus-page.mjs';
+import { parkingPage } from './parking-page.mjs';
 import { weatherPage } from './weather-page.mjs';
 import { mapPages, openLine, openWeeks } from './map-page.mjs';
 import { placeMaps } from './place-map.mjs';
@@ -556,6 +558,7 @@ const HERO = {
   '/whats-on/trivia/': 'teq/full/teq-160480.jpg', // the river after sunset
   '/free-holiday-bus/': 'teq/full/teq-159111.jpg', // Main Beach and Hastings Street from above
   '/bus-times/': 'teq/full/teq-160484.jpg', // Main Beach and Hastings Street from over the bay
+  '/parking/': 'teq/full/teq-159110.jpg', // Main Beach from over First Point
   '/weather/': 'own/dad-main-beach-1.jpg',
   '/new-years-eve/': 'teq/full/teq-140038.jpg', // Little Cove at dusk
   '/christmas-day/': 'own/jasmin-christmas-on-hastings-1.jpg', // the lights on Hastings Street
@@ -1400,6 +1403,7 @@ const footLists = () => `<nav class="fl" aria-label="What's on">
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/bus-times/">Bus times</a>
+      <a href="/parking/">Parking</a>
       <a href="/weather/">Weather</a>
     </nav>
     <nav class="fl" aria-label="Find a place">
@@ -2174,7 +2178,8 @@ ${block(
   'Park and ride',
   '',
   `      <p class="text">Leave the car at the AFL Grounds on Weyba Road and catch the free bus into Noosa Heads. Council says there are more than 400 spaces, and its plans for the summer include a temporary bus stop with a marquee, seats and lighting, and a drop-off area.</p>
-      <p class="text">Noosa Junction is the other place to leave a car: from ${dateSpan(BUS.junctionParking.from, BUS.junctionParking.to)} the Noosa Junction car park's limit goes from two hours to six. From the Junction's bus station, routes 620 and 627 run to Noosa Heads bus station, for Hastings Street and Main Beach. Those are ordinary Translink buses, at 50 cents a trip.</p>`,
+      <p class="text">Noosa Junction is the other place to leave a car: from ${dateSpan(BUS.junctionParking.from, BUS.junctionParking.to)} the Noosa Junction car park's limit goes from two hours to six. From the Junction's bus station, routes 620 and 627 run to Noosa Heads bus station, for Hastings Street and Main Beach. Those are ordinary Translink buses, at 50 cents a trip.</p>
+      <p class="text"><a href="/parking/">Where to park in Noosa</a> has the rest: the car parks, their limits and when they fill.</p>`,
 )}
 
 ${block(
@@ -2694,6 +2699,7 @@ save('/whats-on/', week.html, today);
 for (const view of VIEWS.filter((v) => v.kind)) save(view.path, viewPage(view, ctx), today);
 save('/free-holiday-bus/', busPage(ctx), today);
 save('/bus-times/', busTimesPage({ today, built: ctx.built, photo: data.heroes.get('/bus-times/') }, { frame, block, rowsCard, esc, dateSpan, fullDate, addDays, BUS }), today);
+save('/parking/', parkingPage({ today, built: ctx.built, photo: data.heroes.get('/parking/') }, { frame, block, esc, fullDate, fromLine, BUS }), today);
 save('/weather/', weatherPage({ built: ctx.built, photo: data.heroes.get('/weather/') }, { frame, block, rowsCard, fromLine, jsTag }), today);
 save('/new-years-eve/', nyePage(ctx), today);
 save('/christmas-day/', christmasPage(ctx), today);
@@ -2790,7 +2796,7 @@ const PAGES = [
   ['Beaches', 'Which have lifeguards, and what each is like', '/beaches/', 'beach swim lifeguards patrolled'],
   ['Walks and lookouts', 'The Coastal Walk and more', '/walks/', 'walk hike track views national park'],
   ['Surf guide', 'The 13 breaks around Noosa', '/surf/', 'surfing waves breaks points'],
-  ['Map of Noosa', 'Every place on one map', '/map/', 'directions where parking'],
+  ['Map of Noosa', 'Every place on one map', '/map/', 'directions where'],
   ['Plan a day', 'Tell us who’s coming and get a day', '/plan/', 'itinerary planner trip day'],
   ['Around Noosa', 'Each town and what it’s known for', '/around/', 'areas towns suburbs'],
   ['Noosa with the kids', 'Playgrounds, patrolled beaches and days out', '/with-kids/', 'kids children family playground toddler'],
@@ -2799,6 +2805,7 @@ const PAGES = [
   ['Noosa with the dog', 'Beaches, cafes and days out', '/dog-friendly/', 'dog dogs puppy pet off leash'],
   ['Noosa Ferry times', 'Every stop, today and tomorrow', '/ferry-times/', 'ferry boat timetable river'],
   ['Noosa bus times', 'Which bus goes where, and its timetable', '/bus-times/', 'bus buses timetable translink transport 620 622 626 627 628 629 630 631 632 sunshine peregian eumundi airport train'],
+  ['Where to park in Noosa', 'Car parks, time limits and when they fill', '/parking/', 'parking park car parks carpark park and ride hastings street main beach national park time limit fine'],
   ['Noosa weather', 'The next seven days, hour by hour', '/weather/', 'weather forecast rain wind uv temperature sunny tomorrow'],
   ['Tide times', 'High and low tides for the next seven days', '/weather/#tides', 'tide tides high low week tide times'],
   ['Free holiday bus', 'Council’s free summer loop', '/free-holiday-bus/', 'bus transport parking park and ride go noosa'],
