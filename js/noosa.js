@@ -551,6 +551,19 @@
     N.trip$ = () => need(trip).then(() => N.trip);
   }
 
+  // New Year's Eve (js/party.js): fetched only on the 31st and the 1st. Next year: change the date.
+  const NYE = '2026-12-31';
+  const into = (Date.now() + 36e6 - Date.parse(`${NYE}T00:00:00Z`)) / 36e5; // hours since it began in Noosa
+  if (into >= 0 && into < 48) {
+    N.nye = NYE;
+    let read;
+    /** The night's fireworks: { shows: [{ time, placeId }] }. */
+    N.newYear = () => (read = read || fetch(N.at('map/new-year.json')).then((r) => (r.ok ? r.json() : Promise.reject(r.status))));
+    const soon = () => need('js/party.js').catch(() => {});
+    if (d.readyState === 'complete') soon();
+    else w.addEventListener('load', soon);
+  }
+
   // An email link does nothing on a computer with no mail app, so the address is copied as well.
   d.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href^="mailto:"]');

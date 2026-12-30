@@ -1117,6 +1117,22 @@
   const rows = $('.mp-list');
   const said = $('.mp-count');
   const chips = $$('.mp-chips button');
+  // On New Year's Eve, one more: the venues with fireworks.
+  let sky = new Set();
+  const bangs = N.nye && N.now().date === N.nye && chips.length;
+  if (bangs) {
+    const li = el('li');
+    const c = el('button', '', 'Fireworks');
+    Object.assign(c, { type: 'button' });
+    c.dataset.m = 'fireworks';
+    c.setAttribute('aria-pressed', 'false');
+    const dot = el('s');
+    dot.style.background = '#E0705F';
+    c.prepend(dot);
+    li.append(c);
+    $('.mp-chips').prepend(li);
+    chips.unshift(c);
+  }
   const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
 
   function setTonight(on) {
@@ -1135,6 +1151,7 @@
     },
     on: (p) => tonight.has(p.i),
     saved: (p) => N.saved.has(p.i),
+    fireworks: (p) => sky.has(p.i),
   };
   function filter(move) {
     if (only && (mode || find.value)) only = undefined;
@@ -1295,7 +1312,7 @@
   // A planned day (js/plan.js) sends its own places: just those, till a chip or a word is used.
   const day = (wanted.get('ids') || '').split(',').filter((id) => /^[a-z0-9-]+$/.test(id));
   if (day.length) only = new Set(day);
-  Promise.all([fetch(N.at(page.dataset.ground)).then((r) => (r.ok ? r.json() : Promise.reject(r.status))), N.places(), document.fonts ? document.fonts.load('600 12px Manrope').catch(() => {}) : undefined])
+  Promise.all([fetch(N.at(page.dataset.ground)).then((r) => (r.ok ? r.json() : Promise.reject(r.status))), N.places(), document.fonts ? document.fonts.load('600 12px Manrope').catch(() => {}) : undefined, bangs && N.newYear().then((n) => (sky = new Set(n.shows.map((s) => s.placeId))), () => {})])
     .then(([ground, places]) => {
       build(ground);
       all = places.places
