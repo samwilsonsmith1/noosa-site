@@ -46,10 +46,11 @@
 //   kind is left out, and so is anything whose words read like a drinks deal.
 // - A finish time we guessed (`ends_estimated`) is never shown: "from 8pm".
 // - Opening hours are only ever the venue's own (`hours`, `special_hours`), never Google's.
-// - Photos are only ever our own: a place's `owned_photos`, which live in our own Storage
-//   bucket (ours, a business's own with its OK, or Tourism and Events Queensland's). Never
-//   Google's, which the app shows live and never stores, so none can reach the website, and
-//   never Unsplash's. A credited photo is credited beside it every time. See `photoFor`
+// - The photos in these files are only ever our own: a place's `owned_photos`, which live in our
+//   own Storage bucket (ours, a business's own with its OK, or Tourism and Events Queensland's),
+//   never Unsplash's. A place with none gets Google's (Sam, 30 Dec 2026), which may never be
+//   stored: the page only says where one goes (`googleOf`) and the visitor's browser asks for it
+//   live (js/google-photos.js). Never on a page with our own drawn map. A credited photo is credited beside it every time. See `photoFor`
 //   (small photos) and `usable` (big ones). The one other home for them is this site's own
 //   img/gallery/, for a gallery's art with its artist named (scripts/gallery-photos.mjs).
 // - The photo across the top of a page is of Noosa itself, never one venue (HERO below).
@@ -417,14 +418,21 @@ function photoFor(place, event) {
   };
 }
 
+/** Google's id for a place with no photo of ours, when Google has one we'd show (js/google-photos.js). */
+const googleOf = (place) =>
+  place && place.published !== false && /^[A-Za-z0-9_-]{10,}$/.test(place.google_place_id ?? '') && place.google_photo_limit !== 0 && !photoFor(place) ? place.google_place_id : undefined;
+/** Where Google's photo goes: a quiet tile with a line icon until it's here, and if it never comes. */
+const PLACE_ICON = { restaurants: 'eat', cafes: 'cup', bars: 'glass', stays: 'bed', 'whats-on': 'calendar' };
+const googleTile = (place, cls, iconName = PLACE_ICON[place.category] ?? 'pin') => `<span class="${cls} ph" data-gp="${esc(googleOf(place))}" data-name="${esc(place.name)}">${icon(iconName)}</span>`;
+
 // Pages for single places (/places/<id>/) are built by scripts/answer-pages.mjs, for every
-// published place with a photo of our own, and for every venue in What's on, photo or not, so a
+// published place with a photo of our own or Google's, and for every venue in What's on, photo or not, so a
 // listing always opens a page here before the venue's own website.
 const PLACE_PAGES = true;
 /** The venues with something in What's on, by id. */
 const ON_VENUES = new Set();
 /** A place's own page on this website, when it has one. */
-const placeHref = (place) => (PLACE_PAGES && place && place.published !== false && /^[a-z0-9-]+$/.test(place.id) && (photoFor(place) || ON_VENUES.has(place.id)) ? `/places/${place.id}/` : undefined);
+const placeHref = (place) => (PLACE_PAGES && place && place.published !== false && /^[a-z0-9-]+$/.test(place.id) && (photoFor(place) || googleOf(place) || ON_VENUES.has(place.id)) ? `/places/${place.id}/` : undefined);
 
 /** A venue's place in a few words for a listing: "Noosa Junction", "Main Beach", else its town ("Tewantin"), never its street. */
 const STREET = /\b(st|rd|ave|dr|ln|tce|pde|cres|ct|esp|hwy|way|street|road|avenue|drive|lane|terrace|parade)\.?$/i;
@@ -752,6 +760,10 @@ const ICONS = {
   back: '<path d="m15 18-6-6 6-6"/>',
   arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  eat: '<path d="M7 3v8M4.500 3v5a2.500 2.500 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.200 1-3.500 3.600-3.500 7v4H17"/>',
+  cup: '<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1a2.700 2.700 0 0 1 0 5.400h-1.200M8 3v2.500M12.500 3v2.500"/>',
+  glass: '<path d="M6 3h12l-1 6.500a5 5 0 0 1-10 0z"/><path d="M12 14.500V21M8 21h8"/>',
+  bed: '<path d="M3 6v13M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12" r="1.800"/>',
 };
 const icon = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -940,6 +952,9 @@ const CSS = `
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  /* Google's name goes with its photo, whole and easy to read (js/google-photos.js). */
+  .gm.gm.gm.gm { font-size: 12px; }
+  .gm-n { white-space: nowrap; font-family: Roboto, Manrope, sans-serif; font-weight: 400; color: #1F1F1F; }
   .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
@@ -1589,7 +1604,7 @@ ${body}
     ${footLists()}
   </div>
 </footer>
-${SITE_SCRIPT}${jsTag('js/noosa.js', ` data-trip="js/trip.js?v=${version('js/trip.js')}" data-touch="js/touch.js?v=${version('js/touch.js')}"`)}${script}</body>
+${SITE_SCRIPT}${jsTag('js/noosa.js', ` data-trip="js/trip.js?v=${version('js/trip.js')}" data-touch="js/touch.js?v=${version('js/touch.js')}" data-google="js/google-photos.js?v=${version('js/google-photos.js')}"`)}${script}</body>
 </html>
 `;
 }
@@ -1639,7 +1654,8 @@ function eventRow({ event, place, date, ranges, where }, { source = false, campa
     from ? `<a href="${esc(from)}" rel="noopener">Source: the ${place.noVenue ? 'organiser' : 'venue'}'s own page</a>` : '',
   ].filter(Boolean);
   const photo = photoFor(place, event);
-  const thumb = thumbOf(photo, KIND_ICON[event.kind] ?? 'calendar');
+  const iconName = KIND_ICON[event.kind] ?? 'calendar';
+  const thumb = !photo && googleOf(place) ? googleTile(place, 'thumb', iconName) : thumbOf(photo, iconName);
   // `data-spot`: nowhere to put in a day on /plan/ yet, so js/noosa.js gives it no +.
   // The name, the title and the photo all open the venue's page here, as a tap on a gig does in the app.
   const page = placeHref(place);
@@ -2469,7 +2485,7 @@ function howPage({ built }) {
       "        <li><strong>Opening hours and holiday hours</strong> on this website come from each place's own website.</li>",
       "        <li><strong>Buses, dog areas and patrolled beaches</strong> come from Noosa Council's pages. <strong>National park walks</strong> come from Queensland Parks' pages. <strong>Ferry times</strong> come from the Noosa Ferry's own timetable.</li>",
       '        <li><strong>Descriptions</strong> keep to what a place says about itself.</li>',
-      "        <li><strong>Photos</strong> are our own, a business's own shared with its OK, or from Tourism and Events Queensland. A few are free photos from Wikimedia Commons. Any photo that isn't ours is credited beside it, and one that shows the spot rather than the business says so. We don't use photos from Google.</li>",
+      "        <li><strong>Photos</strong> are our own, a business's own shared with its OK, or from Tourism and Events Queensland. A few are free photos from Wikimedia Commons. Where we have none, some places show one from Google Maps instead. Any photo that isn't ours is credited beside it, and one that shows the spot rather than the business says so.</li>",
     ]),
   )}
 
@@ -2799,7 +2815,7 @@ const waysTo = (place) => ways(place, data.places, (id) => data.areas.get(id)?.n
 const answers = answerPages(ctx, {
   weekOf: weekOfHours, weekOfYear: openWeeks({ daysOf, minutesOf, addDays, today, ahead: 400 }), openLine, version, jsTag, waysTo, onBusLoop, ORDER, BUS,
   SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, fromLine, appCard, backPill, esc, safeUrl, list, upFirst, venueLink, ticketWords,
-  photoFor, photoFits, placeHref, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
+  photoFor, photoFits, googleOf, googleTile, placeHref, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
   addDays, dayAndDate, fullDate, dateSpan, clock, placeMap: placeMaps(ROOT), dayOf, eventCard, block, guideGrid,
   // A page that no longer has anything to say: its file and its line in the sitemap go.
   drop: (path) => {
