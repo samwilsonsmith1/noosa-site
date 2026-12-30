@@ -182,7 +182,8 @@
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.
@@ -1033,7 +1034,7 @@
 </div>
 </main>
 
-<script defer src="js/noosa.js?v=99037da7" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script defer src="js/noosa.js?v=f62e5e43" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
 <script defer src="js/home.js?v=52ceebe5"></script>
 <script>
 // The menu on small screens.

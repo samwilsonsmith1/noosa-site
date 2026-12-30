@@ -39,7 +39,8 @@
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.
@@ -352,6 +353,9 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  /* Google's name goes with its photo, whole and easy to read (js/google-photos.js). */
+  .gm.gm.gm.gm { font-size: 12px; }
+  .gm-n { white-space: nowrap; font-family: Roboto, Manrope, sans-serif; font-weight: 400; color: #1F1F1F; }
   .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
@@ -664,6 +668,8 @@
   .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
   .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gp-t.ph { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--knob); }
+  .gp-t.ph svg { width: 28px; height: 28px; }
   .tl li:hover img { transform: scale(1.035); }
   .tl h3 { margin-top: 10px; font-size: 16px; }
   .tl h3 a { color: inherit; text-decoration: none; }
@@ -818,6 +824,11 @@
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
+  .gp-b.ph svg { width: 34px; height: 34px; }
+  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
+  .gallery .gm a { color: inherit; }
+  html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -877,6 +888,7 @@
   .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
   .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
   .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
@@ -943,7 +955,7 @@
     <button type="button" class="sv wide" data-save="noosa-parkrun" data-name="Noosa parkrun" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
   </div>
 
-
+  <div class="gallery one gp-top"><figure><span class="gp-b ph" data-gp="ChIJU35osd1kk2sR9uY2jW9nnII" data-name="Noosa parkrun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></figure></div>
   <div class="pp">
   <div class="pp-a">
   <p class="about">Noosa parkrun is a free, timed 5 km walk, jog or run every Saturday at 7am from the Noosaville State School gates, 75 Beckmans Road. It&#39;s an out-and-back: north along the path, left between Noosaville State School and St Theresa&#39;s, then down to the Lake Doonella parkland and along the creek to the turnaround. The first 500 m is narrow and hilly, then it&#39;s a wide, shady path with lake views, good for prams. parkrun&#39;s course page has the map. It&#39;s free, but register once on parkrun&#39;s site and bring your barcode; it works at any parkrun in the world.</p>
@@ -951,12 +963,15 @@
   <aside class="pp-s" id="know" aria-label="Good to know">
   <div class="acts"><a class="btn" href="/plan/" data-add="noosa-parkrun" data-name="Noosa parkrun"><span class="add-w">Add to plan</span></a>
     <div class="act-r"><a class="act" href="https://www.google.com/maps/dir/?api=1&amp;destination=Noosa%20parkrun%2C%20Noosaville%2C%20QLD&amp;destination_place_id=ChIJU35osd1kk2sR9uY2jW9nnII" data-apple="https://maps.apple.com/?daddr=-26.408535,153.029658&amp;q=Noosa%20parkrun" data-go="Noosa parkrun" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a><a class="act" href="https://www.parkrun.com.au/noosa/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-parkrun" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/></svg><span>Website</span></a></div></div>
+    <p class="pm-o pm-link"><span>Beckmans Rd, Noosaville</span> <a href="/map/?place=noosa-parkrun">Find it on our map</a></p>
+    <template id="own-map">
     <a class="pm" href="/map/?place=noosa-parkrun" aria-label="Noosa parkrun on the map">
       <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="640" height="420" fill="#F1F4F1"/><path fill="#E3ECDD" fill-rule="evenodd" d="M648 -8L648 7L611 10L580 56L622 59L627 81L621 100L604 117L559 148L527 184L514 182L509 211L520 222L537 204L571 185L602 182L605 155L648 141L648 -8L256 -8L250 -6L234 14L220 25L203 34L181 36L166 47L153 53L144 43L116 70L117 73L116 73L121 87L98 108L79 131L70 122L62 129L72 140L51 164L37 167L-8 161L-8 166L37 171L65 167L52 241L63 243L73 183L88 166L97 175L104 167L95 158L119 128L133 137L135 134L122 125L150 85L159 78L170 90L174 88L159 73L162 67L181 60L201 63L227 41L241 36L256 40L268 63L259 82L240 86L227 168L248 170L270 180L383 133L423 157L425 157L454 102L414 91L386 66L350 2L364 -8L499 -8L501 -8zM640 260L594 253L593 266L628 271L635 269z"/><path fill="#D3E3CC" fill-rule="evenodd" d="M-8 428L646 428L624 401L389 363L336 337L251 286L163 267L71 276L-8 267z"/><path fill="none" stroke="#DCE3E5" stroke-width="6.2" d="M57 118L59 117L63 118L65 120L64 125L59 125L57 124L56 120L57 118M110 177L107 179L104 177L102 175L104 171L108 170L110 172L111 175L110 177M531 231L535 232L536 237L535 240L532 242L529 241L527 237L528 233L531 231M588 266L590 267L590 272L588 274L585 274L582 272L582 267L585 265L588 266M640 272L643 273L647 278L645 283L640 286L636 285L632 280L633 275L635 274L640 272M431 223L459 238L460 243L447 255L434 267L430 267L401 251L393 245M509 6L501 -2L475 -6L468 -9M676 327L626 319M543 57L591 65L603 72L605 80L605 90L598 99L595 102L587 103L537 96M89 248L88 222L90 200L98 185L104 177M110 171L132 144L156 110L167 97L173 92L183 87L213 79M591 271L602 272L632 278M647 280L665 282M430 267L430 272L415 298L411 301L406 299L384 286M638 286L626 319L623 338M447 255L468 278L471 283L472 288L468 312M-11 140L-8 110M179 1L185 6L194 8L205 9L209 7L214 4L248 -33M213 79L226 72L244 58M87 90L51 54M115 65L79 24M641 272L648 245M648 239L647 221L648 202L640 184L639 165M528 239L516 258L512 287M512 287L506 333L509 337L546 342L550 340L555 312L551 306L522 289L512 287M132 144L157 161L162 162M514 133L552 140M517 6L531 -8L549 -30M595 -24L546 41L537 96L515 93L488 111M465 148L510 163M156 110L169 122M57 118L24 84M136 200L131 212M57 124L52 129L48 133L38 139L28 142L16 144L-71 133M205 -52L182 -4L176 6L169 14L87 90L70 108L63 118M655 -8L644 -2L625 6L621 2L614 -17M535 233L553 214L575 202L595 203M647 221L615 216M625 243L615 241L612 238L615 216M615 216L618 178L619 172L624 169M145 37L112 1M528 233L506 217L503 211L503 206L514 133L513 125L511 121L467 103M581 269L569 267L562 265L535 240M624 169L639 165L665 156M576 362L577 333L586 274M213 79L216 94L216 101L200 202L195 208L187 210L148 204L136 200L110 177M623 338L625 342L627 343L676 351M503 206L491 208L485 207L448 187"/><path fill="none" stroke="#DCE3E5" stroke-width="8.0" d="M384 244L384 239L387 237L391 237L394 240L394 244L390 247L386 246L384 244M464 103L461 99L460 96L462 92L465 91L468 92L470 95L471 98L469 101L467 103L464 103M508 13L507 8L511 5L515 5L518 8L519 11L515 15L512 15L508 13M337 300L349 291L356 284L385 245M387 247L382 252L350 294L340 304M391 237L394 233L408 218L415 207L420 196L452 114L460 104L461 99M464 103L463 107L458 112L423 199L417 210L409 222L396 237L394 240M468 92L476 84L492 73L496 69L498 65L505 25L508 13M515 15L511 20L508 26L502 65L499 72L494 77L477 88L470 95"/><path fill="none" stroke="#DCE3E5" stroke-width="9.5" d="M329 301L334 299L335 299L339 302L341 305L339 311L335 312L333 312L328 311L326 306L327 304L329 301M573 363L576 362L580 364L580 369L579 371L575 371L573 371L571 367L573 363M-91 230L37 245L75 250L172 240L191 239L211 242L229 246L253 257L309 288L319 295M319 295L332 299M326 306L319 295M351 314L335 312M341 305L351 314M351 314L399 336L422 342L571 365M580 367L742 394"/><path fill="none" stroke="#FFFFFF" stroke-width="4.2" d="M57 118L59 117L63 118L65 120L64 125L59 125L57 124L56 120L57 118M110 177L107 179L104 177L102 175L104 171L108 170L110 172L111 175L110 177M531 231L535 232L536 237L535 240L532 242L529 241L527 237L528 233L531 231M588 266L590 267L590 272L588 274L585 274L582 272L582 267L585 265L588 266M640 272L643 273L647 278L645 283L640 286L636 285L632 280L633 275L635 274L640 272M431 223L459 238L460 243L447 255L434 267L430 267L401 251L393 245M509 6L501 -2L475 -6L468 -9M676 327L626 319M543 57L591 65L603 72L605 80L605 90L598 99L595 102L587 103L537 96M89 248L88 222L90 200L98 185L104 177M110 171L132 144L156 110L167 97L173 92L183 87L213 79M591 271L602 272L632 278M647 280L665 282M430 267L430 272L415 298L411 301L406 299L384 286M638 286L626 319L623 338M447 255L468 278L471 283L472 288L468 312M-11 140L-8 110M179 1L185 6L194 8L205 9L209 7L214 4L248 -33M213 79L226 72L244 58M87 90L51 54M115 65L79 24M641 272L648 245M648 239L647 221L648 202L640 184L639 165M528 239L516 258L512 287M512 287L506 333L509 337L546 342L550 340L555 312L551 306L522 289L512 287M132 144L157 161L162 162M514 133L552 140M517 6L531 -8L549 -30M595 -24L546 41L537 96L515 93L488 111M465 148L510 163M156 110L169 122M57 118L24 84M136 200L131 212M57 124L52 129L48 133L38 139L28 142L16 144L-71 133M205 -52L182 -4L176 6L169 14L87 90L70 108L63 118M655 -8L644 -2L625 6L621 2L614 -17M535 233L553 214L575 202L595 203M647 221L615 216M625 243L615 241L612 238L615 216M615 216L618 178L619 172L624 169M145 37L112 1M528 233L506 217L503 211L503 206L514 133L513 125L511 121L467 103M581 269L569 267L562 265L535 240M624 169L639 165L665 156M576 362L577 333L586 274M213 79L216 94L216 101L200 202L195 208L187 210L148 204L136 200L110 177M623 338L625 342L627 343L676 351M503 206L491 208L485 207L448 187"/><path fill="none" stroke="#FFFFFF" stroke-width="6.0" d="M384 244L384 239L387 237L391 237L394 240L394 244L390 247L386 246L384 244M464 103L461 99L460 96L462 92L465 91L468 92L470 95L471 98L469 101L467 103L464 103M508 13L507 8L511 5L515 5L518 8L519 11L515 15L512 15L508 13M337 300L349 291L356 284L385 245M387 247L382 252L350 294L340 304M391 237L394 233L408 218L415 207L420 196L452 114L460 104L461 99M464 103L463 107L458 112L423 199L417 210L409 222L396 237L394 240M468 92L476 84L492 73L496 69L498 65L505 25L508 13M515 15L511 20L508 26L502 65L499 72L494 77L477 88L470 95"/><path fill="none" stroke="#FFFFFF" stroke-width="7.5" d="M329 301L334 299L335 299L339 302L341 305L339 311L335 312L333 312L328 311L326 306L327 304L329 301M573 363L576 362L580 364L580 369L579 371L575 371L573 371L571 367L573 363M-91 230L37 245L75 250L172 240L191 239L211 242L229 246L253 257L309 288L319 295M319 295L332 299M326 306L319 295M351 314L335 312M341 305L351 314M351 314L399 336L422 342L571 365M580 367L742 394"/><g class="pm-n"><text transform="translate(485 351) rotate(9.6)" dy=".34em">Beckmans Road</text><text transform="translate(119 61) rotate(-43.4)" dy=".34em">Outlook Drive</text></g></svg>
       <span class="pm-pin" style="left: 50.0%; top: 50.0%; --c: #A65F7A"><svg viewBox="0 0 38 46" width="38" height="46" aria-hidden="true"><path d="M19 44.2c-1.200 0-2.100-1-3-2.300-1.700-2.500-3.900-4.700-6.400-6.500A17.200 17.200 0 1 1 28.400 35.400c-2.500 1.800-4.700 4-6.400 6.500-.9 1.300-1.800 2.300-3 2.300z"/><circle cx="19" cy="21" r="5"/></svg></span>
       <span class="pm-go">Open the map</span>
     </a>
     <p class="pm-o"><span>Beckmans Rd, Noosaville</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
+    </template>
     <dl class="facts">
       <div><dt>Times</dt><dd><a href="https://www.parkrun.com.au/noosa/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-parkrun" rel="noopener">See their timetable</a></dd></div>
       <div><dt>Best time</dt><dd>Saturday morning</dd></div>
@@ -1154,6 +1169,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=99037da7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 </body>
 </html>

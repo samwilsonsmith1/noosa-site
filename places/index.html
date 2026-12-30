@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Places in Noosa: every beach, walk, cafe and tour · Noosa App</title>
-<meta name="description" content="168 places in and around Noosa with a page of their own: photos, opening hours, what&#39;s on there and how to get there. From the Noosa App, picked by locals.">
+<meta name="description" content="199 places in and around Noosa with a page of their own: photos, opening hours, what&#39;s on there and how to get there. From the Noosa App, picked by locals.">
 <link rel="canonical" href="https://noosaapp.com.au/places/">
 <meta name="apple-itunes-app" content="app-id=6828637417, app-argument=https://noosaapp.com.au/places/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosa App">
 <meta property="og:locale" content="en_AU">
 <meta property="og:title" content="Places in the Noosa App">
-<meta property="og:description" content="168 places in and around Noosa with a page of their own: photos, opening hours, what&#39;s on there and how to get there. From the Noosa App, picked by locals.">
+<meta property="og:description" content="199 places in and around Noosa with a page of their own: photos, opening hours, what&#39;s on there and how to get there. From the Noosa App, picked by locals.">
 <meta property="og:image" content="https://noosaapp.com.au/img/p/teq-full-teq-160479-1400.jpg">
 <meta property="og:image:alt" content="Double Island Point, Great Sandy National Park, Queensland">
 <meta property="og:url" content="https://noosaapp.com.au/places/">
@@ -39,7 +39,8 @@
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.
@@ -119,7 +120,7 @@
       "@id": "https://noosaapp.com.au/places/#page",
       "url": "https://noosaapp.com.au/places/",
       "name": "Places in the Noosa App",
-      "description": "168 places in and around Noosa with a page of their own: photos, opening hours, what's on there and how to get there. From the Noosa App, picked by locals.",
+      "description": "199 places in and around Noosa with a page of their own: photos, opening hours, what's on there and how to get there. From the Noosa App, picked by locals.",
       "inLanguage": "en-AU",
       "dateModified": "2026-12-30",
       "isPartOf": {
@@ -347,6 +348,9 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  /* Google's name goes with its photo, whole and easy to read (js/google-photos.js). */
+  .gm.gm.gm.gm { font-size: 12px; }
+  .gm-n { white-space: nowrap; font-family: Roboto, Manrope, sans-serif; font-weight: 400; color: #1F1F1F; }
   .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
@@ -659,6 +663,8 @@
   .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
   .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gp-t.ph { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--knob); }
+  .gp-t.ph svg { width: 28px; height: 28px; }
   .tl li:hover img { transform: scale(1.035); }
   .tl h3 { margin-top: 10px; font-size: 16px; }
   .tl h3 a { color: inherit; text-decoration: none; }
@@ -813,6 +819,11 @@
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
+  .gp-b.ph svg { width: 34px; height: 34px; }
+  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
+  .gallery .gm a { color: inherit; }
+  html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -872,6 +883,7 @@
   .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
   .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
   .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
@@ -931,7 +943,7 @@
   <img src="/img/p/teq-full-teq-160479-1400.jpg" srcset="/img/p/teq-full-teq-160479-800.jpg 800w, /img/p/teq-full-teq-160479-1400.jpg 1400w, /img/p/teq-full-teq-160479-2000.jpg 2000w" sizes="(max-width: 700px) 240vw, 100vw" alt="Double Island Point, Great Sandy National Park, Queensland" fetchpriority="high" decoding="async">
   <div class="wrap">
     <h1>Places in the Noosa App</h1>
-    <p class="sub">168 places with a page of their own</p>
+    <p class="sub">199 places with a page of their own</p>
   </div>
   <p class="cap">Double Island Point, Great Sandy National Park, Queensland · Photo courtesy of Tourism and Events Queensland</p>
 </div>
@@ -1084,6 +1096,18 @@
         <p class="where">Italian · $$$ · Noosa Junction, Noosa Heads</p>
         <p class="now" data-h='[[],[[1020,1260]],[[690,870],[1020,1260]],[[690,870],[1020,1260]],[[690,870],[1020,1260]],[[690,870],[1020,1260]],[[690,870],[1020,1260]]]' hidden></p>
         <p class="credit">Photo: Chris Olszewski, CC BY-SA 4.0, cropped</p></li>
+      <li data-id="coya-noosa"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJM65Ppzhpk2sRaB_lF2MGPLw" data-name="Coya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.500 3v5a2.500 2.500 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.200 1-3.500 3.600-3.500 7v4H17"/></svg></span></span>
+        <h3><a href="/places/coya-noosa/">Coya</a></h3>
+        <p class="where">Peruvian · $$$ · Noosa Junction, Noosa Heads</p>
+        <p class="now" data-h='[[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]]]' hidden></p></li>
+      <li data-id="embassy-xo"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJEwuVO9hrk2sR24qX3scT8hU" data-name="Embassy XO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.500 3v5a2.500 2.500 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.200 1-3.500 3.600-3.500 7v4H17"/></svg></span></span>
+        <h3><a href="/places/embassy-xo/">Embassy XO</a></h3>
+        <p class="where">Modern Chinese · $$$ · Sunshine Beach</p>
+        <p class="now" data-h='[[[720,870]],[],[[1020,1200]],[[1020,1200]],[[1020,1200]],[[720,1200]],[[720,1200]]]' hidden></p></li>
+      <li data-id="relish-noosa-springs"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJNbHK-qlpk2sRqumTwu3OXmM" data-name="Relish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.500 3v5a2.500 2.500 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.200 1-3.500 3.600-3.500 7v4H17"/></svg></span></span>
+        <h3><a href="/places/relish-noosa-springs/">Relish</a></h3>
+        <p class="where">Resort restaurant · $$ · Noosa Springs, Noosa Heads</p>
+        <p class="now" data-h='[[[360,900]],[[360,900]],[[360,900]],[[360,900]],[[360,900],[1050,1230]],[[360,900]],[[360,900]]]' data-x='{"2026-12-31":[[360,900],[1020,1230]]}' hidden></p></li>
     </ul>
   </section>
 
@@ -1151,6 +1175,20 @@
         <h3><a href="/places/vault-espresso/">Vault Espresso</a></h3>
         <p class="where">Coffee · $$ · Project Ave, Noosaville</p>
         <p class="now" data-h='[[],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[420,720]]]' data-x='{"2027-01-01":[]}' hidden></p></li>
+      <li data-id="canteen-noosa"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJ81VwuHNpk2sRXluM-Ht_PN8" data-name="Canteen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1a2.700 2.700 0 0 1 0 5.400h-1.200M8 3v2.500M12.500 3v2.500"/></svg></span></span>
+        <h3><a href="/places/canteen-noosa/">Canteen</a></h3>
+        <p class="where">Cafe and bar · $$ · Noosa Junction, Noosa Heads</p></li>
+      <li data-id="kenilworth-bakery"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJp2ngyDWHlGsRUZ0mhEuaPtM" data-name="Kenilworth Country Bakery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1a2.700 2.700 0 0 1 0 5.400h-1.200M8 3v2.500M12.500 3v2.500"/></svg></span></span>
+        <h3><a href="/places/kenilworth-bakery/">Kenilworth Country Bakery</a></h3>
+        <p class="where">Bakery · $ · Kenilworth</p></li>
+      <li data-id="mine-sunshine"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJvTyjPthrk2sRgasmbpjI5gA" data-name="Mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1a2.700 2.700 0 0 1 0 5.400h-1.200M8 3v2.500M12.500 3v2.500"/></svg></span></span>
+        <h3><a href="/places/mine-sunshine/">Mine</a></h3>
+        <p class="where">Wholefood cafe · $$$ · Duke St, Sunshine Beach</p>
+        <p class="now" data-h='[[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]]]' hidden></p></li>
+      <li data-id="sunshine-social"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJgaf3bNhrk2sR0QPt8QUNWxc" data-name="Sunshine Social"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1a2.700 2.700 0 0 1 0 5.400h-1.200M8 3v2.500M12.500 3v2.500"/></svg></span></span>
+        <h3><a href="/places/sunshine-social/">Sunshine Social</a></h3>
+        <p class="where">Coffee · $$ · Duke St, Sunshine Beach</p>
+        <p class="now" data-h='[[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]]]' hidden></p></li>
     </ul>
   </section>
 
@@ -1244,6 +1282,17 @@
         <p class="where">Fish and chips and bar · $ · Peregian Beach</p>
         <p class="now" data-h='[[[720,1260,1]],[],[[720,1260,1]],[[720,1260,1]],[[720,1260,1]],[[720,1320,1]],[[720,1320,1]]]' hidden></p>
         <p class="credit">Pictured: Peregian Beach, Sunshine Coast, Queensland. Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="kbs-noosa"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJq-r1jXNpk2sREiQK2iEy5OU" data-name="KB&#39;s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1 6.500a5 5 0 0 1-10 0z"/><path d="M12 14.500V21M8 21h8"/></svg></span></span>
+        <h3><a href="/places/kbs-noosa/">KB&#39;s</a></h3>
+        <p class="where">Party bar · $ · Noosa Drive, Noosa Heads</p></li>
+      <li data-id="lola-noosa"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJUf0OdQlpk2sR7SqwohXwxiw" data-name="Lola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1 6.500a5 5 0 0 1-10 0z"/><path d="M12 14.500V21M8 21h8"/></svg></span></span>
+        <h3><a href="/places/lola-noosa/">Lola</a></h3>
+        <p class="where">Cocktail bar and club · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[1140,1440,1]],[[1140,1380,1]],[[1140,1380,1]],[[1140,1380,1]],[[1140,1440,1]],[[1140,1560,1]],[[1140,1560,1]]]' hidden></p></li>
+      <li data-id="sunshine-beach-surf-club"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJi3uZytlrk2sRVs3FwItONME" data-name="Sunshine Beach Surf Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1 6.500a5 5 0 0 1-10 0z"/><path d="M12 14.500V21M8 21h8"/></svg></span></span>
+        <h3><a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a></h3>
+        <p class="where">Surf club · $$ · Duke St, Sunshine Beach</p>
+        <p class="now" data-h='[[[480,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1260,1]],[[660,1320,1]],[[480,1320,1]]]' hidden></p></li>
     </ul>
   </section>
 
@@ -1672,6 +1721,60 @@
       <li data-id="wildfire-fitness"><span class="ph-w"><img src="/img/photos/400/own/jasmin-wildfire-fitness-1.jpg" alt="Wildfire Fitness" width="400" height="300" loading="lazy" decoding="async"></span>
         <h3><a href="/places/wildfire-fitness/">Wildfire Fitness</a></h3>
         <p class="where">Yoga, Pilates and recovery · $$ · Eumundi</p></li>
+      <li data-id="aqua-park-coolum"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJ__fEWS5wk2sRx-bvPuNPTJA" data-name="Aqua Park Coolum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/aqua-park-coolum/">Aqua Park Coolum</a></h3>
+        <p class="where">Inflatable water park · $$ · Coolum Beach</p></li>
+      <li data-id="noosa-sports-club-bowls"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJT7jBvehok2sRjS00Q8kL4YY" data-name="Barefoot bowls at Noosa Sports Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/noosa-sports-club-bowls/">Barefoot bowls at Noosa Sports Club</a></h3>
+        <p class="where">Barefoot bowls · $ · Hilton Tce, Tewantin</p></li>
+      <li data-id="deep-sea-fishing-co"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJuzGrY61pk2sRNOeOvp-4uyg" data-name="Deep Sea Fishing Co"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/deep-sea-fishing-co/">Deep Sea Fishing Co</a></h3>
+        <p class="where">Fishing charter · $$$ · Noosa Marina, Tewantin</p></li>
+      <li data-id="fliteschool-noosa"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJoVaQROJok2sRFrW1yib-EoU" data-name="Fliteschool Noosa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/fliteschool-noosa/">Fliteschool Noosa</a></h3>
+        <p class="where">eFoil lessons · $$$ · Gympie Tce, Noosaville</p>
+        <p class="now" data-h='[[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]]]' hidden></p></li>
+      <li data-id="hinterland-playground"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJhcCoZ_Jjk2sRHe6VEbHea_o" data-name="Hinterland Adventure Playground"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/hinterland-playground/">Hinterland Adventure Playground</a></h3>
+        <p class="where">Playground · Cooroy</p>
+        <p class="now" data-h='[[[360,1080]],[[360,1080]],[[360,1080]],[[360,1080]],[[360,1080]],[[360,1080]],[[360,1080]]]' data-x='{"2026-12-29":[[360,1140]],"2026-12-30":[[360,1140]],"2026-12-31":[[360,1140]],"2027-01-01":[[360,1140]],"2027-01-02":[[360,1140]],"2027-01-03":[[360,1140]],"2027-01-04":[[360,1140]],"2027-01-05":[[360,1140]],"2027-01-06":[[360,1140]],"2027-01-07":[[360,1140]],"2027-01-08":[[360,1140]],"2027-01-09":[[360,1140]],"2027-01-10":[[360,1140]],"2027-01-11":[[360,1140]],"2027-01-12":[[360,1140]],"2027-01-13":[[360,1140]],"2027-01-14":[[360,1140]],"2027-01-15":[[360,1140]],"2027-01-16":[[360,1140]],"2027-01-17":[[360,1140]],"2027-01-18":[[360,1140]],"2027-01-19":[[360,1140]],"2027-01-20":[[360,1140]]}' hidden></p></li>
+      <li data-id="kin-kin-bathhouses"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJry7_vVFfk2sRB9XXWPGpccI" data-name="Kin Kin Spring Bathhouses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/kin-kin-bathhouses/">Kin Kin Spring Bathhouses</a></h3>
+        <p class="where">Outdoor bathhouses · $$$ · Kin Kin</p></li>
+      <li data-id="noosa-aquatic-centre"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJKw31_WVpk2sRYBIi11ujAg8" data-name="Noosa Aquatic Centre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/noosa-aquatic-centre/">Noosa Aquatic Centre</a></h3>
+        <p class="where">Public pools · $ · Sunshine Beach</p>
+        <p class="now" data-h='[[[420,1080]],[[300,1140]],[[300,1140]],[[300,1140]],[[300,1140]],[[300,1140]],[[420,1080]]]' data-x='{"2027-01-01":[]}' hidden></p></li>
+      <li data-id="noosa-bluewater-charters"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJM8GX9uxok2sRLB5fRcqfyxM" data-name="Noosa Bluewater Charters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/noosa-bluewater-charters/">Noosa Bluewater Charters</a></h3>
+        <p class="where">Fishing charter · $$$ · Gympie Tce, Noosaville</p></li>
+      <li data-id="noosa-flow"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJCyfbkR1pk2sRcV2QEFHsLGw" data-name="Noosa Flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/noosa-flow/">Noosa Flow</a></h3>
+        <p class="where">Pilates studio · $$$ · Rene St, Noosaville</p></li>
+      <li data-id="noosa-golf-club"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJFSIw65hok2sRlPS3vTNZOBo" data-name="Noosa Golf Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/noosa-golf-club/">Noosa Golf Club</a></h3>
+        <p class="where">Golf course · $$ · Cooroy-Noosa Rd, Tewantin</p></li>
+      <li data-id="noosa-longboards"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJy2-Nhp5pk2sRCj9-NWvhNew" data-name="Noosa Longboards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/noosa-longboards/">Noosa Longboards</a></h3>
+        <p class="where">Surfboard hire · $$ · Hastings St, Noosa Heads</p>
+        <p class="now" data-h='[[[420,960]],[[420,960]],[[420,960]],[[420,960]],[[420,960]],[[420,960]],[[420,960]]]' hidden></p></li>
+      <li data-id="noosa-mini-golf"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJtQLH1hdvk2sRIrI5Z1hf1T0" data-name="Noosa Mini Golf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/noosa-mini-golf/">Noosa Mini Golf</a></h3>
+        <p class="where">Mini golf · $ · Goldburg Ct, Noosaville</p>
+        <p class="now" data-h='[[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]]]' hidden></p></li>
+      <li data-id="noosa-parkrun"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJU35osd1kk2sR9uY2jW9nnII" data-name="Noosa parkrun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/noosa-parkrun/">Noosa parkrun</a></h3>
+        <p class="where">Free weekly parkrun · Beckmans Rd, Noosaville</p></li>
+      <li data-id="noosa-regional-gallery"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJWUUaqO1ok2sRuaWqtcjBh_M" data-name="Noosa Regional Gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/noosa-regional-gallery/">Noosa Regional Gallery</a></h3>
+        <p class="where">Gallery · Pelican St, Tewantin</p>
+        <p class="now" data-h='[[[600,900]],[],[[600,960]],[[600,960]],[[600,960]],[[600,960]],[[600,900]]]' data-x='{"2026-12-29":[],"2026-12-30":[],"2026-12-31":[],"2027-01-01":[]}' hidden></p></li>
+      <li data-id="sacred-body-noosa"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJoXo7Dxdpk2sRSA0Rm_2WdLE" data-name="Sacred Body Day Spa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/sacred-body-noosa/">Sacred Body Day Spa</a></h3>
+        <p class="where">Day spa · $$ · Weyba Rd, Noosaville</p></li>
+      <li data-id="tewantin-splash-park"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJ1elRUexok2sRNjOjP199b-A" data-name="Tewantin Splash Park"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></span>
+        <h3><a href="/places/tewantin-splash-park/">Tewantin Splash Park</a></h3>
+        <p class="where">Water play park · Noosa Marina, Tewantin</p></li>
     </ul>
   </section>
 
@@ -1704,6 +1807,9 @@
         <h3><a href="/places/majestic-theatre/">The Majestic Theatre</a></h3>
         <p class="where">Theatre · Pomona</p>
         <p class="credit">Photo courtesy of Tourism and Events Queensland</p></li>
+      <li data-id="event-cinemas-noosa"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJUdpg1XNpk2sRpQfmV7oPqvo" data-name="Event Cinemas Noosa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span></span>
+        <h3><a href="/places/event-cinemas-noosa/">Event Cinemas Noosa</a></h3>
+        <p class="where">Cinema · Noosa Junction, Noosa Heads</p></li>
     </ul>
   </section>
 
@@ -1729,6 +1835,18 @@
         <h3><a href="/places/peppers-noosa/">Peppers Noosa</a></h3>
         <p class="where">Resort · Viewland Dr, Noosa Heads</p>
         <p class="credit">Photo: Kgbo, CC BY-SA 4.0, cropped</p></li>
+      <li data-id="hotel-laguna"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJj3mcu59pk2sRQZyHkmBfrOU" data-name="Hotel Laguna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6v13M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12" r="1.800"/></svg></span></span>
+        <h3><a href="/places/hotel-laguna/">Hotel Laguna</a></h3>
+        <p class="where">Hotel · Hastings St, Noosa Heads</p></li>
+      <li data-id="netanya-noosa"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJH-yuNZxpk2sRki8TdvYi1H0" data-name="Netanya Noosa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6v13M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12" r="1.800"/></svg></span></span>
+        <h3><a href="/places/netanya-noosa/">Netanya Noosa</a></h3>
+        <p class="where">Resort · Main Beach, Noosa Heads</p></li>
+      <li data-id="nomads-noosa"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJQ7qujXNpk2sRsv6g5jaMcSE" data-name="Nomads Noosa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6v13M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12" r="1.800"/></svg></span></span>
+        <h3><a href="/places/nomads-noosa/">Nomads Noosa</a></h3>
+        <p class="where">Backpackers · Noosa Drive, Noosa Heads</p></li>
+      <li data-id="racv-noosa"><span class="ph-w"><span class="gp-t ph" data-gp="ChIJtX-Q-xJpk2sR2oaJkNXZwr0" data-name="RACV Noosa Resort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6v13M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12" r="1.800"/></svg></span></span>
+        <h3><a href="/places/racv-noosa/">RACV Noosa Resort</a></h3>
+        <p class="where">Resort · Noosa Junction, Noosa Heads</p></li>
     </ul>
   </section>
 
@@ -1741,7 +1859,7 @@
   "@context": "https://schema.org",
   "@type": "ItemList",
   "@id": "https://noosaapp.com.au/places/#list",
-  "numberOfItems": 168,
+  "numberOfItems": 199,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1860,896 +1978,1082 @@
     {
       "@type": "ListItem",
       "position": 20,
+      "name": "Coya",
+      "url": "https://noosaapp.com.au/places/coya-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 21,
+      "name": "Embassy XO",
+      "url": "https://noosaapp.com.au/places/embassy-xo/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 22,
+      "name": "Relish",
+      "url": "https://noosaapp.com.au/places/relish-noosa-springs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 23,
       "name": "Amo Gelato",
       "url": "https://noosaapp.com.au/places/amo-gelato/"
     },
     {
       "@type": "ListItem",
-      "position": 21,
+      "position": 24,
       "name": "Belmondos Organic Market",
       "url": "https://noosaapp.com.au/places/belmondos/"
     },
     {
       "@type": "ListItem",
-      "position": 22,
+      "position": 25,
       "name": "Clandestino Coffee",
       "url": "https://noosaapp.com.au/places/clandestino/"
     },
     {
       "@type": "ListItem",
-      "position": 23,
+      "position": 26,
       "name": "Deadly Espresso National Park",
       "url": "https://noosaapp.com.au/places/deadly-espresso-np/"
     },
     {
       "@type": "ListItem",
-      "position": 24,
+      "position": 27,
       "name": "Deadly Espresso Noosa River",
       "url": "https://noosaapp.com.au/places/deadly-espresso-river/"
     },
     {
       "@type": "ListItem",
-      "position": 25,
+      "position": 28,
       "name": "Eumundi Coffee Roasters",
       "url": "https://noosaapp.com.au/places/eumundi-coffee/"
     },
     {
       "@type": "ListItem",
-      "position": 26,
+      "position": 29,
       "name": "Flying West Coffee Roasters",
       "url": "https://noosaapp.com.au/places/flying-west/"
     },
     {
       "@type": "ListItem",
-      "position": 27,
+      "position": 30,
       "name": "Laneway Flowers & Coffee",
       "url": "https://noosaapp.com.au/places/laneway-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 28,
+      "position": 31,
       "name": "Massimo's Gelateria",
       "url": "https://noosaapp.com.au/places/massimos/"
     },
     {
       "@type": "ListItem",
-      "position": 29,
+      "position": 32,
       "name": "Moonstruck",
       "url": "https://noosaapp.com.au/places/moonstruck/"
     },
     {
       "@type": "ListItem",
-      "position": 30,
+      "position": 33,
       "name": "Noosa Social",
       "url": "https://noosaapp.com.au/places/noosa-social/"
     },
     {
       "@type": "ListItem",
-      "position": 31,
+      "position": 34,
       "name": "Outer Square",
       "url": "https://noosaapp.com.au/places/outer-square/"
     },
     {
       "@type": "ListItem",
-      "position": 32,
+      "position": 35,
       "name": "Tanglewood Coffee Cart",
       "url": "https://noosaapp.com.au/places/tanglewood-coffee-cart/"
     },
     {
       "@type": "ListItem",
-      "position": 33,
+      "position": 36,
       "name": "VanillaFood",
       "url": "https://noosaapp.com.au/places/vanillafood/"
     },
     {
       "@type": "ListItem",
-      "position": 34,
+      "position": 37,
       "name": "Vault Espresso",
       "url": "https://noosaapp.com.au/places/vault-espresso/"
     },
     {
       "@type": "ListItem",
-      "position": 35,
+      "position": 38,
+      "name": "Canteen",
+      "url": "https://noosaapp.com.au/places/canteen-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 39,
+      "name": "Kenilworth Country Bakery",
+      "url": "https://noosaapp.com.au/places/kenilworth-bakery/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 40,
+      "name": "Mine",
+      "url": "https://noosaapp.com.au/places/mine-sunshine/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 41,
+      "name": "Sunshine Social",
+      "url": "https://noosaapp.com.au/places/sunshine-social/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 42,
       "name": "Apollonian Hotel",
       "url": "https://noosaapp.com.au/places/apollonian-hotel/"
     },
     {
       "@type": "ListItem",
-      "position": 36,
+      "position": 43,
       "name": "Bar Rosi",
       "url": "https://noosaapp.com.au/places/bar-rosi/"
     },
     {
       "@type": "ListItem",
-      "position": 37,
+      "position": 44,
       "name": "Beach Road by 4 Pines",
       "url": "https://noosaapp.com.au/places/beach-road-4-pines/"
     },
     {
       "@type": "ListItem",
-      "position": 38,
+      "position": 45,
       "name": "Boiling Pot Brewing Co",
       "url": "https://noosaapp.com.au/places/boiling-pot-brewery/"
     },
     {
       "@type": "ListItem",
-      "position": 39,
+      "position": 46,
       "name": "Copperhead Brewery",
       "url": "https://noosaapp.com.au/places/copperhead-brewery/"
     },
     {
       "@type": "ListItem",
-      "position": 40,
+      "position": 47,
       "name": "Halse Lodge Bar",
       "url": "https://noosaapp.com.au/places/halse-lodge-bar/"
     },
     {
       "@type": "ListItem",
-      "position": 41,
+      "position": 48,
       "name": "Heads of Noosa Brewing Co",
       "url": "https://noosaapp.com.au/places/heads-of-noosa-brewing/"
     },
     {
       "@type": "ListItem",
-      "position": 42,
+      "position": 49,
       "name": "Imperial Hotel",
       "url": "https://noosaapp.com.au/places/imperial-hotel-eumundi/"
     },
     {
       "@type": "ListItem",
-      "position": 43,
+      "position": 50,
       "name": "Land & Sea Brewery",
       "url": "https://noosaapp.com.au/places/land-and-sea/"
     },
     {
       "@type": "ListItem",
-      "position": 44,
+      "position": 51,
       "name": "Mapleton Public House",
       "url": "https://noosaapp.com.au/places/mapleton-public-house/"
     },
     {
       "@type": "ListItem",
-      "position": 45,
+      "position": 52,
       "name": "Matso's Eumundi",
       "url": "https://noosaapp.com.au/places/matsos-eumundi/"
     },
     {
       "@type": "ListItem",
-      "position": 46,
+      "position": 53,
       "name": "Mr Drifter",
       "url": "https://noosaapp.com.au/places/mr-drifter/"
     },
     {
       "@type": "ListItem",
-      "position": 47,
+      "position": 54,
       "name": "New York Minute",
       "url": "https://noosaapp.com.au/places/new-york-minute/"
     },
     {
       "@type": "ListItem",
-      "position": 48,
+      "position": 55,
       "name": "Noosa Heads Surf Club",
       "url": "https://noosaapp.com.au/places/noosa-surf-club/"
     },
     {
       "@type": "ListItem",
-      "position": 49,
+      "position": 56,
       "name": "Noosa Yacht and Rowing Club",
       "url": "https://noosaapp.com.au/places/noosa-yacht-club/"
     },
     {
       "@type": "ListItem",
-      "position": 50,
+      "position": 57,
       "name": "Peregian Beach Hotel",
       "url": "https://noosaapp.com.au/places/peregian-beach-hotel/"
     },
     {
       "@type": "ListItem",
-      "position": 51,
+      "position": 58,
       "name": "Pomona Distilling Co",
       "url": "https://noosaapp.com.au/places/pomona-distilling/"
     },
     {
       "@type": "ListItem",
-      "position": 52,
+      "position": 59,
       "name": "Royal Mail Hotel",
       "url": "https://noosaapp.com.au/places/royal-mail-tewantin/"
     },
     {
       "@type": "ListItem",
-      "position": 53,
+      "position": 60,
       "name": "The Captain's Daughter",
       "url": "https://noosaapp.com.au/places/captains-daughter/"
     },
     {
       "@type": "ListItem",
-      "position": 54,
+      "position": 61,
+      "name": "KB's",
+      "url": "https://noosaapp.com.au/places/kbs-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 62,
+      "name": "Lola",
+      "url": "https://noosaapp.com.au/places/lola-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 63,
+      "name": "Sunshine Beach Surf Club",
+      "url": "https://noosaapp.com.au/places/sunshine-beach-surf-club/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 64,
       "name": "Alexandria Bay",
       "url": "https://noosaapp.com.au/places/alexandria-bay/"
     },
     {
       "@type": "ListItem",
-      "position": 55,
+      "position": 65,
       "name": "Castaways Beach",
       "url": "https://noosaapp.com.au/places/castaways-beach/"
     },
     {
       "@type": "ListItem",
-      "position": 56,
+      "position": 66,
       "name": "Coolum Beach",
       "url": "https://noosaapp.com.au/places/coolum-beach/"
     },
     {
       "@type": "ListItem",
-      "position": 57,
+      "position": 67,
       "name": "Doggy Beach",
       "url": "https://noosaapp.com.au/places/doggy-beach/"
     },
     {
       "@type": "ListItem",
-      "position": 58,
+      "position": 68,
       "name": "Granite Bay",
       "url": "https://noosaapp.com.au/places/granite-bay/"
     },
     {
       "@type": "ListItem",
-      "position": 59,
+      "position": 69,
       "name": "Little Cove",
       "url": "https://noosaapp.com.au/places/little-cove/"
     },
     {
       "@type": "ListItem",
-      "position": 60,
+      "position": 70,
       "name": "Main Beach",
       "url": "https://noosaapp.com.au/places/main-beach/"
     },
     {
       "@type": "ListItem",
-      "position": 61,
+      "position": 71,
       "name": "Marcus Beach",
       "url": "https://noosaapp.com.au/places/marcus-beach/"
     },
     {
       "@type": "ListItem",
-      "position": 62,
+      "position": 72,
       "name": "Noosa North Shore",
       "url": "https://noosaapp.com.au/places/noosa-north-shore/"
     },
     {
       "@type": "ListItem",
-      "position": 63,
+      "position": 73,
       "name": "Noosa Spit",
       "url": "https://noosaapp.com.au/places/noosa-spit/"
     },
     {
       "@type": "ListItem",
-      "position": 64,
+      "position": 74,
       "name": "Peregian Beach",
       "url": "https://noosaapp.com.au/places/peregian-beach/"
     },
     {
       "@type": "ListItem",
-      "position": 65,
+      "position": 75,
       "name": "Sunrise Beach",
       "url": "https://noosaapp.com.au/places/sunrise-beach/"
     },
     {
       "@type": "ListItem",
-      "position": 66,
+      "position": 76,
       "name": "Sunshine Beach",
       "url": "https://noosaapp.com.au/places/sunshine-beach/"
     },
     {
       "@type": "ListItem",
-      "position": 67,
+      "position": 77,
       "name": "Tea Tree Bay",
       "url": "https://noosaapp.com.au/places/tea-tree-bay/"
     },
     {
       "@type": "ListItem",
-      "position": 68,
+      "position": 78,
       "name": "Boiling Pot",
       "url": "https://noosaapp.com.au/places/boiling-pot/"
     },
     {
       "@type": "ListItem",
-      "position": 69,
+      "position": 79,
       "name": "Booloumba Creek",
       "url": "https://noosaapp.com.au/places/booloumba-creek/"
     },
     {
       "@type": "ListItem",
-      "position": 70,
+      "position": 80,
       "name": "Charlie Moreland",
       "url": "https://noosaapp.com.au/places/charlie-moreland/"
     },
     {
       "@type": "ListItem",
-      "position": 71,
+      "position": 81,
       "name": "Coastal Walk",
       "url": "https://noosaapp.com.au/places/coastal-walk/"
     },
     {
       "@type": "ListItem",
-      "position": 72,
+      "position": 82,
       "name": "Cooloola Great Walk",
       "url": "https://noosaapp.com.au/places/cooloola-great-walk/"
     },
     {
       "@type": "ListItem",
-      "position": 73,
+      "position": 83,
       "name": "Cooroy Heritage Walk",
       "url": "https://noosaapp.com.au/places/cooroy-heritage-walk/"
     },
     {
       "@type": "ListItem",
-      "position": 74,
+      "position": 84,
       "name": "Dolphin Point",
       "url": "https://noosaapp.com.au/places/dolphin-point/"
     },
     {
       "@type": "ListItem",
-      "position": 75,
+      "position": 85,
       "name": "Emu Mountain",
       "url": "https://noosaapp.com.au/places/emu-mountain/"
     },
     {
       "@type": "ListItem",
-      "position": 76,
+      "position": 86,
       "name": "Eumundi Conservation Park",
       "url": "https://noosaapp.com.au/places/eumundi-conservation-park/"
     },
     {
       "@type": "ListItem",
-      "position": 77,
+      "position": 87,
       "name": "Fairy Pools",
       "url": "https://noosaapp.com.au/places/fairy-pools/"
     },
     {
       "@type": "ListItem",
-      "position": 78,
+      "position": 88,
       "name": "Hells Gates",
       "url": "https://noosaapp.com.au/places/hells-gates/"
     },
     {
       "@type": "ListItem",
-      "position": 79,
+      "position": 89,
       "name": "Kondalilla Falls",
       "url": "https://noosaapp.com.au/places/kondalilla-falls/"
     },
     {
       "@type": "ListItem",
-      "position": 80,
+      "position": 90,
       "name": "Laguna Lookout",
       "url": "https://noosaapp.com.au/places/laguna-lookout/"
     },
     {
       "@type": "ListItem",
-      "position": 81,
+      "position": 91,
       "name": "Mapleton Falls",
       "url": "https://noosaapp.com.au/places/mapleton-falls/"
     },
     {
       "@type": "ListItem",
-      "position": 82,
+      "position": 92,
       "name": "Mount Coolum",
       "url": "https://noosaapp.com.au/places/mount-coolum/"
     },
     {
       "@type": "ListItem",
-      "position": 83,
+      "position": 93,
       "name": "Mount Cooroora",
       "url": "https://noosaapp.com.au/places/mount-cooroora/"
     },
     {
       "@type": "ListItem",
-      "position": 84,
+      "position": 94,
       "name": "Mount Tinbeerwah",
       "url": "https://noosaapp.com.au/places/mount-tinbeerwah/"
     },
     {
       "@type": "ListItem",
-      "position": 85,
+      "position": 95,
       "name": "Noosa Boardwalk",
       "url": "https://noosaapp.com.au/places/noosa-boardwalk/"
     },
     {
       "@type": "ListItem",
-      "position": 86,
+      "position": 96,
       "name": "Noosa Hill Walk",
       "url": "https://noosaapp.com.au/places/noosa-hill-walk/"
     },
     {
       "@type": "ListItem",
-      "position": 87,
+      "position": 97,
       "name": "Palm Grove Walk",
       "url": "https://noosaapp.com.au/places/palm-grove-walk/"
     },
     {
       "@type": "ListItem",
-      "position": 88,
+      "position": 98,
       "name": "Pomona Heritage Walk",
       "url": "https://noosaapp.com.au/places/pomona-heritage-walk/"
     },
     {
       "@type": "ListItem",
-      "position": 89,
+      "position": 99,
       "name": "Sunshine Coast Hinterland Great Walk",
       "url": "https://noosaapp.com.au/places/hinterland-great-walk/"
     },
     {
       "@type": "ListItem",
-      "position": 90,
+      "position": 100,
       "name": "Tanglewood Walk",
       "url": "https://noosaapp.com.au/places/tanglewood-walk/"
     },
     {
       "@type": "ListItem",
-      "position": 91,
+      "position": 101,
       "name": "Tewantin Heritage Walk",
       "url": "https://noosaapp.com.au/places/tewantin-heritage-walk/"
     },
     {
       "@type": "ListItem",
-      "position": 92,
+      "position": 102,
       "name": "Weyba Creek circuit",
       "url": "https://noosaapp.com.au/places/weyba-creek-circuit/"
     },
     {
       "@type": "ListItem",
-      "position": 93,
+      "position": 103,
       "name": "Australia Zoo",
       "url": "https://noosaapp.com.au/places/australia-zoo/"
     },
     {
       "@type": "ListItem",
-      "position": 94,
+      "position": 104,
       "name": "Berkelouw Book Barn",
       "url": "https://noosaapp.com.au/places/berkelouw-eumundi/"
     },
     {
       "@type": "ListItem",
-      "position": 95,
+      "position": 105,
       "name": "Bike On",
       "url": "https://noosaapp.com.au/places/bike-on/"
     },
     {
       "@type": "ListItem",
-      "position": 96,
+      "position": 106,
       "name": "Boardwalk Boat Hire",
       "url": "https://noosaapp.com.au/places/boardwalk-boat-hire/"
     },
     {
       "@type": "ListItem",
-      "position": 97,
+      "position": 107,
       "name": "Butter Factory Arts Centre",
       "url": "https://noosaapp.com.au/places/butter-factory/"
     },
     {
       "@type": "ListItem",
-      "position": 98,
+      "position": 108,
       "name": "By Earth and Ocean",
       "url": "https://noosaapp.com.au/places/by-earth-and-ocean/"
     },
     {
       "@type": "ListItem",
-      "position": 99,
+      "position": 109,
       "name": "Catalina Noosa",
       "url": "https://noosaapp.com.au/places/catalina-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 100,
+      "position": 110,
       "name": "Coast to Hinterland Tours",
       "url": "https://noosaapp.com.au/places/coast-to-hinterland-tours/"
     },
     {
       "@type": "ListItem",
-      "position": 101,
+      "position": 111,
       "name": "Dingo's 2-day K'gari tag-along",
       "url": "https://noosaapp.com.au/places/dingos-kgari/"
     },
     {
       "@type": "ListItem",
-      "position": 102,
+      "position": 112,
       "name": "Double Island Point",
       "url": "https://noosaapp.com.au/places/double-island-point/"
     },
     {
       "@type": "ListItem",
-      "position": 103,
+      "position": 113,
       "name": "endota",
       "url": "https://noosaapp.com.au/places/endota-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 104,
+      "position": 114,
       "name": "Epic Ocean Adventures",
       "url": "https://noosaapp.com.au/places/epic-ocean-adventures/"
     },
     {
       "@type": "ListItem",
-      "position": 105,
+      "position": 115,
       "name": "Equathon Horse Riding",
       "url": "https://noosaapp.com.au/places/equathon/"
     },
     {
       "@type": "ListItem",
-      "position": 106,
+      "position": 116,
       "name": "Eumundi Meats",
       "url": "https://noosaapp.com.au/places/eumundi-meats/"
     },
     {
       "@type": "ListItem",
-      "position": 107,
+      "position": 117,
       "name": "Everglades Eco Safaris",
       "url": "https://noosaapp.com.au/places/everglades-eco-safaris/"
     },
     {
       "@type": "ListItem",
-      "position": 108,
+      "position": 118,
       "name": "Fairhill Adventure Gardens",
       "url": "https://noosaapp.com.au/places/fairhill-adventure-gardens/"
     },
     {
       "@type": "ListItem",
-      "position": 109,
+      "position": 119,
       "name": "Go Ride a Wave",
       "url": "https://noosaapp.com.au/places/go-ride-a-wave/"
     },
     {
       "@type": "ListItem",
-      "position": 110,
+      "position": 120,
       "name": "Gondolas of Noosa",
       "url": "https://noosaapp.com.au/places/gondolas-of-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 111,
+      "position": 121,
       "name": "Grabrock sunset abseil",
       "url": "https://noosaapp.com.au/places/grabrock-sunset-abseil/"
     },
     {
       "@type": "ListItem",
-      "position": 112,
+      "position": 122,
       "name": "Gympie Terrace",
       "url": "https://noosaapp.com.au/places/gympie-terrace/"
     },
     {
       "@type": "ListItem",
-      "position": 113,
+      "position": 123,
       "name": "Hinterland drinks tour",
       "url": "https://noosaapp.com.au/places/hinterland-drinks-tour/"
     },
     {
       "@type": "ListItem",
-      "position": 114,
+      "position": 124,
       "name": "Ikatan Balinese Day Spa",
       "url": "https://noosaapp.com.au/places/ikatan-day-spa/"
     },
     {
       "@type": "ListItem",
-      "position": 115,
+      "position": 125,
       "name": "Joel's Journeys",
       "url": "https://noosaapp.com.au/places/joels-journeys/"
     },
     {
       "@type": "ListItem",
-      "position": 116,
+      "position": 126,
       "name": "K'gari Day Tour, Noosa to Noosa",
       "url": "https://noosaapp.com.au/places/kgari-day-tour-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 117,
+      "position": 127,
       "name": "K'gari Premium Nature Tour",
       "url": "https://noosaapp.com.au/places/kgari-premium-nature-tour/"
     },
     {
       "@type": "ListItem",
-      "position": 118,
+      "position": 128,
       "name": "Kanu Kapers",
       "url": "https://noosaapp.com.au/places/kanu-kapers/"
     },
     {
       "@type": "ListItem",
-      "position": 119,
+      "position": 129,
       "name": "Kayak the Everglades",
       "url": "https://noosaapp.com.au/places/everglades-kayak/"
     },
     {
       "@type": "ListItem",
-      "position": 120,
+      "position": 130,
       "name": "Lake Cootharaba",
       "url": "https://noosaapp.com.au/places/lake-cootharaba/"
     },
     {
       "@type": "ListItem",
-      "position": 121,
+      "position": 131,
       "name": "Lake Weyba and forest loop",
       "url": "https://noosaapp.com.au/places/lake-weyba-forest-loop/"
     },
     {
       "@type": "ListItem",
-      "position": 122,
+      "position": 132,
       "name": "Lions Park",
       "url": "https://noosaapp.com.au/places/lions-park-noosaville/"
     },
     {
       "@type": "ListItem",
-      "position": 123,
+      "position": 133,
       "name": "Luxury Boat Hire Noosa",
       "url": "https://noosaapp.com.au/places/luxury-boat-hire-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 124,
+      "position": 134,
       "name": "Merrick's Learn to Surf",
       "url": "https://noosaapp.com.au/places/merricks-surf/"
     },
     {
       "@type": "ListItem",
-      "position": 125,
+      "position": 135,
       "name": "Mothar Mountain Rock Pools",
       "url": "https://noosaapp.com.au/places/mother-mountain-rockpools/"
     },
     {
       "@type": "ListItem",
-      "position": 126,
+      "position": 136,
       "name": "Noosa Beach Yoga",
       "url": "https://noosaapp.com.au/places/noosa-beach-yoga/"
     },
     {
       "@type": "ListItem",
-      "position": 127,
+      "position": 137,
       "name": "Noosa Biosphere eMTB tour",
       "url": "https://noosaapp.com.au/places/biosphere-emtb-tour/"
     },
     {
       "@type": "ListItem",
-      "position": 128,
+      "position": 138,
       "name": "Noosa Botanic Gardens",
       "url": "https://noosaapp.com.au/places/noosa-botanic-gardens/"
     },
     {
       "@type": "ListItem",
-      "position": 129,
+      "position": 139,
       "name": "Noosa eMTB tour",
       "url": "https://noosaapp.com.au/places/tewantin-emtb-tour/"
     },
     {
       "@type": "ListItem",
-      "position": 130,
+      "position": 140,
       "name": "Noosa Ferry",
       "url": "https://noosaapp.com.au/places/noosa-ferry/"
     },
     {
       "@type": "ListItem",
-      "position": 131,
+      "position": 141,
       "name": "Noosa Fishing & Crab Adventures",
       "url": "https://noosaapp.com.au/places/noosa-fishing-crab-adventures/"
     },
     {
       "@type": "ListItem",
-      "position": 132,
+      "position": 142,
       "name": "Noosa Kayak Tours",
       "url": "https://noosaapp.com.au/places/noosa-kayak-tours/"
     },
     {
       "@type": "ListItem",
-      "position": 133,
+      "position": 143,
       "name": "Noosa Marina",
       "url": "https://noosaapp.com.au/places/noosa-marina/"
     },
     {
       "@type": "ListItem",
-      "position": 134,
+      "position": 144,
       "name": "Noosa Oceanrider",
       "url": "https://noosaapp.com.au/places/noosa-oceanrider/"
     },
     {
       "@type": "ListItem",
-      "position": 135,
+      "position": 145,
       "name": "Noosa Queen",
       "url": "https://noosaapp.com.au/places/noosa-queen/"
     },
     {
       "@type": "ListItem",
-      "position": 136,
+      "position": 146,
       "name": "Noosa River by SUP",
       "url": "https://noosaapp.com.au/places/river-sup/"
     },
     {
       "@type": "ListItem",
-      "position": 137,
+      "position": 147,
       "name": "Noosa Springs Golf & Spa",
       "url": "https://noosaapp.com.au/places/noosa-springs-spa/"
     },
     {
       "@type": "ListItem",
-      "position": 138,
+      "position": 148,
       "name": "Noosa Watersports",
       "url": "https://noosaapp.com.au/places/noosa-watersports/"
     },
     {
       "@type": "ListItem",
-      "position": 139,
+      "position": 149,
       "name": "North Shore fat bike ride",
       "url": "https://noosaapp.com.au/places/north-shore-fat-bike-ride/"
     },
     {
       "@type": "ListItem",
-      "position": 140,
+      "position": 150,
       "name": "O Boat Hire",
       "url": "https://noosaapp.com.au/places/o-boat-hire/"
     },
     {
       "@type": "ListItem",
-      "position": 141,
+      "position": 151,
       "name": "Pelican Boat Hire",
       "url": "https://noosaapp.com.au/places/pelican-boat-hire/"
     },
     {
       "@type": "ListItem",
-      "position": 142,
+      "position": 152,
       "name": "Pirate Park kids ride",
       "url": "https://noosaapp.com.au/places/pirate-park-ride/"
     },
     {
       "@type": "ListItem",
-      "position": 143,
+      "position": 153,
       "name": "Salt Air",
       "url": "https://noosaapp.com.au/places/salt-air/"
     },
     {
       "@type": "ListItem",
-      "position": 144,
+      "position": 154,
       "name": "Skydive Noosa",
       "url": "https://noosaapp.com.au/places/skydive-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 145,
+      "position": 155,
       "name": "Spirit House Cooking School",
       "url": "https://noosaapp.com.au/places/spirit-house/"
     },
     {
       "@type": "ListItem",
-      "position": 146,
+      "position": 156,
       "name": "Stephanie's Ocean Spa",
       "url": "https://noosaapp.com.au/places/stephanies-ocean-spa/"
     },
     {
       "@type": "ListItem",
-      "position": 147,
+      "position": 157,
       "name": "Summit to Sea eBike tour",
       "url": "https://noosaapp.com.au/places/summit-to-sea-ebike-tour/"
     },
     {
       "@type": "ListItem",
-      "position": 148,
+      "position": 158,
       "name": "Sunny Jeeps",
       "url": "https://noosaapp.com.au/places/sunny-jeeps/"
     },
     {
       "@type": "ListItem",
-      "position": 149,
+      "position": 159,
       "name": "Sunshine Coast Ballooning",
       "url": "https://noosaapp.com.au/places/sunshine-coast-ballooning/"
     },
     {
       "@type": "ListItem",
-      "position": 150,
+      "position": 160,
       "name": "Surf beaches ride",
       "url": "https://noosaapp.com.au/places/surf-beaches-ride/"
     },
     {
       "@type": "ListItem",
-      "position": 151,
+      "position": 161,
       "name": "Surfskate Noosa",
       "url": "https://noosaapp.com.au/places/surfskate-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 152,
+      "position": 162,
       "name": "Terrace Marina",
       "url": "https://noosaapp.com.au/places/terrace-marina/"
     },
     {
       "@type": "ListItem",
-      "position": 153,
+      "position": 163,
       "name": "Tewantin Memorial Park",
       "url": "https://noosaapp.com.au/places/tewantin-memorial-park/"
     },
     {
       "@type": "ListItem",
-      "position": 154,
+      "position": 164,
       "name": "The Full Noosa ride",
       "url": "https://noosaapp.com.au/places/full-noosa-ride/"
     },
     {
       "@type": "ListItem",
-      "position": 155,
+      "position": 165,
       "name": "The G Contemporary",
       "url": "https://noosaapp.com.au/places/the-g-contemporary/"
     },
     {
       "@type": "ListItem",
-      "position": 156,
+      "position": 166,
       "name": "The Ginger Factory",
       "url": "https://noosaapp.com.au/places/ginger-factory/"
     },
     {
       "@type": "ListItem",
-      "position": 157,
+      "position": 167,
       "name": "Wildfire Fitness",
       "url": "https://noosaapp.com.au/places/wildfire-fitness/"
     },
     {
       "@type": "ListItem",
-      "position": 158,
+      "position": 168,
+      "name": "Aqua Park Coolum",
+      "url": "https://noosaapp.com.au/places/aqua-park-coolum/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 169,
+      "name": "Barefoot bowls at Noosa Sports Club",
+      "url": "https://noosaapp.com.au/places/noosa-sports-club-bowls/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 170,
+      "name": "Deep Sea Fishing Co",
+      "url": "https://noosaapp.com.au/places/deep-sea-fishing-co/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 171,
+      "name": "Fliteschool Noosa",
+      "url": "https://noosaapp.com.au/places/fliteschool-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 172,
+      "name": "Hinterland Adventure Playground",
+      "url": "https://noosaapp.com.au/places/hinterland-playground/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 173,
+      "name": "Kin Kin Spring Bathhouses",
+      "url": "https://noosaapp.com.au/places/kin-kin-bathhouses/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 174,
+      "name": "Noosa Aquatic Centre",
+      "url": "https://noosaapp.com.au/places/noosa-aquatic-centre/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 175,
+      "name": "Noosa Bluewater Charters",
+      "url": "https://noosaapp.com.au/places/noosa-bluewater-charters/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 176,
+      "name": "Noosa Flow",
+      "url": "https://noosaapp.com.au/places/noosa-flow/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 177,
+      "name": "Noosa Golf Club",
+      "url": "https://noosaapp.com.au/places/noosa-golf-club/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 178,
+      "name": "Noosa Longboards",
+      "url": "https://noosaapp.com.au/places/noosa-longboards/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 179,
+      "name": "Noosa Mini Golf",
+      "url": "https://noosaapp.com.au/places/noosa-mini-golf/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 180,
+      "name": "Noosa parkrun",
+      "url": "https://noosaapp.com.au/places/noosa-parkrun/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 181,
+      "name": "Noosa Regional Gallery",
+      "url": "https://noosaapp.com.au/places/noosa-regional-gallery/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 182,
+      "name": "Sacred Body Day Spa",
+      "url": "https://noosaapp.com.au/places/sacred-body-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 183,
+      "name": "Tewantin Splash Park",
+      "url": "https://noosaapp.com.au/places/tewantin-splash-park/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 184,
       "name": "Eumundi Markets",
       "url": "https://noosaapp.com.au/places/eumundi-markets/"
     },
     {
       "@type": "ListItem",
-      "position": 159,
+      "position": 185,
       "name": "Kenilworth Market",
       "url": "https://noosaapp.com.au/places/kenilworth-market/"
     },
     {
       "@type": "ListItem",
-      "position": 160,
+      "position": 186,
       "name": "Noosa Farmers Market",
       "url": "https://noosaapp.com.au/places/noosa-farmers-market/"
     },
     {
       "@type": "ListItem",
-      "position": 161,
+      "position": 187,
       "name": "Pomona Country Markets",
       "url": "https://noosaapp.com.au/places/pomona-country-markets/"
     },
     {
       "@type": "ListItem",
-      "position": 162,
+      "position": 188,
       "name": "The J",
       "url": "https://noosaapp.com.au/places/the-j/"
     },
     {
       "@type": "ListItem",
-      "position": 163,
+      "position": 189,
       "name": "The Majestic Theatre",
       "url": "https://noosaapp.com.au/places/majestic-theatre/"
     },
     {
       "@type": "ListItem",
-      "position": 164,
+      "position": 190,
+      "name": "Event Cinemas Noosa",
+      "url": "https://noosaapp.com.au/places/event-cinemas-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 191,
       "name": "Bounce Noosa",
       "url": "https://noosaapp.com.au/places/bounce-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 165,
+      "position": 192,
       "name": "Elysium Noosa Resort",
       "url": "https://noosaapp.com.au/places/elysium-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 166,
+      "position": 193,
       "name": "Habitat Noosa",
       "url": "https://noosaapp.com.au/places/habitat-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 167,
+      "position": 194,
       "name": "Halse Lodge",
       "url": "https://noosaapp.com.au/places/halse-lodge/"
     },
     {
       "@type": "ListItem",
-      "position": 168,
+      "position": 195,
       "name": "Peppers Noosa",
       "url": "https://noosaapp.com.au/places/peppers-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 196,
+      "name": "Hotel Laguna",
+      "url": "https://noosaapp.com.au/places/hotel-laguna/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 197,
+      "name": "Netanya Noosa",
+      "url": "https://noosaapp.com.au/places/netanya-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 198,
+      "name": "Nomads Noosa",
+      "url": "https://noosaapp.com.au/places/nomads-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 199,
+      "name": "RACV Noosa Resort",
+      "url": "https://noosaapp.com.au/places/racv-noosa/"
     }
   ]
 }
@@ -2870,7 +3174,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=99037da7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script>
 (function () {
   var box = document.getElementById('find');

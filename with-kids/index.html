@@ -39,7 +39,8 @@
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.
@@ -353,6 +354,9 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  /* Google's name goes with its photo, whole and easy to read (js/google-photos.js). */
+  .gm.gm.gm.gm { font-size: 12px; }
+  .gm-n { white-space: nowrap; font-family: Roboto, Manrope, sans-serif; font-weight: 400; color: #1F1F1F; }
   .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
@@ -665,6 +669,8 @@
   .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
   .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gp-t.ph { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--knob); }
+  .gp-t.ph svg { width: 28px; height: 28px; }
   .tl li:hover img { transform: scale(1.035); }
   .tl h3 { margin-top: 10px; font-size: 16px; }
   .tl h3 a { color: inherit; text-decoration: none; }
@@ -819,6 +825,11 @@
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
+  .gp-b.ph svg { width: 34px; height: 34px; }
+  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
+  .gallery .gm a { color: inherit; }
+  html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -878,6 +889,7 @@
   .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
   .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
   .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
@@ -1054,21 +1066,23 @@
         </div>
         <img class="thumb" src="/img/photos/400/free/memorial-park.jpg" alt="The arch at the Memorial Park" width="400" height="300" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic" data-id="tewantin-splash-park" data-t="things-to-do water kids">
+      <li class="pl" data-id="tewantin-splash-park" data-t="things-to-do water kids">
         <div class="what">
-          <h3><a href="https://www.noosa.qld.gov.au/Services-and-Facilities/Sport-and-Active-Lifestyles/Swimming-Pools?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=tewantin-splash-park" rel="noopener">Tewantin Splash Park</a></h3>
+          <h3><a href="/places/tewantin-splash-park/">Tewantin Splash Park</a></h3>
           <p class="where">Water play park · Noosa Marina, Tewantin</p>
           <p class="blurb">Fenced water play for little kids by the river, right next to Noosa Marina.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJ1elRUexok2sRNjOjP199b-A" data-name="Tewantin Splash Park"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="hinterland-playground" data-t="things-to-do">
+      <li class="pl" data-id="hinterland-playground" data-t="things-to-do">
         <div class="what">
-          <h3><a href="https://www.noosa.qld.gov.au/Services-and-Facilities/Parks-and-Facilities/Hinterland-Adventure-Playground?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=hinterland-playground" rel="noopener">Hinterland Adventure Playground</a></h3>
+          <h3><a href="/places/hinterland-playground/">Hinterland Adventure Playground</a></h3>
           <p class="where">Playground · Cooroy</p>
           <p class="now" data-h='[[[360,1080]],[[360,1080]],[[360,1080]],[[360,1080]],[[360,1080]],[[360,1080]],[[360,1080]]]' data-x='{"2026-12-29":[[360,1140]],"2026-12-30":[[360,1140]],"2026-12-31":[[360,1140]],"2027-01-01":[[360,1140]],"2027-01-02":[[360,1140]],"2027-01-03":[[360,1140]],"2027-01-04":[[360,1140]],"2027-01-05":[[360,1140]],"2027-01-06":[[360,1140]],"2027-01-07":[[360,1140]],"2027-01-08":[[360,1140]],"2027-01-09":[[360,1140]],"2027-01-10":[[360,1140]],"2027-01-11":[[360,1140]],"2027-01-12":[[360,1140]],"2027-01-13":[[360,1140]],"2027-01-14":[[360,1140]],"2027-01-15":[[360,1140]],"2027-01-16":[[360,1140]],"2027-01-17":[[360,1140]],"2027-01-18":[[360,1140]],"2027-01-19":[[360,1140]],"2027-01-20":[[360,1140]]}' hidden></p>
           <p class="blurb">Let the kids loose on the slides, climbing towers and water play. Free, and worth the drive to Cooroy.</p>
           <p class="hours">Open every day 6am to 6pm</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJhcCoZ_Jjk2sRHe6VEbHea_o" data-name="Hinterland Adventure Playground"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       </li>
     </ul>
   </section>
@@ -1161,13 +1175,24 @@
         </div>
         <img class="thumb" src="/img/photos/400/free/noosa-marina-2.jpg" alt="Noosa Marina, where it leaves from" width="400" height="300" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic" data-id="aqua-park-coolum" data-t="things-to-do p2">
+      <li class="pl" data-id="aqua-park-coolum" data-t="things-to-do p2">
         <div class="what">
-          <h3><a href="https://www.aquaparkcoolum.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=aqua-park-coolum" rel="noopener">Aqua Park Coolum</a></h3>
+          <h3><a href="/places/aqua-park-coolum/">Aqua Park Coolum</a></h3>
           <p class="where">Inflatable water park · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Coolum Beach</p>
           <p class="blurb">A giant inflatable obstacle course on the water: climb, bounce, slide and fall in. 50-minute sessions on the hour.</p>
           <p class="hours">By booking</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJ__fEWS5wk2sRx-bvPuNPTJA" data-name="Aqua Park Coolum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+      </li>
+      <li class="pl" data-id="noosa-mini-golf" data-t="things-to-do p1 kids">
+        <div class="what">
+          <h3><a href="/places/noosa-mini-golf/">Noosa Mini Golf</a></h3>
+          <p class="where">Mini golf · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Goldburg Ct, Noosaville</p>
+          <p class="now" data-h='[[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]]]' hidden></p>
+          <p class="blurb">A scaled-down golf course in Noosaville, played by the real rules, with par 3 golf next door at Noosa Hills.</p>
+          <p class="hours">Open every day 8am to 6pm</p>
+        </div>
+        <span class="thumb ph" data-gp="ChIJtQLH1hdvk2sRIrI5Z1hf1T0" data-name="Noosa Mini Golf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       </li>
       <li class="pl nopic" data-id="welcome-to-kabi-kabi-country" data-t="things-to-do kids">
         <div class="what">
@@ -1176,15 +1201,6 @@
           <p class="now" data-h='[[[1140,1150]],[[1140,1150]],[[1140,1150]],[[1140,1150]],[[1140,1150]],[[1140,1150]],[[1140,1150]]]' hidden></p>
           <p class="blurb">A six-minute Welcome to Country from the Kabi Kabi people, shown on the visitor centre&#39;s glass wall at 7pm every night.</p>
           <p class="hours">Open every day 7pm to 7:10pm</p>
-        </div>
-      </li>
-      <li class="pl nopic" data-id="noosa-mini-golf" data-t="things-to-do p1 kids">
-        <div class="what">
-          <h3><a href="https://noosaminigolf.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-mini-golf" rel="noopener">Noosa Mini Golf</a></h3>
-          <p class="where">Mini golf · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Goldburg Ct, Noosaville</p>
-          <p class="now" data-h='[[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]]]' hidden></p>
-          <p class="blurb">A scaled-down golf course in Noosaville, played by the real rules, with par 3 golf next door at Noosa Hills.</p>
-          <p class="hours">Open every day 8am to 6pm</p>
         </div>
       </li>
     </ul>
@@ -1239,22 +1255,24 @@
   <section id="wet" data-toc="When it’s wet" aria-labelledby="h-wet">
     <h2 id="h-wet">When it’s wet, or too hot</h2>
     <ul class="card pics">
-      <li class="pl nopic" data-id="event-cinemas-noosa" data-t="whats-on kids rain">
+      <li class="pl" data-id="event-cinemas-noosa" data-t="whats-on kids rain">
         <div class="what">
-          <h3><a href="https://www.eventcinemas.com.au/Cinema/Noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=event-cinemas-noosa" rel="noopener">Event Cinemas Noosa</a></h3>
+          <h3><a href="/places/event-cinemas-noosa/">Event Cinemas Noosa</a></h3>
           <p class="where">Cinema · Noosa Junction, Noosa Heads</p>
           <p class="blurb">The five-screen cinema in Noosa Junction, for a rainy arvo or a night at the movies.</p>
           <p class="hours">Show times vary</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJUdpg1XNpk2sRpQfmV7oPqvo" data-name="Event Cinemas Noosa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="noosa-aquatic-centre" data-t="things-to-do p1 kids rain">
+      <li class="pl" data-id="noosa-aquatic-centre" data-t="things-to-do p1 kids rain">
         <div class="what">
-          <h3><a href="https://www.noosaaquaticcentre.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-aquatic-centre" rel="noopener">Noosa Aquatic Centre</a></h3>
+          <h3><a href="/places/noosa-aquatic-centre/">Noosa Aquatic Centre</a></h3>
           <p class="where">Public pools · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Sunshine Beach</p>
           <p class="now" data-h='[[[420,1080]],[[300,1140]],[[300,1140]],[[300,1140]],[[300,1140]],[[300,1140]],[[420,1080]]]' data-x='{"2027-01-01":[]}' hidden></p>
           <p class="blurb">Heated 50 m and 25 m pools plus toddler pools in Sunshine Beach, for a swim away from the surf.</p>
           <p class="hours">Open Mon to Fri 5am to 7pm; Sat and Sun 7am to 6pm</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJKw31_WVpk2sRYBIi11ujAg8" data-name="Noosa Aquatic Centre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       </li>
     </ul>
   </section>
@@ -1319,7 +1337,7 @@
   "@context": "https://schema.org",
   "@type": "ItemList",
   "@id": "https://noosaapp.com.au/with-kids/#list",
-  "numberOfItems": 16,
+  "numberOfItems": 22,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1336,84 +1354,120 @@
     {
       "@type": "ListItem",
       "position": 3,
+      "name": "Tewantin Splash Park",
+      "url": "https://noosaapp.com.au/places/tewantin-splash-park/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Hinterland Adventure Playground",
+      "url": "https://noosaapp.com.au/places/hinterland-playground/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 5,
       "name": "Main Beach",
       "url": "https://noosaapp.com.au/places/main-beach/"
     },
     {
       "@type": "ListItem",
-      "position": 4,
+      "position": 6,
       "name": "Sunshine Beach",
       "url": "https://noosaapp.com.au/places/sunshine-beach/"
     },
     {
       "@type": "ListItem",
-      "position": 5,
+      "position": 7,
       "name": "Peregian Beach",
       "url": "https://noosaapp.com.au/places/peregian-beach/"
     },
     {
       "@type": "ListItem",
-      "position": 6,
+      "position": 8,
       "name": "Coolum Beach",
       "url": "https://noosaapp.com.au/places/coolum-beach/"
     },
     {
       "@type": "ListItem",
-      "position": 7,
+      "position": 9,
       "name": "Australia Zoo",
       "url": "https://noosaapp.com.au/places/australia-zoo/"
     },
     {
       "@type": "ListItem",
-      "position": 8,
+      "position": 10,
       "name": "The Ginger Factory",
       "url": "https://noosaapp.com.au/places/ginger-factory/"
     },
     {
       "@type": "ListItem",
-      "position": 9,
+      "position": 11,
       "name": "Fairhill Adventure Gardens",
       "url": "https://noosaapp.com.au/places/fairhill-adventure-gardens/"
     },
     {
       "@type": "ListItem",
-      "position": 10,
+      "position": 12,
       "name": "Noosa Queen",
       "url": "https://noosaapp.com.au/places/noosa-queen/"
     },
     {
       "@type": "ListItem",
-      "position": 11,
+      "position": 13,
+      "name": "Aqua Park Coolum",
+      "url": "https://noosaapp.com.au/places/aqua-park-coolum/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 14,
+      "name": "Noosa Mini Golf",
+      "url": "https://noosaapp.com.au/places/noosa-mini-golf/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 15,
       "name": "Summit to Sea eBike tour",
       "url": "https://noosaapp.com.au/places/summit-to-sea-ebike-tour/"
     },
     {
       "@type": "ListItem",
-      "position": 12,
+      "position": 16,
       "name": "The Full Noosa ride",
       "url": "https://noosaapp.com.au/places/full-noosa-ride/"
     },
     {
       "@type": "ListItem",
-      "position": 13,
+      "position": 17,
       "name": "Surf beaches ride",
       "url": "https://noosaapp.com.au/places/surf-beaches-ride/"
     },
     {
       "@type": "ListItem",
-      "position": 14,
+      "position": 18,
       "name": "Pirate Park kids ride",
       "url": "https://noosaapp.com.au/places/pirate-park-ride/"
     },
     {
       "@type": "ListItem",
-      "position": 15,
+      "position": 19,
+      "name": "Event Cinemas Noosa",
+      "url": "https://noosaapp.com.au/places/event-cinemas-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 20,
+      "name": "Noosa Aquatic Centre",
+      "url": "https://noosaapp.com.au/places/noosa-aquatic-centre/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 21,
       "name": "Massimo's Gelateria",
       "url": "https://noosaapp.com.au/places/massimos/"
     },
     {
       "@type": "ListItem",
-      "position": 16,
+      "position": 22,
       "name": "Amo Gelato",
       "url": "https://noosaapp.com.au/places/amo-gelato/"
     }
@@ -1536,6 +1590,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=99037da7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 </body>
 </html>

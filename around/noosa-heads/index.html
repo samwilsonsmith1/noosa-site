@@ -39,7 +39,8 @@
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.
@@ -353,6 +354,9 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  /* Google's name goes with its photo, whole and easy to read (js/google-photos.js). */
+  .gm.gm.gm.gm { font-size: 12px; }
+  .gm-n { white-space: nowrap; font-family: Roboto, Manrope, sans-serif; font-weight: 400; color: #1F1F1F; }
   .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
@@ -665,6 +669,8 @@
   .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
   .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gp-t.ph { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--knob); }
+  .gp-t.ph svg { width: 28px; height: 28px; }
   .tl li:hover img { transform: scale(1.035); }
   .tl h3 { margin-top: 10px; font-size: 16px; }
   .tl h3 a { color: inherit; text-decoration: none; }
@@ -819,6 +825,11 @@
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
+  .gp-b.ph svg { width: 34px; height: 34px; }
+  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
+  .gallery .gm a { color: inherit; }
+  html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -878,6 +889,7 @@
   .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
   .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
   .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
@@ -1510,30 +1522,33 @@
         </div>
         <img class="thumb" src="/img/photos/400/free/peppers.jpg" alt="Peppers Noosa Resort, where the restaurant is" width="400" height="300" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic" data-id="canteen-noosa" data-t="cafes p2">
+      <li class="pl" data-id="canteen-noosa" data-t="cafes p2">
         <div class="what">
-          <h3>Canteen</h3>
+          <h3><a href="/places/canteen-noosa/">Canteen</a></h3>
           <p class="where">Cafe and bar · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Junction, Noosa Heads</p>
           <p class="blurb">The Junction&#39;s spot for a proper big breakfast.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJ81VwuHNpk2sRXluM-Ht_PN8" data-name="Canteen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1a2.700 2.700 0 0 1 0 5.400h-1.200M8 3v2.500M12.500 3v2.500"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="kbs-noosa" data-t="bars p1">
+      <li class="pl" data-id="kbs-noosa" data-t="bars p1">
         <div class="what">
-          <h3><a href="https://nomadsworld.com/australia/nomads-noosa/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=kbs-noosa" rel="noopener">KB&#39;s</a></h3>
+          <h3><a href="/places/kbs-noosa/">KB&#39;s</a></h3>
           <p class="where">Party bar · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Noosa Drive, Noosa Heads</p>
           <p class="blurb">Nomads&#39; party bar: a beer garden, dancing till late and something on every night.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJq-r1jXNpk2sREiQK2iEy5OU" data-name="KB&#39;s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1 6.500a5 5 0 0 1-10 0z"/><path d="M12 14.500V21M8 21h8"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="coya-noosa" data-t="restaurants p3 book lunch dinner">
+      <li class="pl" data-id="coya-noosa" data-t="restaurants p3 book lunch dinner">
         <div class="what">
-          <h3><a href="https://www.coyanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=coya-noosa" rel="noopener">Coya</a></h3>
+          <h3><a href="/places/coya-noosa/">Coya</a></h3>
           <p class="where">Peruvian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Noosa Junction, Noosa Heads</p>
           <p class="now" data-h='[[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]]]' hidden></p>
           <p class="blurb">Peruvian cooking in Noosa Junction: ceviche, skewers off the charcoal grill, shared plates and Peruvian-style cocktails.</p>
           <p class="hours">Open every day noon to 2pm and 5pm to 9pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=192233&amp;restref=192233&amp;lang=en-AU" rel="noopener" data-book="coya-noosa">Book a table</a></p>
         </div>
+        <span class="thumb ph" data-gp="ChIJM65Ppzhpk2sRaB_lF2MGPLw" data-name="Coya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.500 3v5a2.500 2.500 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.200 1-3.500 3.600-3.500 7v4H17"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="relish-noosa-springs" data-t="restaurants p2 book breakfast lunch dinner">
+      <li class="pl" data-id="relish-noosa-springs" data-t="restaurants p2 book breakfast lunch dinner">
         <div class="what">
           <h3><a href="/places/relish-noosa-springs/">Relish</a></h3>
           <p class="where">Resort restaurant · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Springs, Noosa Heads</p>
@@ -1541,8 +1556,9 @@
           <p class="blurb">Noosa Springs&#39; restaurant over the golf course, open to everyone for breakfast and lunch, and Thursday dinner.</p>
           <p class="hours">Open Fri to Wed 6am to 3pm; Thu 6am to 3pm and 5:30pm to 8:30pm <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=248fc733-c260-4bc5-a7ba-18b93762a401&amp;venueid=13333" rel="noopener" data-book="relish-noosa-springs">Book a table</a></p>
         </div>
+        <span class="thumb ph" data-gp="ChIJNbHK-qlpk2sRqumTwu3OXmM" data-name="Relish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.500 3v5a2.500 2.500 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.200 1-3.500 3.600-3.500 7v4H17"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="lola-noosa" data-t="bars">
+      <li class="pl" data-id="lola-noosa" data-t="bars">
         <div class="what">
           <h3><a href="/places/lola-noosa/">Lola</a></h3>
           <p class="where">Cocktail bar and club · Hastings St, Noosa Heads</p>
@@ -1550,6 +1566,7 @@
           <p class="blurb">A cocktail lounge and club upstairs on Hastings St, every night from 7pm.</p>
           <p class="hours">Open every day 7pm till late</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJUf0OdQlpk2sR7SqwohXwxiw" data-name="Lola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1 6.500a5 5 0 0 1-10 0z"/><path d="M12 14.500V21M8 21h8"/></svg></span>
       </li>
       <li class="pl nopic" data-id="flanagans-noosa" data-t="bars">
         <div class="what">
@@ -1675,6 +1692,16 @@
         </div>
         <img class="thumb" src="/img/photos/400/free/peppers.jpg" alt="Peppers Noosa Resort, where the spa is" width="400" height="300" loading="lazy" decoding="async">
       </li>
+      <li class="pl" data-id="noosa-longboards" data-t="things-to-do p2">
+        <div class="what">
+          <h3><a href="/places/noosa-longboards/">Noosa Longboards</a></h3>
+          <p class="where">Surfboard hire · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Hastings St, Noosa Heads</p>
+          <p class="now" data-h='[[[420,960]],[[420,960]],[[420,960]],[[420,960]],[[420,960]],[[420,960]],[[420,960]]]' hidden></p>
+          <p class="blurb">Longboard and soft top hire upstairs on Hastings St, with a coffee bar and a record shop in the same room.</p>
+          <p class="hours">Open every day 7am to 4pm</p>
+        </div>
+        <span class="thumb ph" data-gp="ChIJy2-Nhp5pk2sRCj9-NWvhNew" data-name="Noosa Longboards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+      </li>
       <li class="pl nopic" data-id="welcome-to-kabi-kabi-country" data-t="things-to-do kids">
         <div class="what">
           <h3><a href="https://www.kkpac.org.au/kabi-kabi-country?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=welcome-to-kabi-kabi-country" rel="noopener">Welcome to Kabi Kabi Country</a></h3>
@@ -1682,15 +1709,6 @@
           <p class="now" data-h='[[[1140,1150]],[[1140,1150]],[[1140,1150]],[[1140,1150]],[[1140,1150]],[[1140,1150]],[[1140,1150]]]' hidden></p>
           <p class="blurb">A six-minute Welcome to Country from the Kabi Kabi people, shown on the visitor centre&#39;s glass wall at 7pm every night.</p>
           <p class="hours">Open every day 7pm to 7:10pm</p>
-        </div>
-      </li>
-      <li class="pl nopic" data-id="noosa-longboards" data-t="things-to-do p2">
-        <div class="what">
-          <h3><a href="https://www.noosalongboards.com/pages/surfboard-hire-noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-longboards" rel="noopener">Noosa Longboards</a></h3>
-          <p class="where">Surfboard hire · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Hastings St, Noosa Heads</p>
-          <p class="now" data-h='[[[420,960]],[[420,960]],[[420,960]],[[420,960]],[[420,960]],[[420,960]],[[420,960]]]' hidden></p>
-          <p class="blurb">Longboard and soft top hire upstairs on Hastings St, with a coffee bar and a record shop in the same room.</p>
-          <p class="hours">Open every day 7am to 4pm</p>
         </div>
       </li>
     </ul>
@@ -1708,13 +1726,14 @@
         </div>
         <img class="thumb" src="/img/photos/400/own/sam-the-j-1-v2.jpg" alt="The J" width="400" height="300" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic" data-id="event-cinemas-noosa" data-t="whats-on kids rain">
+      <li class="pl" data-id="event-cinemas-noosa" data-t="whats-on kids rain">
         <div class="what">
-          <h3><a href="https://www.eventcinemas.com.au/Cinema/Noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=event-cinemas-noosa" rel="noopener">Event Cinemas Noosa</a></h3>
+          <h3><a href="/places/event-cinemas-noosa/">Event Cinemas Noosa</a></h3>
           <p class="where">Cinema · Noosa Junction, Noosa Heads</p>
           <p class="blurb">The five-screen cinema in Noosa Junction, for a rainy arvo or a night at the movies.</p>
           <p class="hours">Show times vary</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJUdpg1XNpk2sRpQfmV7oPqvo" data-name="Event Cinemas Noosa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
       </li>
     </ul>
   </section>
@@ -1748,33 +1767,37 @@
         </div>
         <img class="thumb" src="/img/photos/400/free/peppers.jpg" alt="Peppers Noosa Resort in 2017" width="400" height="300" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic" data-id="netanya-noosa" data-t="stays water">
+      <li class="pl" data-id="netanya-noosa" data-t="stays water">
         <div class="what">
-          <h3><a href="https://netanyanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=netanya-noosa" rel="noopener">Netanya Noosa</a></h3>
+          <h3><a href="/places/netanya-noosa/">Netanya Noosa</a></h3>
           <p class="where">Resort · Main Beach, Noosa Heads</p>
           <p class="blurb">Beachfront apartments right on Main Beach.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJH-yuNZxpk2sRki8TdvYi1H0" data-name="Netanya Noosa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6v13M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12" r="1.800"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="racv-noosa" data-t="stays">
+      <li class="pl" data-id="racv-noosa" data-t="stays">
         <div class="what">
-          <h3><a href="https://www.racv.com.au/travel-experiences/resorts/noosa.html?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=racv-noosa" rel="noopener">RACV Noosa Resort</a></h3>
+          <h3><a href="/places/racv-noosa/">RACV Noosa Resort</a></h3>
           <p class="where">Resort · Noosa Junction, Noosa Heads</p>
           <p class="blurb">Big resort with pools, a short drive from Hastings St.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJtX-Q-xJpk2sR2oaJkNXZwr0" data-name="RACV Noosa Resort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6v13M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12" r="1.800"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="hotel-laguna" data-t="stays">
+      <li class="pl" data-id="hotel-laguna" data-t="stays">
         <div class="what">
-          <h3><a href="https://hotellaguna.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=hotel-laguna" rel="noopener">Hotel Laguna</a></h3>
+          <h3><a href="/places/hotel-laguna/">Hotel Laguna</a></h3>
           <p class="where">Hotel · Hastings St, Noosa Heads</p>
           <p class="blurb">Apartments at the quiet end of Hastings St, by the river.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJj3mcu59pk2sRQZyHkmBfrOU" data-name="Hotel Laguna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6v13M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12" r="1.800"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="nomads-noosa" data-t="stays">
+      <li class="pl" data-id="nomads-noosa" data-t="stays">
         <div class="what">
-          <h3><a href="https://nomadsworld.com/australia/nomads-noosa/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=nomads-noosa" rel="noopener">Nomads Noosa</a></h3>
+          <h3><a href="/places/nomads-noosa/">Nomads Noosa</a></h3>
           <p class="where">Backpackers · Noosa Drive, Noosa Heads</p>
           <p class="blurb">Backpackers with dorms and private rooms, a pool and KB&#39;s bar out the back. A walk over the hill to Hastings Street.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJQ7qujXNpk2sRsv6g5jaMcSE" data-name="Nomads Noosa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6v13M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12" r="1.800"/></svg></span>
       </li>
     </ul>
   </section>
@@ -1845,7 +1868,7 @@
   "@context": "https://schema.org",
   "@type": "ItemList",
   "@id": "https://noosaapp.com.au/around/noosa-heads/#list",
-  "numberOfItems": 61,
+  "numberOfItems": 70,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -2108,110 +2131,164 @@
     {
       "@type": "ListItem",
       "position": 44,
+      "name": "Canteen",
+      "url": "https://noosaapp.com.au/places/canteen-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 45,
+      "name": "KB's",
+      "url": "https://noosaapp.com.au/places/kbs-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 46,
+      "name": "Coya",
+      "url": "https://noosaapp.com.au/places/coya-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 47,
       "name": "Relish",
       "url": "https://noosaapp.com.au/places/relish-noosa-springs/"
     },
     {
       "@type": "ListItem",
-      "position": 45,
+      "position": 48,
       "name": "Lola",
       "url": "https://noosaapp.com.au/places/lola-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 46,
+      "position": 49,
       "name": "Flanagan's Irish Pub",
       "url": "https://noosaapp.com.au/places/flanagans-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 47,
+      "position": 50,
       "name": "endota",
       "url": "https://noosaapp.com.au/places/endota-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 48,
+      "position": 51,
       "name": "Noosa Springs Golf & Spa",
       "url": "https://noosaapp.com.au/places/noosa-springs-spa/"
     },
     {
       "@type": "ListItem",
-      "position": 49,
+      "position": 52,
       "name": "Merrick's Learn to Surf",
       "url": "https://noosaapp.com.au/places/merricks-surf/"
     },
     {
       "@type": "ListItem",
-      "position": 50,
+      "position": 53,
       "name": "Go Ride a Wave",
       "url": "https://noosaapp.com.au/places/go-ride-a-wave/"
     },
     {
       "@type": "ListItem",
-      "position": 51,
+      "position": 54,
       "name": "Noosa Kayak Tours",
       "url": "https://noosaapp.com.au/places/noosa-kayak-tours/"
     },
     {
       "@type": "ListItem",
-      "position": 52,
+      "position": 55,
       "name": "The G Contemporary",
       "url": "https://noosaapp.com.au/places/the-g-contemporary/"
     },
     {
       "@type": "ListItem",
-      "position": 53,
+      "position": 56,
       "name": "Noosa Beach Yoga",
       "url": "https://noosaapp.com.au/places/noosa-beach-yoga/"
     },
     {
       "@type": "ListItem",
-      "position": 54,
+      "position": 57,
       "name": "The Full Noosa ride",
       "url": "https://noosaapp.com.au/places/full-noosa-ride/"
     },
     {
       "@type": "ListItem",
-      "position": 55,
+      "position": 58,
       "name": "Gondolas of Noosa",
       "url": "https://noosaapp.com.au/places/gondolas-of-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 56,
+      "position": 59,
       "name": "Boardwalk Boat Hire",
       "url": "https://noosaapp.com.au/places/boardwalk-boat-hire/"
     },
     {
       "@type": "ListItem",
-      "position": 57,
+      "position": 60,
       "name": "Stephanie's Ocean Spa",
       "url": "https://noosaapp.com.au/places/stephanies-ocean-spa/"
     },
     {
       "@type": "ListItem",
-      "position": 58,
+      "position": 61,
+      "name": "Noosa Longboards",
+      "url": "https://noosaapp.com.au/places/noosa-longboards/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 62,
       "name": "The J",
       "url": "https://noosaapp.com.au/places/the-j/"
     },
     {
       "@type": "ListItem",
-      "position": 59,
+      "position": 63,
+      "name": "Event Cinemas Noosa",
+      "url": "https://noosaapp.com.au/places/event-cinemas-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 64,
       "name": "Halse Lodge",
       "url": "https://noosaapp.com.au/places/halse-lodge/"
     },
     {
       "@type": "ListItem",
-      "position": 60,
+      "position": 65,
       "name": "Elysium Noosa Resort",
       "url": "https://noosaapp.com.au/places/elysium-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 61,
+      "position": 66,
       "name": "Peppers Noosa",
       "url": "https://noosaapp.com.au/places/peppers-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 67,
+      "name": "Netanya Noosa",
+      "url": "https://noosaapp.com.au/places/netanya-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 68,
+      "name": "RACV Noosa Resort",
+      "url": "https://noosaapp.com.au/places/racv-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 69,
+      "name": "Hotel Laguna",
+      "url": "https://noosaapp.com.au/places/hotel-laguna/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 70,
+      "name": "Nomads Noosa",
+      "url": "https://noosaapp.com.au/places/nomads-noosa/"
     }
   ]
 }
@@ -2332,6 +2409,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=99037da7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 </body>
 </html>
