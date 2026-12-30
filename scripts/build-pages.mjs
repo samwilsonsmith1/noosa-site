@@ -2617,7 +2617,7 @@ function weekendCard({ data }) {
   const p = data.heroes.get('/long-weekend/');
   return `<a class="lw-card" href="/long-weekend/">
     <span class="lw-pic">${p ? `<img ${shot(p, CARD_WIDTHS, '(max-width: 700px) 100vw, 560px').attrs} alt="" loading="lazy" decoding="async">` : icon('pin')}</span>
-    <span class="lw-words"><strong>The perfect long weekend</strong><span>Three days, stop by stop. Pick your dates and it works around what’s open.</span><b>See the three days</b>${p && creditWords(p.credit) ? `<small>${esc(creditWords(p.credit))}</small>` : ''}</span>
+    <span class="lw-words"><strong>The perfect long weekend</strong><span>Three days, stop by stop. Pick your weekend and it changes with the season, the festivals and what’s open.</span><b>See the three days</b>${p && creditWords(p.credit) ? `<small>${esc(creditWords(p.credit))}</small>` : ''}</span>
   </a>`;
 }
 
