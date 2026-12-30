@@ -39,7 +39,8 @@
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.
@@ -352,6 +353,9 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  /* Google's name goes with its photo, whole and easy to read (js/google-photos.js). */
+  .gm.gm.gm.gm { font-size: 12px; }
+  .gm-n { white-space: nowrap; font-family: Roboto, Manrope, sans-serif; font-weight: 400; color: #1F1F1F; }
   .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
@@ -664,6 +668,8 @@
   .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
   .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gp-t.ph { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--knob); }
+  .gp-t.ph svg { width: 28px; height: 28px; }
   .tl li:hover img { transform: scale(1.035); }
   .tl h3 { margin-top: 10px; font-size: 16px; }
   .tl h3 a { color: inherit; text-decoration: none; }
@@ -818,6 +824,11 @@
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
+  .gp-b.ph svg { width: 34px; height: 34px; }
+  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
+  .gallery .gm a { color: inherit; }
+  html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -877,6 +888,7 @@
   .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
   .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
   .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
@@ -945,7 +957,7 @@
     <button type="button" class="sv wide" data-save="sunshine-beach-surf-club" data-name="Sunshine Beach Surf Club" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
   </div>
 
-
+  <div class="gallery one gp-top"><figure><span class="gp-b ph" data-gp="ChIJi3uZytlrk2sRVs3FwItONME" data-name="Sunshine Beach Surf Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1 6.500a5 5 0 0 1-10 0z"/><path d="M12 14.500V21M8 21h8"/></svg></span></figure></div>
   <div class="pp">
   <div class="pp-a">
   <p class="chips"><span class="tag">Water view</span></p>
@@ -954,12 +966,15 @@
   <aside class="pp-s" id="know" aria-label="Good to know">
   <div class="acts"><a class="btn" href="https://bookings.nowbookit.com/?accountid=3d3d0e4f-7097-4944-975e-02b8b44a2474&amp;venueid=10861" rel="noopener" data-book="sunshine-beach-surf-club">Book a table</a>
     <div class="act-r"><a class="act" href="https://www.google.com/maps/dir/?api=1&amp;destination=Sunshine%20Beach%20Surf%20Club%2C%20Sunshine%20Beach%2C%20QLD&amp;destination_place_id=ChIJi3uZytlrk2sRVs3FwItONME" data-apple="https://maps.apple.com/?daddr=-26.406253,153.111978&amp;q=Sunshine%20Beach%20Surf%20Club" data-go="Sunshine Beach Surf Club" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a><a class="act" href="/plan/" data-add="sunshine-beach-surf-club" data-name="Sunshine Beach Surf Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 9.500h18M12 12.500v5M9.500 15h5"/></svg><span><span class="add-w">Add to plan</span></span></a><a class="act" href="tel:0754475491"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg><span>Call</span></a><a class="act" href="https://surfclub.sunshinebeachslsc.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=sunshine-beach-surf-club" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/></svg><span>Website</span></a></div></div>
+    <p class="pm-o pm-link"><span>Duke St, Sunshine Beach</span> <a href="/map/?place=sunshine-beach-surf-club">Find it on our map</a></p>
+    <template id="own-map">
     <a class="pm" href="/map/?place=sunshine-beach-surf-club" aria-label="Sunshine Beach Surf Club on the map">
       <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="640" height="420" fill="#F1F4F1"/><path fill="#E3ECDD" fill-rule="evenodd" d="M51 -8L48 15L58 18L63 29L62 38L78 42L106 19L95 4L96 -8zM325 189L327 201L325 202L324 205L327 206L327 210L327 215L320 217L310 205L320 197L324 197L322 189L317 190L297 183L284 186L284 190L289 202L295 228L335 234L346 178L335 176L331 183z"/><path fill="#BFDDE8" fill-rule="evenodd" d="M416 -8L341 428L648 428L648 -8zM648 428L648 -8L648 428z"/><path fill="#ECEAE1" fill-rule="evenodd" d="M341 428L416 -8L396 -8L390 34L387 32L382 35L382 42L388 54L391 74L377 149L357 218L349 224L347 239L349 245L335 340L329 351L328 368L317 428z"/><path fill="none" stroke="#DCE3E5" stroke-width="6.2" d="M73 217L72 214L73 211L76 210L79 211L81 214L79 217L75 218L73 217M227 211L225 213L223 213L220 212L220 210L222 207L223 206L226 207L227 211M158 416L157 422L178 474M-33 217L-3 193M291 180L302 179L319 183L323 182L326 180L327 176L331 166L332 149L331 142L327 130L230 -54M318 14L314 12L312 10L262 -86M291 180L277 142L202 1L193 -18M27 316L19 316L-6 318L-16 318M51 -21L41 44L38 50L32 52L0 47M270 186L270 202L258 283L254 290M-16 123L29 86M132 113L224 41M185 183L205 170L266 121M88 40L87 42L88 47L89 51L111 78L152 147L167 165L199 195L210 203L220 209M227 210L239 203L255 191L291 180M111 78L202 1M29 86L35 85L37 86L40 87L166 249L170 254L172 266L164 312L163 316L159 319M360 -11L363 5L361 22M37 244L73 217M80 212L137 166M137 166L245 80M167 165L160 161L151 161L137 166M88 40L183 -35M178 345L198 327L205 319L208 313L215 269L223 213M52 365L68 365M68 365L64 370L59 377M68 365L76 364L132 369L146 368L155 365L163 359L178 345M3 27L-15 24M98 413L108 411L158 416L199 418M-31 79L-8 61L-1 52L0 47L6 6L6 -2L4 -9M73 211L-31 79M178 345L79 217M215 269L260 293L271 302L284 320L289 328L290 335L288 345L284 349L282 350L277 350L208 313M176 373L186 363L193 359L199 358L204 360L229 374M113 -10L118 -6L129 7M208 439L185 383L163 359M307 64L300 67L293 65M302 83L304 82L307 64M307 64L328 -40M77 388L87 400L98 413L103 420L124 440M290 262L289 255L291 236L290 224L284 211L280 207L270 202M-30 161L37 244L96 319M157 318L151 322L148 324L40 315"/><path fill="none" stroke="#DCE3E5" stroke-width="9.5" d="M35 373L36 369L42 365L48 364L52 365L56 368L59 373L59 378L58 383L57 385L51 389L48 390L42 389L36 385L35 381L34 378L35 373M32 325L27 316M86 441L75 423L62 407L55 394L52 392L48 390M58 383L64 398L79 423L86 441M27 316L-47 222M36 369L37 358L36 348L32 325L37 333L43 354L48 364M-16 354L21 374M38 387L21 374M21 374L35 373"/><path fill="none" stroke="#FFFFFF" stroke-width="4.2" d="M73 217L72 214L73 211L76 210L79 211L81 214L79 217L75 218L73 217M227 211L225 213L223 213L220 212L220 210L222 207L223 206L226 207L227 211M158 416L157 422L178 474M-33 217L-3 193M291 180L302 179L319 183L323 182L326 180L327 176L331 166L332 149L331 142L327 130L230 -54M318 14L314 12L312 10L262 -86M291 180L277 142L202 1L193 -18M27 316L19 316L-6 318L-16 318M51 -21L41 44L38 50L32 52L0 47M270 186L270 202L258 283L254 290M-16 123L29 86M132 113L224 41M185 183L205 170L266 121M88 40L87 42L88 47L89 51L111 78L152 147L167 165L199 195L210 203L220 209M227 210L239 203L255 191L291 180M111 78L202 1M29 86L35 85L37 86L40 87L166 249L170 254L172 266L164 312L163 316L159 319M360 -11L363 5L361 22M37 244L73 217M80 212L137 166M137 166L245 80M167 165L160 161L151 161L137 166M88 40L183 -35M178 345L198 327L205 319L208 313L215 269L223 213M52 365L68 365M68 365L64 370L59 377M68 365L76 364L132 369L146 368L155 365L163 359L178 345M3 27L-15 24M98 413L108 411L158 416L199 418M-31 79L-8 61L-1 52L0 47L6 6L6 -2L4 -9M73 211L-31 79M178 345L79 217M215 269L260 293L271 302L284 320L289 328L290 335L288 345L284 349L282 350L277 350L208 313M176 373L186 363L193 359L199 358L204 360L229 374M113 -10L118 -6L129 7M208 439L185 383L163 359M307 64L300 67L293 65M302 83L304 82L307 64M307 64L328 -40M77 388L87 400L98 413L103 420L124 440M290 262L289 255L291 236L290 224L284 211L280 207L270 202M-30 161L37 244L96 319M157 318L151 322L148 324L40 315"/><path fill="none" stroke="#FFFFFF" stroke-width="7.5" d="M35 373L36 369L42 365L48 364L52 365L56 368L59 373L59 378L58 383L57 385L51 389L48 390L42 389L36 385L35 381L34 378L35 373M32 325L27 316M86 441L75 423L62 407L55 394L52 392L48 390M58 383L64 398L79 423L86 441M27 316L-47 222M36 369L37 358L36 348L32 325L37 333L43 354L48 364M-16 354L21 374M38 387L21 374M21 374L35 373"/><g class="pm-n"><text transform="translate(242 81) rotate(63.7)" dy=".34em">Bryan Street</text><text transform="translate(105 171) rotate(52.1)" dy=".34em">Elanda Street</text><text transform="translate(129 281) rotate(52.1)" dy=".34em">Pacific Avenue</text></g></svg>
       <span class="pm-pin" style="left: 50.0%; top: 50.0%; --c: #A9623F"><svg viewBox="0 0 38 46" width="38" height="46" aria-hidden="true"><path d="M19 44.2c-1.200 0-2.100-1-3-2.300-1.700-2.500-3.900-4.700-6.400-6.500A17.200 17.200 0 1 1 28.400 35.400c-2.500 1.800-4.700 4-6.400 6.500-.9 1.300-1.800 2.300-3 2.300z"/><circle cx="19" cy="21" r="5"/></svg></span>
       <span class="pm-go">Open the map</span>
     </a>
     <p class="pm-o"><span>Duke St, Sunshine Beach</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
+    </template>
     <dl class="facts">
       <div><dt>Open</dt><dd><span class="wk"><span data-d="1"><span>Monday</span> <span>11am till late</span></span><span data-d="2"><span>Tuesday</span> <span>11am till late</span></span><span data-d="3"><span>Wednesday</span> <span>11am till late</span></span><span data-d="4"><span>Thursday</span> <span>11am till late</span></span><span data-d="5"><span>Friday</span> <span>11am till late</span></span><span data-d="6"><span>Saturday</span> <span>8am till late</span></span><span data-d="0"><span>Sunday</span> <span>8am till late</span></span></span></dd></div>
       <div><dt>Kitchen</dt><dd>Monday to Friday: 11:30am to 8pm<br>Saturday and Sunday: 8am to 8pm</dd></div>
@@ -1170,6 +1185,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=99037da7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 </body>
 </html>

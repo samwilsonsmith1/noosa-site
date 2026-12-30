@@ -39,7 +39,8 @@
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.
@@ -352,6 +353,9 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  /* Google's name goes with its photo, whole and easy to read (js/google-photos.js). */
+  .gm.gm.gm.gm { font-size: 12px; }
+  .gm-n { white-space: nowrap; font-family: Roboto, Manrope, sans-serif; font-weight: 400; color: #1F1F1F; }
   .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
@@ -664,6 +668,8 @@
   .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
   .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gp-t.ph { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--knob); }
+  .gp-t.ph svg { width: 28px; height: 28px; }
   .tl li:hover img { transform: scale(1.035); }
   .tl h3 { margin-top: 10px; font-size: 16px; }
   .tl h3 a { color: inherit; text-decoration: none; }
@@ -818,6 +824,11 @@
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
+  .gp-b.ph svg { width: 34px; height: 34px; }
+  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
+  .gallery .gm a { color: inherit; }
+  html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -877,6 +888,7 @@
   .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
   .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
   .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
@@ -945,7 +957,7 @@
     <button type="button" class="sv wide" data-save="relish-noosa-springs" data-name="Relish" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
   </div>
 
-
+  <div class="gallery one gp-top"><figure><span class="gp-b ph" data-gp="ChIJNbHK-qlpk2sRqumTwu3OXmM" data-name="Relish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.500 3v5a2.500 2.500 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.200 1-3.500 3.600-3.500 7v4H17"/></svg></span></figure></div>
   <div class="pp">
   <div class="pp-a">
   <p class="about">Relish is the restaurant at the Noosa Springs golf resort, with indoor and outdoor tables looking over the golf course and gardens, and it&#39;s open to everyone, not just members and resort guests. Coffee starts at 6am, breakfast is 7 to 10:30am and lunch 10:30am to 3pm every day, and on Thursdays there&#39;s dinner from 5:30pm, BYO wine. The menu is modern Australian and changes with the seasons, using local produce like Noosa Reds tomatoes and Mooloolaba prawns, and there&#39;s a kids&#39; menu. Bookings are recommended, online or by phone.</p>
@@ -953,12 +965,15 @@
   <aside class="pp-s" id="know" aria-label="Good to know">
   <div class="acts"><a class="btn" href="https://bookings.nowbookit.com/?accountid=248fc733-c260-4bc5-a7ba-18b93762a401&amp;venueid=13333" rel="noopener" data-book="relish-noosa-springs">Book a table</a>
     <div class="act-r"><a class="act" href="https://www.google.com/maps/dir/?api=1&amp;destination=Relish%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJNbHK-qlpk2sRqumTwu3OXmM" data-apple="https://maps.apple.com/?daddr=-26.418450,153.087450&amp;q=Relish" data-go="Relish" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a><a class="act" href="/plan/" data-add="relish-noosa-springs" data-name="Relish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 9.500h18M12 12.500v5M9.500 15h5"/></svg><span><span class="add-w">Add to plan</span></span></a><a class="act" href="tel:0754403317"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg><span>Call</span></a><a class="act" href="https://www.noosasprings.com.au/dining/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=relish-noosa-springs" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/></svg><span>Website</span></a></div></div>
+    <p class="pm-o pm-link"><span>Noosa Springs, Noosa Heads</span> <a href="/map/?place=relish-noosa-springs">Find it on our map</a></p>
+    <template id="own-map">
     <a class="pm" href="/map/?place=relish-noosa-springs" aria-label="Relish on the map">
       <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="640" height="420" fill="#F1F4F1"/><path fill="#E1EADC" fill-rule="evenodd" d="M244 -8L304 53L378 101L457 135L570 166L431 42L427 52L373 67L320 28L290 -8zM648 -8L420 -8L422 27L605 189L614 272L619 281L648 313L648 145L645 134L648 136zM577 169L456 138L376 103L302 56L239 -8L206 -8L254 62L269 99L347 111L408 252L478 378L648 386L648 318L615 284L609 273L601 191z"/><path fill="#E3ECDD" fill-rule="evenodd" d="M-5 -8L-8 -2L-8 129L5 131L14 139L30 139L45 138L58 144L67 158L66 184L71 205L67 230L45 240L23 246L-8 246L-8 330L-7 330L29 330L42 317L41 306L78 292L91 276L111 268L132 276L154 270L172 275L183 294L203 308L215 347L223 358L217 346L208 308L188 295L177 275L165 266L158 265L150 266L135 273L126 272L113 265L95 270L77 263L62 266L48 278L49 283L33 292L30 303L27 309L15 316L7 325L-5 323L-6 319L-2 315L8 313L22 307L25 302L24 293L19 288L10 286L-8 293L-8 270L-2 273L14 268L33 272L45 270L60 261L83 257L100 264L111 259L112 251L105 243L104 236L106 227L105 219L104 215L92 207L89 194L100 169L109 174L96 203L105 211L112 199L118 197L127 231L142 243L162 245L188 269L214 288L223 300L224 313L217 327L223 338L223 353L232 366L234 396L226 399L216 397L224 376L227 366L225 362L217 385L196 404L190 428L380 428L384 403L375 403L351 396L321 345L305 247L290 215L259 113L243 65L184 -8zM10 -8L5 11L1 22L-5 29L1 49L-8 57L-8 1L-2 -3L0 -8zM69 121L72 147L68 157L59 141L52 138L45 137L24 138L15 136L6 129L-3 126L-8 126L-8 111L8 112L65 102L73 105L66 107L61 111L60 114zM105 33L97 34L82 20L70 15L64 11L69 -4L74 -8L107 -8L106 12L109 23zM77 20L83 25L83 34L77 56L69 67L59 70L51 66L45 56L45 49L49 40L66 21L71 19zM35 77L31 75L33 68L41 62L46 68L47 72zM306 428L308 425L316 422L322 428z"/><path fill="#D3E3CC" fill-rule="evenodd" d="M-8 428L5 421L-3 398L-8 398zM648 428L648 136L645 134L648 145L648 401L403 390L389 378L381 428z"/><path fill="#BFDDE8" fill-rule="evenodd" d="M648 -8L648 428L648 -8zM648 -8L648 428L648 -8z"/><path fill="#BFDDE8" fill-rule="evenodd" d="M-8 -8L-8 428L86 428L75 420L52 382L43 358L34 348L23 344L-3 347L-8 346L-8 -8zM-8 428L-8 398L-2 398L2 389L1 384L-6 379L-8 377L-8 367L-3 365L12 377L18 386L20 400L14 406L6 421L-7 428zM-8 57L1 49L-5 29L1 22L5 11L10 -8L0 -8L-2 -3L-8 1zM105 33L109 23L106 12L105 -2L106 -8L74 -8L69 -4L64 11L70 15L82 20L97 34zM77 56L83 34L83 25L77 20L71 19L66 21L49 40L45 49L45 56L51 66L59 70L69 67zM65 102L8 112L-8 111L-8 126L-3 126L6 129L15 136L24 138L45 137L52 138L59 141L68 157L72 147L69 121L60 114L61 111L66 107L73 105zM-8 293L10 286L19 288L24 293L25 302L22 307L8 313L-2 315L-6 319L-5 323L7 325L15 316L27 309L30 303L33 292L38 288L49 283L48 278L62 266L77 263L95 270L113 265L126 272L135 273L150 266L158 265L165 266L177 275L188 295L208 308L217 346L227 366L224 376L216 397L226 399L234 396L232 366L223 353L223 338L217 327L224 313L223 300L214 288L188 269L176 257L162 245L142 243L127 231L118 197L112 199L105 211L96 203L109 174L100 169L89 194L92 207L104 215L105 219L106 227L104 236L105 243L112 251L111 259L100 264L83 257L60 261L45 270L33 272L14 268L-2 273L-8 270z"/><path fill="none" stroke="#8FA88C" stroke-width="1.6" stroke-dasharray="4 4" d="M188 430L194 407L202 396L194 395L187 389L181 388L174 385M551 465L514 399L498 385L491 370L477 355L470 340L534 303L500 242L490 197L484 186L456 154L449 139M520 118L555 122L636 137L644 133L646 118L640 100M682 357L615 285L609 268L601 191L579 170L572 167M654 417L647 450"/><path fill="none" stroke="#DCE3E5" stroke-width="6.2" d="M-23 197L-7 198L21 202L27 198L30 176M63 310L69 322M69 322L79 340L105 375L117 394L124 399L158 405L165 402L168 389M69 322L90 313M97 310L96 312L95 314L91 315L90 313M90 313L89 311L90 307L94 307L97 310M172 380L183 360L187 342L182 325L156 299L140 296L125 296L110 299L97 310M130 368L137 355L138 349L138 343L135 341L130 341L116 348M135 41L125 67L124 72L127 75L149 83L152 83L155 81L157 78L164 61M172 380L174 384L173 387L171 389L168 389M168 389L165 386L165 383L168 380L172 380M356 288L352 286L346 280L336 274M398 355L395 353L392 352L385 352L372 342L358 302L356 288M356 288L373 282M373 282L380 277L381 277L383 279L382 284L380 284L373 282M398 371L400 373L400 377L396 379L393 378L388 374L384 371M262 100L265 100L269 103L269 107L268 111L262 113L257 109L256 106L258 101L262 100M361 174L367 177L372 182L386 215L400 243L403 250L403 257L404 262L411 269L417 277L434 309L446 328L466 365L468 370L468 373L464 375L449 373L441 370L431 373L427 372L422 369L411 356L406 355L403 355L398 355L396 359L396 369M194 -18L211 8L233 35L249 58L258 78L262 100M-20 165L13 172L49 178L57 183L62 192L65 206L66 223L61 236L60 243L61 248L72 267L85 283L87 296L90 307M95 314L99 324L111 343L116 348L118 354L127 365L130 368L134 372L148 378L165 383M121 -6L124 19L127 27L128 34L139 43L158 58L164 61L166 61L178 57L182 56L188 57L204 69L229 94L234 97L241 101L248 104L256 106M269 107L288 108L323 114L338 118L344 123L361 157L363 168L360 177L353 195L351 206L351 214L341 248L336 272L336 282L331 297L331 303L333 307L353 350L357 357L362 364L366 368L375 371L384 371L396 369L398 371M285 -21L302 0"/><path fill="none" stroke="#FFFFFF" stroke-width="4.2" d="M-23 197L-7 198L21 202L27 198L30 176M63 310L69 322M69 322L79 340L105 375L117 394L124 399L158 405L165 402L168 389M69 322L90 313M97 310L96 312L95 314L91 315L90 313M90 313L89 311L90 307L94 307L97 310M172 380L183 360L187 342L182 325L156 299L140 296L125 296L110 299L97 310M130 368L137 355L138 349L138 343L135 341L130 341L116 348M135 41L125 67L124 72L127 75L149 83L152 83L155 81L157 78L164 61M172 380L174 384L173 387L171 389L168 389M168 389L165 386L165 383L168 380L172 380M356 288L352 286L346 280L336 274M398 355L395 353L392 352L385 352L372 342L358 302L356 288M356 288L373 282M373 282L380 277L381 277L383 279L382 284L380 284L373 282M398 371L400 373L400 377L396 379L393 378L388 374L384 371M262 100L265 100L269 103L269 107L268 111L262 113L257 109L256 106L258 101L262 100M361 174L367 177L372 182L386 215L400 243L403 250L403 257L404 262L411 269L417 277L434 309L446 328L466 365L468 370L468 373L464 375L449 373L441 370L431 373L427 372L422 369L411 356L406 355L403 355L398 355L396 359L396 369M194 -18L211 8L233 35L249 58L258 78L262 100M-20 165L13 172L49 178L57 183L62 192L65 206L66 223L61 236L60 243L61 248L72 267L85 283L87 296L90 307M95 314L99 324L111 343L116 348L118 354L127 365L130 368L134 372L148 378L165 383M121 -6L124 19L127 27L128 34L139 43L158 58L164 61L166 61L178 57L182 56L188 57L204 69L229 94L234 97L241 101L248 104L256 106M269 107L288 108L323 114L338 118L344 123L361 157L363 168L360 177L353 195L351 206L351 214L341 248L336 272L336 282L331 297L331 303L333 307L353 350L357 357L362 364L366 368L375 371L384 371L396 369L398 371M285 -21L302 0"/><g class="pm-n"><text transform="translate(439 317) rotate(60.4)" dy=".34em">Lakeview Risa</text></g></svg>
       <span class="pm-pin" style="left: 50.0%; top: 50.0%; --c: #A9623F"><svg viewBox="0 0 38 46" width="38" height="46" aria-hidden="true"><path d="M19 44.2c-1.200 0-2.100-1-3-2.300-1.700-2.500-3.900-4.700-6.400-6.500A17.200 17.200 0 1 1 28.400 35.400c-2.500 1.800-4.700 4-6.400 6.500-.9 1.300-1.800 2.300-3 2.300z"/><circle cx="19" cy="21" r="5"/></svg></span>
       <span class="pm-go">Open the map</span>
     </a>
     <p class="pm-o"><span>Noosa Springs, Noosa Heads</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
+    </template>
     <dl class="facts">
       <div><dt>Open</dt><dd><span class="wk"><span data-d="1"><span>Monday</span> <span>6am to 3pm</span></span><span data-d="2"><span>Tuesday</span> <span>6am to 3pm</span></span><span data-d="3"><span>Wednesday</span> <span>6am to 3pm</span></span><span data-d="4"><span>Thursday</span> <span>6am to 3pm and 5:30pm to 8:30pm</span></span><span data-d="5"><span>Friday</span> <span>6am to 3pm</span></span><span data-d="6"><span>Saturday</span> <span>6am to 3pm</span></span><span data-d="0"><span>Sunday</span> <span>6am to 3pm</span></span></span></dd></div>
       <div><dt>Holiday hours</dt><dd>Thursday 31 December: 6am to 3pm and 5pm to 8:30pm</dd></div>
@@ -1196,6 +1211,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=99037da7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 </body>
 </html>

@@ -39,7 +39,8 @@
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.
@@ -353,6 +354,9 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  /* Google's name goes with its photo, whole and easy to read (js/google-photos.js). */
+  .gm.gm.gm.gm { font-size: 12px; }
+  .gm-n { white-space: nowrap; font-family: Roboto, Manrope, sans-serif; font-weight: 400; color: #1F1F1F; }
   .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
@@ -665,6 +669,8 @@
   .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
   .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gp-t.ph { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--knob); }
+  .gp-t.ph svg { width: 28px; height: 28px; }
   .tl li:hover img { transform: scale(1.035); }
   .tl h3 { margin-top: 10px; font-size: 16px; }
   .tl h3 a { color: inherit; text-decoration: none; }
@@ -819,6 +825,11 @@
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
+  .gp-b.ph svg { width: 34px; height: 34px; }
+  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
+  .gallery .gm a { color: inherit; }
+  html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -878,6 +889,7 @@
   .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
   .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
   .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
@@ -1411,53 +1423,59 @@
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-160498.jpg" alt="Noosa Spit and the Noosa River mouth, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic" data-id="noosa-flow" data-t="things-to-do p3 rain">
+      <li class="pl" data-id="noosa-flow" data-t="things-to-do p3 rain">
         <div class="what">
-          <h3><a href="https://www.noosaflow.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-flow" rel="noopener">Noosa Flow</a></h3>
+          <h3><a href="/places/noosa-flow/">Noosa Flow</a></h3>
           <p class="where">Pilates studio · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Rene St, Noosaville</p>
           <p class="blurb">Reformer and mat Pilates in a calm, light-filled studio upstairs on Rene St. Casual classes suit a visit.</p>
           <p class="hours">By booking</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJCyfbkR1pk2sRcV2QEFHsLGw" data-name="Noosa Flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="noosa-parkrun" data-t="things-to-do">
+      <li class="pl" data-id="noosa-parkrun" data-t="things-to-do">
         <div class="what">
           <h3><a href="/places/noosa-parkrun/">Noosa parkrun</a></h3>
           <p class="where">Free weekly parkrun · Beckmans Rd, Noosaville</p>
           <p class="blurb">A free 5 km run or walk every Saturday at 7am in Noosaville, with locals and visitors.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJU35osd1kk2sR9uY2jW9nnII" data-name="Noosa parkrun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="fliteschool-noosa" data-t="things-to-do p3 water adventure book">
+      <li class="pl" data-id="fliteschool-noosa" data-t="things-to-do p3 water adventure book">
         <div class="what">
-          <h3><a href="https://efoilhq.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=fliteschool-noosa" rel="noopener">Fliteschool Noosa</a></h3>
+          <h3><a href="/places/fliteschool-noosa/">Fliteschool Noosa</a></h3>
           <p class="where">eFoil lessons · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Tce, Noosaville</p>
           <p class="now" data-h='[[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]],[[420,1020]]]' hidden></p>
           <p class="blurb">Learn to ride an electric hydrofoil board on the flat water of the river, with a coach beside you, from Gympie Tce.</p>
           <p class="hours">Open every day 7am to 5pm <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/fliteschoolnoosa/" rel="noopener" data-book="fliteschool-noosa" data-tour>Book online</a></p>
         </div>
+        <span class="thumb ph" data-gp="ChIJoVaQROJok2sRFrW1yib-EoU" data-name="Fliteschool Noosa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="noosa-bluewater-charters" data-t="things-to-do p3 book">
+      <li class="pl" data-id="noosa-bluewater-charters" data-t="things-to-do p3 book">
         <div class="what">
-          <h3><a href="https://noosabluefishing.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-bluewater-charters" rel="noopener">Noosa Bluewater Charters</a></h3>
+          <h3><a href="/places/noosa-bluewater-charters/">Noosa Bluewater Charters</a></h3>
           <p class="where">Fishing charter · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Gympie Tce, Noosaville</p>
           <p class="blurb">Skippered reef and game fishing off Noosa on five, seven or nine hour trips, with gear and bait supplied and your catch cleaned.</p>
           <p class="hours">By booking <span class="kind" aria-hidden="true">·</span> <a href="https://fareharbor.com/embeds/book/noosabluefishing/" rel="noopener" data-book="noosa-bluewater-charters" data-tour>Book online</a></p>
         </div>
+        <span class="thumb ph" data-gp="ChIJM8GX9uxok2sRLB5fRcqfyxM" data-name="Noosa Bluewater Charters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="noosa-mini-golf" data-t="things-to-do p1 kids">
+      <li class="pl" data-id="noosa-mini-golf" data-t="things-to-do p1 kids">
         <div class="what">
-          <h3><a href="https://noosaminigolf.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-mini-golf" rel="noopener">Noosa Mini Golf</a></h3>
+          <h3><a href="/places/noosa-mini-golf/">Noosa Mini Golf</a></h3>
           <p class="where">Mini golf · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Goldburg Ct, Noosaville</p>
           <p class="now" data-h='[[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]],[[480,1080]]]' hidden></p>
           <p class="blurb">A scaled-down golf course in Noosaville, played by the real rules, with par 3 golf next door at Noosa Hills.</p>
           <p class="hours">Open every day 8am to 6pm</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJtQLH1hdvk2sRIrI5Z1hf1T0" data-name="Noosa Mini Golf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="sacred-body-noosa" data-t="things-to-do p2 rain">
+      <li class="pl" data-id="sacred-body-noosa" data-t="things-to-do p2 rain">
         <div class="what">
-          <h3><a href="https://www.sacredbody.com.au/services-noosa?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=sacred-body-noosa" rel="noopener">Sacred Body Day Spa</a></h3>
+          <h3><a href="/places/sacred-body-noosa/">Sacred Body Day Spa</a></h3>
           <p class="where">Day spa · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Weyba Rd, Noosaville</p>
           <p class="blurb">A boutique massage and beauty spa at the South Pacific Resort in Noosaville, with hot stone massage and a couples room.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJoXo7Dxdpk2sRSA0Rm_2WdLE" data-name="Sacred Body Day Spa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       </li>
     </ul>
   </section>
@@ -1553,7 +1571,7 @@
   "@context": "https://schema.org",
   "@type": "ItemList",
   "@id": "https://noosaapp.com.au/around/noosaville/#list",
-  "numberOfItems": 33,
+  "numberOfItems": 38,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1738,18 +1756,48 @@
     {
       "@type": "ListItem",
       "position": 31,
+      "name": "Noosa Flow",
+      "url": "https://noosaapp.com.au/places/noosa-flow/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 32,
       "name": "Noosa parkrun",
       "url": "https://noosaapp.com.au/places/noosa-parkrun/"
     },
     {
       "@type": "ListItem",
-      "position": 32,
+      "position": 33,
+      "name": "Fliteschool Noosa",
+      "url": "https://noosaapp.com.au/places/fliteschool-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 34,
+      "name": "Noosa Bluewater Charters",
+      "url": "https://noosaapp.com.au/places/noosa-bluewater-charters/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 35,
+      "name": "Noosa Mini Golf",
+      "url": "https://noosaapp.com.au/places/noosa-mini-golf/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 36,
+      "name": "Sacred Body Day Spa",
+      "url": "https://noosaapp.com.au/places/sacred-body-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 37,
       "name": "Noosa Farmers Market",
       "url": "https://noosaapp.com.au/places/noosa-farmers-market/"
     },
     {
       "@type": "ListItem",
-      "position": 33,
+      "position": 38,
       "name": "Bounce Noosa",
       "url": "https://noosaapp.com.au/places/bounce-noosa/"
     }
@@ -1872,6 +1920,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=99037da7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 </body>
 </html>

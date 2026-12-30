@@ -39,7 +39,8 @@
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.
@@ -352,6 +353,9 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  /* Google's name goes with its photo, whole and easy to read (js/google-photos.js). */
+  .gm.gm.gm.gm { font-size: 12px; }
+  .gm-n { white-space: nowrap; font-family: Roboto, Manrope, sans-serif; font-weight: 400; color: #1F1F1F; }
   .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
@@ -664,6 +668,8 @@
   .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
   .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gp-t.ph { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--knob); }
+  .gp-t.ph svg { width: 28px; height: 28px; }
   .tl li:hover img { transform: scale(1.035); }
   .tl h3 { margin-top: 10px; font-size: 16px; }
   .tl h3 a { color: inherit; text-decoration: none; }
@@ -818,6 +824,11 @@
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
+  .gp-b.ph svg { width: 34px; height: 34px; }
+  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
+  .gallery .gm a { color: inherit; }
+  html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -877,6 +888,7 @@
   .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
   .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
   .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
@@ -945,7 +957,7 @@
     <button type="button" class="sv wide" data-save="lola-noosa" data-name="Lola" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
   </div>
 
-
+  <div class="gallery one gp-top"><figure><span class="gp-b ph" data-gp="ChIJUf0OdQlpk2sR7SqwohXwxiw" data-name="Lola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1 6.500a5 5 0 0 1-10 0z"/><path d="M12 14.500V21M8 21h8"/></svg></span></figure></div>
   <div class="pp">
   <div class="pp-a">
   <p class="about">Lola is a cocktail bar and club upstairs in Bay Village at 18 Hastings Street, Noosa Heads (unit 28A, level 1), where The Rock used to be. The lounge opens at 7pm every night: globe lights, booths and a bar for cocktails, with live jazz and vinyl on Thursdays. Monday to Wednesday it&#39;s just the lounge. On Fridays and Saturdays the curtains open later in the night onto the main room, with a second bar and a dance floor, and the DJs take it from there till late. Groups of 10 or more can book a booth, the private lounge or more for a function: email hello@lolanoosa.com.au with the date and numbers.</p>
@@ -953,12 +965,15 @@
   <aside class="pp-s" id="know" aria-label="Good to know">
   <div class="acts"><a class="btn" href="/plan/" data-add="lola-noosa" data-name="Lola"><span class="add-w">Add to plan</span></a>
     <div class="act-r"><a class="act" href="https://www.google.com/maps/dir/?api=1&amp;destination=Lola%2C%20Noosa%20Heads%2C%20QLD&amp;destination_place_id=ChIJUf0OdQlpk2sR7SqwohXwxiw" data-apple="https://maps.apple.com/?daddr=-26.387004,153.089129&amp;q=Lola" data-go="Lola" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a><a class="act" href="https://www.lolanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=lola-noosa" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/></svg><span>Website</span></a></div></div>
+    <p class="pm-o pm-link"><span>Hastings St, Noosa Heads</span> <a href="/map/?place=lola-noosa">Find it on our map</a></p>
+    <template id="own-map">
     <a class="pm" href="/map/?place=lola-noosa" aria-label="Lola on the map">
       <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="640" height="420" fill="#F1F4F1"/><path fill="#E3ECDD" fill-rule="evenodd" d="M285 133L266 125L247 114L228 132L303 145L304 139zM22 150L29 162L33 165L39 150L44 132L47 115L46 108L37 104L36 129L29 139L21 143zM219 169L174 177L161 167L138 169L120 190L134 190L147 196L159 212L158 222L154 229L156 232L164 237L169 237L176 226L189 223L207 214L213 205zM237 268L251 290L261 285L265 281L269 271L269 260L264 251zM340 275L359 286L374 303L371 304L374 306L376 316L376 332L372 341L357 363L360 371L387 365L413 336L426 310L431 310L434 291z"/><path fill="#D3E3CC" fill-rule="evenodd" d="M648 428L648 380L643 413L631 417L630 423L630 428z"/><path fill="#BFDDE8" fill-rule="evenodd" d="M32 -8L127 58L167 80L183 84L200 27L203 27L206 28L194 85L298 136L470 184L511 186L525 176L568 125L569 107L586 70L597 73L617 76L631 74L645 71L648 68L648 428L648 -8zM648 -8L648 428L648 -8z"/><path fill="#BFDDE8" fill-rule="evenodd" d="M-8 428L286 428L312 412L329 390L346 378L363 356L371 341L376 332L376 323L374 306L358 286L331 270L293 244L281 232L255 220L218 212L207 214L189 223L176 226L170 236L167 238L156 232L154 229L158 222L159 212L147 196L140 192L127 190L7 182L-8 182zM213 342L228 325L296 291L308 290L318 294L329 305L335 319L336 335L329 360L320 373L299 386L236 411L225 412L216 405L213 388L211 364zM175 365L101 389L91 394L90 401L95 412L106 410L176 385L191 391L194 400L197 411L194 420L186 427L183 428L49 428L54 425L51 415L44 415L18 428L-8 428L-8 352L35 334L84 311L221 238L238 234L242 235L251 239L264 251L266 255L270 266L269 271L265 281L261 285L206 318L198 327L193 342L187 356z"/><path fill="#ECEAE1" fill-rule="evenodd" d="M343 148L468 186L488 189L517 190L527 179L527 177L544 163L568 125L565 120L496 143L447 150L400 145L342 130L273 97L204 60L195 87L185 84L190 62L172 57L117 27L73 -8L28 -8L41 3L86 34L161 85L214 95L266 125L285 133zM648 44L592 65L595 74L623 76L648 72z"/><path fill="none" stroke="#8FA88C" stroke-width="1.6" stroke-dasharray="4 4" d="M601 403L610 422L607 429M640 429L639 420L643 391L642 386L624 363M667 399L645 376M661 73L647 79"/><path fill="none" stroke="#DCE3E5" stroke-width="6.2" d="M572 236L571 232L571 228L602 173L608 162L615 155L624 155L660 159M645 376L638 370L611 340L603 329L598 319L596 312L595 304L596 298L602 289L626 270L634 262L637 259L634 249M139 356L122 314M-9 82L8 92L15 93L26 89L34 90L70 107L109 118L118 122L140 139L155 162L172 174L176 175L181 175L184 174L191 168M191 168L191 166L191 162L196 159L215 160L219 162L213 165L195 169L191 168M444 290L455 293L461 296M-39 428L-4 412M-19 378L-4 412M-4 412L28 396M615 90L621 92L630 97L639 105L642 111L656 140M649 203L643 204L632 202L603 194L591 192M492 345L492 334L500 302L506 280L509 273L514 253L516 242L514 236L510 227L505 224M82 438L123 423L161 414L176 408M433 405L421 406L408 411L404 413L399 420L399 423L400 426L412 449M49 349L82 438M634 249L610 244L579 242L573 238L572 236M100 369L156 350L164 343L169 335M244 340L207 272M244 340L290 315L303 311L311 314L315 326L314 341L311 350L306 356L296 363L249 383L239 384L236 383L232 379L230 375L228 351L230 348L235 345L244 340"/><path fill="none" stroke="#DCE3E5" stroke-width="8.0" d="M501 224L502 222L504 221L505 221L506 222L505 224L504 226L501 224M429 211L421 206L400 199L338 181L219 162M437 212L479 221L499 224L501 224M-19 378L49 349L122 314L190 280L234 260M234 260L222 268L209 275L187 285L124 318L49 353L-18 383M234 260L264 243L277 239L291 239L300 240L313 244L324 251L335 261L343 265L376 273L391 276M505 221L522 197L579 131L586 119L592 102L595 97L606 93L647 82L661 76"/><path fill="none" stroke="#DCE3E5" stroke-width="9.5" d="M391 276L393 275L395 275L397 278L397 281L394 282L391 281L390 279L391 276M430 218L428 214L429 211L431 209L436 210L438 214L436 218L432 219L430 218M437 289L438 286L441 285L444 287L444 289L443 291L439 292L437 290L437 289M350 435L353 416L360 401L365 394L402 366L411 356L422 343L427 334L439 303L440 292M441 285L432 219M417 286L404 285L398 283L395 282M397 278L403 281L417 286M437 289L428 288L417 286"/><path fill="none" stroke="#FFFFFF" stroke-width="4.2" d="M572 236L571 232L571 228L602 173L608 162L615 155L624 155L660 159M645 376L638 370L611 340L603 329L598 319L596 312L595 304L596 298L602 289L626 270L634 262L637 259L634 249M139 356L122 314M-9 82L8 92L15 93L26 89L34 90L70 107L109 118L118 122L140 139L155 162L172 174L176 175L181 175L184 174L191 168M191 168L191 166L191 162L196 159L215 160L219 162L213 165L195 169L191 168M444 290L455 293L461 296M-39 428L-4 412M-19 378L-4 412M-4 412L28 396M615 90L621 92L630 97L639 105L642 111L656 140M649 203L643 204L632 202L603 194L591 192M492 345L492 334L500 302L506 280L509 273L514 253L516 242L514 236L510 227L505 224M82 438L123 423L161 414L176 408M433 405L421 406L408 411L404 413L399 420L399 423L400 426L412 449M49 349L82 438M634 249L610 244L579 242L573 238L572 236M100 369L156 350L164 343L169 335M244 340L207 272M244 340L290 315L303 311L311 314L315 326L314 341L311 350L306 356L296 363L249 383L239 384L236 383L232 379L230 375L228 351L230 348L235 345L244 340"/><path fill="none" stroke="#FFFFFF" stroke-width="6.0" d="M501 224L502 222L504 221L505 221L506 222L505 224L504 226L501 224M429 211L421 206L400 199L338 181L219 162M437 212L479 221L499 224L501 224M-19 378L49 349L122 314L190 280L234 260M234 260L222 268L209 275L187 285L124 318L49 353L-18 383M234 260L264 243L277 239L291 239L300 240L313 244L324 251L335 261L343 265L376 273L391 276M505 221L522 197L579 131L586 119L592 102L595 97L606 93L647 82L661 76"/><path fill="none" stroke="#FFFFFF" stroke-width="7.5" d="M391 276L393 275L395 275L397 278L397 281L394 282L391 281L390 279L391 276M430 218L428 214L429 211L431 209L436 210L438 214L436 218L432 219L430 218M437 289L438 286L441 285L444 287L444 289L443 291L439 292L437 290L437 289M350 435L353 416L360 401L365 394L402 366L411 356L422 343L427 334L439 303L440 292M441 285L432 219M417 286L404 285L398 283L395 282M397 278L403 281L417 286M437 289L428 288L417 286"/><g class="pm-n"><text transform="translate(107 319) rotate(-25.0)" dy=".34em">Noosa Parade</text><text transform="translate(545 170) rotate(-51.3)" dy=".34em">Park Road</text></g></svg>
       <span class="pm-pin" style="left: 50.0%; top: 50.0%; --c: #A9623F"><svg viewBox="0 0 38 46" width="38" height="46" aria-hidden="true"><path d="M19 44.2c-1.200 0-2.100-1-3-2.300-1.700-2.500-3.900-4.700-6.400-6.500A17.200 17.200 0 1 1 28.400 35.400c-2.500 1.800-4.700 4-6.400 6.500-.9 1.300-1.800 2.300-3 2.300z"/><circle cx="19" cy="21" r="5"/></svg></span>
       <span class="pm-go">Open the map</span>
     </a>
     <p class="pm-o"><span>Hastings St, Noosa Heads</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
+    </template>
     <p class="bus"><a href="/free-holiday-bus/">The free holiday bus passes by</a></p>
     <dl class="facts">
       <div><dt>Open</dt><dd>Every day: 7pm till late</dd></div>
@@ -1160,6 +1175,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=99037da7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 </body>
 </html>

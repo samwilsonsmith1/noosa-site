@@ -39,7 +39,8 @@
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.
@@ -352,6 +353,9 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  /* Google's name goes with its photo, whole and easy to read (js/google-photos.js). */
+  .gm.gm.gm.gm { font-size: 12px; }
+  .gm-n { white-space: nowrap; font-family: Roboto, Manrope, sans-serif; font-weight: 400; color: #1F1F1F; }
   .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
@@ -664,6 +668,8 @@
   .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
   .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gp-t.ph { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--knob); }
+  .gp-t.ph svg { width: 28px; height: 28px; }
   .tl li:hover img { transform: scale(1.035); }
   .tl h3 { margin-top: 10px; font-size: 16px; }
   .tl h3 a { color: inherit; text-decoration: none; }
@@ -818,6 +824,11 @@
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
+  .gp-b.ph svg { width: 34px; height: 34px; }
+  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
+  .gallery .gm a { color: inherit; }
+  html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -877,6 +888,7 @@
   .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
   .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
   .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
@@ -944,7 +956,7 @@
     <button type="button" class="sv wide" data-save="noosa-regional-gallery" data-name="Noosa Regional Gallery" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
   </div>
 
-
+  <div class="gallery one gp-top"><figure><span class="gp-b ph" data-gp="ChIJWUUaqO1ok2sRuaWqtcjBh_M" data-name="Noosa Regional Gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span></figure></div>
   <div class="pp">
   <div class="pp-a">
   <p class="about">Noosa&#39;s public gallery at 9 Pelican Street, Tewantin, by the river, with changing exhibitions, artist talks and workshops, and a free Kids Art Space. 25 Years of Floating Land, a look back at the outdoor art event, is on until 14 February 2027, with free entry. Art Play Sunday has free activities for families. Some shows and programs need booking.</p>
@@ -952,12 +964,15 @@
   <aside class="pp-s" id="know" aria-label="Good to know">
   <div class="acts"><a class="btn" href="/plan/" data-add="noosa-regional-gallery" data-name="Noosa Regional Gallery"><span class="add-w">Add to plan</span></a>
     <div class="act-r"><a class="act" href="https://www.google.com/maps/dir/?api=1&amp;destination=Noosa%20Regional%20Gallery%2C%20Tewantin%2C%20QLD&amp;destination_place_id=ChIJWUUaqO1ok2sRuaWqtcjBh_M" data-apple="https://maps.apple.com/?daddr=-26.392427,153.041017&amp;q=Noosa%20Regional%20Gallery" data-go="Noosa Regional Gallery" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z"/></svg><span>Directions</span></a><a class="act" href="tel:0753296145"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg><span>Call</span></a><a class="act" href="https://www.noosaregionalgallery.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=noosa-regional-gallery" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/></svg><span>Website</span></a></div></div>
+    <p class="pm-o pm-link"><span>Pelican St, Tewantin</span> <a href="/map/?place=noosa-regional-gallery">Find it on our map</a></p>
+    <template id="own-map">
     <a class="pm" href="/map/?place=noosa-regional-gallery" aria-label="Noosa Regional Gallery on the map">
       <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="640" height="420" fill="#F1F4F1"/><path fill="#E1EADC" fill-rule="evenodd" d="M-8 428L-8 230L48 275L72 283L122 267L143 277L176 270L191 260L212 262L232 297L250 303L356 369L242 294L227 263L210 250L159 271L110 265L74 280L47 267L1 218L-8 215z"/><path fill="#E3ECDD" fill-rule="evenodd" d="M123 59L90 63L40 58L32 112L131 127L133 113L151 95L159 54L147 43zM344 257L354 259L347 240L349 238L328 187L306 160L274 98L256 83L258 170L281 179L303 192L321 194L329 222L325 246zM304 296L317 293L321 258L323 258L321 255L311 253zM577 428L529 416L447 401L420 388L404 385L395 376L385 379L418 405L436 416L450 428L477 428L471 424L480 414L528 422L553 428z"/><path fill="#D3E3CC" fill-rule="evenodd" d="M648 197L578 215L558 226L545 237L539 277L536 248L532 244L527 244L521 250L516 270L497 288L496 297L569 349L607 359L642 360L648 359z"/><path fill="#BFDDE8" fill-rule="evenodd" d="M147 -8L145 -4L147 43L159 54L233 59L243 65L256 83L274 98L306 160L328 187L349 238L351 252L356 258L357 267L355 269L354 284L357 299L379 310L385 343L383 344L379 330L372 332L371 327L375 326L371 321L353 312L343 313L337 320L345 327L345 330L342 334L338 335L347 343L349 341L359 348L358 350L363 354L360 358L369 364L385 355L387 356L387 359L354 370L305 339L279 324L250 303L232 297L220 277L212 262L191 260L176 270L143 277L122 267L96 276L72 283L48 275L29 263L13 244L-8 230L-8 428L362 428L377 385L385 379L395 376L404 385L420 388L447 401L529 416L577 428L648 428L648 164L640 168L556 197L529 215L496 243L482 266L470 278L460 263L446 250L409 185L392 143L394 128L426 46L454 -7L455 -8zM501 268L509 253L515 252L517 253L516 261L512 269L507 275L499 279zM558 226L578 215L648 197L648 359L642 360L607 359L569 349L498 300L496 297L497 288L516 270L521 250L527 244L532 244L536 248L537 272L539 277L542 244L545 237z"/><path fill="none" stroke="#DCE3E5" stroke-width="6.2" d="M282 304L288 304L295 302L300 301M300 304L299 311L300 318M253 117L249 116L152 101M247 178L247 174L253 164L255 158L254 120L253 117M12 202L18 207L103 219M103 219L118 222M103 219L123 218M241 240L290 247M290 247L302 248L314 252M314 252L310 252L302 251L290 247M314 252L331 255M527 424L510 463M-27 73L33 -329M435 406L481 416M481 416L527 424L623 447M297 297L279 293L268 289L261 286L250 278M291 311L293 304L297 297M300 291L299 304L291 311M306 249L300 291M237 235L240 225L247 178M482 229L457 205L441 168L433 141L433 132L443 89L487 22L559 -92M289 192L289 196L282 246M273 184L247 178L212 173L206 174L146 163L138 163M138 159L147 161L171 163L247 174L262 178L273 184M273 184L284 187L289 192M118 222L120 223L123 228L119 245M132 155L138 111L140 107L146 102L152 101L148 103L145 109L138 150L138 156M-84 65L28 80M144 -311L88 61"/><path fill="none" stroke="#DCE3E5" stroke-width="8.0" d="M12 202L11 198L19 148M18 139L20 122L23 115M23 115L24 122L22 139M23 115L29 69L46 -40"/><path fill="none" stroke="#DCE3E5" stroke-width="9.5" d="M291 311L289 313L291 311M14 144L15 141L18 139L22 139L25 142L24 146L20 148L17 147L14 144M127 162L128 158L132 155L137 155L138 159L138 163L134 166L130 164L127 162M232 238L234 236L237 235L241 237L241 240L239 243L236 244L233 241L232 238M153 227L130 225L124 222L123 218M135 166L134 168L126 216L130 222L153 227M153 227L196 232L232 238M461 448L418 414M254 287L242 278L238 273L235 266L235 259L236 244M254 287L269 296L286 306L317 331L339 351M339 351L292 315L254 287M418 414L339 351M16 147L6 143L-27 137M-39 132L5 140L17 139M128 163L120 161L103 158L32 147L23 147M24 141L33 145L101 155L115 156L129 156M123 218L130 164"/><path fill="none" stroke="#FFFFFF" stroke-width="4.2" d="M282 304L288 304L295 302L300 301M300 304L299 311L300 318M253 117L249 116L152 101M247 178L247 174L253 164L255 158L254 120L253 117M12 202L18 207L103 219M103 219L118 222M103 219L123 218M241 240L290 247M290 247L302 248L314 252M314 252L310 252L302 251L290 247M314 252L331 255M527 424L510 463M-27 73L33 -329M435 406L481 416M481 416L527 424L623 447M297 297L279 293L268 289L261 286L250 278M291 311L293 304L297 297M300 291L299 304L291 311M306 249L300 291M237 235L240 225L247 178M482 229L457 205L441 168L433 141L433 132L443 89L487 22L559 -92M289 192L289 196L282 246M273 184L247 178L212 173L206 174L146 163L138 163M138 159L147 161L171 163L247 174L262 178L273 184M273 184L284 187L289 192M118 222L120 223L123 228L119 245M132 155L138 111L140 107L146 102L152 101L148 103L145 109L138 150L138 156M-84 65L28 80M144 -311L88 61"/><path fill="none" stroke="#FFFFFF" stroke-width="6.0" d="M12 202L11 198L19 148M18 139L20 122L23 115M23 115L24 122L22 139M23 115L29 69L46 -40"/><path fill="none" stroke="#FFFFFF" stroke-width="7.5" d="M291 311L289 313L291 311M14 144L15 141L18 139L22 139L25 142L24 146L20 148L17 147L14 144M127 162L128 158L132 155L137 155L138 159L138 163L134 166L130 164L127 162M232 238L234 236L237 235L241 237L241 240L239 243L236 244L233 241L232 238M153 227L130 225L124 222L123 218M135 166L134 168L126 216L130 222L153 227M153 227L196 232L232 238M461 448L418 414M254 287L242 278L238 273L235 266L235 259L236 244M254 287L269 296L286 306L317 331L339 351M339 351L292 315L254 287M418 414L339 351M16 147L6 143L-27 137M-39 132L5 140L17 139M128 163L120 161L103 158L32 147L23 147M24 141L33 145L101 155L115 156L129 156M123 218L130 164"/></svg>
       <span class="pm-pin" style="left: 50.0%; top: 50.0%; --c: #A65F7A"><svg viewBox="0 0 38 46" width="38" height="46" aria-hidden="true"><path d="M19 44.2c-1.200 0-2.100-1-3-2.300-1.700-2.500-3.900-4.700-6.400-6.500A17.200 17.200 0 1 1 28.400 35.400c-2.500 1.800-4.700 4-6.400 6.500-.9 1.300-1.800 2.300-3 2.300z"/><circle cx="19" cy="21" r="5"/></svg></span>
       <span class="pm-go">Open the map</span>
     </a>
     <p class="pm-o"><span>Pelican St, Tewantin</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
+    </template>
     <dl class="facts">
       <div><dt>Open</dt><dd><span class="wk"><span data-d="1" class="shut"><span>Monday</span> <span>Closed</span></span><span data-d="2"><span>Tuesday</span> <span>10am to 4pm</span></span><span data-d="3"><span>Wednesday</span> <span>10am to 4pm</span></span><span data-d="4"><span>Thursday</span> <span>10am to 4pm</span></span><span data-d="5"><span>Friday</span> <span>10am to 4pm</span></span><span data-d="6"><span>Saturday</span> <span>10am to 3pm</span></span><span data-d="0"><span>Sunday</span> <span>10am to 3pm</span></span></span></dd></div>
       <div><dt>Holiday hours</dt><dd>25 December 2026 to 1 January 2027: closed<br>Tuesday 26 January: closed</dd></div>
@@ -1172,6 +1187,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=99037da7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 </body>
 </html>

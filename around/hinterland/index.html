@@ -39,7 +39,8 @@
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.
@@ -353,6 +354,9 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  /* Google's name goes with its photo, whole and easy to read (js/google-photos.js). */
+  .gm.gm.gm.gm { font-size: 12px; }
+  .gm-n { white-space: nowrap; font-family: Roboto, Manrope, sans-serif; font-weight: 400; color: #1F1F1F; }
   .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
@@ -665,6 +669,8 @@
   .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
   .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gp-t.ph { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--knob); }
+  .gp-t.ph svg { width: 28px; height: 28px; }
   .tl li:hover img { transform: scale(1.035); }
   .tl h3 { margin-top: 10px; font-size: 16px; }
   .tl h3 a { color: inherit; text-decoration: none; }
@@ -819,6 +825,11 @@
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
+  .gp-b.ph svg { width: 34px; height: 34px; }
+  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
+  .gallery .gm a { color: inherit; }
+  html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -878,6 +889,7 @@
   .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
   .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
   .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
@@ -1276,12 +1288,13 @@
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-154681.jpg" alt="Mapleton Falls lookout, Mapleton Falls National Park, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic" data-id="kenilworth-bakery" data-t="cafes p1">
+      <li class="pl" data-id="kenilworth-bakery" data-t="cafes p1">
         <div class="what">
-          <h3><a href="https://kenilworthbakery.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=kenilworth-bakery" rel="noopener">Kenilworth Country Bakery</a></h3>
+          <h3><a href="/places/kenilworth-bakery/">Kenilworth Country Bakery</a></h3>
           <p class="where">Bakery · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Kenilworth</p>
           <p class="blurb">The country bakery famous for its 1 kg donuts, about an hour from Noosa in the Mary Valley.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJp2ngyDWHlGsRUZ0mhEuaPtM" data-name="Kenilworth Country Bakery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1a2.700 2.700 0 0 1 0 5.400h-1.200M8 3v2.500M12.500 3v2.500"/></svg></span>
       </li>
     </ul>
   </section>
@@ -1471,22 +1484,24 @@
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-153328.jpg" alt="Noosa Everglades, Great Sandy National Park, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic" data-id="hinterland-playground" data-t="things-to-do">
+      <li class="pl" data-id="hinterland-playground" data-t="things-to-do">
         <div class="what">
-          <h3><a href="https://www.noosa.qld.gov.au/Services-and-Facilities/Parks-and-Facilities/Hinterland-Adventure-Playground?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=hinterland-playground" rel="noopener">Hinterland Adventure Playground</a></h3>
+          <h3><a href="/places/hinterland-playground/">Hinterland Adventure Playground</a></h3>
           <p class="where">Playground · Cooroy</p>
           <p class="now" data-h='[[[360,1080]],[[360,1080]],[[360,1080]],[[360,1080]],[[360,1080]],[[360,1080]],[[360,1080]]]' data-x='{"2026-12-29":[[360,1140]],"2026-12-30":[[360,1140]],"2026-12-31":[[360,1140]],"2027-01-01":[[360,1140]],"2027-01-02":[[360,1140]],"2027-01-03":[[360,1140]],"2027-01-04":[[360,1140]],"2027-01-05":[[360,1140]],"2027-01-06":[[360,1140]],"2027-01-07":[[360,1140]],"2027-01-08":[[360,1140]],"2027-01-09":[[360,1140]],"2027-01-10":[[360,1140]],"2027-01-11":[[360,1140]],"2027-01-12":[[360,1140]],"2027-01-13":[[360,1140]],"2027-01-14":[[360,1140]],"2027-01-15":[[360,1140]],"2027-01-16":[[360,1140]],"2027-01-17":[[360,1140]],"2027-01-18":[[360,1140]],"2027-01-19":[[360,1140]],"2027-01-20":[[360,1140]]}' hidden></p>
           <p class="blurb">Let the kids loose on the slides, climbing towers and water play. Free, and worth the drive to Cooroy.</p>
           <p class="hours">Open every day 6am to 6pm</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJhcCoZ_Jjk2sRHe6VEbHea_o" data-name="Hinterland Adventure Playground"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="kin-kin-bathhouses" data-t="things-to-do p3">
+      <li class="pl" data-id="kin-kin-bathhouses" data-t="things-to-do p3">
         <div class="what">
-          <h3><a href="https://www.kinkinspringbathhouses.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=kin-kin-bathhouses" rel="noopener">Kin Kin Spring Bathhouses</a></h3>
+          <h3><a href="/places/kin-kin-bathhouses/">Kin Kin Spring Bathhouses</a></h3>
           <p class="where">Outdoor bathhouses · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Kin Kin</p>
           <p class="blurb">A two-hour private soak for two in spring-fed tubs, in rustic bathhouses on a hillside in Kin Kin. Book ahead.</p>
           <p class="hours">By booking</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJry7_vVFfk2sRB9XXWPGpccI" data-name="Kin Kin Spring Bathhouses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       </li>
     </ul>
   </section>
@@ -1606,7 +1621,7 @@
   "@context": "https://schema.org",
   "@type": "ItemList",
   "@id": "https://noosaapp.com.au/around/hinterland/#list",
-  "numberOfItems": 41,
+  "numberOfItems": 44,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1725,132 +1740,150 @@
     {
       "@type": "ListItem",
       "position": 20,
+      "name": "Kenilworth Country Bakery",
+      "url": "https://noosaapp.com.au/places/kenilworth-bakery/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 21,
       "name": "Sunshine Coast Ballooning",
       "url": "https://noosaapp.com.au/places/sunshine-coast-ballooning/"
     },
     {
       "@type": "ListItem",
-      "position": 21,
+      "position": 22,
       "name": "Spirit House Cooking School",
       "url": "https://noosaapp.com.au/places/spirit-house/"
     },
     {
       "@type": "ListItem",
-      "position": 22,
+      "position": 23,
       "name": "Australia Zoo",
       "url": "https://noosaapp.com.au/places/australia-zoo/"
     },
     {
       "@type": "ListItem",
-      "position": 23,
+      "position": 24,
       "name": "Mothar Mountain Rock Pools",
       "url": "https://noosaapp.com.au/places/mother-mountain-rockpools/"
     },
     {
       "@type": "ListItem",
-      "position": 24,
+      "position": 25,
       "name": "Butter Factory Arts Centre",
       "url": "https://noosaapp.com.au/places/butter-factory/"
     },
     {
       "@type": "ListItem",
-      "position": 25,
+      "position": 26,
       "name": "Berkelouw Book Barn",
       "url": "https://noosaapp.com.au/places/berkelouw-eumundi/"
     },
     {
       "@type": "ListItem",
-      "position": 26,
+      "position": 27,
       "name": "Noosa Botanic Gardens",
       "url": "https://noosaapp.com.au/places/noosa-botanic-gardens/"
     },
     {
       "@type": "ListItem",
-      "position": 27,
+      "position": 28,
       "name": "Wildfire Fitness",
       "url": "https://noosaapp.com.au/places/wildfire-fitness/"
     },
     {
       "@type": "ListItem",
-      "position": 28,
+      "position": 29,
       "name": "The Ginger Factory",
       "url": "https://noosaapp.com.au/places/ginger-factory/"
     },
     {
       "@type": "ListItem",
-      "position": 29,
+      "position": 30,
       "name": "Fairhill Adventure Gardens",
       "url": "https://noosaapp.com.au/places/fairhill-adventure-gardens/"
     },
     {
       "@type": "ListItem",
-      "position": 30,
+      "position": 31,
       "name": "Ikatan Balinese Day Spa",
       "url": "https://noosaapp.com.au/places/ikatan-day-spa/"
     },
     {
       "@type": "ListItem",
-      "position": 31,
+      "position": 32,
       "name": "Summit to Sea eBike tour",
       "url": "https://noosaapp.com.au/places/summit-to-sea-ebike-tour/"
     },
     {
       "@type": "ListItem",
-      "position": 32,
+      "position": 33,
       "name": "Noosa Biosphere eMTB tour",
       "url": "https://noosaapp.com.au/places/biosphere-emtb-tour/"
     },
     {
       "@type": "ListItem",
-      "position": 33,
+      "position": 34,
       "name": "Surfskate Noosa",
       "url": "https://noosaapp.com.au/places/surfskate-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 34,
+      "position": 35,
       "name": "Hinterland drinks tour",
       "url": "https://noosaapp.com.au/places/hinterland-drinks-tour/"
     },
     {
       "@type": "ListItem",
-      "position": 35,
+      "position": 36,
       "name": "Grabrock sunset abseil",
       "url": "https://noosaapp.com.au/places/grabrock-sunset-abseil/"
     },
     {
       "@type": "ListItem",
-      "position": 36,
+      "position": 37,
       "name": "Coast to Hinterland Tours",
       "url": "https://noosaapp.com.au/places/coast-to-hinterland-tours/"
     },
     {
       "@type": "ListItem",
-      "position": 37,
+      "position": 38,
       "name": "Joel's Journeys",
       "url": "https://noosaapp.com.au/places/joels-journeys/"
     },
     {
       "@type": "ListItem",
-      "position": 38,
+      "position": 39,
+      "name": "Hinterland Adventure Playground",
+      "url": "https://noosaapp.com.au/places/hinterland-playground/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 40,
+      "name": "Kin Kin Spring Bathhouses",
+      "url": "https://noosaapp.com.au/places/kin-kin-bathhouses/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 41,
       "name": "Eumundi Markets",
       "url": "https://noosaapp.com.au/places/eumundi-markets/"
     },
     {
       "@type": "ListItem",
-      "position": 39,
+      "position": 42,
       "name": "The Majestic Theatre",
       "url": "https://noosaapp.com.au/places/majestic-theatre/"
     },
     {
       "@type": "ListItem",
-      "position": 40,
+      "position": 43,
       "name": "Kenilworth Market",
       "url": "https://noosaapp.com.au/places/kenilworth-market/"
     },
     {
       "@type": "ListItem",
-      "position": 41,
+      "position": 44,
       "name": "Pomona Country Markets",
       "url": "https://noosaapp.com.au/places/pomona-country-markets/"
     }
@@ -1973,6 +2006,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=99037da7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 </body>
 </html>

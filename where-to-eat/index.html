@@ -39,7 +39,8 @@
   // The photo of the card a link belongs to.
   function photoOf(a) {
     var li = a.closest('li'), img = a.querySelector('img') || (li && li.querySelector('img'));
-    return seen(img) ? img : undefined;
+    // Never one of Google's: this keeps a photo's address for the next page, and Google's may not be kept.
+    return seen(img) && !img.hasAttribute('data-google') ? img : undefined;
   }
   function loaded(img) { return img.complete && img.naturalWidth > 0; }
   // Until a photo is here, the one the card was showing stands in for it.
@@ -347,6 +348,9 @@
   .thumb { display: block; width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--ph); color: transparent; font-size: 0; }
   .thumb.ph { display: flex; align-items: center; justify-content: center; color: var(--knob); }
   .thumb.ph svg { width: 26px; height: 26px; }
+  /* Google's name goes with its photo, whole and easy to read (js/google-photos.js). */
+  .gm.gm.gm.gm { font-size: 12px; }
+  .gm-n { white-space: nowrap; font-family: Roboto, Manrope, sans-serif; font-weight: 400; color: #1F1F1F; }
   .day-n { margin: 0 0 14px; }
   .none { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 15px; color: var(--muted); }
   .rows > li { padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
@@ -659,6 +663,8 @@
   .tl > li { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .tl .ph-w { display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ph); }
   .tl img { display: block; width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gp-t.ph { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--knob); }
+  .gp-t.ph svg { width: 28px; height: 28px; }
   .tl li:hover img { transform: scale(1.035); }
   .tl h3 { margin-top: 10px; font-size: 16px; }
   .tl h3 a { color: inherit; text-decoration: none; }
@@ -813,6 +819,11 @@
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
+  .gp-b.ph svg { width: 34px; height: 34px; }
+  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
+  .gallery .gm a { color: inherit; }
+  html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .about { margin: 24px 0 0; font-size: 17px; color: var(--ink-soft); }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -872,6 +883,7 @@
   .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
   .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
   .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
@@ -1266,16 +1278,17 @@
         </div>
         <img class="thumb" src="/img/photos/400/own/jasmin-bar-rosi-1.jpg" alt="Bar Rosi" width="400" height="300" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic" data-id="coya-noosa" data-t="restaurants p3 book lunch dinner">
+      <li class="pl" data-id="coya-noosa" data-t="restaurants p3 book lunch dinner">
         <div class="what">
-          <h3><a href="https://www.coyanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=coya-noosa" rel="noopener">Coya</a></h3>
+          <h3><a href="/places/coya-noosa/">Coya</a></h3>
           <p class="where">Peruvian · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Noosa Junction, Noosa Heads</p>
           <p class="now" data-h='[[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]],[[720,840],[1020,1260]]]' hidden></p>
           <p class="blurb">Peruvian cooking in Noosa Junction: ceviche, skewers off the charcoal grill, shared plates and Peruvian-style cocktails.</p>
           <p class="hours">Open every day noon to 2pm and 5pm to 9pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=192233&amp;restref=192233&amp;lang=en-AU" rel="noopener" data-book="coya-noosa">Book a table</a></p>
         </div>
+        <span class="thumb ph" data-gp="ChIJM65Ppzhpk2sRaB_lF2MGPLw" data-name="Coya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.500 3v5a2.500 2.500 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.200 1-3.500 3.600-3.500 7v4H17"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="relish-noosa-springs" data-t="restaurants p2 book breakfast lunch dinner">
+      <li class="pl" data-id="relish-noosa-springs" data-t="restaurants p2 book breakfast lunch dinner">
         <div class="what">
           <h3><a href="/places/relish-noosa-springs/">Relish</a></h3>
           <p class="where">Resort restaurant · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Springs, Noosa Heads</p>
@@ -1283,22 +1296,25 @@
           <p class="blurb">Noosa Springs&#39; restaurant over the golf course, open to everyone for breakfast and lunch, and Thursday dinner.</p>
           <p class="hours">Open Fri to Wed 6am to 3pm; Thu 6am to 3pm and 5:30pm to 8:30pm <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=248fc733-c260-4bc5-a7ba-18b93762a401&amp;venueid=13333" rel="noopener" data-book="relish-noosa-springs">Book a table</a></p>
         </div>
+        <span class="thumb ph" data-gp="ChIJNbHK-qlpk2sRqumTwu3OXmM" data-name="Relish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.500 3v5a2.500 2.500 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.200 1-3.500 3.600-3.500 7v4H17"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="canteen-noosa" data-t="cafes p2">
+      <li class="pl" data-id="canteen-noosa" data-t="cafes p2">
         <div class="what">
-          <h3>Canteen</h3>
+          <h3><a href="/places/canteen-noosa/">Canteen</a></h3>
           <p class="where">Cafe and bar · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Noosa Junction, Noosa Heads</p>
           <p class="blurb">The Junction&#39;s spot for a proper big breakfast.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJ81VwuHNpk2sRXluM-Ht_PN8" data-name="Canteen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1a2.700 2.700 0 0 1 0 5.400h-1.200M8 3v2.500M12.500 3v2.500"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="kbs-noosa" data-t="bars p1">
+      <li class="pl" data-id="kbs-noosa" data-t="bars p1">
         <div class="what">
-          <h3><a href="https://nomadsworld.com/australia/nomads-noosa/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=kbs-noosa" rel="noopener">KB&#39;s</a></h3>
+          <h3><a href="/places/kbs-noosa/">KB&#39;s</a></h3>
           <p class="where">Party bar · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Noosa Drive, Noosa Heads</p>
           <p class="blurb">Nomads&#39; party bar: a beer garden, dancing till late and something on every night.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJq-r1jXNpk2sREiQK2iEy5OU" data-name="KB&#39;s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1 6.500a5 5 0 0 1-10 0z"/><path d="M12 14.500V21M8 21h8"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="lola-noosa" data-t="bars">
+      <li class="pl" data-id="lola-noosa" data-t="bars">
         <div class="what">
           <h3><a href="/places/lola-noosa/">Lola</a></h3>
           <p class="where">Cocktail bar and club · Hastings St, Noosa Heads</p>
@@ -1306,6 +1322,7 @@
           <p class="blurb">A cocktail lounge and club upstairs on Hastings St, every night from 7pm.</p>
           <p class="hours">Open every day 7pm till late</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJUf0OdQlpk2sR7SqwohXwxiw" data-name="Lola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1 6.500a5 5 0 0 1-10 0z"/><path d="M12 14.500V21M8 21h8"/></svg></span>
       </li>
       <li class="pl nopic" data-id="flanagans-noosa" data-t="bars">
         <div class="what">
@@ -1455,34 +1472,37 @@
     <h2 id="h-in-sunshine-beach">Where to eat in Sunshine Beach</h2>
     <p class="count">4 places</p>
     <ul class="card pics">
-      <li class="pl nopic" data-id="embassy-xo" data-t="restaurants p3 book lunch dinner">
+      <li class="pl" data-id="embassy-xo" data-t="restaurants p3 book lunch dinner">
         <div class="what">
-          <h3><a href="https://www.embassyxo.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=embassy-xo" rel="noopener">Embassy XO</a></h3>
+          <h3><a href="/places/embassy-xo/">Embassy XO</a></h3>
           <p class="where">Modern Chinese · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Sunshine Beach</p>
           <p class="now" data-h='[[[720,870]],[],[[1020,1200]],[[1020,1200]],[[1020,1200]],[[720,1200]],[[720,1200]]]' hidden></p>
           <p class="blurb">Long lunches in the village.</p>
           <p class="hours">Open Tue to Thu 5pm to 8pm; Fri and Sat noon to 8pm; Sun noon to 2:30pm <span class="kind" aria-hidden="true">·</span> <a href="https://www.opentable.com.au/restref/client/?rid=46265&amp;restref=46265&amp;lang=en-AU" rel="noopener" data-book="embassy-xo">Book a table</a></p>
         </div>
+        <span class="thumb ph" data-gp="ChIJEwuVO9hrk2sR24qX3scT8hU" data-name="Embassy XO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.500 3v5a2.500 2.500 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.200 1-3.500 3.600-3.500 7v4H17"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="sunshine-social" data-t="cafes p2">
+      <li class="pl" data-id="sunshine-social" data-t="cafes p2">
         <div class="what">
-          <h3><a href="https://sunshinesocialco.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=sunshine-social" rel="noopener">Sunshine Social</a></h3>
+          <h3><a href="/places/sunshine-social/">Sunshine Social</a></h3>
           <p class="where">Coffee · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Duke St, Sunshine Beach</p>
           <p class="now" data-h='[[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]]]' hidden></p>
           <p class="blurb">Roasts its own beans. A corner spot for coffee before or after a swim.</p>
           <p class="hours">Open every day 5:30am to 1pm</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJgaf3bNhrk2sR0QPt8QUNWxc" data-name="Sunshine Social"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1a2.700 2.700 0 0 1 0 5.400h-1.200M8 3v2.500M12.500 3v2.500"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="mine-sunshine" data-t="cafes p3 breakfast lunch">
+      <li class="pl" data-id="mine-sunshine" data-t="cafes p3 breakfast lunch">
         <div class="what">
-          <h3><a href="https://www.minesunshine.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=mine-sunshine" rel="noopener">Mine</a></h3>
+          <h3><a href="/places/mine-sunshine/">Mine</a></h3>
           <p class="where">Wholefood cafe · <span title="pricier than most">$$$<span class="sr"> (pricier than most)</span></span> · Duke St, Sunshine Beach</p>
           <p class="now" data-h='[[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]],[[330,780]]]' hidden></p>
           <p class="blurb">Organic coffee and seed-oil-free brekkie in the Sunshine Beach village.</p>
           <p class="hours">Open every day 5:30am to 1pm</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJvTyjPthrk2sRgasmbpjI5gA" data-name="Mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1a2.700 2.700 0 0 1 0 5.400h-1.200M8 3v2.500M12.500 3v2.500"/></svg></span>
       </li>
-      <li class="pl nopic" data-id="sunshine-beach-surf-club" data-t="bars p2 water book breakfast lunch dinner">
+      <li class="pl" data-id="sunshine-beach-surf-club" data-t="bars p2 water book breakfast lunch dinner">
         <div class="what">
           <h3><a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a></h3>
           <p class="where">Surf club · <span title="usual prices">$$<span class="sr"> (usual prices)</span></span> · Duke St, Sunshine Beach</p>
@@ -1490,6 +1510,7 @@
           <p class="blurb">The surf club&#39;s restaurant and bar right over Sunshine Beach, with an ocean-view deck and a kids&#39; club.</p>
           <p class="hours">Open Mon to Fri 11am till late; Sat and Sun 8am till late <span class="kind" aria-hidden="true">·</span> <a href="https://bookings.nowbookit.com/?accountid=3d3d0e4f-7097-4944-975e-02b8b44a2474&amp;venueid=10861" rel="noopener" data-book="sunshine-beach-surf-club">Book a table</a></p>
         </div>
+        <span class="thumb ph" data-gp="ChIJi3uZytlrk2sRVs3FwItONME" data-name="Sunshine Beach Surf Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1 6.500a5 5 0 0 1-10 0z"/><path d="M12 14.500V21M8 21h8"/></svg></span>
       </li>
     </ul>
   </section>
@@ -1678,12 +1699,13 @@
         </div>
         <img class="thumb" src="/img/photos/400/teq/full/teq-151125.jpg" alt="Pomona Distilling Co, Pomona, Queensland" width="400" height="300" loading="lazy" decoding="async">
       </li>
-      <li class="pl nopic" data-id="kenilworth-bakery" data-t="cafes p1">
+      <li class="pl" data-id="kenilworth-bakery" data-t="cafes p1">
         <div class="what">
-          <h3><a href="https://kenilworthbakery.com/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=kenilworth-bakery" rel="noopener">Kenilworth Country Bakery</a></h3>
+          <h3><a href="/places/kenilworth-bakery/">Kenilworth Country Bakery</a></h3>
           <p class="where">Bakery · <span title="cheaper than most">$<span class="sr"> (cheaper than most)</span></span> · Kenilworth</p>
           <p class="blurb">The country bakery famous for its 1 kg donuts, about an hour from Noosa in the Mary Valley.</p>
         </div>
+        <span class="thumb ph" data-gp="ChIJp2ngyDWHlGsRUZ0mhEuaPtM" data-name="Kenilworth Country Bakery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1a2.700 2.700 0 0 1 0 5.400h-1.200M8 3v2.500M12.500 3v2.500"/></svg></span>
       </li>
     </ul>
   </section>
@@ -1692,8 +1714,8 @@
     <h2 id="h-quick">Quick answers</h2>
     <dl class="facts">
       <div><dt>On the water</dt><dd><a href="/places/sails/">Sails</a>, <a href="/places/bistro-c/">Bistro C</a>, <a href="/places/rickys/">Rickys River Bar</a>, <a href="/places/noosa-boathouse/">Noosa Boathouse</a>, <a href="/places/season/">Season</a>, <a href="/places/lucios-marina/">Lucio&#39;s Marina</a>, <a href="/places/noosa-surf-club/">Noosa Heads Surf Club</a>, <a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a> and <a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a>.</dd></div>
-      <div><dt>Breakfast</dt><dd><a href="/places/outer-square/">Outer Square</a>, <a href="https://www.minesunshine.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=mine-sunshine" rel="noopener">Mine</a>, <a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a> and <a href="/places/relish-noosa-springs/">Relish</a>.</dd></div>
-      <div><dt>Book online</dt><dd><a href="/places/sails/">Sails</a>, <a href="/places/bistro-c/">Bistro C</a>, <a href="/places/rickys/">Rickys River Bar</a>, <a href="/places/noosa-boathouse/">Noosa Boathouse</a>, <a href="/places/sum-yung-guys/">Sum Yung Guys</a>, <a href="/places/season/">Season</a>, <a href="/places/locale/">Locale</a>, <a href="/places/light-years/">Light Years</a>, <a href="/places/somedays-pizza/">Somedays Pizza</a>, <a href="/places/lucios-marina/">Lucio&#39;s Marina</a>, <a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a>, <a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a>, <a href="/places/land-and-sea/">Land &amp; Sea Brewery</a>, <a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a>, <a href="/places/boiling-pot-brewery/">Boiling Pot Brewing Co</a>, <a href="/places/copperhead-brewery/">Copperhead Brewery</a>, <a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a>, <a href="/places/imperial-hotel-eumundi/">Imperial Hotel</a>, <a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a>, <a href="/places/new-york-minute/">New York Minute</a>, <a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a>, <a href="/places/the-doonan/">The Doonan</a>, <a href="/places/mapleton-public-house/">Mapleton Public House</a>, <a href="/places/pomona-distilling/">Pomona Distilling Co</a>, <a href="/places/aromas-noosa/">Aromas</a>, <a href="/places/heads-of-noosa-brewing/">Heads of Noosa Brewing Co</a>, <a href="/places/trattoria-benati/">Trattoria Benati</a>, <a href="/places/ten-hastings/">10 Hastings</a>, <a href="/places/outer-square/">Outer Square</a>, <a href="/places/park-and-cove/">Park &amp; Cove</a>, <a href="https://www.embassyxo.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=embassy-xo" rel="noopener">Embassy XO</a>, <a href="https://www.coyanoosa.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=guide_web&amp;utm_content=coya-noosa" rel="noopener">Coya</a>, <a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a> and <a href="/places/relish-noosa-springs/">Relish</a>.</dd></div>
+      <div><dt>Breakfast</dt><dd><a href="/places/outer-square/">Outer Square</a>, <a href="/places/mine-sunshine/">Mine</a>, <a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a> and <a href="/places/relish-noosa-springs/">Relish</a>.</dd></div>
+      <div><dt>Book online</dt><dd><a href="/places/sails/">Sails</a>, <a href="/places/bistro-c/">Bistro C</a>, <a href="/places/rickys/">Rickys River Bar</a>, <a href="/places/noosa-boathouse/">Noosa Boathouse</a>, <a href="/places/sum-yung-guys/">Sum Yung Guys</a>, <a href="/places/season/">Season</a>, <a href="/places/locale/">Locale</a>, <a href="/places/light-years/">Light Years</a>, <a href="/places/somedays-pizza/">Somedays Pizza</a>, <a href="/places/lucios-marina/">Lucio&#39;s Marina</a>, <a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a>, <a href="/places/noosa-yacht-club/">Noosa Yacht and Rowing Club</a>, <a href="/places/land-and-sea/">Land &amp; Sea Brewery</a>, <a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a>, <a href="/places/boiling-pot-brewery/">Boiling Pot Brewing Co</a>, <a href="/places/copperhead-brewery/">Copperhead Brewery</a>, <a href="/places/matsos-eumundi/">Matso&#39;s Eumundi</a>, <a href="/places/imperial-hotel-eumundi/">Imperial Hotel</a>, <a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a>, <a href="/places/new-york-minute/">New York Minute</a>, <a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a>, <a href="/places/the-doonan/">The Doonan</a>, <a href="/places/mapleton-public-house/">Mapleton Public House</a>, <a href="/places/pomona-distilling/">Pomona Distilling Co</a>, <a href="/places/aromas-noosa/">Aromas</a>, <a href="/places/heads-of-noosa-brewing/">Heads of Noosa Brewing Co</a>, <a href="/places/trattoria-benati/">Trattoria Benati</a>, <a href="/places/ten-hastings/">10 Hastings</a>, <a href="/places/outer-square/">Outer Square</a>, <a href="/places/park-and-cove/">Park &amp; Cove</a>, <a href="/places/embassy-xo/">Embassy XO</a>, <a href="/places/coya-noosa/">Coya</a>, <a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a> and <a href="/places/relish-noosa-springs/">Relish</a>.</dd></div>
       <div><dt>With the dog</dt><dd><a href="/places/light-years/">Light Years</a> and <a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a>.</dd></div>
     </dl>
     <p class="text">Hours change over the holidays. Each place's page has its holiday hours where the venue has posted them, and <a href="/christmas-day/">what's open on Christmas Day</a> has its own page.</p>
@@ -1720,7 +1742,7 @@
   "@context": "https://schema.org",
   "@type": "ItemList",
   "@id": "https://noosaapp.com.au/where-to-eat/#list",
-  "numberOfItems": 57,
+  "numberOfItems": 64,
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1881,188 +1903,230 @@
     {
       "@type": "ListItem",
       "position": 27,
+      "name": "Coya",
+      "url": "https://noosaapp.com.au/places/coya-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 28,
       "name": "Relish",
       "url": "https://noosaapp.com.au/places/relish-noosa-springs/"
     },
     {
       "@type": "ListItem",
-      "position": 28,
+      "position": 29,
+      "name": "Canteen",
+      "url": "https://noosaapp.com.au/places/canteen-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 30,
+      "name": "KB's",
+      "url": "https://noosaapp.com.au/places/kbs-noosa/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 31,
       "name": "Lola",
       "url": "https://noosaapp.com.au/places/lola-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 29,
+      "position": 32,
       "name": "Flanagan's Irish Pub",
       "url": "https://noosaapp.com.au/places/flanagans-noosa/"
     },
     {
       "@type": "ListItem",
-      "position": 30,
+      "position": 33,
       "name": "Rickys River Bar",
       "url": "https://noosaapp.com.au/places/rickys/"
     },
     {
       "@type": "ListItem",
-      "position": 31,
+      "position": 34,
       "name": "Noosa Boathouse",
       "url": "https://noosaapp.com.au/places/noosa-boathouse/"
     },
     {
       "@type": "ListItem",
-      "position": 32,
+      "position": 35,
       "name": "Sum Yung Guys",
       "url": "https://noosaapp.com.au/places/sum-yung-guys/"
     },
     {
       "@type": "ListItem",
-      "position": 33,
+      "position": 36,
       "name": "Clandestino Coffee",
       "url": "https://noosaapp.com.au/places/clandestino/"
     },
     {
       "@type": "ListItem",
-      "position": 34,
+      "position": 37,
       "name": "Vault Espresso",
       "url": "https://noosaapp.com.au/places/vault-espresso/"
     },
     {
       "@type": "ListItem",
-      "position": 35,
+      "position": 38,
       "name": "Deadly Espresso Noosa River",
       "url": "https://noosaapp.com.au/places/deadly-espresso-river/"
     },
     {
       "@type": "ListItem",
-      "position": 36,
+      "position": 39,
       "name": "Belmondos Organic Market",
       "url": "https://noosaapp.com.au/places/belmondos/"
     },
     {
       "@type": "ListItem",
-      "position": 37,
+      "position": 40,
       "name": "Amo Gelato",
       "url": "https://noosaapp.com.au/places/amo-gelato/"
     },
     {
       "@type": "ListItem",
-      "position": 38,
+      "position": 41,
       "name": "Noosa Yacht and Rowing Club",
       "url": "https://noosaapp.com.au/places/noosa-yacht-club/"
     },
     {
       "@type": "ListItem",
-      "position": 39,
+      "position": 42,
       "name": "Land & Sea Brewery",
       "url": "https://noosaapp.com.au/places/land-and-sea/"
     },
     {
       "@type": "ListItem",
-      "position": 40,
+      "position": 43,
       "name": "Boiling Pot Brewing Co",
       "url": "https://noosaapp.com.au/places/boiling-pot-brewery/"
     },
     {
       "@type": "ListItem",
-      "position": 41,
+      "position": 44,
       "name": "Heads of Noosa Brewing Co",
       "url": "https://noosaapp.com.au/places/heads-of-noosa-brewing/"
     },
     {
       "@type": "ListItem",
-      "position": 42,
+      "position": 45,
+      "name": "Embassy XO",
+      "url": "https://noosaapp.com.au/places/embassy-xo/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 46,
+      "name": "Sunshine Social",
+      "url": "https://noosaapp.com.au/places/sunshine-social/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 47,
+      "name": "Mine",
+      "url": "https://noosaapp.com.au/places/mine-sunshine/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 48,
       "name": "Sunshine Beach Surf Club",
       "url": "https://noosaapp.com.au/places/sunshine-beach-surf-club/"
     },
     {
       "@type": "ListItem",
-      "position": 43,
+      "position": 49,
       "name": "Outer Square",
       "url": "https://noosaapp.com.au/places/outer-square/"
     },
     {
       "@type": "ListItem",
-      "position": 44,
+      "position": 50,
       "name": "Peregian Beach Hotel",
       "url": "https://noosaapp.com.au/places/peregian-beach-hotel/"
     },
     {
       "@type": "ListItem",
-      "position": 45,
+      "position": 51,
       "name": "The Captain's Daughter",
       "url": "https://noosaapp.com.au/places/captains-daughter/"
     },
     {
       "@type": "ListItem",
-      "position": 46,
+      "position": 52,
       "name": "Lucio's Marina",
       "url": "https://noosaapp.com.au/places/lucios-marina/"
     },
     {
       "@type": "ListItem",
-      "position": 47,
+      "position": 53,
       "name": "Royal Mail Hotel",
       "url": "https://noosaapp.com.au/places/royal-mail-tewantin/"
     },
     {
       "@type": "ListItem",
-      "position": 48,
+      "position": 54,
       "name": "Apollonian Hotel",
       "url": "https://noosaapp.com.au/places/apollonian-hotel/"
     },
     {
       "@type": "ListItem",
-      "position": 49,
+      "position": 55,
       "name": "The Doonan",
       "url": "https://noosaapp.com.au/places/the-doonan/"
     },
     {
       "@type": "ListItem",
-      "position": 50,
+      "position": 56,
       "name": "Flaxton Gardens",
       "url": "https://noosaapp.com.au/places/flaxton-gardens/"
     },
     {
       "@type": "ListItem",
-      "position": 51,
+      "position": 57,
       "name": "Eumundi Coffee Roasters",
       "url": "https://noosaapp.com.au/places/eumundi-coffee/"
     },
     {
       "@type": "ListItem",
-      "position": 52,
+      "position": 58,
       "name": "Flying West Coffee Roasters",
       "url": "https://noosaapp.com.au/places/flying-west/"
     },
     {
       "@type": "ListItem",
-      "position": 53,
+      "position": 59,
       "name": "Copperhead Brewery",
       "url": "https://noosaapp.com.au/places/copperhead-brewery/"
     },
     {
       "@type": "ListItem",
-      "position": 54,
+      "position": 60,
       "name": "Matso's Eumundi",
       "url": "https://noosaapp.com.au/places/matsos-eumundi/"
     },
     {
       "@type": "ListItem",
-      "position": 55,
+      "position": 61,
       "name": "Imperial Hotel",
       "url": "https://noosaapp.com.au/places/imperial-hotel-eumundi/"
     },
     {
       "@type": "ListItem",
-      "position": 56,
+      "position": 62,
       "name": "Mapleton Public House",
       "url": "https://noosaapp.com.au/places/mapleton-public-house/"
     },
     {
       "@type": "ListItem",
-      "position": 57,
+      "position": 63,
       "name": "Pomona Distilling Co",
       "url": "https://noosaapp.com.au/places/pomona-distilling/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 64,
+      "name": "Kenilworth Country Bakery",
+      "url": "https://noosaapp.com.au/places/kenilworth-bakery/"
     }
   ]
 }
@@ -2183,6 +2247,6 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=99037da7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 </body>
 </html>
