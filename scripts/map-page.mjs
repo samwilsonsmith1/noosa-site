@@ -26,7 +26,7 @@ const LATE_DEFAULT = 22 * 60;
 const SPECIAL_DAYS = 21;
 
 /** The working-out of open and shut, as the browser reads it: used by every page with hours on it. */
-export function openWeeks({ daysOf, minutesOf, addDays, today }) {
+export function openWeeks({ daysOf, minutesOf, addDays, today, ahead = SPECIAL_DAYS }) {
   function lateCloses(text) {
     const out = Array(7).fill(LATE_DEFAULT);
     for (const part of (text ?? '').split(';')) {
@@ -74,7 +74,7 @@ export function openWeeks({ daysOf, minutesOf, addDays, today }) {
     }
     // The venue's own changed days: a single date wins over a run of them.
     const special = {};
-    const until = addDays(today, SPECIAL_DAYS);
+    const until = addDays(today, ahead);
     const entries = Object.entries(place.special_hours ?? {}).sort(([a], [b]) => Number(b.includes('/')) - Number(a.includes('/')));
     for (const [key, value] of entries) {
       const [from, to = from] = key.split('/');

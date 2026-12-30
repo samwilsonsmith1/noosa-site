@@ -586,6 +586,7 @@ const HERO = {
   '/around/north-shore/': 'teq/full/teq-160485.jpg', // Double Island Point's sand
   '/with-kids/': 'teq/full/teq-154898.jpg', // the boardwalk along Main Beach
   '/sunset/': 'own/dad-main-beach-1.jpg', // Main Beach at dusk
+  '/long-weekend/': 'teq/full/teq-140034.jpg', // First Point from the boardwalk
 };
 // A guide's cover where the app's own choice is one this website can't show (a bundled photo),
 // and the wide photo for a guide whose cover is tall. Both must be one of its stops' own photos.
@@ -973,6 +974,23 @@ const CSS = `
   .guides > li:nth-child(3n+1) .g-t { font-size: 20px; letter-spacing: -0.015em; }
   .guides > li:nth-child(3n+1) .g-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .guides > li:nth-child(3n+1) .g-m { font-size: 13px; }
+
+  .lw-card { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); margin: 0 0 20px; overflow: hidden; background: var(--surface); border-radius: 24px; color: inherit; text-decoration: none; }
+  .lw-card:hover { color: inherit; }
+  .lw-pic { position: relative; min-height: 280px; overflow: hidden; background: var(--ph, #E9EEF0); }
+  .lw-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .lw-card:hover .lw-pic img { transform: scale(1.03); }
+  .lw-words { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px; padding: 28px 36px; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
+  .lw-words strong { font-size: 28px; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; color: var(--ink); }
+  .lw-words b { margin-top: 6px; font-weight: 600; color: var(--laguna); }
+  .lw-card:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .lw-words small { font-size: 11px; line-height: 1.4; color: var(--muted); }
+  @media (max-width: 700px) {
+    .lw-card { grid-template-columns: minmax(0, 1fr); border-radius: 20px; }
+    .lw-pic { min-height: 0; aspect-ratio: 16 / 10; }
+    .lw-words { gap: 6px; padding: 18px 20px 20px; font-size: 15px; }
+    .lw-words strong { font-size: 21px; }
+  }
 
   .borrow { margin: 0 0 22px; }
   .stops { margin: 0; padding: 0; list-style: none; }
@@ -1420,6 +1438,7 @@ const footLists = () => `<nav class="fl" aria-label="What's on">
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/long-weekend/">A long weekend</a>
       <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
       <a href="/with-kids/">With the kids</a>
@@ -1523,8 +1542,8 @@ ${content}
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
 <meta name="apple-itunes-app" content="app-id=${APP_ID}, app-argument=${url}">${
-    // A plan someone sent keeps its day when Safari's banner opens it in the app.
-    path === '/plan/' ? `\n<script>if (location.search) document.querySelector('meta[name="apple-itunes-app"]').content = 'app-id=${APP_ID}, app-argument=' + location.href</script>` : ''
+    // A plan or a weekend someone sent keeps its days when Safari's banner opens it in the app.
+    ['/plan/', '/long-weekend/'].includes(path) ? `\n<script>if (location.search) document.querySelector('meta[name="apple-itunes-app"]').content = 'app-id=${APP_ID}, app-argument=' + location.href</script>` : ''
   }
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosa App">
@@ -1725,6 +1744,7 @@ function ideasPage(guides, { data, built }) {
   const modified = guides.map((g) => String(g.updated_at ?? '').slice(0, 10)).filter(Boolean).sort().at(-1) ?? built;
   const content = `    <section id="all" aria-labelledby="h-all">
       <h2 class="vh" id="h-all">All ${guides.length} ideas for a day</h2>
+      ${weekendCard({ data })}
 ${guideGrid(guides, data)}
     </section>
 
@@ -2574,6 +2594,15 @@ ${festCard(data, today)}
 ${STRIP_END}`;
 }
 
+/** The way in to the long weekend (scripts/weekend-page.mjs), on the home page and Ideas for a day. */
+function weekendCard({ data }) {
+  const p = data.heroes.get('/long-weekend/');
+  return `<a class="lw-card" href="/long-weekend/">
+    <span class="lw-pic">${p ? `<img ${shot(p, CARD_WIDTHS, '(max-width: 700px) 100vw, 560px').attrs} alt="" loading="lazy" decoding="async">` : icon('pin')}</span>
+    <span class="lw-words"><strong>The perfect long weekend</strong><span>Three days, stop by stop. Pick your dates and it works around what’s open.</span><b>See the three days</b>${p && creditWords(p.credit) ? `<small>${esc(creditWords(p.credit))}</small>` : ''}</span>
+  </a>`;
+}
+
 /** Three of the guides on the home page, a different three each day. */
 function homeIdeas({ today, data, guides }) {
   if (guides.length < 3) return `${IDEAS_START}\n${IDEAS_END}`;
@@ -2597,6 +2626,7 @@ function homeIdeas({ today, data, guides }) {
     <h2 id="ideas-title">Borrow a local’s day</h2>
     <a class="btn-line" href="/ideas/" aria-label="All ${guides.length} ideas for a day">All ${guides.length}</a>
   </div>
+  ${weekendCard({ data })}
   <ul class="days">
 ${three.map(card).join('\n')}
   </ul>${same && credits[0] ? `\n  <p class="ways-credit">${esc(credits[0].replace(/^Photo /, 'Photos '))}</p>` : ''}
@@ -2686,6 +2716,7 @@ const lent = lendPhotos(data.places, { PHOTOS, photoFits });
 
 // The copies of the big photos, made before any page is written so each page can point at them.
 for (const photo of data.heroes.values()) want(photo, heroWidths(photo));
+want(data.heroes.get('/long-weekend/'), CARD_WIDTHS); // its card on the home page and Ideas for a day
 for (const g of guides) {
   if (g.photo) want(g.photo, [...heroWidths(g.photo), ...CARD_WIDTHS]);
   if (g.wide && g.wide !== g.photo) want(g.wide, heroWidths(g.wide));
@@ -2765,7 +2796,7 @@ if (guides.length >= 3) {
 // Things to do, where to eat, beaches, walks and a page a place (scripts/answer-pages.mjs).
 const waysTo = (place) => ways(place, data.places, (id) => data.areas.get(id)?.name);
 const answers = answerPages(ctx, {
-  weekOf: weekOfHours, openLine, version, jsTag, waysTo, onBusLoop, ORDER, BUS,
+  weekOf: weekOfHours, weekOfYear: openWeeks({ daysOf, minutesOf, addDays, today, ahead: 400 }), openLine, version, jsTag, waysTo, onBusLoop, ORDER, BUS,
   SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, fromLine, appCard, backPill, esc, safeUrl, list, upFirst, venueLink, ticketWords,
   photoFor, photoFits, placeHref, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
   addDays, dayAndDate, fullDate, dateSpan, clock, placeMap: placeMaps(ROOT), dayOf, eventCard, block, guideGrid,
@@ -2801,6 +2832,7 @@ const PAGES = [
   ['Surf guide', 'The 13 breaks around Noosa', '/surf/', 'surfing waves breaks points'],
   ['Map of Noosa', 'Every place on one map', '/map/', 'directions where'],
   ['Plan a day', 'Tell us who’s coming and get a day', '/plan/', 'itinerary planner trip day'],
+  ['The perfect long weekend', 'Three days in Noosa, stop by stop', '/long-weekend/', 'long weekend itinerary 3 days three days 2 days two days getaway easter public holiday trip'],
   ['Around Noosa', 'Each town and what it’s known for', '/around/', 'areas towns suburbs'],
   ['Noosa with the kids', 'Playgrounds, patrolled beaches and days out', '/with-kids/', 'kids children family playground toddler'],
   ['When it rains', 'Where to go when it’s wet', '/rainy-day/', 'rain rainy wet indoor'],
@@ -2902,7 +2934,7 @@ console.log(`  small photos: ${small.kept} of our own in img/photos/, ${small.fr
 for (const f of small.failed) console.log(`  photo not fetched: ${f}`);
 
 // The mid-size photos the app's Today and Explore cards load (scripts/app-tiles.mjs).
-const tiles = await appTiles({ PHOTOS, ROOT, places: placeRows, bigEvents: bigRows, guides: guideRows });
+const tiles = await appTiles({ PHOTOS, ROOT, places: placeRows, bigEvents: bigRows, guides: guideRows, more: [PHOTOS + HERO['/long-weekend/']] });
 console.log(`  app photo cards: ${tiles.kept} in img/tiles/, ${tiles.fresh} new, ${tiles.gone} removed`);
 for (const f of tiles.failed) console.log(`  app photo not made: ${f}`);
 

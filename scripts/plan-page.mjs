@@ -14,7 +14,7 @@ const WHERE = { 'noosa-heads': 'noosa', noosaville: 'noosa', tewantin: 'noosa', 
 const WATER = /kayak|paddle|boat|surf|jet ski|efoil|pontoon|fishing|whale|gondola|cruise|water park|lake/i;
 const TOO_BIG = /great walk|day trip|day tours|market bus|balloon|scenic flight|skydive|drinks tour|horse|fishing|welcome to country|parkrun|abseil|golf course|forest walks|creek|heritage|rock pools|backpackers|butcher|sports|playground and pool|cooking/i;
 
-const CSS = `
+export const planCss = `
   .head .sub { max-width: 34em; }
   .pd-w { display: grid; gap: 28px; margin-top: 8px; }
   .pd { min-width: 0; }
@@ -235,7 +235,7 @@ ${ask('where', 'Where', [['noosa', 'In Noosa'], ['coast', 'Down the coast'], ['h
 ${guides.length >= 3 ? h.block('ideas', 'Or borrow a ready-made day', '', `${h.guideGrid([...guides].slice(0, 6), data, true, true)}\n      <p class="more"><a href="/ideas/">All ${guides.length} ideas for a day</a></p>`) : ''}
 
 ${h.appCard('Then take it with you', 'In the Noosa App, your day sits beside the tide, the weather and the sunset, with a nudge before each stop if you want one. Free, no account.', 'iPhone and iPad only for now.', 'plan')}`,
-      css: CSS,
+      css: planCss,
       script: h.jsTag('js/weather.js') + h.jsTag('js/plan.js'),
     }),
   );
