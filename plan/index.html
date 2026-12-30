@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plan a day in Noosa · Noosa App</title>
-<meta name="description" content="Say who’s coming and what kind of day you’re after, and get a day in Noosa: breakfast, a beach or a walk, lunch, the arvo and dinner, timed to when places are open. Swap what you like, then save or share it.">
+<meta name="description" content="Say who’s coming and what kind of day you’re after, and get a day in Noosa: breakfast, a beach or a walk, lunch, the arvo and dinner, timed to when places are open. Swap what you like, keep what you love, then save or share it.">
 <link rel="canonical" href="https://noosaapp.com.au/plan/">
 <meta name="apple-itunes-app" content="app-id=6828637417, app-argument=https://noosaapp.com.au/plan/">
 <script>if (location.search) document.querySelector('meta[name="apple-itunes-app"]').content = 'app-id=6828637417, app-argument=' + location.href</script>
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Noosa App">
 <meta property="og:locale" content="en_AU">
 <meta property="og:title" content="Plan a day in Noosa">
-<meta property="og:description" content="Say who’s coming and what kind of day you’re after, and get a day in Noosa: breakfast, a beach or a walk, lunch, the arvo and dinner, timed to when places are open. Swap what you like, then save or share it.">
+<meta property="og:description" content="Say who’s coming and what kind of day you’re after, and get a day in Noosa: breakfast, a beach or a walk, lunch, the arvo and dinner, timed to when places are open. Swap what you like, keep what you love, then save or share it.">
 <meta property="og:image" content="https://noosaapp.com.au/img/main-beach.jpg">
 <meta property="og:image:alt" content="Main Beach, Noosa Heads">
 <meta property="og:url" content="https://noosaapp.com.au/plan/">
@@ -119,7 +119,7 @@
       "@id": "https://noosaapp.com.au/plan/#page",
       "url": "https://noosaapp.com.au/plan/",
       "name": "Plan a day in Noosa",
-      "description": "Say who’s coming and what kind of day you’re after, and get a day in Noosa: breakfast, a beach or a walk, lunch, the arvo and dinner, timed to when places are open. Swap what you like, then save or share it.",
+      "description": "Say who’s coming and what kind of day you’re after, and get a day in Noosa: breakfast, a beach or a walk, lunch, the arvo and dinner, timed to when places are open. Swap what you like, keep what you love, then save or share it.",
       "inLanguage": "en-AU",
       "dateModified": "2026-12-30",
       "isPartOf": {
@@ -905,9 +905,15 @@
   .pd-ask .f { background: var(--bg); border-color: transparent; }
   .pd-ask .f:hover { border-color: var(--knob); }
   .pd-ask .f[aria-pressed="true"] { background: var(--ink); }
-  .pd-t { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin: 0 0 18px; }
+  .pd-t { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 22px; scroll-margin-top: calc(18px + var(--stick, 0px)); }
   .pd-t h2 { margin: 0; }
-  .pd-t button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .pd-t p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+  .pd-g { display: flex; gap: 8px; }
+  .pd-g button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 46px; min-height: 46px; padding: 0 18px; border: 1px solid var(--border); border-radius: 46px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color 0.2s ease, transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .pd-g button:hover { border-color: var(--knob); }
+  .pd-g button:active { transform: scale(0.96); }
+  .pd-g button.rnd { padding: 0; }
+  .pd-g svg, .pd-do svg { flex: none; width: 17px; height: 17px; }
   .pd-l { margin: 0; padding: 0; list-style: none; }
   .pd-s { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); padding-bottom: 28px; }
   .pd-s::before { content: ""; position: absolute; left: 84px; top: 12px; bottom: -12px; width: 1.5px; background: var(--line); }
@@ -935,10 +941,16 @@
   .pd-a button, .pd-a a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 44px; background: none; color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
   .pd-a button:hover, .pd-a a:hover { background: var(--bg); color: var(--ink); }
   .pd-a svg { width: 17px; height: 17px; }
+  .pd-a button[aria-pressed="true"] { color: var(--laguna); }
+  .pd-a .off { min-width: 44px; justify-content: center; margin-left: auto; color: var(--muted); }
+  .pd-n.gig { font-weight: 500; }
+  .pd-n.wet { font-weight: 500; color: var(--ink-soft); }
+  .pd-back { margin: 0 0 22px 106px; font-size: 14.5px; color: var(--muted); }
+  .pd-back button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--laguna); font: inherit; font-weight: 600; cursor: pointer; }
   .pd-b .sv { position: absolute; right: 12px; top: 10px; }
   .pd-e { margin: 0; padding: 20px 24px; background: var(--surface); border-radius: 20px; font-size: 16px; color: var(--ink-soft); }
   .pd-do { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0 106px; }
-  .pd-do .btn { min-height: 48px; margin: 0; padding: 0 20px; font-size: 15px; border: 1px solid var(--ink); font-family: inherit; cursor: pointer; }
+  .pd-do .btn { gap: 8px; min-height: 48px; margin: 0; padding: 0 20px; font-size: 15px; border: 1px solid var(--ink); font-family: inherit; cursor: pointer; }
   .pd-u { margin: 14px 0 0 106px; font-size: 14px; line-height: 1.55; color: var(--muted); }
   .pd-on { margin: 26px 0 0 106px; }
   .pd-on h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
@@ -963,16 +975,22 @@
     .pd-b .sv { background: rgba(255,255,255,0.94); }
     .pd-b.nopic .sv { background: none; }
     .pd-b:not(.nopic) h3 { padding-right: 0; }
-    .pd-do, .pd-u, .pd-on { margin-left: 22px; }
-    .pd-a { justify-content: space-between; margin: 4px -8px 0; }
-    .pd-a button, .pd-a a { padding: 0 8px; gap: 6px; }
+    .pd-do, .pd-u, .pd-on, .pd-back { margin-left: 22px; }
+    .pd-a { margin: 4px -8px 0; }
+    .pd-a button, .pd-a a { padding: 0 6px; gap: 5px; }
+    .pd-t { margin-bottom: 18px; }
+  }
+  /* The arrow alone, so the row stays on one line. */
+  @media (max-width: 389px) {
+    .pd-a a { min-width: 44px; justify-content: center; }
+    .pd-a a span { display: none; }
   }
   @media screen and (prefers-reduced-motion: no-preference) {
     @keyframes pd-in { from { opacity: 0; transform: translateY(14px); } }
     .pd-s.in .pd-b { animation: pd-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i) * 45ms); }
   }
   @media print {
-    .top, .foot, .app, .pd-ask, .pd-do, .pd-a, .toast, .tr, .pd-b .sv, #ideas, .pd-t button { display: none !important; }
+    .top, .foot, .app, .pd-ask, .pd-do, .pd-a, .toast, .tr, .pd-b .sv, #ideas, .pd-g, .pd-back { display: none !important; }
     .pd-w { display: block; }
     .pd-s { break-inside: avoid; padding-bottom: 12px; }
     .pd-p { min-height: 110px; }
@@ -1009,7 +1027,7 @@
 <main class="wrap page">
   <div class="intro"></div>
   <div class="content">
-  <div class="pd-w" id="plan" data-more="map/plan.json?v=12b8bce9">
+  <div class="pd-w" id="plan" data-more="map/plan.json?v=e97de9ca">
     <form class="pd-ask" hidden>
       <fieldset class="pd-q">
         <legend>Which day</legend>
@@ -1215,6 +1233,7 @@
 })();
 </script>
 <script src="/js/noosa.js?v=c70310b2" defer data-root="/" data-trip="js/trip.js?v=b131c2a9" data-touch="js/touch.js?v=98bc9d78"></script>
-<script src="/js/plan.js?v=2db6fe76" defer data-root="/"></script>
+<script src="/js/weather.js?v=26cd61f6" defer data-root="/"></script>
+<script src="/js/plan.js?v=59aca2f5" defer data-root="/"></script>
 </body>
 </html>

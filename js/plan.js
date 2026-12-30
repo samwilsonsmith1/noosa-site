@@ -1,6 +1,8 @@
 // Plan a day: puts a day together from the app's own places, for the picks at the top of the page.
 // What each place is good for comes from map/plan.json (scripts/plan-page.mjs); its hours, photo and
 // words from map/places.json. The address keeps the day, so a link opens the same one.
+//
+// The rules are the app's too: its src/lib/dayPlanner.ts. Change them together.
 (() => {
   const N = window.Noosa;
   const box = document.getElementById('plan');
@@ -9,12 +11,15 @@
   const form = $('.pd-ask', box);
   const out = $('.pd', box);
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const dayOf = (date) => new Date(`${date}T00:00:00Z`).getUTCDay();
   const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const SWAP = svg('M4 8h13l-3.500-3.500M20 16H7l3.500 3.500');
   const WAY = svg('M20.500 3.500l-7 17-2.500-7.500-7.500-2.500 17-7z');
   const CLOCK = svg('M12 7.500V12l3 2M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17z');
   const OFF = svg('M6 6l12 12M18 6L6 18');
+  const LOCK = svg('M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM8 11V7.500a4 4 0 0 1 8 0V11');
+  const BACK = svg('M9 14L4 9l5-5M4 9h10.500a5.500 5.500 0 0 1 0 11H11');
 
   // ---------------------------------------------------------------- the picks
 
@@ -44,6 +49,26 @@
   const own = new Map((asked.get('s') || '').split(',').map((s) => s.split('.')).filter(([slot, id]) => slot && id !== undefined && /^[a-z0-9-]*$/.test(id)));
   fill = own.size > 0;
   const passed = new Map(); // slot -> places already swapped away
+  let seen = []; // the days they've been shown, so another is another
+  let held = new Set(); // slots to keep while the rest change
+  let gone = new Set(); // slots taken out, which stay out till they're put back
+  let before = []; // the days before this one, for going back
+  let sky = new Map(); // date -> its forecast (js/weather.js)
+  let follow = !allowed('kind').includes(asked.get('kind')); // the kind of day follows the forecast till they pick one
+  /** New picks start the day again. */
+  const afresh = () => {
+    own.clear();
+    passed.clear();
+    seen = [];
+    held = new Set();
+    gone = new Set();
+    before = [];
+    turn = 0;
+  };
+  const followSky = () => {
+    const w = sky.get(pick.day);
+    if (follow && !own.size) pick.kind = w && !w.outdoor ? 'wet' : 'easy';
+  };
 
   $('[data-days]', form).append(
     ...dates.map((date, i) => {
@@ -70,9 +95,9 @@
       if (pick[c.dataset.q] === c.value) return;
       pick[c.dataset.q] = c.value;
       fill = c.dataset.q !== 'day';
-      own.clear();
-      passed.clear();
-      turn = 0;
+      if (c.dataset.q === 'kind') follow = false;
+      afresh();
+      followSky();
       showPicks();
       draw(true);
     }),
@@ -124,7 +149,7 @@
       breakfast,
       { id: 'm', at: 600, takes: ['market', 'beach', 'walk'], say: 'Morning' },
       lunch,
-      { id: 'a', at: 870, takes: pick.who === 'mates' ? ['drink', 'easy'] : ['easy', 'treat', 'inside'], say: 'Arvo' },
+      { id: 'a', at: 870, takes: pick.who === 'mates' ? ['drink', 'easy'] : pick.who === 'dog' ? ['easy', 'beach'] : ['easy', 'treat', 'inside'], say: 'Arvo' },
       sunset,
       dinner,
     ];
@@ -181,18 +206,36 @@
     const suits = { e: 'em', b: 'em', m: 'emx', l: 'lx', a: 'ax', s: 's', d: 's', t: 'al' }[slot.id];
     if (p.t && suits.includes(p.t)) s += 2;
     if (p.w === pick.where) s += 7.5;
-    else if (p.w !== 'noosa') s -= 20;
+    // Noosa has few spots for a dog, and Sunshine's off-lead end is just over the hill.
+    else if (p.w !== 'noosa') s -= pick.who === 'dog' && p.w === 'coast' ? 8 : 20;
     if (p.a === 'coolum') s -= 1.5;
     if (p.v && (slot.id === 'l' || slot.id === 'd')) s += 0.7;
     if (pick.who === 'kids' && p.k === 2) s += 2.5;
     if (pick.who === 'kids' && slot.meal && p.e > 2) s -= 2;
+    if (pick.who === 'mates' && (slot.id === 'l' || slot.id === 'd') && p.y) s += 2.5;
     if (pick.who === 'dog' && p.d) s += 4;
     if (N.saved.has(p.i)) s += 5;
     if (last) s -= Math.min(km(last.p, p.p), 40) * (pick.where === 'hinterland' ? 0.22 : 0.5);
     // Not the same sort of place twice, meals aside.
     const kind = p.p.m.split(' · ')[0];
-    if (used.some((u) => u.p.m.split(' · ')[0] === kind)) s -= slot.meal ? 1.5 : 5;
-    return s + roll(`${pick.day}${turn}${slot.id}${p.i}`) * 3.5;
+    if (used.some((u) => u.p.m.split(' · ')[0] === kind)) s -= slot.meal ? 1.5 : pick.who === 'dog' ? 2 : 5;
+    return s + roll(`${pick.day}${pick.who}${turn}${slot.id}${p.i}`) * 3.5;
+  }
+  /**
+   * The place for a slot. "Show me another" has to change the day (Sam, 30 Dec 2026: it kept about half the
+   * stops, and sometimes all of them): so a place they haven't been shown comes first, the best of those, and
+   * once a slot has none left it goes back to the one shown longest ago. It stays in the part of town they
+   * asked for, unless all that suits there was in the day they've just turned down.
+   */
+  const CLOSE_ENOUGH = 9; // a fresh place this far behind the best isn't worth showing for its own sake
+  function choose(can, slot, last, used) {
+    const rated = can.map((p) => ({ p, s: score(p, slot, last, used) })).filter((r) => r.s > -6).sort((a, b) => b.s - a.s);
+    const shownAt = (r) => seen.map((day) => day.includes(r.p.i)).lastIndexOf(true);
+    const near = rated.filter((r) => r.p.w === pick.where);
+    const from = near.length > 1 && near.some((r) => !seen.length || shownAt(r) < seen.length - 1) ? near : rated;
+    const fresh = from.find((r) => shownAt(r) < 0 && r.s > from[0].s - CLOSE_ENOUGH);
+    const best = fresh || [...from].sort((a, b) => shownAt(a) - shownAt(b))[0];
+    return best && best.p;
   }
   /** The day: [{ slot, at, p }]. */
   function plan() {
@@ -216,13 +259,11 @@
         day.push({ slot, at: slot.at, p: mine });
         continue;
       }
-      const away = passed.get(slot.id) || [];
       const kept = [...own.values()];
       const can = all.filter((p) => !used.includes(p) && !(p.g.includes('spa') && used.some((u) => u.g.includes('spa'))) && !kept.includes(p.i) && fits(p, slot, slot.at));
-      const fresh = can.filter((p) => !away.includes(p.i));
       const last = day.filter((d) => d.at <= slot.at).sort((a, b) => a.at - b.at).map((d) => d.p).at(-1);
-      const best = fresh.map((p) => [score(p, slot, last, used), p]).sort((a, b) => b[0] - a[0])[0];
-      if (best && best[0] > -6) day.push({ slot, at: slot.at, p: best[1], more: can.length > 1 });
+      const best = choose(can, slot, last, used);
+      if (best) day.push({ slot, at: slot.at, p: best });
     }
     return day.sort((a, b) => a.at - b.at);
   }
@@ -292,8 +333,12 @@
     if (facts) x.append(el('p', 'pd-m', facts));
     if (b.b) x.append(el('p', 'pd-i', b.b));
     if (d.say && d.say !== b.n) x.append(el('p', 'pd-n', d.say));
+    const gig = whileThere(d);
+    if (gig) x.append(gig);
     const n = note(d);
     if (n) x.append(n);
+    const rain = rainWords(d);
+    if (rain) x.append(el('p', 'pd-n wet', rain));
     if (b.cr && img) x.append(el('p', 'credit', b.cr));
     const acts = el('div', 'pd-a');
     const act = (icon, words, label, f) => {
@@ -306,6 +351,7 @@
     };
     const way = N.directions(el('a'), b, base.get(b.v));
     way.innerHTML = `${WAY}<span>Directions</span>`;
+    way.setAttribute('aria-label', `Directions to ${b.n}`);
     if (d.mine) {
       if (d.p.p.c && !theirs.length) {
         const move = act(CLOCK, 'Change', `Change the day or time for ${b.n}`);
@@ -313,19 +359,22 @@
         move.dataset.name = b.n;
         acts.append(move);
       }
-    } else if (options(slot, day).length) {
-      const swap = el('button');
-      swap.type = 'button';
-      swap.innerHTML = `${SWAP}<span>Swap</span>`;
-      swap.setAttribute('aria-label', `Swap ${b.n} for something else`);
-      swap.addEventListener('click', () => change(slot, d, day));
-      acts.append(swap);
+    } else {
+      if (options(slot, day).length) acts.append(act(SWAP, 'Swap', `Swap ${b.n} for something else`, () => change(slot, d, day)));
+      // Keeps this one while the rest of the day changes.
+      const words = (on) => (on ? 'Kept' : 'Keep');
+      const hold = act(LOCK, words(held.has(slot.id)), `Keep ${b.n} while the rest changes`, () => {
+        const on = !held.has(slot.id);
+        if (on) held.add(slot.id);
+        else held.delete(slot.id);
+        hold.setAttribute('aria-pressed', String(on));
+        $('span', hold).textContent = words(on);
+        nameAgain();
+      });
+      hold.setAttribute('aria-pressed', String(held.has(slot.id)));
+      if (day.filter((o) => !o.mine).length > 1) acts.append(hold);
     }
-    const off = el('button');
-    off.type = 'button';
-    off.innerHTML = `${OFF}<span>Take out</span>`;
-    off.setAttribute('aria-label', `Take ${b.n} out`);
-    off.addEventListener('click', () => {
+    const off = act(OFF, '', `Take ${b.n} out`, () => {
       if (d.mine) {
         if (theirs.length) theirs = theirs.filter((s) => s.i !== b.i);
         else {
@@ -339,10 +388,14 @@
       }
       keep(day);
       own.set(slot.id, '');
+      held.delete(slot.id);
+      gone.add(slot.id);
       draw(false, undefined, `${b.n} taken out`);
-      const next = $('.pd-a button', out) || $('.pd-t button', out);
+      const next = $('.pd-back button', out);
       if (next) next.focus({ preventScroll: true });
     });
+    off.className = 'off';
+    off.title = 'Take it out';
     acts.append(way, off);
     x.append(acts);
     body.append(x, N.saveButton(b.i, b.n));
@@ -367,7 +420,84 @@
     const best = left.map((p) => [score(p, slot, at ? day[at - 1].p : undefined, used), p]).sort((a, b) => b[0] - a[0])[0];
     if (!best) return;
     own.set(slot.id, best[1].i);
+    held.delete(slot.id);
     draw(false, slot.id, `${best[1].p.n} instead of ${d.p.p.n}`);
+  }
+
+  // ---------------------------------------------------------------- another day, and the one before
+
+  const loose = () => $$('.pd-s', out).some((li) => li.dataset.slot[1] !== '-' && !held.has(li.dataset.slot));
+  const anotherWords = () => (held.size ? 'Change the rest' : 'Show me another');
+  /** Keeping a stop changes what the buttons will do, not the day. */
+  function nameAgain() {
+    $$('[data-again]', out).forEach((b) => {
+      $('span', b).textContent = anotherWords();
+      b.disabled = !loose();
+    });
+  }
+  /** The picks can fill the screen, so a new day is brought up to where it can be seen. */
+  function showDay() {
+    const t = $('.pd-t', out);
+    const top = t.getBoundingClientRect().top;
+    const first = $('.pd-s', out);
+    if (top < 70 || (first && first.getBoundingClientRect().bottom > innerHeight)) t.scrollIntoView({ block: 'start', behavior: N.still ? 'auto' : 'smooth' });
+    const b = $('[data-again]', out);
+    if (b) b.focus({ preventScroll: true });
+  }
+  function another(day) {
+    const fresh = day.filter((d) => !d.mine);
+    const keeping = held.size > 0;
+    before.push({ own: new Map([...own, ...fresh.map((d) => [d.slot.id, d.p.i])]), passed: new Map(passed), turn, seen, held: new Set(held), gone: new Set(gone) });
+    seen = [...seen, [...fresh.map((d) => d.p.i), ...[...passed.values()].flat()]];
+    own.clear();
+    fresh.forEach((d) => held.has(d.slot.id) && own.set(d.slot.id, d.p.i));
+    gone.forEach((id) => own.set(id, ''));
+    passed.clear();
+    turn = (turn + 1) % 100;
+    draw(true);
+    showDay();
+    N.say(keeping ? 'The rest of the day changed' : 'Another day');
+  }
+  function goBack() {
+    const last = before.pop();
+    if (!last) return;
+    own.clear();
+    last.own.forEach((v, k) => own.set(k, v));
+    passed.clear();
+    last.passed.forEach((v, k) => passed.set(k, v));
+    ({ turn, seen, held, gone } = last);
+    draw(true);
+    showDay();
+    N.say('The day before that one');
+  }
+  function putBack() {
+    keep(plan());
+    gone.forEach((id) => own.delete(id));
+    gone = new Set();
+    draw(false, undefined, 'Put back');
+  }
+
+  // ---------------------------------------------------------------- the weather, and what's on
+
+  const LOOKS = { sun: 'sunny', part: 'mostly sunny', cloud: 'dry but cloudy' };
+  /** Rain likely at an outdoor stop, and the nearest dry day (the app's weatherTip). */
+  function rainWords(d) {
+    const w = sky.get(pick.day);
+    if (pick.kind === 'wet' || !w || !w.wetAt(d.at) || !['beaches', 'walks', 'things-to-do'].includes(d.p.p.c) || d.p.g.some((g) => g === 'inside' || g === 'spa')) return '';
+    const when = `${w.light ? 'Light showers' : 'Showers'} likely around ${N.clock(Math.floor(d.at / 60) * 60)}.`;
+    const today = N.now().date;
+    const gap = (o) => Math.abs(Date.parse(o.date) - Date.parse(pick.day)) / 864e5 + (d.p.p.c === 'beaches' && o.sky === 'cloud' ? 3 : 0);
+    const dry = [...sky.values()].filter((o) => o.date > today && o.date !== pick.day && o.outdoor).sort((a, b) => gap(a) - gap(b) || a.date.localeCompare(b.date))[0];
+    return dry ? `${when} ${dry.date === N.addDays(today, 1) ? 'Tomorrow' : dry.name} looks ${LOOKS[dry.sky] || 'dry'} and ${dry.hi}°.` : `${when} Maybe swap in something indoors.`;
+  }
+  let listed = []; // the week's listings (map/search.json)
+  /** Something on at a stop while they're there. */
+  function whileThere(d) {
+    const row = listed.find((r) => r[2] === pick.day && r[9] === d.p.i && r[0] !== d.p.p.n && (r[7] || []).some(([s, e]) => s <= d.at + 90 && e > d.at + 10));
+    if (!row) return undefined;
+    const line = el('p', 'pd-n gig', 'On then: ');
+    line.append(link(row[0], N.at(`whats-on/#${pick.day}`)), `, ${row[3][0].toLowerCase()}${row[3].slice(1)}`);
+    return line;
   }
 
   const WHO = { us: 'for two', mates: 'with mates', kids: 'with the kids', dog: 'with the dog' };
@@ -383,7 +513,8 @@
     const full = new URLSearchParams(q);
     const slotsNow = slots();
     full.set('s', slotsNow.map((s) => { const d = day.find((o) => o.slot.id === s.id); return `${s.id}.${d ? d.p.i : ''}`; }).join(','));
-    if (own.size) q.set('s', full.get('s'));
+    // What another day holds depends on the ones before it, so the address names its stops.
+    if (own.size || turn) q.set('s', full.get('s'));
     const set = day.filter((d) => d.mine).map((d) => `${d.p.i}.${d.at}`).join(',');
     if (set) {
       full.set('x', set);
@@ -414,19 +545,38 @@
     // Who's coming and what kind of day only matter once there's something to suggest.
     $$('.pd-q', form).forEach((q, i) => (q.hidden = i > 0 && set.length > 0 && !fill));
     const h2 = el('h2', '', set.length ? `${theirs.length ? 'A plan for' : 'Your'} ${DAYS[dayOf(pick.day)]} ${at.getUTCDate()}` : `${KIND[pick.kind]} ${WHERE[pick.where]} ${WHO[pick.who]}`);
-    title.append(h2);
-    if (extra) {
-      title.append(button('Show me another', '', () => {
-        own.clear();
-        passed.clear();
-        turn = (turn + 1) % 100;
-        draw(true);
-        N.say('Another day');
-      }));
+    const words = el('div');
+    const w = sky.get(pick.day);
+    words.append(h2, el('p', '', [set.length ? '' : `${DAYS[dayOf(pick.day)]} ${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`, w ? `${w.hi}°, ${w.words[0].toLowerCase()}${w.words.slice(1)}` : ''].filter(Boolean).join(' · ')));
+    title.append(words);
+    const again = (cls) => {
+      const b = button('', cls, () => another(day));
+      b.innerHTML = `${SWAP}<span>${anotherWords()}</span>`;
+      b.dataset.again = '';
+      return b;
+    };
+    if (extra || before.length) {
+      const group = el('div', 'pd-g');
+      if (extra) group.append(again(''));
+      if (before.length) {
+        const back = button('', 'rnd', goBack);
+        back.innerHTML = BACK;
+        back.title = 'Go back to the last day';
+        back.setAttribute('aria-label', 'Go back to the last day');
+        group.append(back);
+      }
+      title.append(group);
     }
     const list = el('ol', 'pd-l');
     list.append(...day.map((d, i) => card(d, i, day, fresh || d.slot.id === focus)));
     out.replaceChildren(title, list);
+    if (gone.size) {
+      const names = slots().filter((o) => gone.has(o.id)).map((o) => (o.id === 's' ? 'Sunset' : o.say));
+      const said = names.map((n, i) => (i ? n.toLowerCase() : n));
+      const line = el('p', 'pd-back', `${said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0]} taken out. `);
+      line.append(button('Put back', '', putBack));
+      out.append(line);
+    }
     if (set.length ? christmas() : day.length < 3 || christmas()) {
       const e = el('p', 'pd-e');
       if (christmas()) e.append('Most places are shut on Christmas Day. ', link('See who’s open', N.at('christmas-day/')), '.');
@@ -439,11 +589,11 @@
       const acts = el('div', 'pd-do');
       const ids = day.map((d) => d.p.i);
       // Suggestions become theirs, at the times shown.
-      const keepAll = button(theirs.length ? 'Keep this plan' : set.length ? 'Keep these too' : 'Keep this day', 'btn', () => {
+      const keepAll = button(theirs.length ? 'Keep this plan' : set.length ? 'Add these to my plan' : 'Put it in my plan', 'btn', () => {
         const kept = mine();
         const list = day.map((d) => ({ i: d.p.i, d: pick.day, t: d.at, n: (kept.find((s) => s.i === d.p.i) || {}).n }));
         theirs = [];
-        own.clear();
+        afresh();
         fill = false;
         quiet = true;
         N.days.put(list);
@@ -454,7 +604,7 @@
       });
       const fillIn = button('Fill in the rest', 'btn', () => {
         fill = true;
-        turn = 0;
+        afresh();
         draw(true, undefined, 'Suggestions added round your stops');
       });
       const first = extra || theirs.length ? keepAll : day.length < 7 && !christmas() && !(pick.day === N.now().date && N.now().mins > 1080) ? fillIn : undefined;
@@ -483,10 +633,16 @@
       const onMap = link('See it on the map', N.at(`map/?ids=${ids.join(',')}`));
       onMap.className = 'btn line';
       if (first) acts.append(first);
+      if (extra) acts.append(again('btn line'));
       acts.append(share, onMap);
       if (set.length && !extra && !theirs.length) acts.append(button('Add to calendar', 'btn line', () => calendar(day)));
       acts.append(button('Print', 'btn line pd-print', () => window.print()));
       out.append(acts, el('p', 'pd-u', 'Times are a guide, and distances are straight lines. Hours come from each venue’s own website, so ring ahead if it matters.'));
+      if (w) {
+        const by = el('span', '', ' Weather by ');
+        by.append(link('Open-Meteo.com', 'https://open-meteo.com/', true), '.');
+        $('.pd-u', out).append(by);
+      }
       if (APPLE) {
         const inApp = el('p', 'pd-u', 'Got the Noosa App? ');
         inApp.append(link('Open this day in it', url.replace(/^[^?]*/, 'noosa://plan')));
@@ -514,37 +670,48 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
   /** What's on that day, from the week's listings, under the plan. */
-  let week;
   function alsoOn(day) {
-    week = week || fetch(N.at('map/search.json')).then((r) => (r.ok ? r.json() : { week: [] })).catch(() => ({ week: [] }));
-    const date = pick.day;
-    week.then((file) => {
-      if (date !== pick.day || $('.pd-on', out)) return;
-      const names = new Set(day.map((d) => d.p.p.n));
-      const kids = pick.who === 'kids';
-      const rows = (file.week || []).filter((r) => r[2] === date && !names.has(r[1]) && (!kids || !/music|trivia/.test(r[4]))).slice(0, 3);
-      if (!rows.length) return;
-      const w = el('div', 'pd-on');
-      const ul = el('ul');
-      rows.forEach((r) => ul.append(el('li', '', `${r[0]}${r[0] === r[1] ? '' : ` at ${r[1]}`}, ${r[3][0].toLowerCase()}${r[3].slice(1)}`)));
-      const more = el('li');
-      more.append(link('Everything on that day', N.at(`whats-on/#${date}`)));
-      ul.append(more);
-      w.append(el('h3', '', 'Also on that day'), ul);
-      $('.pd-u', out).after(w);
-    });
+    const there = new Set(day.map((d) => d.p.i));
+    const venues = new Set();
+    const start = (r) => ((r[7] || [])[0] || [0])[0];
+    // One a venue, the one-offs ahead of the weekly ones, then in the order they start.
+    const rows = listed
+      .filter((r) => r[2] === pick.day && !there.has(r[9]) && (pick.who !== 'kids' || !/music|trivia|karaoke/i.test(`${r[4]} ${r[0]}`)))
+      .filter((r) => !venues.has(r[1]) && venues.add(r[1]))
+      .sort((a, b) => (b[8] || 0) - (a[8] || 0) || start(a) - start(b))
+      .slice(0, 3)
+      .sort((a, b) => start(a) - start(b));
+    const nye = pick.day.slice(5) === '12-31';
+    if (!rows.length && !nye) return;
+    const w = el('div', 'pd-on');
+    const ul = el('ul');
+    rows.forEach((r) => ul.append(el('li', '', `${r[0]}${r[0] === r[1] ? '' : ` at ${r[1]}`}, ${r[3][0].toLowerCase()}${r[3].slice(1)}`)));
+    const more = el('li');
+    more.append(nye ? link('Fireworks and everything on that night', N.at('new-years-eve/')) : link('Everything on that day', N.at(`whats-on/#${pick.day}`)));
+    ul.append(more);
+    w.append(el('h3', '', 'Also on that day'), ul);
+    $('.pd-u', out).after(w);
   }
 
   form.hidden = false;
   showPicks();
   out.append(el('p', 'pd-e', 'Putting your day together'));
-  Promise.all([N.places(), fetch(N.at(box.dataset.more)).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))]).then(
+  // The forecast and the listings are extras: the day doesn't wait long for them, and fills them in when they land.
+  const setSky = (days) => (sky = new Map(days.map((d) => [d.date, d])));
+  const weather = N.forecast ? N.forecast().then(setSky).catch(() => {}) : Promise.resolve();
+  const gigs = fetch(N.at('map/search.json')).then((r) => (r.ok ? r.json() : {})).then((f) => (listed = f.week || [])).catch(() => {});
+  const soon = Promise.race([Promise.all([weather, gigs]), new Promise((f) => setTimeout(f, 1500))]);
+  Promise.all([N.places(), fetch(N.at(box.dataset.more)).then((r) => (r.ok ? r.json() : Promise.reject(r.status))), soon]).then(
     ([file, more]) => {
       base = new Map(file.places.map((p) => [p.i, p]));
       all = more.filter((p) => base.has(p.i)).map((p) => Object.assign(p, { p: base.get(p.i) }));
       by = new Map(all.map((p) => [p.i, p]));
+      followSky();
+      const early = sky.size > 0 && listed.length > 0;
       showPicks();
       draw(true);
+      // Late to land: their lines go in, the day itself stays as it is.
+      if (!early) Promise.all([weather, gigs]).then(() => draw(false));
       // A stop moved, booked or taken out in a sheet, or in another tab.
       N.days.onChange(() => {
         if (quiet) return;

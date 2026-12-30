@@ -356,12 +356,13 @@ export function mapPages(ctx, h) {
   file('map/book.json', { book: h.bookFile(places, h), order: h.ORDER });
 
   // What search finds besides places (js/search.js): the week's listings, the guides, the festivals and
-  // the site's own pages. `extra` lines are [title, a line under it, address, words it also answers to, photo].
+  // the site's own pages. A listing's last three are for the day planner (js/plan.js): its times in minutes,
+  // whether it's a one-off, and the place's id. `extra` lines are [title, a line under it, address, words it also answers to, photo].
   const week = [0, 1, 2, 3, 4, 5, 6].flatMap((n) => {
     const date = h.addDays(today, n);
     return h.dayOf(data, date).rows.map((r) => {
       const photo = h.photoFor(r.place, r.event);
-      return [r.event.title, r.place.name, date, h.timesWords(r.event, r.ranges), String(r.event.kind ?? '').replace('-', ' '), pathOf(photo), photo?.position];
+      return [r.event.title, r.place.name, date, h.timesWords(r.event, r.ranges), String(r.event.kind ?? '').replace('-', ' '), pathOf(photo), photo?.position, r.ranges, r.event.on_date ? 1 : 0, r.place.id];
     });
   });
   h.own(week.map((r) => r[5]).filter(Boolean).flatMap((path) => [200, 300].map((size) => `${PHOTOS}copies/${size}/${path}`)).join('\n'));
