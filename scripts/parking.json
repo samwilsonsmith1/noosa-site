@@ -5,6 +5,9 @@
   "count": "https://www.noosa.qld.gov.au/files/assets/public/v/1/community/documents/noosa_parking_and_traffic_survey_2018.pdf",
   "lead": "Most parking in Noosa is free. Near the beach there are time limits from 8am to 5pm, and on a busy day the spots go early.",
   "ride": {
+    "id": "park-and-ride",
+    "hours": 0,
+    "limit": "No limit",
     "name": "AFL Grounds park and ride",
     "at": [-26.404518, 153.077226],
     "on": "Leave the car at the AFL Grounds on Weyba Road, then hop on the free bus to Hastings Street. There are more than 400 free spaces.",
@@ -32,13 +35,14 @@
       "name": "Main Beach and Hastings Street",
       "text": "The closest, and the first to go after the national park.",
       "spots": [
-        { "name": "Lions Car Park", "limit": "4 hours", "at": [-26.38853, 153.09069] },
-        { "name": "The Maze", "note": "By the Police Beat", "limit": "3 hours", "at": [-26.38772, 153.09125] },
-        { "name": "Surf Club", "limit": "3 hours", "shut": { "to": "2027-01-04", "words": "Closed till 5 Jan" }, "at": [-26.38662, 153.09147] },
-        { "name": "Noosa Woods", "limit": "3 hours", "at": [-26.38602, 153.08517] },
-        { "name": "Claude Batten Drive", "note": "No stopping 10pm to 4am", "limit": "No limit by day", "easy": true, "at": [-26.38503, 153.084] },
-        { "name": "Noosa Spit", "note": "The far end of Claude Batten Drive. No stopping 10pm to 4am", "limit": "4 hours", "at": [-26.38236, 153.07996] },
-        { "name": "Noosa Parade", "limit": "2 hours" },
+        { "id": "lions", "name": "Lions Car Park", "hours": 4, "limit": "4 hours", "at": [-26.38853, 153.09069] },
+        { "id": "maze", "name": "The Maze", "hours": 3, "note": "By the Police Beat", "limit": "3 hours", "at": [-26.38772, 153.09125] },
+        { "id": "surf-club", "name": "Surf Club", "hours": 3, "limit": "3 hours", "shut": { "to": "2027-01-04", "words": "Closed till 5 Jan" }, "at": [-26.38662, 153.09147] },
+        { "id": "noosa-woods", "name": "Noosa Woods", "hours": 3, "limit": "3 hours", "at": [-26.38602, 153.08517] },
+        { "id": "claude-batten", "name": "Claude Batten Drive", "hours": 0, "night": true, "note": "No stopping 10pm to 4am", "limit": "No limit by day", "easy": true, "at": [-26.38503, 153.084] },
+        { "id": "noosa-spit", "name": "Noosa Spit", "hours": 4, "always": true, "night": true, "note": "The far end of Claude Batten Drive. No stopping 10pm to 4am", "limit": "4 hours", "at": [-26.38236, 153.07996] },
+        { "id": "noosa-parade", "name": "Noosa Parade", "hours": 2, "note": "On the street", "limit": "2 hours", "street": true, "at": [-26.38890, 153.08515] },
+        { "id": "noosa-drive", "name": "Noosa Drive", "hours": 0, "note": "On the street, up the hill towards the Junction", "limit": "No limit", "easy": true, "street": true, "at": [-26.39223, 153.08993] },
         { "name": "Village on Hastings", "note": "Private, in from Noosa Parade", "limit": "30 min free, then paid" }
       ]
     },
@@ -47,9 +51,9 @@
       "name": "The national park",
       "text": "The car park at the end of Park Road is small and fills first. It’s about a kilometre along the boardwalk from Hastings Street, so you can park in town and walk.",
       "spots": [
-        { "name": "National park entrance", "note": "The end of Park Road", "limit": "4 hours", "at": [-26.38181, 153.09881] },
-        { "name": "Park Road", "note": "On the street", "limit": "2 hours" },
-        { "name": "Laguna Lookout", "note": "The end of Viewland Drive", "limit": "4 hours", "at": [-26.39112, 153.09563] }
+        { "id": "national-park", "name": "National park entrance", "hours": 4, "note": "The end of Park Road", "limit": "4 hours", "at": [-26.38181, 153.09881] },
+        { "id": "park-road", "name": "Park Road", "hours": 2, "note": "On the street", "limit": "2 hours", "street": true, "at": [-26.38189, 153.09816] },
+        { "id": "laguna-lookout", "name": "Laguna Lookout", "hours": 4, "note": "The end of Viewland Drive", "limit": "4 hours", "at": [-26.39112, 153.09563] }
       ]
     },
     {
@@ -57,11 +61,11 @@
       "name": "Noosa Junction",
       "text": "Up the hill from Hastings Street, about a 20 minute walk. The 620 and 627 buses go down for 50 cents.",
       "spots": [
-        { "name": "Lanyana Way", "limit": "No limit", "easy": true },
-        { "name": "Noosa Cinema", "note": "Some spots have no limit", "limit": "3 hours", "at": [-26.39719, 153.09134] },
+        { "id": "lanyana-way", "name": "Lanyana Way", "hours": 0, "limit": "No limit", "easy": true, "off": true, "at": [-26.39840, 153.09070] },
+        { "id": "cinema", "name": "Noosa Cinema", "hours": 3, "note": "Some spots have no limit", "limit": "3 hours", "at": [-26.39719, 153.09134] },
         { "name": "Cooyar Street", "limit": "2 or 6 hours" },
         { "name": "Noosa Professional Centre", "note": "Some spots have no limit", "limit": "1 or 2 hours" },
-        { "name": "Girraween Sports Complex", "note": "South of the Junction", "limit": "No limit", "easy": true, "at": [-26.41182, 153.09326] }
+        { "id": "girraween", "name": "Girraween Sports Complex", "hours": 0, "note": "South of the Junction", "limit": "No limit", "easy": true, "at": [-26.41182, 153.09326] }
       ]
     },
     {
@@ -69,10 +73,10 @@
       "name": "Noosaville and Tewantin",
       "text": "Park up here and take the Noosa Ferry. From Tewantin to Hastings Street it’s 35 to 45 minutes.",
       "spots": [
-        { "name": "Albert Street, Noosaville", "limit": "No limit", "easy": true, "at": [-26.39835, 153.06338] },
-        { "name": "Gympie Terrace, Noosaville", "note": "Some spots have no limit", "limit": "2 hours", "at": [-26.39753, 153.06354] },
+        { "id": "albert-street", "name": "Albert Street, Noosaville", "hours": 0, "limit": "No limit", "easy": true, "at": [-26.39835, 153.06338] },
+        { "id": "gympie-terrace", "name": "Gympie Terrace, Noosaville", "hours": 2, "note": "Some spots have no limit", "limit": "2 hours", "at": [-26.39753, 153.06354] },
         { "name": "Council Chambers, Tewantin", "limit": "No limit", "easy": true },
-        { "name": "Noosa Marina, Tewantin", "note": "Put your number plate in for the free hours. There’s free street parking outside", "limit": "3 hours free, then paid", "at": [-26.394472, 153.041652] }
+        { "id": "noosa-marina", "name": "Noosa Marina, Tewantin", "hours": 3, "always": true, "paid": true, "note": "Put your number plate in for the free hours. There’s free street parking outside", "limit": "3 hours free, then paid", "at": [-26.394472, 153.041652] }
       ]
     },
     {
@@ -80,12 +84,12 @@
       "name": "Sunshine Beach to Peregian",
       "text": "A swim without the hunt. The surf club still gets busy on a good beach day.",
       "spots": [
-        { "name": "Sunshine Beach Surf Club", "limit": "No limit", "easy": true, "at": [-26.40593, 153.11207] },
+        { "id": "sunshine-surf-club", "name": "Sunshine Beach Surf Club", "hours": 0, "limit": "No limit", "easy": true, "at": [-26.40593, 153.11207] },
         { "name": "Bicentennial Drive, Sunshine Beach", "limit": "No limit", "easy": true },
-        { "name": "Webb Road, Sunshine Beach", "limit": "No limit", "easy": true },
-        { "name": "Aquatic Centre, Sunrise Beach", "limit": "No limit", "easy": true, "at": [-26.40722, 153.09837] },
+        { "id": "webb-road", "name": "Webb Road, Sunshine Beach", "hours": 0, "limit": "No limit", "easy": true, "off": true, "at": [-26.40661, 153.11138] },
+        { "id": "aquatic-centre", "name": "Aquatic Centre, Sunrise Beach", "hours": 0, "limit": "No limit", "easy": true, "at": [-26.40722, 153.09837] },
         { "name": "Kingfisher Drive, Peregian Beach", "limit": "4 hours" },
-        { "name": "Digital Hub, Peregian Beach", "limit": "No limit", "easy": true }
+        { "id": "digital-hub", "name": "Digital Hub, Peregian Beach", "hours": 0, "limit": "No limit", "easy": true, "off": true, "at": [-26.47838, 153.09502] }
       ]
     }
   ],
@@ -105,8 +109,20 @@
   "rules": [
     "The limits run from 8am to 5pm. The sign where you park always wins.",
     "Council put the fine for overstaying up to $125 in 2025, and its camera cars read number plates.",
+    "On the street, face the same way as the traffic and stay off the yellow lines.",
     "No parking on nature strips or across driveways, and no sleeping in the car overnight."
   ],
+  "levels": [
+    { "id": "good", "under": 60, "name": "Good chance", "text": "You should find one." },
+    { "id": "hunt", "under": 85, "name": "Might take a lap", "text": "There’s usually one going if you’re patient." },
+    { "id": "hard", "under": 95, "name": "Hard to get", "text": "You’ll be waiting for someone to leave." },
+    { "id": "full", "under": 101, "name": "Usually full", "text": "Don’t count on it." }
+  ],
+  "estimate": {
+    "short": "Our estimate, not a live count",
+    "long": "Nobody counts Noosa’s car parks live, so this is our best estimate. It starts from Noosa Council’s 2018 count of each car park through the day, then what we see living here. Holidays, weekends and good surf all change it.",
+    "guess": "Nobody’s counted this one, so it’s our best guess."
+  },
   "secret": {
     "title": "There’s a secret one too",
     "text": "We keep a few spots of our own for when all of this is full. Send us a message on Instagram and we’ll send you the secret parking guide.",

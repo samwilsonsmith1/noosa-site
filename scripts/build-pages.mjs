@@ -65,7 +65,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { answerPages, LIST_CSS, PIN_SVG } from './answer-pages.mjs';
 import { aroundStrip, busTimesPage } from './bus-page.mjs';
-import { parkingPage } from './parking-page.mjs';
+import { parkingFile, parkingPage } from './parking-page.mjs';
 import { weatherPage } from './weather-page.mjs';
 import { mapPages, openLine, openWeeks } from './map-page.mjs';
 import { placeMaps } from './place-map.mjs';
@@ -2733,7 +2733,8 @@ save('/whats-on/', week.html, today);
 for (const view of VIEWS.filter((v) => v.kind)) save(view.path, viewPage(view, ctx), today);
 save('/free-holiday-bus/', busPage(ctx), today);
 save('/bus-times/', busTimesPage({ today, built: ctx.built, photo: data.heroes.get('/bus-times/') }, { frame, block, rowsCard, esc, dateSpan, fullDate, addDays, BUS }), today);
-save('/parking/', parkingPage({ today, built: ctx.built, photo: data.heroes.get('/parking/') }, { frame, block, esc, fullDate, fromLine, BUS }), today);
+parkingFile(ROOT, BUS);
+save('/parking/', parkingPage({ today, built: ctx.built, photo: data.heroes.get('/parking/') }, { frame, block, esc, fullDate, fromLine, version, jsTag, BUS }), today);
 save('/weather/', weatherPage({ built: ctx.built, photo: data.heroes.get('/weather/') }, { frame, block, rowsCard, fromLine, jsTag }), today);
 save('/new-years-eve/', nyePage(ctx), today);
 save('/christmas-day/', christmasPage(ctx), today);
@@ -2843,6 +2844,7 @@ const PAGES = [
   ['Where to park in Noosa', 'Car parks, time limits and when they fill', '/parking/', 'parking park car parks carpark park and ride hastings street main beach national park time limit fine'],
   ['Noosa weather', 'The next seven days, hour by hour', '/weather/', 'weather forecast rain wind uv temperature sunny tomorrow'],
   ['Tide times', 'High and low tides for the next seven days', '/weather/#tides', 'tide tides high low week tide times'],
+  ['Parking on the map', 'How likely you are to get a park, by the hour', '/map/?show=parking', 'parking park car parks carpark map busy full spot space live'],
   ['Free holiday bus', 'Council’s free summer loop', '/free-holiday-bus/', 'bus transport parking park and ride go noosa'],
   ['Live music this week', 'Who’s playing where', '/whats-on/live-music/', 'gigs bands music tonight'],
   ['Markets this week', 'Days, times and where', '/whats-on/markets/', 'market eumundi farmers'],

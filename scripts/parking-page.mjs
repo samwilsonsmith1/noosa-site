@@ -6,12 +6,36 @@
 // never Google's, and a car park whose spot isn't certain has none. A notice drops off after its
 // `to` date, and the park and ride follows BUS in build-pages.mjs. The secret spots people get on
 // Instagram are never written here: this repo is public.
+//
+// How likely each one is, right now, is worked out in the visitor's browser by js/parking.js, on this
+// page and on the map (/map/?show=parking): our estimate, never a live count, from
+// scripts/parking-busy.json (made by the app's scripts/parking-busy.mjs, so never change it here).
 
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 export const PARKING = JSON.parse(readFileSync(new URL('./parking.json', import.meta.url), 'utf8'));
 
 export const PARK_ICON = '<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M10 16.5v-9h2.7a2.7 2.7 0 0 1 0 5.4H10"/>';
+
+/** Writes map/parking.json: what the map and this page need to work out how likely a park is. */
+export function parkingFile(ROOT, BUS) {
+  const busy = JSON.parse(readFileSync(new URL('./parking-busy.json', import.meta.url), 'utf8'));
+  const { areas, levels, estimate, ride } = PARKING;
+  const pinned = [...areas.flatMap((a) => a.spots), ride].filter((s) => s.at);
+  for (const s of pinned) if (!busy.spots[s.id]) throw new Error(`parking: no hours for "${s.id}" in scripts/parking-busy.json`);
+  mkdirSync(new URL('map/', ROOT), { recursive: true });
+  writeFileSync(
+    new URL('map/parking.json', ROOT),
+    JSON.stringify({
+      areas: areas.map(({ id, spots }) => ({ id, spots: spots.filter((s) => s.at) })),
+      ride: { id: ride.id, name: ride.name, at: ride.at, hours: ride.hours, limit: ride.limit },
+      levels,
+      estimate: { short: estimate.short, guess: estimate.guess },
+      bus: { from: BUS.from, to: BUS.to },
+      busy: { from: busy.from, surfM: busy.surfM, walkKm: busy.walkKm, days: busy.days, spots: busy.spots },
+    }),
+  );
+}
 
 /** A link js/trip.js turns into "Apple Maps or Google Maps". */
 const directions = ({ name, at }, esc, words, cls) =>
@@ -23,9 +47,10 @@ export function parkingPage({ today, built, photo }, h) {
   const riding = today >= BUS.from && today <= BUS.to;
   const notices = P.notices.filter((n) => today <= n.to);
 
+  const onMap = (id) => `/map/?show=parking${id ? `&amp;spot=${id}` : ''}`;
   const shut = (s) => s.shut && today <= s.shut.to;
   const spot = (s) => `          <li>
-            <div><strong>${esc(s.name)}</strong>${s.note ? `<span class="s">${esc(s.note)}</span>` : ''}</div>
+            ${s.at && !shut(s) ? '<span class="pk-dot" aria-hidden="true"></span>' : ''}<div><strong>${s.at ? `<a href="${onMap(s.id)}">${esc(s.name)}</a>` : esc(s.name)}</strong>${s.at && !shut(s) ? `<span class="pk-n" data-park="${s.id}"></span>` : ''}${s.note ? `<span class="s">${esc(s.note)}</span>` : ''}</div>
             <span class="lim${s.easy ? ' easy' : ''}">${esc(shut(s) ? s.shut.words : s.limit)}</span>
             ${s.at && !shut(s) ? directions(s, esc, 'Directions', 'dir') : '<span class="dir" aria-hidden="true"></span>'}
           </li>`;
@@ -38,8 +63,16 @@ ${a.spots.map(spot).join('\n')}
       </div>`;
 
   const sections = [
+    `    <section id="likely" class="likely" aria-labelledby="pk-h" data-parking="map/parking.json?v=${h.version('map/parking.json')}" data-weather="js/weather.js?v=${h.version('js/weather.js')}">
+      <div id="pk-now">
+        <p class="pk-k">Any day, any hour</p>
+        <h2 id="pk-h">Where you’re likely to get a park</h2>
+        <p class="pk-d">See how full each car park usually gets, and how long you can stay. ${esc(P.estimate.short)}.</p>
+      </div>
+      <a class="btn" href="${onMap()}">See where’s likely on the map</a>
+    </section>`,
     notices.length
-      ? block('now', 'Right now', '', `      <ul class="rows">\n${notices.map((n) => `        <li><strong>${esc(n.title)}.</strong> ${esc(n.text)}</li>`).join('\n')}\n      </ul>`)
+      ? block('now', 'What’s different for now', '', `      <ul class="rows">\n${notices.map((n) => `        <li><strong>${esc(n.title)}.</strong> ${esc(n.text)}</li>`).join('\n')}\n      </ul>`)
       : '',
     block(
       'park-and-ride',
@@ -60,7 +93,13 @@ ${P.ride.times.filter((t) => !t.to || today <= t.to).map((t) => `        <div><d
       `      <ol class="whens">\n${P.when.map((w) => `        <li><p class="t">${esc(w.time)}</p><div><h3>${esc(w.title)}</h3><p>${esc(w.text)}</p></div></li>`).join('\n')}\n      </ol>`,
     ),
     block('surf', 'When the surf’s up', '', `${P.surf.map((t) => `      <p class="text">${esc(t)}</p>`).join('\n')}\n      <p class="acts"><a class="btn-line" href="/surf/">See the surf</a></p>`),
-    block('car-parks', 'Car parks and time limits', '', `      <div class="lots">\n${P.areas.map(area).join('\n')}\n      </div>`),
+    block('car-parks', 'Car parks and time limits', '', `      <p class="text" id="pk-when">Tap one to see it on the map.</p>\n      <div class="lots">\n${P.areas.map(area).join('\n')}\n      </div>`),
+    block(
+      'how',
+      'How we work it out',
+      '',
+      `      <p class="text">${esc(P.estimate.long)}</p>\n      <ul class="rows lvls">\n${P.levels.map((l) => `        <li><i style="background:${LEVEL_COLOUR[l.id]}"></i><strong>${esc(l.name)}.</strong> ${esc(l.text)}</li>`).join('\n')}\n      </ul>\n      <p class="acts"><a class="btn-line" href="${P.count}" rel="noopener">Council’s 2018 count</a></p>`,
+    ),
     block('kind', 'Be nice about it', '', `      <ul class="nice">\n${P.kind.map((k) => `        <li><h3>${esc(k.title)}</h3><p>${esc(k.text)}</p></li>`).join('\n')}\n      </ul>`),
     `    <section id="secret" class="secret" aria-labelledby="h-secret">
       <h2 id="h-secret">${esc(P.secret.title)}</h2>
@@ -88,10 +127,26 @@ ${P.ride.times.filter((t) => !t.to || today <= t.to).map((t) => `        <div><d
     content: sections.filter(Boolean).join('\n\n'),
     css: CSS,
     built,
+    script: h.jsTag('js/parking.js'),
   });
 }
 
-const CSS = `  .btn-line { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1px solid var(--border-strong, #C3CED2); border-radius: 999px; color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: border-color 0.25s ease; }
+// The same as js/parking.js and the app's `parkingColors`.
+const LEVEL_COLOUR = { good: '#2B7555', hunt: '#44728A', hard: '#AE5036', full: '#7C2F3B' };
+
+const CSS = `  .likely { display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; padding: 26px 28px; background: var(--surface); border-radius: 24px; }
+  .likely > div { flex: 1 1 320px; }
+  .likely h2 { margin: 2px 0 4px; }
+  .likely p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
+  .likely .pk-k { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .likely .btn { margin: 0; }
+  .lvls i { display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 10px; }
+  .lot .pk-n { display: block; font-size: 14px; }
+  .lot .pk-n:empty { display: none; }
+  .lot .pk-n b { font-weight: 600; }
+  .lot strong a { color: inherit; text-decoration: none; }
+  .lot strong a:hover { color: var(--laguna); text-decoration: underline; text-underline-offset: 3px; }
+  .btn-line { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1px solid var(--border-strong, #C3CED2); border-radius: 999px; color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: border-color 0.25s ease; }
   .btn-line:hover { border-color: var(--ink); color: var(--ink); }
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 0; }
   .acts > a { margin: 0; }
@@ -105,7 +160,8 @@ const CSS = `  .btn-line { display: inline-flex; align-items: center; min-height
   .lot { padding: 22px 24px 6px; background: var(--surface); border-radius: 20px; }
   .lot h3 { font-size: 19px; scroll-margin-top: calc(92px + var(--stick, 0px)); }
   .lot > p { margin: 4px 0 10px; max-width: 40em; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
-  .lot li { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; align-items: center; column-gap: 18px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.5; }
+  .lot li { display: grid; position: relative; grid-template-columns: minmax(0, 1fr) auto 84px; align-items: center; column-gap: 18px; min-height: 60px; padding: 8px 0 8px 36px; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.5; }
+  .lot .pk-dot { position: absolute; left: 0; top: calc(50% - 11px); width: 22px; height: 22px; }
   .lot strong { font-weight: 600; }
   .lot .s { display: block; font-size: 14px; color: var(--muted); }
   .lim { color: var(--ink-soft); text-align: right; }
@@ -129,7 +185,7 @@ const CSS = `  .btn-line { display: inline-flex; align-items: center; min-height
   @media (max-width: 600px) {
     .whens li { grid-template-columns: minmax(0, 1fr); row-gap: 2px; padding: 16px 0; }
     .whens .t { font-size: 15px; }
-    .lot li { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 0; padding: 12px 0; }
+    .lot li { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 0; padding: 12px 0 12px 34px; }
     .lot li > div { grid-column: 1; }
     .lim { grid-column: 1; grid-row: 2; justify-self: start; text-align: left; }
     .lim.easy { margin-top: 4px; }

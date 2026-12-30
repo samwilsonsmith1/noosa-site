@@ -66,10 +66,11 @@
   const pad = () => {
     const wide = beside.matches;
     const card = $('.mp-card', box);
-    const tall = !card.hidden && (!wide || (ride && W <= 800)) ? card.offsetHeight + 24 : 0;
+    const line = ride || park;
+    const tall = !card.hidden && (!wide || (line && W <= 800)) ? card.offsetHeight + 24 : 0;
     // On a wide screen the card stands at the left, so a ferry or bus line goes beside it.
-    const side = wide && ride && !card.hidden && W > 800 ? card.offsetWidth + 60 : 40;
-    return { t: wide ? 40 : 20, r: wide ? 70 : 40, b: Math.max(40, tall), l: side };
+    const side = wide && line && !card.hidden && W > 800 ? card.offsetWidth + 60 : 40;
+    return { t: park ? 84 : wide ? 40 : 20, r: wide ? 70 : 40, b: Math.max(40, tall), l: side };
   };
   const minScale = () => Math.max(W / (G.w * 1.3), H / G.h);
   function hold() {
@@ -177,6 +178,7 @@
 
   let route; // the picked walk, or the ferry's or the bus's way: { path, stops, c, ways }
   let ride; // the ferry or the free bus, when it's up: { kind, at } and `at` the stop picked, if one is
+  let park; // parking, when it's up: { id, stay, when, now, spots } (js/parking.js)
   let you; // where the visitor is, once they've asked
   const shown = new Map(); // a word on the map -> how far it has faded in
   let moving = false;
@@ -361,6 +363,7 @@
     const taken = pins.filter((p) => p.e.isConnected).map((p) => {
       const [x, y] = [toX(p.x), toY(p.y)];
       if (p.stop) return [x - 14, y - 14, x + 14, y + 14];
+      if (p.lot) return [x - 21, y - 21, x + 21, y + 21];
       return p.of.length > 1 ? [x - 22, y - 22, x + 22, y + 22] : [x - 19, y - 42, x + 19, y + 3];
     });
     const now = new Set();
@@ -406,11 +409,22 @@
         if (!p.near || !say(...p.near(half))) p.near = [() => [0, 25], () => [0, -25], (h) => [h + 18, 0], (h) => [-h - 18, 0]].find((f) => say(...f(half)));
       }
     }
+    // The car parks' names, under their pins.
+    if (park) {
+      const font = '600 12.5px Manrope, sans-serif';
+      for (const p of [...pins].sort((a, b) => !!b.on - !!a.on)) {
+        if (!p.name || (z < 14.4 && !p.on)) continue;
+        const [x, y] = [toX(p.x), toY(p.y) + (p.on ? 34 : 30)];
+        if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue;
+        const half = wideOf(p.name, font) / 2 + 3;
+        put(`k:${p.name}`, p.name, x, y, font, C.town, 'rgba(255,255,255,0.92)', 0, [x - half, y - 8, x + half, y + 8]);
+      }
+    }
     // The names of the pins themselves, once there's room.
     if (z >= 14.6 || (picks && picks.size && z >= 12.8)) {
       const font = '600 12.5px Manrope, sans-serif';
       for (const p of pins) {
-        if (p.stop || p.on || p.of.length > 1 || !p.e.isConnected) continue;
+        if (p.stop || p.lot || p.on || p.of.length > 1 || !p.e.isConnected) continue;
         const [x, y] = [toX(p.x), toY(p.y) + 13];
         if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue;
         const half = wideOf(p.of[0].n, font) / 2 + 3;
@@ -577,7 +591,7 @@
     return [e.clientX - r.left, e.clientY - r.top];
   };
   box.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.mp-card, .mp-tools, .mp-oops') || (e.pointerType === 'mouse' && e.button)) return;
+    if (e.target.closest('.mp-card, .mp-tools, .mp-oops, .mp-stays') || (e.pointerType === 'mouse' && e.button)) return;
     const [x, y] = spot(e);
     down.set(e.pointerId, { x, y });
     glide = undefined;
@@ -650,7 +664,8 @@
         zoomBy(2, ...spot(e));
       } else {
         tapAt = e.timeStamp;
-        if (picked || ride) pick(undefined);
+        if (park) park.id && pickPark(undefined);
+        else if (picked || ride) pick(undefined);
       }
     }
     moving = true;
@@ -666,7 +681,7 @@
     }
   }, true);
   box.addEventListener('wheel', (e) => {
-    if (e.target.closest('.mp-card')) return;
+    if (e.target.closest('.mp-card, .mp-stays')) return;
     e.preventDefault();
     glide = undefined;
     const [x, y] = spot(e);
@@ -693,7 +708,9 @@
     e.preventDefault();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && picked) pick(undefined);
+    if (e.key !== 'Escape') return;
+    if (park && park.id) pickPark(undefined);
+    else if (picked || park) pick(undefined);
   });
 
   // ---------------------------------------------------------------- pins
@@ -705,6 +722,7 @@
   let only; // a planned day's places, when it sent some
   let picked;
   let picks; // the words typed, when any
+  const LOT = 40; // the same for car parks, whose pins are smaller
   const PIN = 46; // closer than this on the screen and two become one
 
   function groups(step) {
@@ -789,14 +807,44 @@
     const [X, Y] = place(s[2], s[3]);
     return { key: `${kind}${n}`, x: X, y: Y, of: [], stop: true, on, name: s[0], e };
   }
+  /** The car parks, with ones that would sit on each other put together: the best chance among them, and how many. */
+  function lots(step) {
+    const near = LOT / scaleOf(step);
+    const out = [];
+    for (const n of park.spots) {
+      const [X, Y] = place(...n.spot.at);
+      const to = n.spot.id === park.id ? undefined : out.find((g) => !g.on && Math.hypot(g.X - X, g.Y - Y) < near);
+      if (to) to.of.push({ n, X, Y });
+      else out.push({ X, Y, on: n.spot.id === park.id, of: [{ n, X, Y }] });
+    }
+    return out;
+  }
+  function lotFor(g) {
+    const best = [...g.of].sort((a, b) => Number(a.n.shut) - Number(b.n.shut) || a.n.full - b.n.full)[0].n;
+    const more = g.of.length;
+    const { html, colour: c, say } = N.parking.pinInside(best, { on: g.on, more });
+    const e = el('button', `lot-p${g.on ? ' picked' : ''}`);
+    e.type = 'button';
+    e.tabIndex = -1;
+    e.style.setProperty('--c', c);
+    e.innerHTML = `<span>${html}</span>`;
+    e.setAttribute('aria-label', say);
+    e.addEventListener('click', () => {
+      if (more === 1) return pickPark(best.spot.id, 'pin');
+      show(around(g.of), { most: 17.6, least: zoomOf(V.s) + 1 });
+    });
+    const at = (k) => g.of.reduce((sum, p) => sum + p[k], 0) / more;
+    return { key: `lot:${g.of.map((p) => p.n.spot.id).join()}`, x: at('X'), y: at('Y'), of: [], lot: true, on: g.on, name: more === 1 ? best.spot.name : undefined, e };
+  }
   function setPins(force) {
     const step = Math.round(zoomOf(V.s) * 2) / 2;
-    const key = ride ? `${ride.kind}|${ride.at}` : `${step}|${picked ? picked.i : ''}|${mode}|${list.length}`;
+    const key = park ? `park|${park.id}|${park.stay}|${park.now.date}|${park.now.mins}|${park.now.surfUp}|${step}` : ride ? `${ride.kind}|${ride.at}` : `${step}|${picked ? picked.i : ''}|${mode}|${list.length}`;
     if (force || key !== grouped) {
       grouped = key;
       const was = new Map(pins.map((p) => [p.key, p]));
       // With the ferry or the bus up, its stops have the map to themselves.
-      if (ride) pins = rides[ride.kind].s.map(stopFor);
+      if (park) pins = lots(step).map(lotFor);
+      else if (ride) pins = rides[ride.kind].s.map(stopFor);
       else pins = groups(step).map((g) => {
         const id = `${g.of.map((p) => p.i).join()}${g.on ? '*' : ''}`;
         const old = force ? undefined : was.get(id);
@@ -884,6 +932,7 @@
     }
     if (!ride || ride.kind !== kind) drawRide(kind);
     picked = undefined;
+    if (park) shutPark();
     ride = { kind, at: one ? n : -1 };
     grouped = '';
     page.classList.add('has-pick');
@@ -957,6 +1006,94 @@
     card.setAttribute('aria-label', s ? `${s[0]}, ${kind === 'ferry' ? 'ferry' : 'bus'} stop` : 'Free holiday bus');
     comeIn();
   }
+  // ---------------------------------------------------------------- parking (js/parking.js has its rules and its card)
+
+  const stays = $('.mp-stays', box);
+  $('.pk-shut', stays).addEventListener('click', () => pick(undefined));
+  let parks; // js/parking.js's rules and numbers, once they're here
+  let panel;
+  const getParks = () => N.need(page.dataset.parkjs).then(() => N.parking.load()).then((p) => (parks = p));
+  /** Puts parking up, with one car park picked if there is one, or takes a new look at it. */
+  function openPark(id) {
+    if (!park) {
+      picked = undefined;
+      route = undefined;
+      ride = undefined;
+      card.hidden = true;
+      card.replaceChildren();
+      page.classList.remove('has-pick');
+      page.classList.add('parking');
+      stays.hidden = false;
+      park = { stay: 'any' };
+      panel = N.parking.panel({ onWhen: (w) => { park.when = w; seePark(); }, onPick: (to) => pickPark(to, 'card'), onHeight: () => { moving = true; ask(); } });
+      card.append(panel.el);
+      card.setAttribute('aria-label', 'Parking');
+      N.parking.surf(() => park && seePark());
+    }
+    park.id = id;
+    seePark();
+    card.hidden = false;
+    comeIn();
+    address();
+    frame();
+    bringUp();
+    function frame() {
+      const n = park.id && park.spots.find((x) => x.spot.id === park.id);
+      const [x0, y0] = place(-26.3815, 153.0795);
+      const [x1, y1] = place(-26.3995, 153.0995);
+      if (n) {
+        const [X, Y] = place(...n.spot.at);
+        show(around([{ X, Y }]), { most: 15.6 });
+      } else show({ x0, y0, x1, y1 }, { most: 15.6 });
+    }
+  }
+  /** Works it out again for the day, the hour and the stay that are picked. */
+  function seePark() {
+    park.now = parks.whenOf(park.when);
+    const all = parks.ranked(park.now, park.stay);
+    // One that's picked stays up even when the hour picked is one you'd have to move it in.
+    const kept = park.id && !all.some((n) => n.spot.id === park.id) && parks.spotsOn(park.now.date).find((s) => s.id === park.id);
+    park.spots = kept ? [parks.spotNow(kept, park.now), ...all] : all;
+    if (park.id && !park.spots.some((n) => n.spot.id === park.id)) park.id = undefined;
+    panel.show({ when: park.now, id: park.id, stay: park.stay, few: H < 620, tiny: H < 480, list: beside.matches });
+    $$('[data-s]', stays).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === park.stay)));
+    grouped = '';
+    moving = true;
+    ask();
+    settle();
+  }
+  function pickPark(id, from) {
+    park.id = id;
+    seePark();
+    address();
+    if (!id) return;
+    const n = park.spots.find((x) => x.spot.id === id);
+    if (!n) return;
+    const [X, Y] = place(...n.spot.at);
+    const [x, y, m] = [toX(X), toY(Y), pad()];
+    // In the clear it stays where it is; anywhere else it's brought in.
+    const clear = from === 'pin' && x > m.l && x < W - 50 && y > 70 && y < H - m.b - 20;
+    if (!clear) show(around([{ X, Y }]), { most: Math.max(15, Math.min(16.5, zoomOf(V.s))) });
+    bringUp();
+  }
+  function shutPark() {
+    park = undefined;
+    panel = undefined;
+    card.replaceChildren();
+    stays.hidden = true;
+    page.classList.remove('parking');
+    delete rows.dataset.key;
+  }
+  $$('[data-s]', stays).forEach((b) =>
+    b.addEventListener('click', () => {
+      // Tapped again, it's any length of stay.
+      park.stay = park.stay === b.dataset.s ? 'any' : b.dataset.s;
+      park.id = undefined;
+      seePark();
+      address();
+    }),
+  );
+
   // The bus's chip only shows while the bus is about.
   function busChip() {
     const c = chips.find((x) => x.dataset.m === 'bus');
@@ -969,6 +1106,7 @@
     picked = p;
     route = undefined;
     ride = undefined;
+    if (park) shutPark();
     page.classList.toggle('has-pick', !!p);
     grouped = '';
     if (!p) {
@@ -1159,7 +1297,7 @@
     picks = typed.length ? new Set(typed) : undefined;
     const fits = FITS[mode] || ((p) => !mode || kindOf(p) === mode || p.c === mode);
     list = all.filter((p) => (only ? only.has(p.i) : fits(p)) && typed.every((t) => p.q.includes(` ${t}`)));
-    if ((picked && !list.includes(picked)) || (ride && move)) pick(undefined);
+    if ((picked && !list.includes(picked)) || ((ride || park) && move)) pick(undefined);
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.m === mode)));
     setPins(true);
     if (move && list.length && (mode || picks)) {
@@ -1174,6 +1312,7 @@
   /** The list beside the map: what's in view, nearest the middle first. */
   function settle() {
     if (!rows) return;
+    if (park) return settlePark();
     const inSight = list.filter((p) => toX(p.X) > -10 && toX(p.X) < W + 10 && toY(p.Y) > 0 && toY(p.Y) < H + 10);
     const from = you && toX(you.x) > 0 && toX(you.x) < W ? you : V;
     const near = inSight.sort((a, b) => Math.hypot(a.X - from.x, a.Y - from.y) - Math.hypot(b.X - from.x, b.Y - from.y));
@@ -1217,9 +1356,48 @@
     );
     rows.scrollTop = 0;
   }
+  /** Parking's list: every car park, the best chance first. */
+  function settlePark() {
+    const { now, stay, id, spots } = park;
+    const long = stay === 'any' ? '' : stay === 'day' ? ' you can leave the car at all day' : ` with ${stay} hours or more`;
+    said.textContent = `${spots.length} car parks${long}, best chance first. ${parks.whenWords(now)}. ${parks.estimate.short}.`;
+    if (!beside.matches) return;
+    const key = `park|${now.date}|${now.mins}|${now.surfUp}|${stay}|${id}`;
+    if (key === rows.dataset.key) return;
+    const same = (rows.dataset.key || '').startsWith('park|');
+    rows.dataset.key = key;
+    const was = rows.scrollTop;
+    const focus = document.activeElement && document.activeElement.dataset.lot;
+    rows.replaceChildren(
+      ...spots.map((n) => {
+        const li = el('li');
+        const b = N.parking.row(n, true);
+        b.dataset.lot = n.spot.id;
+        b.setAttribute('aria-pressed', String(n.spot.id === id));
+        b.addEventListener('click', () => pickPark(n.spot.id, 'list'));
+        li.append(b);
+        return li;
+      }),
+    );
+    rows.scrollTop = same ? was : 0;
+    if (focus) $(`[data-lot="${focus}"]`, rows)?.focus({ preventScroll: true });
+  }
   chips.forEach((c) =>
     c.addEventListener('click', () => {
       const { m } = c.dataset;
+      if (m === 'parking') {
+        // Not a filter either: it takes the map over, or gives it back.
+        const up = park;
+        if (mode || find.value || only) {
+          mode = '';
+          find.value = '';
+          only = undefined;
+          filter();
+        }
+        if (up) pick(undefined);
+        else getParks().then(() => openPark(), () => tell('Parking didn’t load. Check your connection and try again.'));
+        return;
+      }
       if (RIDE[m]) {
         // The ferry and the bus aren't a filter: their chip puts them up, or takes them down again.
         const up = ride && ride.kind === m;
@@ -1253,11 +1431,14 @@
   function address() {
     const q = new URLSearchParams();
     if (mode) q.set('show', mode);
-    if (ride) {
+    if (park) {
+      q.set('show', 'parking');
+      if (park.id) q.set('spot', park.id);
+    } else if (ride) {
       q.set('show', ride.kind);
       if (ride.at >= 0) q.set('stop', String(ride.at + 1));
     } else if (picked) q.set('place', picked.i);
-    chips.forEach((c) => c.setAttribute('aria-pressed', String(ride ? c.dataset.m === ride.kind : c.dataset.m === mode)));
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(park ? c.dataset.m === 'parking' : ride ? c.dataset.m === ride.kind : c.dataset.m === mode)));
     try {
       history.replaceState(null, '', location.pathname + (q.size || String(q) ? `?${q}` : ''));
     } catch { /* a page shown inside another can't change its address */ }
@@ -1270,7 +1451,8 @@
     if (!all.length) return;
     setTonight(onDays);
     busChip();
-    if (mode === 'open' || mode === 'on') filter();
+    if (park) seePark();
+    else if (mode === 'open' || mode === 'on') filter();
     else settle();
   });
 
@@ -1326,7 +1508,7 @@
       list = all;
       const asked = wanted.get('show');
       const stop = Number(wanted.get('stop')) - 1;
-      mode = !RIDE[asked] && chips.some((c) => c.dataset.m === asked) ? asked : '';
+      mode = !RIDE[asked] && asked !== 'parking' && chips.some((c) => c.dataset.m === asked) ? asked : '';
       size();
       // Opens on Tewantin to Sunshine Beach, like the app's.
       const [x0, y0] = place(-26.372, 153.028);
@@ -1342,6 +1524,8 @@
         show({ x0: b.x0 - w, x1: b.x1 + w, y0: b.y0 - h, y1: b.y1 + h }, { most: 15.5 });
       }
       if (first) pick(first, { from: 'list', quietly: true });
+      if (asked === 'parking' && !first)
+        getParks().then(() => openPark(parks.spotsOn(parks.whenOf().date).some((s) => s.id === wanted.get('spot')) ? wanted.get('spot') : undefined), () => tell('Parking didn’t load. Check your connection and try again.'));
       if (page.dataset.rides)
         getRides().then(() => {
           busChip();
