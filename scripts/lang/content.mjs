@@ -1,0 +1,58 @@
+// Every piece of wording that comes from the listings (Supabase) and from the files the app and
+// this site share: what there is to translate, and which names stay as they are.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const here = (p) => fileURLToPath(new URL(p, import.meta.url));
+const read = (p) => JSON.parse(readFileSync(here(p), 'utf8'));
+const SHARED = ['../long-weekend.json', '../parking.json', '../surf-scenes.json', '../rides.json'];
+const NOT_WORDS = new Set(['id', 'place', 'places', 'placeId', 'url', 'link', 'from', 'to', 'event', 'icon', 'spare', 'swap', 'read', 'about', 'note', 'photo', 'image']);
+
+function* strings(o) {
+  if (typeof o === 'string') yield o;
+  else if (Array.isArray(o)) for (const v of o) yield* strings(v);
+  else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (!NOT_WORDS.has(k)) yield* strings(v);
+}
+
+/** Everything a visitor reads that isn't a name, in the English it's written in. */
+export function contentWords({ places = [], areas = [], categories = [], events = [], bigEvents = [], guides = [] }, today) {
+  const out = new Set();
+  const add = (...list) => list.forEach((s) => s && typeof s === 'string' && /[a-z]{2}/i.test(s) && out.add(s.trim()));
+  categories.forEach((c) => add(c.name));
+  areas.forEach((a) => add(a.name, a.blurb));
+  for (const p of places) {
+    add(p.kind, p.cuisine, p.best_time, p.tagline, p.action, p.list_hint, p.conditions_hint, p.booking_note, p.blurb, p.description, p.hero_line);
+    for (const s of p.stops ?? []) add(s.blurb, s.day, s.kind !== 'stop' ? s.name : '');
+  }
+  for (const g of guides) {
+    add(g.title, g.summary, g.good_when);
+    for (const s of g.stops ?? []) for (const [k, v] of Object.entries(s)) if (!['placeId', 'place_id', 'time', 'sun', 'place'].includes(k)) add(v);
+  }
+  for (const e of events) if (!e.on_date || e.on_date >= today) add(e.title, e.blurb);
+  for (const b of bigEvents) {
+    add(b.name, b.blurb, b.description, b.usually, b.where);
+    (b.ideas ?? []).forEach((i) => add(i.line));
+  }
+  for (const f of SHARED) for (const s of strings(read(f))) if (s.includes(' ') && /[a-z]{3}/.test(s) && !/^(M|https?:)/.test(s)) add(s);
+  return [...out];
+}
+
+// Localities with words in them ("Pick-up in Noosa") are translated, not kept.
+const WORDY = ['about', 'pickup', 'Picks up', 'Up the beach', 'ferry, Tew', 'jetty', 'aerodrome', 'day-use', ' and '];
+const BRANDS = ['noosa', 'Queensland', 'Everglades', 'Cooroy', 'Facebook', 'Instagram', 'TikTok', 'Google Maps', 'OpenTable', 'SevenRooms', 'NowBookIt', 'FareHarbor', 'Rezdy', 'Toast', 'Oztix', 'Humanitix', 'Eventbrite', 'TryBooking', 'Courtesy of Tourism and Events Queensland', 'Noosa App', 'The Noosa App', 'App Store'];
+
+/** Names that read the same in every language, ahead of any word that looks like one ("Mine", "Season"). */
+export function keepNames({ places = [], areas = [], events = [], bigEvents = [], guides = [] }, languages) {
+  const keep = new Set([...BRANDS, 'English', ...languages.map((l) => l.name)]);
+  places.forEach((p) => keep.add(p.name));
+  areas.forEach((a) => a.id !== 'hinterland' && [a.name, a.short].forEach((x) => x && keep.add(x)));
+  places.forEach((p) => p.locality && !WORDY.some((w) => p.locality.includes(w)) && keep.add(p.locality));
+  for (const o of [...places, ...bigEvents, ...guides])
+    for (const i of o.owned_photos ?? [])
+      if (i && typeof i === 'object') {
+        // A photo's title and credit stay as they were given. Its parts too, as some screens join them.
+        for (const s of [i.caption, i.credit]) if (s) [s, ...s.split(', ')].forEach((x) => x.length > 3 && keep.add(x));
+      }
+  events.forEach((e) => e.where_text && keep.add(e.where_text));
+  return [...keep];
+}

@@ -1,0 +1,71 @@
+// Makes the file each language is read from, for the app and for this website: lang/<code>.json,
+// with lang/index.json listing the languages there are and which version is current (the app offers
+// what's in that list, so a new language needs no app update). Called by build-pages.mjs, so names kept
+// as they are (places, photo titles) follow the listings by themselves.
+//
+// The words themselves are in words/<code>.json, English to translated, {0} for a gap. To see
+// what's missing: node scripts/lang/missing.mjs. Anything missing shows in English.
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { keepNames } from './content.mjs';
+import { LANGUAGES } from './languages.mjs';
+
+/** Day and month names and how a date is put together, from the language itself (Intl), never by hand. */
+export function datesOf(locale) {
+  const utc = (y, m, d) => new Date(Date.UTC(y, m, d));
+  const part = (date, options, type) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }).formatToParts(date).find((p) => p.type === type)?.value ?? '';
+  const days = [...Array(7).keys()].map((i) => utc(2023, 0, 1 + i)); // 1 Jan 2023 was a Sunday
+  const months = [...Array(12).keys()].map((i) => utc(2023, i, 11));
+  const cap = (s) => s;
+  const alone = (date, options, type) => cap(part(date, options, type));
+  const shape = (options, names) =>
+    new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options })
+      .formatToParts(utc(2023, 2, 15))
+      .map((p) => (p.type === 'literal' ? p.value : names[p.type] ?? p.value))
+      .join('');
+  const s = 'short';
+  const l = 'long';
+  return {
+    w: days.map((d) => alone(d, { weekday: s }, 'weekday')),
+    W: days.map((d) => alone(d, { weekday: l }, 'weekday')),
+    m: months.map((d) => alone(d, { month: s }, 'month')),
+    M: months.map((d) => alone(d, { month: l }, 'month')),
+    dm: months.map((d) => part(d, { day: 'numeric', month: s }, 'month')),
+    dM: months.map((d) => part(d, { day: 'numeric', month: l }, 'month')),
+    f: {
+      wd: shape({ weekday: s, day: 'numeric' }, { weekday: '{w}', day: '{d}' }),
+      dm: shape({ day: 'numeric', month: s }, { day: '{d}', month: '{m}' }),
+      wdm: shape({ weekday: s, day: 'numeric', month: s }, { weekday: '{w}', day: '{d}', month: '{m}' }),
+      dM: shape({ day: 'numeric', month: l }, { day: '{d}', month: '{M}' }),
+      WdM: shape({ weekday: l, day: 'numeric', month: l }, { weekday: '{W}', day: '{d}', month: '{M}' }),
+      My: shape({ month: l, year: 'numeric' }, { month: '{M}', year: '{y}' }),
+    },
+  };
+}
+
+export function makePack(lang, words, keep) {
+  const pack = { lang: lang.code, v: '', words, keep, ...(lang.dot ? {} : { comma: true }), ...(lang.stop ? { stop: lang.stop, gap: lang.gap } : {}), dates: datesOf(lang.locale) };
+  pack.v = createHash('sha1').update(JSON.stringify(pack)).digest('hex').slice(0, 10);
+  return pack;
+}
+
+/** Writes every pack that has words, and returns what was written. */
+export function langPacks({ root, ...content }) {
+  const out = join(root, 'lang');
+  mkdirSync(out, { recursive: true });
+  const keep = keepNames(content, LANGUAGES);
+  const index = {};
+  const save = (file, text) => {
+    if (!existsSync(file) || readFileSync(file, 'utf8') !== text) writeFileSync(file, text);
+  };
+  for (const lang of LANGUAGES) {
+    const file = join(root, 'scripts/lang/words', `${lang.code}.json`);
+    if (!existsSync(file)) continue;
+    const pack = makePack(lang, JSON.parse(readFileSync(file, 'utf8')), keep);
+    index[lang.code] = { v: pack.v, name: lang.name, english: lang.english };
+    save(join(out, `${lang.code}.json`), JSON.stringify(pack));
+  }
+  save(join(out, 'index.json'), JSON.stringify(index));
+  return index;
+}
