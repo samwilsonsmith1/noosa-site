@@ -3196,10 +3196,10 @@
 "Leave now":"Jetzt losfahren",
 "You’d be parked about {0}":"Du hättest gegen {0} geparkt",
 "Be parked by {0}":"Bis {0} geparkt haben",
-"Leave Brisbane by {0}":"Bis {0} in Brisbane losfahren",
-"Leave the Gold Coast by {0}":"Bis {0} an der Gold Coast losfahren",
-"Leave the Sunshine Coast by {0}":"Bis {0} an der Sunshine Coast losfahren",
-"Leave Noosa by {0}":"Bis {0} in Noosa losfahren",
+"Leave Brisbane by {0}":"In Brisbane losfahren bis {0}",
+"Leave the Gold Coast by {0}":"An der Gold Coast losfahren bis {0}",
+"Leave the Sunshine Coast by {0}":"An der Sunshine Coast losfahren bis {0}",
+"Leave Noosa by {0}":"In Noosa losfahren bis {0}",
 "The car parks by Main Beach fill by about 8 to 8:30am on a busy day.":"Die Parkplätze an Main Beach sind an einem vollen Tag gegen 8 bis 8:30 Uhr belegt.",
 "Nearly everything by the beach is taken by then, so head for the park and ride.":"Bis dahin ist fast alles am Strand belegt, also fahr zum Park and Ride.",
 "Nearly everything by the beach is taken by then, so go straight to one of these.":"Bis dahin ist fast alles am Strand belegt, also fahr direkt zu einem von diesen.",
@@ -3282,6 +3282,5 @@
 "Closures and warnings on walks and beaches in national parks are Queensland Parks’ own, read from its free alerts feed through the day. We may miss one, so check its page before you go.":"Sperrungen und Warnungen zu Wanderwegen und Stränden in Nationalparks stammen von Queensland Parks selbst, über den Tag aus deren kostenlosem Warndienst gelesen. Uns kann eine entgehen, also schau vorher auf deren Seite.",
 "Checked {0}":"Geprüft am {0}",
 "Something changed?":"Hat sich etwas geändert?",
-"Something changed at {0}? Email us":"Hat sich bei {0} etwas geändert? Schreib uns eine E-Mail",
-"Leave Noosa by {0}.":"Bis {0} in Noosa losfahren."
+"Something changed at {0}? Email us":"Hat sich bei {0} etwas geändert? Schreib uns eine E-Mail"
 }
