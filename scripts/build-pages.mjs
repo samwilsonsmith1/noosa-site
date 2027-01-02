@@ -64,6 +64,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { langPacks } from './lang/packs.mjs';
 import { answerPages, LIST_CSS, PIN_SVG } from './answer-pages.mjs';
 import { aroundStrip, busTimesPage } from './bus-page.mjs';
 import { parkingFile, parkingPage } from './parking-page.mjs';
@@ -1607,7 +1608,7 @@ ${body}
     ${footLists()}
   </div>
 </footer>
-${SITE_SCRIPT}${jsTag('js/noosa.js', ` data-trip="js/trip.js?v=${version('js/trip.js')}" data-touch="js/touch.js?v=${version('js/touch.js')}" data-google="js/google-photos.js?v=${version('js/google-photos.js')}"`)}${script}</body>
+${SITE_SCRIPT}${jsTag('js/noosa.js', ` data-trip="js/trip.js?v=${version('js/trip.js')}" data-touch="js/touch.js?v=${version('js/touch.js')}" data-google="js/google-photos.js?v=${version('js/google-photos.js')}"`)}${script}${langTag()}</body>
 </html>
 `;
 }
@@ -1620,6 +1621,9 @@ function version(path) {
 }
 /** One of the site's own script files (js/), run once the page has been read. */
 const jsTag = (path, more = '') => `<script src="/${path}?v=${version(path)}" defer data-root="/"${more}></script>\n`;
+
+/** The site in other languages (js/lang.js): last, so the other scripts have put their words in first. */
+const langTag = () => jsTag('js/lang.js', ` data-core="${version('js/lang-core.js')}"`);
 
 /** Who the page is from, in plain words near its top: people land here from a search without ever having heard of the app. */
 const FROM_APP = `From the <a href="/">Noosa App</a>, a free local guide to Noosa`;
@@ -2934,6 +2938,7 @@ const nyeHead =
 nextHome = between(nextHome, '<!-- new-year:start', '<!-- new-year:end -->', `<!-- new-year:start (filled in by scripts/build-pages.mjs) -->${nyeHead}<!-- new-year:end -->`) ?? nextHome;
 nextHome = own(nextHome);
 // A script's own print goes in its address, so a changed one is never read from an old copy.
+nextHome = nextHome.replace(/data-core="\w*"/, `data-core="${version('js/lang-core.js')}"`);
 nextHome = nextHome.replace(/(src|data-trip|data-touch)="(js\/[\w-]+\.js)(?:\?v=\w*)?"/g, (_, at, path) => `${at}="${path}?v=${version(path)}"`);
 if (nextHome !== home) {
   writeFileSync(homeFile, nextHome);
@@ -2946,6 +2951,9 @@ for (const d of week.days) console.log(`  ${d.date} ${DAY_NAMES[weekday(d.date)]
 console.log(`  photos: ${photos.kept} copies in ${PIC_DIR}${photos.fresh ? `, ${photos.fresh} new` : ''}${photos.gone ? `, ${photos.gone} removed` : ''}`);
 console.log(`  on the map: ${onMap.places} places`);
 console.log(`  places with a page: ${answers.places}${answers.removed.length ? `, taken away: ${answers.removed.join(' ')}` : ''}`);
+// The words each other language is read from, for the app and for js/lang.js (scripts/lang).
+const langs = langPacks({ root: fileURLToPath(ROOT), places: placeRows, areas: areaRows, events: eventRows, bigEvents: bigRows, guides: guideRows });
+console.log(`  languages: ${Object.keys(langs).join(', ')}`);
 const dropped = eventRows.length - data.events.length;
 if (dropped) console.log(`  left out as drink deals: ${dropped}`);
 

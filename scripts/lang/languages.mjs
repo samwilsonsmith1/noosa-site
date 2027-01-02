@@ -1,0 +1,17 @@
+// The languages the app and this website can be read in (Sam, 2 Jan 2027). `locale` is whose
+// dates and day names are used. The app has the same list in its src/lib/i18n/languages.ts, so a
+// new one goes in both, with its words in words/<code>.json.
+export const LANGUAGES = [
+  { code: 'da', name: 'Dansk', english: 'Danish', locale: 'da-DK' },
+  { code: 'de', name: 'Deutsch', english: 'German', locale: 'de-DE' },
+  { code: 'es', name: 'Español', english: 'Spanish', locale: 'es-ES' },
+  { code: 'fr', name: 'Français', english: 'French', locale: 'fr-FR' },
+  { code: 'it', name: 'Italiano', english: 'Italian', locale: 'it-IT' },
+  { code: 'nl', name: 'Nederlands', english: 'Dutch', locale: 'nl-NL' },
+  { code: 'pt', name: 'Português', english: 'Portuguese', locale: 'pt-BR' },
+  { code: 'sv', name: 'Svenska', english: 'Swedish', locale: 'sv-SE' },
+  { code: 'ja', name: '日本語', english: 'Japanese', locale: 'ja-JP', stop: '。', gap: '', dot: true },
+  { code: 'ko', name: '한국어', english: 'Korean', locale: 'ko-KR', dot: true },
+  { code: 'zh-Hans', name: '简体中文', english: 'Chinese, simplified', locale: 'zh-CN', stop: '。', gap: '', dot: true },
+  { code: 'zh-Hant', name: '繁體中文', english: 'Chinese, traditional', locale: 'zh-TW', stop: '。', gap: '', dot: true },
+];
