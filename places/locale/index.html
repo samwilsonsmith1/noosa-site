@@ -111,7 +111,7 @@
   });
 })();</script>
 <link rel="expect" href="#top-photo" blocking="render">
-<script>(function(l,n,c){try{n=localStorage.getItem('noosa-lang')}catch(e){}n=n||navigator.language||'en';c=l.indexOf(n)<0?n.split('-')[0]:n;if(l.indexOf(c)<0)return;function f(p){p=fetch('/lang/'+p+c+'.json',{priority:'high'});p.catch(function(){});return p}window.noosaWords={lang:c,app:f(''),site:f('site/')}})(["da","de","es","fr","it","nl","pt","nb","sv","ja","ko","zh-Hans","zh-Hant"])</script>
+<script>(function(l,n,c){try{n=localStorage.getItem('noosa-lang')}catch(e){}n=n||navigator.language||'en';c=l.indexOf(n)<0?n.split('-')[0]:n;if(l.indexOf(c)<0)return;function f(p){p=fetch('/lang/'+p+c+'.json',{priority:'high'});p.catch(function(){});return p}window.noosaWords={lang:c,app:f(''),site:f('site/')}})(["id","cs","da","de","es","fr","it","nl","pl","pt","nb","fi","sv","ja","ko","zh-Hans","zh-Hant"])</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -281,6 +281,7 @@
   .rg.kinds li { flex: 1 1 auto; }
   .rg.kinds a { justify-content: center; padding: 0 8px; border: 0; font-size: 14px; white-space: nowrap; }
   .rg.kinds a[aria-current] { background: var(--ink); color: #fff; font-weight: 600; }
+  @media (max-width: 359px) { .rg.kinds a { padding: 0 5px; font-size: 13px; } }
   .rg.season { order: 3; margin-bottom: 6px; }
   .rg.season ul { gap: 0 20px; padding: 0 4px; }
   .rg.season a { padding: 0; border: 0; font-size: 14px; font-weight: 600; color: var(--laguna); }
@@ -448,6 +449,10 @@
 
   footer.foot { display: block; margin: 16px auto 0; padding-bottom: 56px; }
   .foot-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding-top: 36px; border-top: 1px solid var(--border); }
+  .foot-c { grid-column: 1 / -1; }
+  .foot-c p { margin: 4px 0 0; max-width: 46em; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+  .foot-c .foot-h { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .foot-c a { display: inline-block; padding: 11px 0; color: var(--laguna); font-size: 14px; line-height: 22px; text-decoration: none; }
   .foot-b { grid-column: 1 / -1; }
   .foot .name { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
   .foot-b p { margin: 8px 0 0; max-width: 34em; font-size: 13px; color: var(--muted); }
@@ -793,11 +798,11 @@
     html:not(.as-list) .pics .where { font-size: 13px; }
   }
   @media (max-width: 799px) {
-    .tools { grid-template-columns: auto auto minmax(0, 1fr); gap: 12px 8px; }
-    .tools .view { grid-column: 1; }
-    .js .tools .f-more { display: inline-flex; align-items: center; grid-column: 2; grid-row: 1; min-height: 52px; }
+    /* Side by side, or one under the other where a language's words are longer. */
+    .tools { display: flex; flex-wrap: wrap; gap: 12px 8px; }
+    .js .tools .f-more { display: inline-flex; align-items: center; min-height: 52px; }
     .js .tools .f-more[hidden] { display: none; }
-    .tools .filters { grid-column: 1 / -1; grid-row: 2; }
+    .tools .filters { flex: 1 0 100%; }
     .js .tools .filters:not(.up) .f-g { display: none; }
     .js .tools .filters:not(.up) .f-r:not(.has) { display: none; }
     html:not(.as-list) .pics .blurb, html:not(.as-list) .pics .nopic .blurb { display: none; }
@@ -1018,7 +1023,7 @@
         <p class="where">Coffee cart · Hastings St, Noosa Heads</p>
         <p class="now" data-h='[[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]],[[360,840]]]' hidden></p></li>
     </ul>
-    <p class="text pp-n">Also round the corner: <a href="/places/halse-lodge/">Halse Lodge</a> (150 m), <a href="/places/main-beach/">Main Beach</a> (150 m), <a href="/places/the-g-contemporary/">The G Contemporary</a> (250 m) and <a href="/places/endota-noosa/">endota</a> (350 m). See <a href="/where-to-eat/">where to eat in Noosa</a>.</p>
+    <p class="text pp-n">Also round the corner: <a href="/places/halse-lodge/">Halse Lodge</a> (150 m), <a href="/places/main-beach/">Main Beach</a> (150 m), <a href="/places/the-g-contemporary/">The G Contemporary</a> (250 m), <a href="/places/endota-noosa/">endota</a> (350 m). See <a href="/where-to-eat/">where to eat in Noosa</a>.</p>
   </section>
 
   </div>
@@ -1100,6 +1105,11 @@
 
 <footer class="wrap foot">
   <div class="foot-in">
+    <section class="foot-c" aria-label="Acknowledgement of Country">
+      <p class="foot-h">Acknowledgement of Country</p>
+      <p>The Noosa App acknowledges the Kabi Kabi people as the Traditional Custodians of the land, waterways and seas of the Noosa region, and pays respect to their Elders past and present. We extend that respect to all Aboriginal and Torres Strait Islander peoples.</p>
+      <a href="https://www.kkpac.org.au/kabi-kabi-country">About Kabi Kabi Country</a>
+    </section>
     <div class="foot-b">
       <span class="name">noosa</span>
       <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
@@ -1215,6 +1225,6 @@
 })();
 </script>
 <script src="/js/noosa.js?v=4085b211" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
-<script src="/js/lang.js?v=ac733e60" defer data-root="/" data-core="fcfe3fb8" data-langs="da de es fr it nl pt nb sv ja ko zh-Hans zh-Hant"></script>
+<script src="/js/lang.js?v=ac733e60" defer data-root="/" data-core="fcfe3fb8" data-langs="id cs da de es fr it nl pl pt nb fi sv ja ko zh-Hans zh-Hant"></script>
 </body>
 </html>

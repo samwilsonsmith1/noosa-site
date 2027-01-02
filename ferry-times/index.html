@@ -111,7 +111,7 @@
   });
 })();</script>
 <link rel="expect" href="#top-photo" blocking="render">
-<script>(function(l,n,c){try{n=localStorage.getItem('noosa-lang')}catch(e){}n=n||navigator.language||'en';c=l.indexOf(n)<0?n.split('-')[0]:n;if(l.indexOf(c)<0)return;function f(p){p=fetch('/lang/'+p+c+'.json',{priority:'high'});p.catch(function(){});return p}window.noosaWords={lang:c,app:f(''),site:f('site/')}})(["da","de","es","fr","it","nl","pt","nb","sv","ja","ko","zh-Hans","zh-Hant"])</script>
+<script>(function(l,n,c){try{n=localStorage.getItem('noosa-lang')}catch(e){}n=n||navigator.language||'en';c=l.indexOf(n)<0?n.split('-')[0]:n;if(l.indexOf(c)<0)return;function f(p){p=fetch('/lang/'+p+c+'.json',{priority:'high'});p.catch(function(){});return p}window.noosaWords={lang:c,app:f(''),site:f('site/')}})(["id","cs","da","de","es","fr","it","nl","pl","pt","nb","fi","sv","ja","ko","zh-Hans","zh-Hant"])</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -281,6 +281,7 @@
   .rg.kinds li { flex: 1 1 auto; }
   .rg.kinds a { justify-content: center; padding: 0 8px; border: 0; font-size: 14px; white-space: nowrap; }
   .rg.kinds a[aria-current] { background: var(--ink); color: #fff; font-weight: 600; }
+  @media (max-width: 359px) { .rg.kinds a { padding: 0 5px; font-size: 13px; } }
   .rg.season { order: 3; margin-bottom: 6px; }
   .rg.season ul { gap: 0 20px; padding: 0 4px; }
   .rg.season a { padding: 0; border: 0; font-size: 14px; font-weight: 600; color: var(--laguna); }
@@ -448,6 +449,10 @@
 
   footer.foot { display: block; margin: 16px auto 0; padding-bottom: 56px; }
   .foot-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding-top: 36px; border-top: 1px solid var(--border); }
+  .foot-c { grid-column: 1 / -1; }
+  .foot-c p { margin: 4px 0 0; max-width: 46em; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+  .foot-c .foot-h { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .foot-c a { display: inline-block; padding: 11px 0; color: var(--laguna); font-size: 14px; line-height: 22px; text-decoration: none; }
   .foot-b { grid-column: 1 / -1; }
   .foot .name { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
   .foot-b p { margin: 8px 0 0; max-width: 34em; font-size: 13px; color: var(--muted); }
@@ -793,11 +798,11 @@
     html:not(.as-list) .pics .where { font-size: 13px; }
   }
   @media (max-width: 799px) {
-    .tools { grid-template-columns: auto auto minmax(0, 1fr); gap: 12px 8px; }
-    .tools .view { grid-column: 1; }
-    .js .tools .f-more { display: inline-flex; align-items: center; grid-column: 2; grid-row: 1; min-height: 52px; }
+    /* Side by side, or one under the other where a language's words are longer. */
+    .tools { display: flex; flex-wrap: wrap; gap: 12px 8px; }
+    .js .tools .f-more { display: inline-flex; align-items: center; min-height: 52px; }
     .js .tools .f-more[hidden] { display: none; }
-    .tools .filters { grid-column: 1 / -1; grid-row: 2; }
+    .tools .filters { flex: 1 0 100%; }
     .js .tools .filters:not(.up) .f-g { display: none; }
     .js .tools .filters:not(.up) .f-r:not(.has) { display: none; }
     html:not(.as-list) .pics .blurb, html:not(.as-list) .pics .nopic .blurb { display: none; }
@@ -1259,7 +1264,7 @@
 
   <section id="stops" data-toc="The 7 stops" aria-labelledby="h-stops">
     <h2 id="h-stops">The 7 stops</h2>
-    <p class="text">Noosa Marina in Tewantin, Yacht Club in Noosaville, Pelican Boats in Noosaville, O-Boat Hire in Noosaville, Terrace Boats in Noosaville, Q Place in Noosa Sound and Hastings St in Noosa Heads.</p>
+    <p class="text">Noosa Marina (Tewantin), Yacht Club (Noosaville), Pelican Boats (Noosaville), O-Boat Hire (Noosaville), Terrace Boats (Noosaville), Q Place (Noosa Sound), Hastings St (Noosa Heads)</p>
     <p class="text">The ferry runs along the river between Noosa Heads and Tewantin, stopping along the way. A slow, easy way to see the river, and you can hop off for lunch. Dogs are welcome on board, and there&#39;s commentary along the way.</p>
     <p class="text">More on the <a href="/places/noosa-ferry/">Noosa Ferry</a>, or see <a href="https://www.noosaferry.com/products/noosa-ferry-cruise/?accordion=timetable#timetable" rel="noopener">the ferry’s own timetable</a>.</p>
     <p class="acts"><a class="btn" href="/map/?show=ferry">See the stops on the map</a></p>
@@ -1286,6 +1291,11 @@
 
 <footer class="wrap foot">
   <div class="foot-in">
+    <section class="foot-c" aria-label="Acknowledgement of Country">
+      <p class="foot-h">Acknowledgement of Country</p>
+      <p>The Noosa App acknowledges the Kabi Kabi people as the Traditional Custodians of the land, waterways and seas of the Noosa region, and pays respect to their Elders past and present. We extend that respect to all Aboriginal and Torres Strait Islander peoples.</p>
+      <a href="https://www.kkpac.org.au/kabi-kabi-country">About Kabi Kabi Country</a>
+    </section>
     <div class="foot-b">
       <span class="name">noosa</span>
       <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
@@ -1423,6 +1433,6 @@
 <script type="application/json" id="ferry-data">{"stops":[["Noosa Marina","Tewantin",[-26.394472,153.041652]],["Yacht Club","Noosaville",[-26.396977,153.055486]],["Pelican Boats","Noosaville",[-26.397346,153.060475]],["O-Boat Hire","Noosaville",[-26.396735,153.064086]],["Terrace Boats","Noosaville",[-26.395246,153.068997]],["Q Place","Noosa Sound",[-26.390859,153.078069]],["Hastings St","Noosa Heads",[-26.387345,153.087914]]],"line":[[-26.394472,153.041652],[-26.394976,153.042055],[-26.394917,153.042495],[-26.39531,153.044362],[-26.396062,153.05387],[-26.396189,153.055013],[-26.396977,153.055486],[-26.396615,153.056004],[-26.396244,153.057451],[-26.396334,153.058462],[-26.396706,153.059383],[-26.397346,153.060475],[-26.396787,153.062023],[-26.396735,153.064086],[-26.395838,153.065152],[-26.394842,153.066199],[-26.394323,153.06744],[-26.394396,153.06848],[-26.394925,153.068882],[-26.395246,153.068997],[-26.394906,153.069901],[-26.39358,153.072725],[-26.392842,153.074004],[-26.391104,153.076573],[-26.390764,153.077522],[-26.390859,153.078069],[-26.390332,153.078742],[-26.389589,153.080222],[-26.388953,153.082244],[-26.387763,153.085837],[-26.387433,153.086564],[-26.387253,153.087122],[-26.387326,153.087594],[-26.387408,153.087805],[-26.387345,153.087914]],"days":[{"toHastings":[["09:00","09:05","09:10","09:15","09:20","09:25","09:35"],["09:45","09:50","09:55","10:00","10:05","10:10","10:20"],["10:30","10:35","10:40","10:45","10:50","10:55","11:05"],["11:15","11:20","11:25","11:30","11:35","11:40","11:50"],["12:00","12:05","12:10","12:15","12:20","12:25","12:35"],["12:45","12:50","12:55","13:00","13:05","13:10","13:20"],["13:30","13:35","13:40","13:45","13:50","13:55","14:05"],["14:15","14:20","14:25","14:30","14:35","14:40","14:50"],["15:00","15:05","15:10","15:15","15:20","15:25","15:35"],["15:45","15:50","15:55","16:00","16:05","16:10","16:20"],["16:30","16:35","16:40","16:45","16:50","16:55","17:05"],["17:15","17:20","17:25",null,"17:35","17:40","17:50"],["18:00","18:05","18:10",null,"18:20","18:25","18:35"]],"toTewantin":[["10:20","10:10","10:05","10:00","09:55","09:50","09:45"],["11:05","10:55","10:50","10:45","10:40","10:35","10:30"],["11:50","11:40","11:35","11:30","11:25","11:20","11:15"],["12:35","12:25","12:20","12:15","12:10","12:05","12:00"],["13:20","13:10","13:05","13:00","12:55","12:50","12:45"],["14:05","13:55","13:50","13:45","13:40","13:35","13:30"],["14:50","14:40","14:35","14:30","14:25","14:20","14:15"],["15:35","15:25","15:20","15:15","15:10","15:05","15:00"],["16:20","16:10","16:05","16:00","15:55","15:50","15:45"],["17:05","16:55","16:50","16:45","16:40","16:35","16:30"],["17:50","17:40","17:35","17:30","17:25","17:20","17:15"],["18:35","18:25","18:20",null,"18:10","18:05","18:00"],["19:20","19:10","19:05",null,"18:55","18:50","18:45"]]}],"on":{"2027-01-02":0,"2027-01-03":0,"2027-01-04":0,"2027-01-05":0,"2027-01-06":0,"2027-01-07":0,"2027-01-08":0,"2027-01-09":0}}</script>
 <script src="/js/ferry-core.js?v=1f4f189f" defer data-root="/"></script>
 <script src="/js/ferry.js?v=7c8e230c" defer data-root="/"></script>
-<script src="/js/lang.js?v=ac733e60" defer data-root="/" data-core="fcfe3fb8" data-langs="da de es fr it nl pt nb sv ja ko zh-Hans zh-Hant"></script>
+<script src="/js/lang.js?v=ac733e60" defer data-root="/" data-core="fcfe3fb8" data-langs="id cs da de es fr it nl pl pt nb fi sv ja ko zh-Hans zh-Hant"></script>
 </body>
 </html>
