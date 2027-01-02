@@ -35,6 +35,7 @@ const CSS = `
   .dt-l strong { display: block; font-weight: 600; color: var(--ink); }
   .dt-l strong a { color: inherit; text-decoration: none; }
   .dt-l strong a:hover { color: var(--laguna); text-decoration: underline; text-underline-offset: 3px; }
+  .dt .dt-l + p, .dt div:has(> .dt-l:last-child) + p.text { margin-top: 14px; }
   .dt-l small { display: block; font-size: 14px; color: var(--muted); }
   .dt-l .lot-p { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .dt-l .lot-p b { font-weight: 600; }
