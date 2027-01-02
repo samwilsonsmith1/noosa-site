@@ -125,11 +125,46 @@ const FERRY_CSS = `  /* The ferry's route over the times: each stop's number, as
   .fm-s b { position: absolute; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 2px solid #fff; border-radius: 26px; background: #2F7488; color: #fff; font-size: 12.5px; font-weight: 600; }
   .fm-s i { position: absolute; left: 0; top: 16px; transform: translateX(-50%); color: var(--ink); font-size: 12.5px; font-style: normal; font-weight: 600; line-height: 16px; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
   .fm-s:nth-of-type(even) i { top: auto; bottom: 16px; }
-  .fm-o { margin-bottom: 24px; }
+  .fm-o { margin-bottom: 0; }
+  /* The ferry itself, about: white, so it isn't taken for a stop. */
+  .fm-b { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: -16px 0 0 -16px; border: 2px solid #2F7488; border-radius: 32px; background: #fff; transition: left 3s linear, top 3s linear; }
+  .fm-b svg, .tr-me svg, .tr-swap svg { width: 18px; height: 18px; fill: none; stroke: #2F7488; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .fm-now { margin: 14px 0 0; }
+  .fm-now h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; }
+  .fm-now ul { margin: 2px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
+  .fm-now p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .trip { margin: 24px 0 28px; padding: 22px; border-radius: 20px; background: var(--surface); scroll-margin-top: 90px; }
+  .trip h2 { margin: 0 0 16px; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; }
+  .tr-f { display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); align-items: end; gap: 10px; }
+  .tr-f label { display: block; font-size: 14px; color: var(--muted); }
+  .tr-f select { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 34px 0 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235D6A71' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 18px; color: var(--ink); font: 600 16px/1.2 inherit; font-family: inherit; appearance: none; -webkit-appearance: none; text-overflow: ellipsis; }
+  .tr-swap, .tr-me { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .tr-swap { width: 46px; height: 48px; padding: 0; }
+  .tr-me { min-height: 46px; margin-top: 14px; padding: 0 20px; }
+  .tr-swap:hover, .tr-me:hover { background: var(--bg); }
+  .tr-me.busy { opacity: 0.55; }
+  .tr-note { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+  .tr-out { margin: 18px 0 0; padding: 0; list-style: none; }
+  .tr-out li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-top: 1px solid var(--hairline); }
+  .tr-out li:last-child { padding-bottom: 0; }
+  .tr-out strong { display: block; font-size: 17px; font-weight: 600; line-height: 1.4; }
+  .tr-out span { display: block; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+  .tr-go { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
+  .tr-p { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .fm-b { transition: none; } }
+  @media (max-width: 480px) {
+    .trip { padding: 20px 18px; }
+    .tr-f { grid-template-columns: minmax(0, 1fr) 46px; }
+    .tr-f label:last-child { grid-row: 2; }
+    .tr-swap { grid-row: 1 / 3; grid-column: 2; align-self: center; margin-top: 26px; }
+    .tr-swap svg { transform: none; }
+  }
   @media (max-width: 700px) {
     .fm .pm-go { left: 8px; right: auto; top: 8px; bottom: auto; padding: 3px 12px; }
     .fm-s b { width: 20px; height: 20px; margin: -10px 0 0 -10px; border-width: 1.5px; font-size: 11px; }
     .fm-s i { display: none; }
+    .fm-b { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+    .fm-b svg { width: 14px; height: 14px; }
     .fm-s:first-of-type i, .fm-s:nth-last-of-type(2) i { display: block; top: auto; bottom: 11px; }
     .fm-s:first-of-type i { left: -10px; transform: none; }
     .fm-s:nth-last-of-type(2) i { left: auto; right: -10px; transform: none; }
@@ -1441,6 +1476,21 @@ ${h.appCard(
       .filter((m) => m !== undefined)
       .sort((a, b) => a - b);
 
+  /** What the trip planner and the ferry's estimated spot go by (js/ferry.js, and the big map): each stop, the line, and eight days of runs. */
+  function ferryData(t) {
+    const known = JSON.parse(readFileSync(new URL('./rides.json', import.meta.url), 'utf8')).ferry;
+    const days = [];
+    const on = {};
+    for (let n = 0; n < 8; n++) {
+      const date = h.addDays(today, n);
+      const { toHastings, toTewantin } = ferryDay(t, date);
+      const day = JSON.stringify({ toHastings, toTewantin });
+      if (!days.includes(day)) days.push(day);
+      on[date] = days.indexOf(day);
+    }
+    return { stops: t.stops.map((s) => [s.name, s.area, known.stops.find((k) => k.name === s.name)?.at ?? null]), line: known.line, days: days.map((d) => JSON.parse(d)), on };
+  }
+
   function ferryPage() {
     const path = '/ferry-times/';
     const found = ferryTimes();
@@ -1517,13 +1567,36 @@ ${body}
     const points = spots.map((s) => ({ lat: s.at[0], lng: s.at[1] }));
     const drawn = points.length > 1 ? h.placeMap(points[0], { w: 720, h: 290, route: [known.line], points, color: '#2F7488' }) : undefined;
     const pct = (n) => `${(n * 100).toFixed(1)}%`;
+    const stopOptions = (on) => t.stops.map((s, i) => `<option value="${i}"${i === on ? ' selected' : ''} translate="no">${esc(s.name)}</option>`).join('');
     const routeMap = drawn
-      ? `  <a class="pm fm" href="/map/?show=ferry" aria-describedby="route-map">
+      ? `  <a class="pm fm" href="/map/?show=ferry" aria-describedby="route-map" data-frame="${drawn.frame.join()}">
     ${drawn.svg}
 ${spots.map((s, i) => `    <span class="fm-s" aria-hidden="true" style="left: ${pct(drawn.at[i][0])}; top: ${pct(drawn.at[i][1])}"><b>${i + 1}</b><i translate="no">${esc(s.name)}</i></span>`).join('\n')}
     <span class="pm-go">Open the map</span>
   </a>
   <p class="pm-o fm-o"><span id="route-map">The route and its stops</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
+  <div class="fm-now" hidden>
+    <h2>Where the ferry is now</h2>
+    <ul></ul>
+    <p>Our estimate from the timetable, not live tracking. It can run early or late.</p>
+  </div>
+
+`
+      : '';
+    // Only with a spot for every stop, and only once its script is there to answer (js/ferry.js).
+    const trip = drawn && spots.length === t.stops.length
+      ? `  <section class="trip" id="trip" aria-labelledby="h-trip" hidden>
+    <h2 id="h-trip">Plan a ferry trip</h2>
+    <div class="tr-f">
+      <label>From<select name="from">${stopOptions(last)}</select></label>
+      <button class="tr-swap" type="button" aria-label="Swap the two stops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3.500 7.500L7 4l3.500 3.500M17 20V4M13.500 16.500L17 20l3.500-3.500"/></svg></button>
+      <label>To<select name="to">${stopOptions(0)}</select></label>
+    </div>
+    <button class="tr-me" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Use my location</button>
+    <p class="tr-note" role="status" hidden></p>
+    <ol class="tr-out" aria-live="polite"></ol>
+    <p class="tr-p">Your location stays in your browser. We never see it or keep it.</p>
+  </section>
 
 `
       : '';
@@ -1532,7 +1605,7 @@ ${spots.map((s, i) => `    <span class="fm-s" aria-hidden="true" style="left: ${
     const intro = `${h.updatedLine(today)}
   <p class="lead">The Noosa Ferry runs along the river between ${esc(t.stops[0].name)} in ${esc(t.stops[0].area)} and ${esc(t.stops[last].name)} in ${esc(t.stops[last].area)}, with ${t.stops.length - 2} stops on the way. These times are from ${theirs}${checked ? `, checked ${esc(h.dayAndDate(checked))}` : ''}.${stale ? ' They may have changed since, so check its page before you go.' : ''}</p>
 
-${routeMap}${jump([['Today', 'today'], ['Tomorrow', 'tomorrow'], ['The days after', 'ahead'], ...(fares.length ? [['Fares', 'fares']] : []), [`The ${t.stops.length} stops`, 'stops']])}`;
+${routeMap}${trip}${jump([['Today', 'today'], ['Tomorrow', 'tomorrow'], ['The days after', 'ahead'], ...(fares.length ? [['Fares', 'fares']] : []), [`The ${t.stops.length} stops`, 'stops']])}`;
 
     const main = `${dayBlock('today', today, 'Today')}
 
@@ -1585,7 +1658,7 @@ ${h.appCard(
         head,
         intro,
         main,
-        script: FERRY_SCRIPT,
+        script: `${FERRY_SCRIPT}${trip ? `<script type="application/json" id="ferry-data">${JSON.stringify(ferryData(t)).replace(/</g, '\\u003c')}</script>\n${h.jsTag('js/ferry-core.js')}${h.jsTag('js/ferry.js')}` : ''}`,
         css: FERRY_CSS,
       }),
     );
@@ -1690,5 +1763,5 @@ ${h.appCard(
     writeFileSync(sitemap, xml);
   }
 
-  return { ferry: { FERRY, ferryTimes, ferryDay, callsAt }, pages: written.length, places: paged.size, removed: gone.map((d) => d.name) };
+  return { ferry: { FERRY, ferryTimes, ferryDay, callsAt, ferryData }, pages: written.length, places: paged.size, removed: gone.map((d) => d.name) };
 }

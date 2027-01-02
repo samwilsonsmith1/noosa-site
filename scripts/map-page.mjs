@@ -169,6 +169,17 @@ const CSS = `
   .stop:hover b { transform: scale(1.1); }
   .stop.picked { z-index: 3000; }
   .stop.picked b { transform: scale(1.3); background: var(--c); border-color: #fff; color: #fff; }
+  .boat { position: absolute; left: -17px; top: -17px; z-index: 3100; width: 34px; height: 34px; pointer-events: none; will-change: transform; }
+  .boat b { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 2.5px solid #2F7488; border-radius: 34px; background: #fff; }
+  .boat svg { width: 19px; height: 19px; fill: none; stroke: #2F7488; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .boat i { position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%); padding: 2px 9px; border-radius: 20px; background: #2F7488; color: #fff; font-size: 12px; font-style: normal; font-weight: 600; line-height: 17px; white-space: nowrap; }
+  .mp-f { margin: 10px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+  .mp-f strong { display: block; color: var(--ink); font-weight: 600; }
+  .mp-f span { display: block; }
+  .mp-f small { display: block; font-size: 13px; color: var(--muted); }
+  .mp-f a { display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; }
+  /* On a phone the card leaves room for the river: where the ferry is, in place of the words about it. */
+  @media (max-width: 700px) { .mp-f.one, .mp-b:has(.mp-f) .mp-w { display: none; } }
   .mp-r { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
   .mp-r li + li { margin-top: 6px; }
   .mp-r strong { display: block; color: var(--ink); font-weight: 600; }
@@ -471,7 +482,7 @@ export function mapPages(ctx, h) {
     return pts.flatMap((q, i) => (i === 0 ? q : [q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]]));
   };
   const rides = {};
-  const { FERRY, ferryTimes, ferryDay, callsAt } = h.ferry;
+  const { FERRY, ferryTimes, ferryDay, callsAt, ferryData } = h.ferry;
   const found = ferryTimes();
   if (found && places.some((p) => p.id === FERRY)) {
     const { t } = found;
@@ -485,7 +496,7 @@ export function mapPages(ctx, h) {
       const last = t.stops.length - 1;
       d[date] = s.filter((x) => x.at).map((x) => [x.i === last ? [] : callsAt(day, x.i, 'toHastings'), x.i === 0 ? [] : callsAt(day, x.i, 'toTewantin')]);
     }
-    rides.ferry = { i: FERRY, l: drawn(known.ferry.line), s: s.filter((x) => x.at).map((x) => [x.n, x.a, ...x.at]), ends: [t.stops[t.stops.length - 1].name, t.stops[0].name], d };
+    rides.ferry = { i: FERRY, l: drawn(known.ferry.line), s: s.filter((x) => x.at).map((x) => [x.n, x.a, ...x.at]), ends: [t.stops[t.stops.length - 1].name, t.stops[0].name], d, t: ferryData(t) };
   }
   const { BUS } = h;
   if (h.addDays(today, 8) >= BUS.from && today <= BUS.to)
@@ -514,7 +525,7 @@ export function mapPages(ctx, h) {
   const early = [`map/noosa.json?v=${h.version('map/noosa.json')}`, 'map/places.json'].map((src) => `<link rel="preload" href="/${src}" as="fetch" crossorigin>`).join('\n');
   const body = `<main>
 ${early}
-<div class="mp" data-ground="map/noosa.json?v=${h.version('map/noosa.json')}" data-walks="map/walks.json?v=${h.version('map/walks.json')}" data-rides="map/rides.json?v=${h.version('map/rides.json')}" data-parking="map/parking.json?v=${h.version('map/parking.json')}" data-parkjs="js/parking.js?v=${h.version('js/parking.js')}" data-weather="js/weather.js?v=${h.version('js/weather.js')}">
+<div class="mp" data-ground="map/noosa.json?v=${h.version('map/noosa.json')}" data-walks="map/walks.json?v=${h.version('map/walks.json')}" data-rides="map/rides.json?v=${h.version('map/rides.json')}" data-ferryjs="js/ferry-core.js?v=${h.version('js/ferry-core.js')}" data-parking="map/parking.json?v=${h.version('map/parking.json')}" data-parkjs="js/parking.js?v=${h.version('js/parking.js')}" data-weather="js/weather.js?v=${h.version('js/weather.js')}">
   <div class="mp-side">
     <h1>Map of Noosa</h1>
     <label class="find"><span class="vh">Find a place by name, street or town</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg><input id="map-find" type="search" placeholder="Find a place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>

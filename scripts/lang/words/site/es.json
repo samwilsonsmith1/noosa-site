@@ -639,5 +639,8 @@
 "Saved":"Guardados",
 "Drag along the day to read each hour":"Arrastra por el día para leer cada hora",
 "Drag along the week to read each tide":"Arrastra por la semana para leer cada marea",
-"Surf and tides are estimates.":"El surf y las mareas son estimaciones."
+"Surf and tides are estimates.":"El surf y las mareas son estimaciones.",
+"Our estimate from the timetable, not live tracking.":"Es nuestra estimación según el horario, no un seguimiento en directo.",
+"Your location stays in your browser. We never see it or keep it.":"Tu ubicación se queda en tu navegador. Nunca la vemos ni la guardamos.",
+"You’re not in Noosa yet. Pick a stop and see the times for now.":"Aún no estás en Noosa. De momento, elige una parada y mira los horarios."
 }

@@ -639,5 +639,8 @@
 "Saved":"Sparat",
 "Drag along the day to read each hour":"Dra längs dagen för att läsa varje timme",
 "Drag along the week to read each tide":"Dra längs veckan för att läsa varje tidvatten",
-"Surf and tides are estimates.":"Surf och tidvatten är uppskattningar."
+"Surf and tides are estimates.":"Surf och tidvatten är uppskattningar.",
+"Our estimate from the timetable, not live tracking.":"Vår uppskattning utifrån tidtabellen, ingen spårning i realtid.",
+"Your location stays in your browser. We never see it or keep it.":"Din plats stannar i webbläsaren. Vi ser eller sparar den aldrig.",
+"You’re not in Noosa yet. Pick a stop and see the times for now.":"Du är inte i Noosa än. Välj ett stopp så länge och se tiderna."
 }
