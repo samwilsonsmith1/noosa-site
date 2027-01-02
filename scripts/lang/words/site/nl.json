@@ -639,5 +639,8 @@
 "Saved":"Bewaard",
 "Drag along the day to read each hour":"Sleep langs de dag om elk uur te lezen",
 "Drag along the week to read each tide":"Sleep langs de week om elk tij te lezen",
-"Surf and tides are estimates.":"Surf en tij zijn schattingen."
+"Surf and tides are estimates.":"Surf en tij zijn schattingen.",
+"Our estimate from the timetable, not live tracking.":"Onze schatting op basis van de dienstregeling, geen live tracking.",
+"Your location stays in your browser. We never see it or keep it.":"Je locatie blijft in je browser. Wij zien of bewaren die nooit.",
+"You’re not in Noosa yet. Pick a stop and see the times for now.":"Je bent nog niet in Noosa. Kies voorlopig een halte en bekijk de tijden."
 }

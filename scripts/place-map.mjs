@@ -16,6 +16,8 @@ export function placeMaps(root) {
   const mercY = (lat) => EARTH * Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2));
   const xy = (lat, lng) => [(EARTH * (lng - m.west) * RAD) / m.unit, (mercY(m.north) - mercY(lat)) / m.unit];
 
+  const latLng = (x, y) => [(2 * Math.atan(Math.exp((mercY(m.north) - y * m.unit) / EARTH)) - Math.PI / 2) / RAD, m.west + (x * m.unit) / EARTH / RAD];
+
   const open = (code) => {
     const pts = [[code[0], code[1]]];
     const b = [code[0], code[1], code[0], code[1]];
@@ -160,6 +162,8 @@ export function placeMaps(root) {
       at: dots.map(([x, y]) => [((x - cx) * s + w / 2) / w, ((y - cy) * s + h / 2) / h]),
       x: ((px - cx) * s + w / 2) / w,
       y: ((py - cy) * s + h / 2) / h,
+      // Its edges, so a script can put something else on it: north, west, south, east.
+      frame: [...latLng(cx - w / 2 / s, cy - h / 2 / s), ...latLng(cx + w / 2 / s, cy + h / 2 / s)].map((n) => Number(n.toFixed(6))),
     };
   };
 }

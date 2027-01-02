@@ -954,6 +954,15 @@
         layer.append(p.e);
       }
     }
+    if (boats.length && !(ride && ride.kind === 'ferry')) return sail();
+    for (const b of boats) {
+      b.e.style.transform = `translate(${toX(b.x).toFixed(1)}px, ${toY(b.y).toFixed(1)}px)`;
+      if (!b.e.isConnected) layer.append(b.e);
+      // Its words stay on the map at the edges.
+      b.half = b.half || b.e.lastChild.offsetWidth / 2 + 6;
+      const x = toX(b.x);
+      b.e.lastChild.style.marginLeft = x > -20 && x < W + 20 ? `${Math.max(b.half - x, Math.min(0, W - b.half - x)).toFixed(1)}px` : '';
+    }
   }
 
   // ---------------------------------------------------------------- picking a place
@@ -968,7 +977,65 @@
   const RIDE = { ferry: { c: '#2F7488' }, bus: { c: '#2C7A57' } };
   let rides; // map/rides.json, once it's here
   let asking;
-  const getRides = () => (asking = asking || fetch(N.at(page.dataset.rides)).then((r) => r.json()).then((r) => (rides = r)).catch(() => (rides = {})));
+  const getRides = () => (asking = asking || Promise.all([fetch(N.at(page.dataset.rides)).then((r) => r.json()), N.need(page.dataset.ferryjs).catch(() => {})]).then(([r]) => (rides = r)).catch(() => (rides = {})));
+  // Where the ferry is about now, by its timetable (Sam, 2 Jan 2027). Always said to be our estimate:
+  // nobody tracks it for us. The rules are the app's (js/ferry-core.js), as on the ferry's own page.
+  const BOAT_MS = 3000;
+  let boats = []; // the ferries out now, each with its mark: { x, y, e }
+  let sailing; // their timer, only while the ferry's up
+  let plying; // the ferry's line and stops, made once
+  const BOAT = '<b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2M12 9.189V13M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6M19.38 19A11.6 11.6 0 0 0 21 13l-8.188-3.639a2 2 0 0 0-1.624 0L3 13.001a11.6 11.6 0 0 0 2.81 7.76M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg></b>';
+  function sail() {
+    const on = ride && ride.kind === 'ferry' && rides.ferry.t && window.NoosaFerry;
+    const F = window.NoosaFerry;
+    const t = on && rides.ferry.t;
+    let now = [];
+    if (on) {
+      plying = plying || F.makeRoute(t.line, t.stops.map((s) => s[2] || undefined));
+      const names = t.stops.map((s) => s[0]);
+      const day = t.days[t.on[N.now().date]] || { toHastings: [], toTewantin: [] };
+      const mins = ((Date.now() + 36e6) % 864e5) / 6e4;
+      const all = F.boatsNow(plying, day, mins);
+      now = all.filter((b) => b.spot);
+      const said = $('.mp-f', card);
+      if (said) {
+        const clock = (x) => (x === 720 ? '12pm' : N.clock(x));
+        const lines = all.length ? all.map((b) => F.boatWords(b, names, clock)) : [F.noBoatWords(day, names, mins, clock)];
+        if (said.dataset.was !== lines.join()) {
+          said.dataset.was = lines.join();
+          $('.mp-f-n', said).replaceChildren(...lines.map((line) => el('span', '', line)));
+        }
+      }
+    }
+    while (boats.length > now.length) boats.pop().e.remove();
+    now.forEach((b, i) => {
+      const [x, y] = place(...b.spot);
+      if (!boats[i]) {
+        const e = el('div', 'boat');
+        e.innerHTML = BOAT;
+        e.append(el('i', '', 'About here'));
+        boats[i] = { e };
+      }
+      Object.assign(boats[i], { x, y });
+    });
+    if (!on) {
+      clearInterval(sailing);
+      sailing = undefined;
+    }
+    ask();
+  }
+  /** Starts the ferry moving, and says where it is on its card (not on a phone's card for one stop, which needs the room). */
+  function setSail(before, one) {
+    if (!rides.ferry.t || !window.NoosaFerry) return;
+    const said = el('div', `mp-f${one ? ' one' : ''}`);
+    const plan = el('a', '', 'Plan a ferry trip');
+    plan.href = N.at('ferry-times/#trip');
+    said.append(el('strong', '', 'Where the ferry is now'), el('div', 'mp-f-n'), el('small', '', 'Our estimate from the timetable, not live tracking.'), ...(one ? [] : [plan]));
+    before.before(said);
+    clearInterval(sailing);
+    sailing = setInterval(() => document.hidden || sail(), BOAT_MS);
+    sail();
+  }
   /** The bus's day: is it running, how often, and what to say. It keeps its own season by this browser's clock. */
   function busNow() {
     const b = rides && rides.bus;
@@ -1075,8 +1142,8 @@
       if (!s) b.append(el('p', 'mp-w', `One way round: Noosa Drive, Weyba Road, Noosa Parade, Hastings Street. Every day till ${N.shortDay(r.to)}.`));
     }
     const acts = el('div', 'mp-a');
-    const more = el('a', 'btn', kind === 'ferry' ? 'All ferry times' : 'About the bus');
-    more.href = N.at(kind === 'ferry' ? 'ferry-times/' : 'free-holiday-bus/');
+    const more = el('a', 'btn', kind === 'ferry' ? 'Plan a ferry trip' : 'About the bus');
+    more.href = N.at(kind === 'ferry' ? `ferry-times/?from=${at + 1}#trip` : 'free-holiday-bus/');
     if (s) {
       acts.append(N.directions(el('a', 'btn', 'Directions'), { n: `${s[0]}, ${kind === 'ferry' ? 'Noosa Ferry stop' : 'bus stop'}`, y: s[2], x: s[3] }));
       more.className = 'btn line';
@@ -1090,6 +1157,7 @@
     }
     b.append(acts, stopRow());
     card.append(b, shutter());
+    if (kind === 'ferry') setSail(acts, true);
     card.setAttribute('aria-label', s ? `${s[0]}, ${kind === 'ferry' ? 'ferry' : 'bus'} stop` : 'Free holiday bus');
     comeIn();
   }
@@ -1223,7 +1291,9 @@
         drawRide('ferry');
         ride = { kind: 'ferry', at: -1 };
         grouped = '';
-        $('.mp-b', card).append(stopRow());
+        const steps = stopRow();
+        $('.mp-b', card).append(steps);
+        setSail(steps);
         address();
         show(route.b, { most: 15.5 });
       });
