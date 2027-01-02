@@ -18,6 +18,10 @@ function* strings(o) {
 export function contentWords({ places = [], areas = [], categories = [], events = [], bigEvents = [], guides = [], bigDays = [] }, today) {
   const out = new Set();
   const add = (...list) => list.forEach((s) => s && typeof s === 'string' && /[a-z]{2}/i.test(s) && out.add(s.trim()));
+  // Questions, answers and their lines. A line's first part is mostly a time or a date, which the app does by itself.
+  const answers = (facts) => {
+    for (const f of facts ?? []) if (!f.until || f.until >= today) add(f.q, f.a, f.link?.label, ...(f.rows ?? []).flatMap(([at, what, note]) => [/^(\d|(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d)/.test(at) ? '' : at, what, note]));
+  };
   categories.forEach((c) => add(c.name));
   areas.forEach((a) => add(a.name, a.blurb));
   for (const p of places) {
@@ -30,14 +34,15 @@ export function contentWords({ places = [], areas = [], categories = [], events 
   }
   for (const e of events) if (!e.on_date || e.on_date >= today) add(e.title, e.blurb);
   for (const b of bigEvents) {
-    add(b.name, b.blurb, b.description, b.usually, b.where);
+    add(b.name, b.blurb, b.description, b.usually, b.where_text);
     (b.ideas ?? []).forEach((i) => add(i.line));
+    answers(b.facts);
   }
   // The days people look up: questions, answers and the lines of each (the app's Holidays pages).
   for (const d of bigDays) {
     add(d.name, d.headline, d.blurb, d.lead);
     for (const e of d.dates ?? []) add(e.label, ...(e.days ?? []).map((x) => x.label));
-    for (const f of d.facts ?? []) if (!f.until || f.until >= today) add(f.q, f.a, f.link?.label, ...(f.rows ?? []).flatMap(([, what, note]) => [what, note]));
+    answers(d.facts);
   }
   for (const f of SHARED) for (const s of strings(read(f))) if (s.includes(' ') && /[a-z]{3}/.test(s) && !/^(M|https?:)/.test(s)) add(s);
   return [...out].filter((s) => !/\.jpg$/.test(s));

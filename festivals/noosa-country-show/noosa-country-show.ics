@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Noosa App//Festivals//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:noosa-country-show-2027-09-10@noosaapp.com.au
+DTSTAMP:20270910T000000Z
+DTSTART;VALUE=DATE:20270910
+DTEND;VALUE=DATE:20270912
+SUMMARY:Noosa Country Show
+LOCATION:Pomona Showgrounds\, Noosa\, Queensland
+DESCRIPTION:Rides\, sideshows and a parade.\nhttps://noosaapp.com.au/festiv
+ als/noosa-country-show/
+URL:https://noosaapp.com.au/festivals/noosa-country-show/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

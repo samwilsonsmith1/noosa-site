@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Noosa App//Festivals//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:noosa-tri-2027-10-27@noosaapp.com.au
+DTSTAMP:20271027T000000Z
+DTSTART;VALUE=DATE:20271027
+DTEND;VALUE=DATE:20271101
+SUMMARY:Noosa Triathlon
+LOCATION:Main Beach\, town and the hinterland\, Noosa\, Queensland
+DESCRIPTION:Five days of racing\, the big tri on Sunday.\nhttps://noosaapp.
+ com.au/festivals/noosa-tri/
+URL:https://noosaapp.com.au/festivals/noosa-tri/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

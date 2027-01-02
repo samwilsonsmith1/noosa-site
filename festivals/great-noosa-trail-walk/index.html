@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Great Noosa Trail Walk: 2 to 4 October 2027 · Noosa App</title>
-<meta name="description" content="2 to 4 October 2027, Cooroy to Pomona, Noosa hinterland. Three days and 56 km of hinterland trails, town to town. A self-guided walk over the October…">
+<meta name="description" content="2 to 4 October 2027, Cooroy to Pomona, Noosa hinterland. Three days and 56 km of hinterland trails, town to town. A walk over the October long weekend…">
 <link rel="canonical" href="https://noosaapp.com.au/festivals/great-noosa-trail-walk/">
 <meta name="apple-itunes-app" content="app-id=6828637417, app-argument=https://noosaapp.com.au/festivals/great-noosa-trail-walk/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosa App">
 <meta property="og:locale" content="en_AU">
 <meta property="og:title" content="Great Noosa Trail Walk">
-<meta property="og:description" content="2 to 4 October 2027, Cooroy to Pomona, Noosa hinterland. Three days and 56 km of hinterland trails, town to town. A self-guided walk over the October…">
+<meta property="og:description" content="2 to 4 October 2027, Cooroy to Pomona, Noosa hinterland. Three days and 56 km of hinterland trails, town to town. A walk over the October long weekend…">
 <meta property="og:image" content="https://noosaapp.com.au/img/main-beach.jpg">
 <meta property="og:image:alt" content="Main Beach, Noosa Heads">
 <meta property="og:url" content="https://noosaapp.com.au/festivals/great-noosa-trail-walk/">
@@ -121,7 +121,7 @@
       "@id": "https://noosaapp.com.au/festivals/great-noosa-trail-walk/#page",
       "url": "https://noosaapp.com.au/festivals/great-noosa-trail-walk/",
       "name": "Great Noosa Trail Walk",
-      "description": "2 to 4 October 2027, Cooroy to Pomona, Noosa hinterland. Three days and 56 km of hinterland trails, town to town. A self-guided walk over the October…",
+      "description": "2 to 4 October 2027, Cooroy to Pomona, Noosa hinterland. Three days and 56 km of hinterland trails, town to town. A walk over the October long weekend…",
       "inLanguage": "en-AU",
       "dateModified": "2027-01-02",
       "isPartOf": {
@@ -181,7 +181,7 @@
       "@type": "Event",
       "@id": "https://noosaapp.com.au/festivals/great-noosa-trail-walk/#event",
       "name": "Great Noosa Trail Walk",
-      "description": "A self-guided walk over the October long weekend through the Noosa hinterland, linking Cooroy, Kin Kin, Cooran and Pomona on up to 56 km of trails: about 21 km on the Saturday from the Butter Factory in Cooroy, 24 km on the Sunday and 10 km on the Monday, finishing in Pomona, with morning and afternoon teas from local community groups along the way. It isn't a race. There's a one-day option too. Registrations for 2027 open on 1 December.",
+      "description": "A walk over the October long weekend through the Noosa hinterland, linking Cooroy, Kin Kin, Cooran and Pomona on up to 56 km of trails. It isn’t a race: volunteers look after the trail, your bags go ahead by road, and there are morning and afternoon tea stops with local produce.",
       "startDate": "2027-10-02",
       "endDate": "2027-10-04",
       "eventStatus": "https://schema.org/EventScheduled",
@@ -201,6 +201,51 @@
           "addressCountry": "AU"
         }
       }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How far is it each day?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Up to 56 km over the three days. Distances are rough until they measure the 2027 tracks. Sat 2 Oct: Cooroy to Kin Kin, about 23 km (Check in at the Butter Factory from 6:45am). Sun 3 Oct: Kin Kin to Cooran, about 23 km (Off at about 8am). Mon 4 Oct: Cooran to Pomona, about 10 km (Off at about 8:45am)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I have to do all three days?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, there are shorter options. Day one takes 260 walkers and the other days 240."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where do you sleep?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In your own tent at their campsites, or book your own bed in each town. They carry your bags between stops, tent included."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I still register?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Registrations for 2027 opened on 1 December. Places are limited."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What isn’t out yet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The final 2027 track, maps and each evening’s dinner. We read their page again every week as it gets close, and add it here."
+          }
+        }
+      ]
     }
   ]
 }
@@ -973,7 +1018,21 @@
     .about { font-size: 16px; }
     .cols { columns: 1; }
   }
+  .qa { margin: 0; padding: 4px 24px; list-style: none; background: var(--surface); border-radius: 20px; }
+  .qa > li { padding: 20px 0; border-top: 1px solid var(--hairline); }
+  .qa > li:first-child { border-top: 0; }
+  .qa h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+  .qa p { margin: 6px 0 0; max-width: 42em; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+  .qa .src { font-size: 14px; color: var(--muted); }
+  .qa .src a { color: inherit; }
+  .qa .times { margin: 12px 0 0; padding: 0; list-style: none; max-width: 34em; font-size: 15px; line-height: 1.5; }
+  .qa .times li { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 16px; padding: 8px 0; border-top: 1px solid var(--hairline); color: var(--ink-soft); }
+  .qa .times b { font-weight: 600; color: var(--ink); }
+  .qa .times .s { display: block; font-size: 14px; color: var(--muted); }
+  h3.sub { margin: 28px 0 12px; font-size: 17px; font-weight: 600; }
+  @media (max-width: 699px) { .qa { padding: 2px 18px; } }
 
+  .pp-b > .guide { margin-bottom: 40px; }
   .fest-when { margin: 14px 0 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
   .fest-when span { margin-left: 10px; font-size: 14px; font-weight: 600; letter-spacing: 0; vertical-align: 2px; }
 </style>
@@ -1011,7 +1070,7 @@
   </div>
   <div class="pp">
   <div class="pp-a">
-  <p class="about">A self-guided walk over the October long weekend through the Noosa hinterland, linking Cooroy, Kin Kin, Cooran and Pomona on up to 56 km of trails: about 21 km on the Saturday from the Butter Factory in Cooroy, 24 km on the Sunday and 10 km on the Monday, finishing in Pomona, with morning and afternoon teas from local community groups along the way. It isn&#39;t a race. There&#39;s a one-day option too. Registrations for 2027 open on 1 December.</p>
+  <p class="about">A walk over the October long weekend through the Noosa hinterland, linking Cooroy, Kin Kin, Cooran and Pomona on up to 56 km of trails. It isn’t a race: volunteers look after the trail, your bags go ahead by road, and there are morning and afternoon tea stops with local produce.</p>
   </div>
   <aside class="pp-s" aria-label="Good to know">
   <p class="acts"><a class="btn" href="https://greatnoosatrailwalk.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=festival-page&amp;utm_content=great-noosa-trail-walk" rel="noopener">Visit their website</a>
@@ -1030,9 +1089,39 @@
     </dl>
   </aside>
   <div class="pp-b">
+  <section class="guide" aria-labelledby="h-know">
+    <h2 id="h-know">What to know</h2>
+      <ul class="qa">
+        <li>
+          <h3>How far is it each day?</h3>
+          <p>Up to 56 km over the three days. Distances are rough until they measure the 2027 tracks.</p>
+          <ul class="times"><li><b>Sat 2 Oct</b><div>Cooroy to Kin Kin, about 23 km<span class="s">Check in at the Butter Factory from 6:45am</span></div></li><li><b>Sun 3 Oct</b><div>Kin Kin to Cooran, about 23 km<span class="s">Off at about 8am</span></div></li><li><b>Mon 4 Oct</b><div>Cooran to Pomona, about 10 km<span class="s">Off at about 8:45am</span></div></li></ul>
+        </li>
+        <li>
+          <h3>Do I have to do all three days?</h3>
+          <p>No, there are shorter options. Day one takes 260 walkers and the other days 240.</p>
+        </li>
+        <li>
+          <h3>Where do you sleep?</h3>
+          <p>In your own tent at their campsites, or book your own bed in each town. They carry your bags between stops, tent included.</p>
+        </li>
+        <li>
+          <h3>Can I still register?</h3>
+          <p>Registrations for 2027 opened on 1 December. Places are limited.</p>
+        </li>
+        <li>
+          <h3>What isn’t out yet?</h3>
+          <p>The final 2027 track, maps and each evening’s dinner. We read their page again every week as it gets close, and add it here.</p>
+        </li>
+      </ul>
+    <p class="count">Details from <a href="https://greatnoosatrailwalk.com.au/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=festival-page&amp;utm_content=great-noosa-trail-walk" rel="noopener">the Great Noosa Trail Walk</a>, read Saturday 2 January 2027.</p>
+  </section>
   <section aria-labelledby="h-with">
     <h2 id="h-with">While you’re there</h2>
     <ul class="plain">
+      <li>In Pomona, where the walk ends up. <strong><a href="/places/pomona-distilling/">Pomona Distilling Co</a></strong></li>
+      <li>Day one goes by the gardens at Lake Macdonald. <strong><a href="/places/noosa-botanic-gardens/">Noosa Botanic Gardens</a></strong></li>
+      <li>The Butter Factory in Cooroy, where it all starts. <strong><a href="/places/butter-factory/">Butter Factory Arts Centre</a></strong></li>
       <li>Where it happens: <strong><a href="/places/butter-factory/">Butter Factory Arts Centre</a></strong></li>
     </ul>
   </section>
@@ -1062,13 +1151,13 @@
             <div class="g-c">Photo: Globalsurfwiki, CC BY-SA 4.0</div>
           </div>
         </a></li>
-        <li><a class="g" href="/festivals/runaway-noosa-marathon/">
-          <div class="g-p"><img src="/img/photos/400/teq/full/teq-160484.jpg" alt="Main Beach, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+        <li><a class="g" href="/festivals/noosa-ultra-trail/">
+          <div class="g-p"><img src="/img/photos/400/teq/full/teq-143236.jpg" alt="Mount Cooroora on the skyline, Noosa Hinterland, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
           <div class="g-b">
-            <div class="g-o">22 May 2027</div>
-            <h3 class="g-t">Runaway Noosa Marathon</h3>
-            <div class="g-s">Starts and finishes in Noosa Heads.</div>
-            <div class="g-m">Noosa Heads · In 5 months</div>
+            <div class="g-o">20 March 2027</div>
+            <h3 class="g-t">Noosa Ultra-Trail</h3>
+            <div class="g-s">Trail running, 15 to 100 km.</div>
+            <div class="g-m">Noosa District Sports Complex, Tewantin · In 3 months</div>
             <div class="g-c">Photo courtesy of Tourism and Events Queensland</div>
           </div>
         </a></li>

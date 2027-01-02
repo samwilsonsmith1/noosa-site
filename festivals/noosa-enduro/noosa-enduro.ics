@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Noosa App//Festivals//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:noosa-enduro-2027-06-26@noosaapp.com.au
+DTSTAMP:20270626T000000Z
+DTSTART;VALUE=DATE:20270626
+DTEND;VALUE=DATE:20270628
+SUMMARY:Noosa Enduro
+LOCATION:Noosa District Sports Complex\, Tewantin\, Noosa\, Queensland
+DESCRIPTION:Bikes and trail runs\, kids too.\nhttps://noosaapp.com.au/festi
+ vals/noosa-enduro/
+URL:https://noosaapp.com.au/festivals/noosa-enduro/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

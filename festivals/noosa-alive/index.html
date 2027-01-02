@@ -189,7 +189,7 @@
       "url": "https://noosaapp.com.au/festivals/noosa-alive/",
       "sameAs": "https://noosaalive.com.au",
       "image": [
-        "https://noosaapp.com.au/img/photos/400/own/sam-the-j-1-v2.jpg"
+        "https://noosaapp.com.au/img/photos/400/own/sam-the-j-2-v2.jpg"
       ],
       "location": {
         "@type": "Place",
@@ -201,6 +201,35 @@
           "addressCountry": "AU"
         }
       }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "When is Noosa Alive in 2027?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Friday 30 July to Sunday 8 August. That’s two weeks later than in other years, so check before you book on last year’s dates."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What sort of things are on?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Opera, ballet, theatre, cabaret, music, writers and talks, in theatres, restaurants and outdoors around Noosa."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When do tickets go on sale?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The 2027 program and tickets aren’t out yet. Their website has a list you can join to hear first. We read their page again every week as it gets close, and add it here."
+          }
+        }
+      ]
     }
   ]
 }
@@ -973,7 +1002,21 @@
     .about { font-size: 16px; }
     .cols { columns: 1; }
   }
+  .qa { margin: 0; padding: 4px 24px; list-style: none; background: var(--surface); border-radius: 20px; }
+  .qa > li { padding: 20px 0; border-top: 1px solid var(--hairline); }
+  .qa > li:first-child { border-top: 0; }
+  .qa h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+  .qa p { margin: 6px 0 0; max-width: 42em; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+  .qa .src { font-size: 14px; color: var(--muted); }
+  .qa .src a { color: inherit; }
+  .qa .times { margin: 12px 0 0; padding: 0; list-style: none; max-width: 34em; font-size: 15px; line-height: 1.5; }
+  .qa .times li { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 16px; padding: 8px 0; border-top: 1px solid var(--hairline); color: var(--ink-soft); }
+  .qa .times b { font-weight: 600; color: var(--ink); }
+  .qa .times .s { display: block; font-size: 14px; color: var(--muted); }
+  h3.sub { margin: 28px 0 12px; font-size: 17px; font-weight: 600; }
+  @media (max-width: 699px) { .qa { padding: 2px 18px; } }
 
+  .pp-b > .guide { margin-bottom: 40px; }
   .fest-when { margin: 14px 0 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
   .fest-when span { margin-left: 10px; font-size: 14px; font-weight: 600; letter-spacing: 0; vertical-align: 2px; }
 </style>
@@ -1007,7 +1050,7 @@
   <p class="fest-when"><time datetime="2027-07-30">30 July to 8 August 2027</time> <span class="tag">In 7 months</span></p>
 
   <div class="gallery one" id="top-photo">
-    <figure><img src="/img/photos/400/own/sam-the-j-1-v2.jpg" alt="Noosa Alive" width="400" height="300" fetchpriority="high" decoding="async"></figure>
+    <figure><img src="/img/photos/400/own/sam-the-j-2-v2.jpg" alt="Noosa Alive" width="400" height="300" fetchpriority="high" decoding="async"></figure>
   </div>
   <div class="pp">
   <div class="pp-a">
@@ -1030,10 +1073,30 @@
     </dl>
   </aside>
   <div class="pp-b">
+  <section class="guide" aria-labelledby="h-know">
+    <h2 id="h-know">What to know</h2>
+      <ul class="qa">
+        <li>
+          <h3>When is Noosa Alive in 2027?</h3>
+          <p>Friday 30 July to Sunday 8 August. That’s two weeks later than in other years, so check before you book on last year’s dates.</p>
+        </li>
+        <li>
+          <h3>What sort of things are on?</h3>
+          <p>Opera, ballet, theatre, cabaret, music, writers and talks, in theatres, restaurants and outdoors around Noosa.</p>
+        </li>
+        <li>
+          <h3>When do tickets go on sale?</h3>
+          <p>The 2027 program and tickets aren’t out yet. Their website has a list you can join to hear first. We read their page again every week as it gets close, and add it here.</p>
+        </li>
+      </ul>
+    <p class="count">Details from <a href="https://noosaalive.com.au?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=festival-page&amp;utm_content=noosa-alive" rel="noopener">Noosa Alive</a>, read Saturday 2 January 2027.</p>
+  </section>
   <section aria-labelledby="h-with">
     <h2 id="h-with">While you’re there</h2>
     <ul class="plain">
       <li>Dinner in the Junction at Light Years before a show at The J. <strong><a href="/places/light-years/">Light Years</a></strong></li>
+      <li>More art by the river in Tewantin. <strong><a href="/places/noosa-regional-gallery/">Noosa Regional Gallery</a></strong></li>
+      <li>An old picture theatre in Pomona, worth the drive. <strong><a href="/places/majestic-theatre/">The Majestic Theatre</a></strong></li>
       <li>Where it happens: <strong><a href="/places/the-j/">The J</a></strong></li>
     </ul>
   </section>
@@ -1063,13 +1126,13 @@
             <div class="g-c">Photo: Globalsurfwiki, CC BY-SA 4.0</div>
           </div>
         </a></li>
-        <li><a class="g" href="/festivals/runaway-noosa-marathon/">
-          <div class="g-p"><img src="/img/photos/400/teq/full/teq-160484.jpg" alt="Main Beach, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+        <li><a class="g" href="/festivals/noosa-ultra-trail/">
+          <div class="g-p"><img src="/img/photos/400/teq/full/teq-143236.jpg" alt="Mount Cooroora on the skyline, Noosa Hinterland, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
           <div class="g-b">
-            <div class="g-o">22 May 2027</div>
-            <h3 class="g-t">Runaway Noosa Marathon</h3>
-            <div class="g-s">Starts and finishes in Noosa Heads.</div>
-            <div class="g-m">Noosa Heads · In 5 months</div>
+            <div class="g-o">20 March 2027</div>
+            <h3 class="g-t">Noosa Ultra-Trail</h3>
+            <div class="g-s">Trail running, 15 to 100 km.</div>
+            <div class="g-m">Noosa District Sports Complex, Tewantin · In 3 months</div>
             <div class="g-c">Photo courtesy of Tourism and Events Queensland</div>
           </div>
         </a></li>
