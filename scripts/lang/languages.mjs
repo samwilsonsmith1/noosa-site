@@ -9,6 +9,7 @@ export const LANGUAGES = [
   { code: 'it', name: 'Italiano', english: 'Italian', locale: 'it-IT' },
   { code: 'nl', name: 'Nederlands', english: 'Dutch', locale: 'nl-NL' },
   { code: 'pt', name: 'Português', english: 'Portuguese', locale: 'pt-BR' },
+  { code: 'nb', name: 'Norsk', english: 'Norwegian', locale: 'nb-NO' },
   { code: 'sv', name: 'Svenska', english: 'Swedish', locale: 'sv-SE' },
   { code: 'ja', name: '日本語', english: 'Japanese', locale: 'ja-JP', stop: '。', gap: '', dot: true },
   { code: 'ko', name: '한국어', english: 'Korean', locale: 'ko-KR', dot: true },
