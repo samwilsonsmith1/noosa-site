@@ -15,7 +15,7 @@ function* strings(o) {
 }
 
 /** Everything a visitor reads that isn't a name, in the English it's written in. */
-export function contentWords({ places = [], areas = [], categories = [], events = [], bigEvents = [], guides = [] }, today) {
+export function contentWords({ places = [], areas = [], categories = [], events = [], bigEvents = [], guides = [], bigDays = [] }, today) {
   const out = new Set();
   const add = (...list) => list.forEach((s) => s && typeof s === 'string' && /[a-z]{2}/i.test(s) && out.add(s.trim()));
   categories.forEach((c) => add(c.name));
@@ -32,6 +32,12 @@ export function contentWords({ places = [], areas = [], categories = [], events 
   for (const b of bigEvents) {
     add(b.name, b.blurb, b.description, b.usually, b.where);
     (b.ideas ?? []).forEach((i) => add(i.line));
+  }
+  // The days people look up: questions, answers and the lines of each (the app's Holidays pages).
+  for (const d of bigDays) {
+    add(d.name, d.headline, d.blurb, d.lead);
+    for (const e of d.dates ?? []) add(e.label, ...(e.days ?? []).map((x) => x.label));
+    for (const f of d.facts ?? []) if (!f.until || f.until >= today) add(f.q, f.a, f.link?.label, ...(f.rows ?? []).flatMap(([, what, note]) => [what, note]));
   }
   for (const f of SHARED) for (const s of strings(read(f))) if (s.includes(' ') && /[a-z]{3}/.test(s) && !/^(M|https?:)/.test(s)) add(s);
   return [...out].filter((s) => !/\.jpg$/.test(s));

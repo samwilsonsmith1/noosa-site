@@ -28,8 +28,13 @@ Noosa Heads, Noosaville, Tewantin, Sunshine Beach and Peregian, plus the Noosa h
 - [Trivia nights in Noosa this week](https://noosaapp.com.au/whats-on/trivia/): which pub, which night
 - [Festivals in Noosa](https://noosaapp.com.au/festivals/): the big ones through the year with their next dates, each with its own page and a calendar file once dates are out
 - [Noosa's free holiday bus](https://noosaapp.com.au/free-holiday-bus/): dates, times, stops and park and ride for Council's free summer loop bus (route 065)
-- [New Year's Eve in Noosa](https://noosaapp.com.au/new-years-eve/): what's on that night, late hours and the free bus home
-- [What's open in Noosa on Christmas Day](https://noosaapp.com.au/christmas-day/): places open and closed on Christmas Day and Boxing Day, with hours
+- [Public holidays in Noosa](https://noosaapp.com.au/public-holidays/): every date this year and next, the Noosa Show holiday included, which days big shops are shut, and whether buses, the ferry, bins and the tip run
+- [School holidays in Noosa](https://noosaapp.com.au/school-holidays/): Queensland school holiday dates for the next two years, what's on in each, and what to do with the kids
+- [Australia Day in Noosa](https://noosaapp.com.au/australia-day/): what's open on 26 January, what's on, parking and the free bus
+- [Easter in Noosa](https://noosaapp.com.au/easter/): what's open each day from Good Friday to Easter Monday, markets, buses and the free bus
+- [Anzac Day in Noosa](https://noosaapp.com.au/anzac-day/): the dawn service and march at Tewantin, which shops are shut and when pubs open
+- [New Year's Eve in Noosa](https://noosaapp.com.au/new-years-eve/): fireworks, what's on that night, road closures and buses home. Through the year it shows how the last one went
+- [What's open in Noosa on Christmas Day](https://noosaapp.com.au/christmas-day/): places open and closed on Christmas Day and Boxing Day, with hours. Through the year it shows who opened last time
 - [How we check](https://noosaapp.com.au/how-we-check/): where the facts come from and how often they're checked
 
 Times and hours on these pages come from each venue's own website or Noosa Council's pages. Each page shows the date it was last updated.
@@ -41,7 +46,7 @@ Times and hours on these pages come from each venue's own website or Noosa Counc
 - [Noosa's beaches](https://noosaapp.com.au/beaches/): which beaches have lifeguards, the national park bays and where dogs can go
 - [Walks and lookouts in Noosa](https://noosaapp.com.au/walks/): the Coastal Walk, the national park, the hinterland climbs and the great walks
 - [Noosa Ferry times](https://noosaapp.com.au/ferry-times/): today's and tomorrow's departures from every stop between Tewantin and Hastings St, fares and how to pay, from the ferry's own timetable
-- [Noosa bus times](https://noosaapp.com.au/bus-times/): which Translink bus goes where around Noosa (routes 620, 622, 626, 627, 628, 629, 630, 631 and 632), with a link to each one's live timetable
+- [Noosa bus timetable](https://noosaapp.com.au/bus-times/): which Translink bus goes where around Noosa (routes 620, 622, 626, 627, 628, 629, 630, 631 and 632), with a link to each one's live timetable
 - [Where to park in Noosa](https://noosaapp.com.au/parking/): car parks near Main Beach, Hastings Street, the national park, Noosa Junction, the river and Sunshine Beach, their time limits, what time they fill on a busy day, and the free summer park and ride
 - [Noosa weather](https://noosaapp.com.au/weather/): the next seven days hour by hour, with rain, wind, UV, surf, sunrise and sunset, what each day suits, and high and low tide times for the whole week (forecast from Open-Meteo)
 - [Noosa with the dog](https://noosaapp.com.au/dog-friendly/): the beaches with a dog area on Noosa Council's list, and the venues and days out where dogs are welcome
