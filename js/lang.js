@@ -135,7 +135,8 @@
       // A chart's own words.
       if (e.tagName === 'svg' && e.translate !== false) for (const c of e.querySelectorAll('text,tspan')) for (const n of c.childNodes) if (n.nodeType === 3) text(n);
       if (skipped(e)) return;
-      if (!e.firstElementChild) {
+      // A list of days and times with a line each ("Monday: noon till late<br>Tuesday: closed") is looked up line by line.
+      if (!e.firstElementChild || (e.tagName === 'DD' && [...e.children].every((c) => c.tagName === 'BR'))) {
         for (const c of e.childNodes) if (c.nodeType === 3) text(c);
         return;
       }

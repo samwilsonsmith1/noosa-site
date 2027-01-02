@@ -836,6 +836,9 @@ const KIND_ICON = { 'live-music': 'music', market: 'basket', trivia: 'question',
 const CSS = `
   @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-latin.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
   @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+1EA0-1EF9,U+20AB; }
+  @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-greek.woff2) format('woff2'); unicode-range: U+0374-0375,U+037E,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03CE; }
+  @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-cyrillic.woff2) format('woff2'); unicode-range: U+0400-045F,U+0490-0491,U+2116; }
   :root { --bg: #F3F5F5; --surface: #FFFFFF; --ink: #1F2D35; --ink-soft: #3B4950; --muted: #5D6A71; --hairline: #E1E6E8; --border: #D5DDE0; --line: #CFD8DB; --knob: #8FA0A6; --laguna: #3F6E82; --ph: #E9EEF0; --tint: #E6EFF2; --gut: 48px; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -1131,6 +1134,8 @@ const CSS = `
   }
   @media (max-width: 389px) { .top .pill { padding: 0 13px; font-size: 14px; } }
   @media (max-width: 374px) { .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .top .pill { padding: 0 11px; font-size: 14px; } }
+  html:is([lang|="th"], [lang|="hi"], [lang|="ja"], [lang|="ko"], [lang|="zh"]) body :not([translate="no"], .brand, .brand *) { letter-spacing: 0 !important; }
+  html:is([lang|="th"], [lang|="hi"]) :is(h1, h2, h3) { line-height: 1.35; }
   @media (min-width: 375px) and (max-width: 430px) { html:not([lang^="en"]) .top .pill { padding: 0 13px; } }
 
   @media (max-width: 800px) {
