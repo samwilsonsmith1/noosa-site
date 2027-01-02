@@ -110,6 +110,7 @@
   });
 })();</script>
 <link rel="expect" href="#top-photo" blocking="render">
+<script>(function(l,n,c){try{n=localStorage.getItem('noosa-lang')}catch(e){}n=n||navigator.language||'en';c=l.indexOf(n)<0?n.split('-')[0]:n;if(l.indexOf(c)<0)return;function f(p){p=fetch('/lang/'+p+c+'.json',{priority:'high'});p.catch(function(){});return p}window.noosaWords={lang:c,app:f(''),site:f('site/')}})(["da","de","es","fr","it","nl","pt","nb","sv","ja","ko","zh-Hans","zh-Hant"])</script>
 <style>
   @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-latin.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
   @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
@@ -173,6 +174,7 @@
   .over:not(.stuck) .pill:hover { background: rgba(255,255,255,0.28); }
 
   .hero { position: relative; height: clamp(460px, 64vh, 640px); overflow: hidden; border-radius: 0 0 32px 32px; background: #22323A; color: #fff; }
+  picture { display: contents; }
   .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hero::before, .hero::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
   .hero::before { top: 0; height: 180px; background: linear-gradient(rgba(18,28,34,0.5), rgba(18,28,34,0)); }
@@ -623,7 +625,7 @@
   </div>
 </header>
 <div class="hero" id="top-photo">
-  <img src="/img/p/teq-full-teq-138689-1400.jpg" srcset="/img/p/teq-full-teq-138689-800.jpg 800w, /img/p/teq-full-teq-138689-1400.jpg 1400w, /img/p/teq-full-teq-138689-2000.jpg 2000w" sizes="(max-width: 700px) 240vw, 100vw" alt="Noosa National Park, Noosa Heads, Queensland" fetchpriority="high" decoding="async">
+  <picture><source type="image/avif" media="(max-width: 440px)" srcset="/img/p/teq-full-teq-138689-phone.avif"><source type="image/avif" srcset="/img/p/teq-full-teq-138689-800.avif 800w, /img/p/teq-full-teq-138689-1400.avif 1400w, /img/p/teq-full-teq-138689-2000.avif 2000w" sizes="(max-width: 700px) 240vw, 100vw"><img src="/img/p/teq-full-teq-138689-1400.jpg" srcset="/img/p/teq-full-teq-138689-800.jpg 800w, /img/p/teq-full-teq-138689-1400.jpg 1400w, /img/p/teq-full-teq-138689-2000.jpg 2000w" sizes="(max-width: 700px) 240vw, 100vw" alt="Noosa National Park, Noosa Heads, Queensland" fetchpriority="high" decoding="async"></picture>
   <div class="wrap">
     <h1>That page isn’t here</h1>
     <p class="sub">It may have moved, or the place may have left the app.</p>
@@ -765,7 +767,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=d8b847f7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
-<script src="/js/lang.js?v=05551614" defer data-root="/" data-core="fcfe3fb8"></script>
+<script src="/js/noosa.js?v=4085b211" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/lang.js?v=ac733e60" defer data-root="/" data-core="fcfe3fb8" data-langs="da de es fr it nl pt nb sv ja ko zh-Hans zh-Hant"></script>
 </body>
 </html>
