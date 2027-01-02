@@ -111,7 +111,7 @@
   });
 })();</script>
 <link rel="expect" href="#top-photo" blocking="render">
-<script>(function(l,n,c){try{n=localStorage.getItem('noosa-lang')}catch(e){}n=n||navigator.language||'en';c=l.indexOf(n)<0?n.split('-')[0]:n;if(l.indexOf(c)<0)return;function f(p){p=fetch('/lang/'+p+c+'.json',{priority:'high'});p.catch(function(){});return p}window.noosaWords={lang:c,app:f(''),site:f('site/')}})(["id","cs","da","de","es","fr","it","nl","pl","pt","nb","fi","sv","ja","ko","zh-Hans","zh-Hant"])</script>
+<script>(function(l,n,c){try{n=localStorage.getItem('noosa-lang')}catch(e){}n=n||navigator.language||'en';c=l.indexOf(n)<0?n.split('-')[0]:n;if(l.indexOf(c)<0)return;function f(p){p=fetch('/lang/'+p+c+'.json',{priority:'high'});p.catch(function(){});return p}window.noosaWords={lang:c,app:f(''),site:f('site/')}})(["id","ms","cs","da","de","es","fr","it","nl","pl","pt","nb","fi","sv","vi","hi","th","ja","ko","zh-Hans","zh-Hant"])</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -177,6 +177,9 @@
 <style>
   @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-latin.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
   @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+1EA0-1EF9,U+20AB; }
+  @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-greek.woff2) format('woff2'); unicode-range: U+0374-0375,U+037E,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03CE; }
+  @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-cyrillic.woff2) format('woff2'); unicode-range: U+0400-045F,U+0490-0491,U+2116; }
   :root { --bg: #F3F5F5; --surface: #FFFFFF; --ink: #1F2D35; --ink-soft: #3B4950; --muted: #5D6A71; --hairline: #E1E6E8; --border: #D5DDE0; --line: #CFD8DB; --knob: #8FA0A6; --laguna: #3F6E82; --ph: #E9EEF0; --tint: #E6EFF2; --gut: 48px; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -476,6 +479,8 @@
   }
   @media (max-width: 389px) { .top .pill { padding: 0 13px; font-size: 14px; } }
   @media (max-width: 374px) { .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .top .pill { padding: 0 11px; font-size: 14px; } }
+  html:is([lang|="th"], [lang|="hi"], [lang|="ja"], [lang|="ko"], [lang|="zh"]) body :not([translate="no"], .brand, .brand *) { letter-spacing: 0 !important; }
+  html:is([lang|="th"], [lang|="hi"]) :is(h1, h2, h3) { line-height: 1.35; }
   @media (min-width: 375px) and (max-width: 430px) { html:not([lang^="en"]) .top .pill { padding: 0 13px; } }
 
   @media (max-width: 800px) {
@@ -1433,6 +1438,6 @@
 <script type="application/json" id="ferry-data">{"stops":[["Noosa Marina","Tewantin",[-26.394472,153.041652]],["Yacht Club","Noosaville",[-26.396977,153.055486]],["Pelican Boats","Noosaville",[-26.397346,153.060475]],["O-Boat Hire","Noosaville",[-26.396735,153.064086]],["Terrace Boats","Noosaville",[-26.395246,153.068997]],["Q Place","Noosa Sound",[-26.390859,153.078069]],["Hastings St","Noosa Heads",[-26.387345,153.087914]]],"line":[[-26.394472,153.041652],[-26.394976,153.042055],[-26.394917,153.042495],[-26.39531,153.044362],[-26.396062,153.05387],[-26.396189,153.055013],[-26.396977,153.055486],[-26.396615,153.056004],[-26.396244,153.057451],[-26.396334,153.058462],[-26.396706,153.059383],[-26.397346,153.060475],[-26.396787,153.062023],[-26.396735,153.064086],[-26.395838,153.065152],[-26.394842,153.066199],[-26.394323,153.06744],[-26.394396,153.06848],[-26.394925,153.068882],[-26.395246,153.068997],[-26.394906,153.069901],[-26.39358,153.072725],[-26.392842,153.074004],[-26.391104,153.076573],[-26.390764,153.077522],[-26.390859,153.078069],[-26.390332,153.078742],[-26.389589,153.080222],[-26.388953,153.082244],[-26.387763,153.085837],[-26.387433,153.086564],[-26.387253,153.087122],[-26.387326,153.087594],[-26.387408,153.087805],[-26.387345,153.087914]],"days":[{"toHastings":[["09:00","09:05","09:10","09:15","09:20","09:25","09:35"],["09:45","09:50","09:55","10:00","10:05","10:10","10:20"],["10:30","10:35","10:40","10:45","10:50","10:55","11:05"],["11:15","11:20","11:25","11:30","11:35","11:40","11:50"],["12:00","12:05","12:10","12:15","12:20","12:25","12:35"],["12:45","12:50","12:55","13:00","13:05","13:10","13:20"],["13:30","13:35","13:40","13:45","13:50","13:55","14:05"],["14:15","14:20","14:25","14:30","14:35","14:40","14:50"],["15:00","15:05","15:10","15:15","15:20","15:25","15:35"],["15:45","15:50","15:55","16:00","16:05","16:10","16:20"],["16:30","16:35","16:40","16:45","16:50","16:55","17:05"],["17:15","17:20","17:25",null,"17:35","17:40","17:50"],["18:00","18:05","18:10",null,"18:20","18:25","18:35"]],"toTewantin":[["10:20","10:10","10:05","10:00","09:55","09:50","09:45"],["11:05","10:55","10:50","10:45","10:40","10:35","10:30"],["11:50","11:40","11:35","11:30","11:25","11:20","11:15"],["12:35","12:25","12:20","12:15","12:10","12:05","12:00"],["13:20","13:10","13:05","13:00","12:55","12:50","12:45"],["14:05","13:55","13:50","13:45","13:40","13:35","13:30"],["14:50","14:40","14:35","14:30","14:25","14:20","14:15"],["15:35","15:25","15:20","15:15","15:10","15:05","15:00"],["16:20","16:10","16:05","16:00","15:55","15:50","15:45"],["17:05","16:55","16:50","16:45","16:40","16:35","16:30"],["17:50","17:40","17:35","17:30","17:25","17:20","17:15"],["18:35","18:25","18:20",null,"18:10","18:05","18:00"],["19:20","19:10","19:05",null,"18:55","18:50","18:45"]]}],"on":{"2027-01-02":0,"2027-01-03":0,"2027-01-04":0,"2027-01-05":0,"2027-01-06":0,"2027-01-07":0,"2027-01-08":0,"2027-01-09":0}}</script>
 <script src="/js/ferry-core.js?v=1f4f189f" defer data-root="/"></script>
 <script src="/js/ferry.js?v=7c8e230c" defer data-root="/"></script>
-<script src="/js/lang.js?v=ac733e60" defer data-root="/" data-core="fcfe3fb8" data-langs="id cs da de es fr it nl pl pt nb fi sv ja ko zh-Hans zh-Hant"></script>
+<script src="/js/lang.js?v=52e80a5a" defer data-root="/" data-core="acab83a5" data-langs="id ms cs da de es fr it nl pl pt nb fi sv vi hi th ja ko zh-Hans zh-Hant"></script>
 </body>
 </html>
