@@ -1532,7 +1532,7 @@ ${spots.map((s, i) => `    <span class="fm-s" aria-hidden="true" style="left: ${
     const intro = `${h.updatedLine(today)}
   <p class="lead">The Noosa Ferry runs along the river between ${esc(t.stops[0].name)} in ${esc(t.stops[0].area)} and ${esc(t.stops[last].name)} in ${esc(t.stops[last].area)}, with ${t.stops.length - 2} stops on the way. These times are from ${theirs}${checked ? `, checked ${esc(h.dayAndDate(checked))}` : ''}.${stale ? ' They may have changed since, so check its page before you go.' : ''}</p>
 
-${routeMap}${jump([['Today', 'today'], ['Tomorrow', 'tomorrow'], ['The days after', 'ahead'], ...(fares.length ? [['Fares', 'fares']] : []), ['Stops', 'stops']])}`;
+${routeMap}${jump([['Today', 'today'], ['Tomorrow', 'tomorrow'], ['The days after', 'ahead'], ...(fares.length ? [['Fares', 'fares']] : []), [`The ${t.stops.length} stops`, 'stops']])}`;
 
     const main = `${dayBlock('today', today, 'Today')}
 
@@ -1557,7 +1557,7 @@ ${fares.map((f) => `      <li>${esc(f)}</li>`).join('\n')}
 `
     : ''
 }
-  <section id="stops" data-toc="Stops" aria-labelledby="h-stops">
+  <section id="stops" data-toc="The ${t.stops.length} stops" aria-labelledby="h-stops">
     <h2 id="h-stops">The ${t.stops.length} stops</h2>
     <p class="text">${list(t.stops.map((s) => `${esc(s.name)}${s.area && s.area !== s.name ? ` in ${esc(s.area)}` : ''}`))}.</p>${ferry.description ? `\n    <p class="text">${esc(ferry.description)}</p>` : ''}
     <p class="text">More on the ${about}${site ? `, or see ${theirs}` : ''}.</p>
