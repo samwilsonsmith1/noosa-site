@@ -1161,6 +1161,10 @@ const CSS = `
   html:is([lang|="th"], [lang|="hi"], [lang|="ja"], [lang|="ko"], [lang|="zh"]) body :not([translate="no"], .brand, .brand *) { letter-spacing: 0 !important; }
   html:is([lang|="th"], [lang|="hi"]) :is(h1, h2, h3) { line-height: 1.35; }
   @media (min-width: 375px) and (max-width: 430px) { html:not([lang^="en"]) .top .pill { padding: 0 13px; } }
+  /* "Get the app" is longest in these, so on a phone their top bar has the mark without its name. */
+  @media (max-width: 430px) { html:is([lang="nl"], [lang="fr"]) .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  @media (max-width: 389px) { html:is([lang="it"], [lang="sv"]) .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  @media (max-width: 340px) { html[lang="nl"] .top .pill { padding: 0 8px; } }
 
   @media (max-width: 800px) {
     :root { --gut: 20px; }
