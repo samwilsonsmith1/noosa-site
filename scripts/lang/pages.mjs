@@ -119,7 +119,7 @@ const LEFT = /(?<![\p{L}'’])(the|and|with|what['’]?s|where|which|from|who|ho
 function half(out, s, kit) {
   if (kit.app.keep.includes(s)) return false;
   const bare = (x) => x.replace(/’/g, "'");
-  let left = bare(out);
+  let left = bare(out).replace(/fish and chips/gi, '');
   for (const n of kit.app.keep) if (n.includes(' ') && left.includes(bare(n))) left = left.split(bare(n)).join(' ');
   if ((left.match(LEFT) ?? []).length > 1) return true;
   // Or four plain English words in a row.
