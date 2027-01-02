@@ -90,6 +90,7 @@ export const SURF_BREAKS = [
       'Below the first lookout on the coastal walk, where the swell churns through the rocks. Fast and powerful, and often called the most intense of the points.',
     swell: 'A bigger east swell',
     wind: 'South or light',
+    tide: 'Low tide',
     season: POINTS_SEASON,
     forWho: 'Experienced surfers only. Watch it from the lookout first.',
     hazards: ['Rocks right where it breaks.', 'Powerful waves and a crowded take-off.', NO_LIFEGUARDS_PARK],
@@ -106,7 +107,7 @@ export const SURF_BREAKS = [
       'A boulder-lined point inside the national park, and the most consistent of the points. Long walls peel along the rocks into the bay, steeper and sometimes hollow when the swell is up.',
     swell: 'A bigger east to south swell',
     wind: 'South east, or light',
-    tide: 'Around mid tide',
+    tide: 'Low to mid tide',
     season: POINTS_SEASON,
     forWho:
       'Surfers who can already turn and hold a line. On a small day it is a good longboard wave; bigger, it gets fast and crowded. Learners are better off at Main Beach with a lesson.',
@@ -128,7 +129,7 @@ export const SURF_BREAKS = [
     about:
       'The outer point, on the eastern side of Granite Bay, and the quietest. It picks up more swell than the points closer to town, but it is a long walk with a board.',
     swell: 'A bigger east to south swell',
-    tide: 'Any tide',
+    tide: 'Low tide',
     season: POINTS_SEASON,
     forWho: 'Experienced surfers who are happy a long way from help.',
     hazards: ['Rocks, urchins and rips.', 'A long walk out, and no lifeguards in the national park.'],
