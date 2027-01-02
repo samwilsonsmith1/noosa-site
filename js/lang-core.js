@@ -29,7 +29,8 @@ function makeTranslator(pack, onMiss) {
     const keep = new Set(pack.keep.map(plain));
     const stop = pack.stop ?? '.';
     const gap = pack.gap ?? ' ';
-    const comma = gap === '' ? '、' : ', ';
+    const wide = gap === '';
+    const comma = !wide ? ', ' : pack.lang.startsWith('zh') ? '，' : '、';
     const names = [...keep].filter((n) => n.includes(' ') && n.length < 40);
     for (const [en, to] of Object.entries(pack.words)) {
         const key = plain(en);
@@ -89,7 +90,10 @@ function makeTranslator(pack, onMiss) {
             out = m.length > 3 ? dates.M[mi] : dates.m[mi];
         if (!out)
             return undefined;
-        return y && d ? `${out} ${y}` : out;
+        if (!y || !d)
+            return out;
+        const first = dates.f.My.includes('년') ? '년 ' : dates.f.My.includes('年') ? '年' : '';
+        return first ? `${y}${first}${out}` : `${out} ${y}`;
     }
     function figures(s) {
         const day = date(s);
@@ -240,9 +244,9 @@ function makeTranslator(pack, onMiss) {
             [/\n+/, '\n'],
             [/ · /, ' · '],
             [/(?<=[.!?][\uE000-\uF8FF]*) (?=[\uE000-\uF8FF]*[A-Z0-9"'$])/, gap],
-            [/; /, '; '],
+            [/; /, wide ? '；' : '; '],
             [/, /, comma],
-            [/: /, ': '],
+            [/: /, wide ? '：' : ': '],
         ]) {
             const bits = s.split(at);
             if (bits.length < 2)
@@ -264,6 +268,8 @@ function makeTranslator(pack, onMiss) {
             const sure = done.filter((x) => x.sure).length;
             if (sure === 0 || ([', ', ': '].includes(at.source) && sure < done.length))
                 continue;
+            if (done.every((x) => LETTER.test(x.text) && s.includes(x.text)))
+                return { text: s, sure: sure === done.length };
             return { text: done.map((x) => x.text).join(join), sure: sure === done.length };
         }
         return undefined;

@@ -3180,5 +3180,12 @@
 "Where are you getting off?":"Onde você desembarca?",
 "Closest to you":"A mais perto de você",
 "You get on here":"Você embarca aqui",
-"You get off here":"Você desembarca aqui"
+"You get off here":"Você desembarca aqui",
+"{0}, a day in Noosa:":"{0}, um dia em Noosa:",
+"{0}m, flat":"{0}m, sem onda",
+"{0}m, small":"{0}m, pequeno",
+"{0}m, fun":"{0}m, divertido",
+"{0}m, bumpy":"{0}m, mexido",
+"{0}m, messy":"{0}m, bagunçado",
+"{0}m, big":"{0}m, grande"
 }

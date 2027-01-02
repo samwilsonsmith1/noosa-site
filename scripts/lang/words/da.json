@@ -3180,5 +3180,12 @@
 "Where are you getting off?":"Hvor står du af?",
 "Closest to you":"Tættest på dig",
 "You get on here":"Her står du på",
-"You get off here":"Her står du af"
+"You get off here":"Her står du af",
+"{0}, a day in Noosa:":"{0}, en dag i Noosa:",
+"{0}m, flat":"{0}m, fladt",
+"{0}m, small":"{0}m, små",
+"{0}m, fun":"{0}m, sjovt",
+"{0}m, bumpy":"{0}m, ujævnt",
+"{0}m, messy":"{0}m, rodet",
+"{0}m, big":"{0}m, store"
 }
