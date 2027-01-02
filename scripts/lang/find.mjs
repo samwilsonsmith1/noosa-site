@@ -1,9 +1,19 @@
+import { readFileSync } from 'node:fs';
+
 // What people type into search in their own language, and the English word search knows it by.
 // Each row is the English word, then the words for it in the order of CODES, commas between.
 // No accents needed: search takes them off both sides. "swim" only ever finds beaches with
 // lifeguards, so anything about swimming goes there, never to "beach".
-const CODES = ['de', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'da', 'ja', 'ko', 'zh-Hans'];
-const ROWS = `
+// Traditional Chinese: the Simplified column, in the characters hant.mjs wrote to find-hant.json.
+const HANT = JSON.parse(readFileSync(new URL('./find-hant.json', import.meta.url), 'utf8'));
+export const CODES = ['de', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'da', 'ja', 'ko', 'zh-Hans'];
+/** Words people in Taiwan and Hong Kong type that the Simplified column has no twin for. */
+const HANT_ALSO = {
+  咖啡廳: 'coffee', 飯店: 'stay', 旅館: 'stay', 腳踏車: 'bike', 單車: 'bike', 瑜珈: 'yoga', 賞鯨: 'whales', 公車: 'bus',
+  景點: 'lookout', 登山: 'walk', 行山: 'walk', 立槳: 'kayak', 沖浪: 'surf', 夜市: 'market', 煙火: 'fireworks', 戲院: 'cinema',
+  義式料理: 'italian', 游水: 'swim', 狗狗: 'dogs', 寵物友善: 'dogs', 下午茶: 'coffee',
+};
+export const ROWS = `
 coffee|kaffee,cafe,kaffeehaus|cafe,cafes|caffe,caffetteria,cappuccino|cafe,cafeteria|cafe,cafeteria|koffie|kaffe,fika,kafe|kaffe,cafe|コーヒー,カフェ,珈琲,喫茶|커피,카페|咖啡,咖啡馆,咖啡店
 beer|bier,brauerei,kneipe|biere,brasserie artisanale,pub|birra,birrificio,pub|cerveza,cerveceria,pub|cerveja,cervejaria,pub|bier,brouwerij,kroeg|ol,bryggeri,pub|ol,bryggeri,pub|ビール,醸造所,パブ|맥주,양조장,펍|啤酒,酿酒厂,酒馆
 cocktails|cocktail,cocktails|cocktail,cocktails|cocktail|coctel,cocteles|coquetel,drinques|cocktail,cocktails|cocktail,drinkar|cocktail,cocktails|カクテル|칵테일|鸡尾酒
@@ -79,7 +89,8 @@ export function findWords(code) {
   for (const row of ROWS.trim().split('\n')) {
     const [en, ...langs] = row.split('|');
     if (langs.length !== CODES.length) throw new Error(`find.mjs: ${en} has ${langs.length} languages`);
-    for (const word of langs[at].split(',')) out[word] ??= en;
+    for (const word of langs[at].split(',')) out[HANT[word] && code === 'zh-Hant' ? HANT[word] : word] ??= en;
   }
+  if (code === 'zh-Hant') for (const [word, en] of Object.entries(HANT_ALSO)) out[word] ??= en;
   return out;
 }
