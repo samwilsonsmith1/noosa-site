@@ -21,7 +21,8 @@ import { LANGUAGES } from './languages.mjs';
 import { asDocument, decode, parsePage, rawText } from './page-dom.mjs';
 
 const PAGES_IN = { de: 'de', fr: 'fr', nl: 'nl', it: 'it', es: 'es', sv: 'sv', 'zh-Hans': 'zh' };
-const CODES = Object.keys(PAGES_IN);
+// --in=de does one of them, for a quick look.
+const CODES = Object.keys(PAGES_IN).filter((c) => !process.argv.some((a) => a.startsWith('--in=') && a !== `--in=${c}`));
 const OWN = CODES.map((c) => (PAGES_IN[c] === c ? c : `${c}:${PAGES_IN[c]}`)).join(' ');
 // A page with more than this share of its letters still in English (a guide that went up today) opens as
 // usual, but search engines are sent to the English one till its words are in. Then it sorts itself out.
@@ -132,7 +133,8 @@ function makePage(path, source, lang, kit) {
   const say = (s) => {
     if (cuts.has(s)) return cuts.get(s);
     const sure = t.sure(s);
-    if (sure === undefined && !kit.app.keep.includes(s)) head.add(s);
+    // Listed a sentence at a time, as the words are: one line then does for all the places.
+    if (sure === undefined && !kit.app.keep.includes(s)) for (const x of s.split(/(?<=[.!?]) (?=[A-Z0-9"'$])/)) if (t.sure(x) === undefined) head.add(x);
     return sure ?? t(s);
   };
   // js/lang.js has done the title, perhaps in part: again from the English, to know if it's whole.

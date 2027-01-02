@@ -121,11 +121,11 @@ const FORM = `      <div class="bf">
             <label for="relationship">Your connection to the business</label>
             <select id="relationship" name="relationship" required>
               <option value="">Choose one</option>
-              <option>Owner</option>
-              <option>Manager</option>
-              <option>Staff</option>
-              <option>Marketing or agency</option>
-              <option>Other</option>
+              <option value="Owner">Owner</option>
+              <option value="Manager">Manager</option>
+              <option value="Staff">Staff</option>
+              <option value="Marketing or agency">Marketing or agency</option>
+              <option value="Other">Other</option>
             </select>
 
             <div class="trap" aria-hidden="true">
@@ -158,10 +158,10 @@ const CARDS = `      <details class="ask" id="ask">
 
             <label for="c_many">About how many</label>
             <select id="c_many" name="many">
-              <option>A handful</option>
-              <option selected>About 50</option>
-              <option>About 100</option>
-              <option>More than 100</option>
+              <option value="A handful">A handful</option>
+              <option value="About 50" selected>About 50</option>
+              <option value="About 100">About 100</option>
+              <option value="More than 100">More than 100</option>
             </select>
 
             <div class="pair">

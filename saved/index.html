@@ -869,7 +869,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=6297e093" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=04ef12be" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script defer>
 document.addEventListener('DOMContentLoaded', function () {
   var N = window.Noosa, box = document.getElementById('list'), acts = document.getElementById('acts');
@@ -896,7 +896,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (sent.length) acts.append(button('btn', 'Keep them all', function (b) { N.saved.set(sent.concat(N.saved.all())); b.textContent = 'Saved to your list'; b.disabled = true; }));
     else {
       acts.append(button('btn', 'Share this list', function (b) {
-        var url = location.origin + location.pathname + '?p=' + N.saved.all().join(',');
+        var url = location.origin + N.path + '?p=' + N.saved.all().join(',');
         var done = function () { b.textContent = 'Link copied'; setTimeout(function () { b.textContent = 'Share this list'; }, 2500); };
         if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: 'A list for Noosa', url: url }).catch(function () {});
         else if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt2(url); }); else prompt2(url);
@@ -926,6 +926,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }, function () { box.append(N.el('p', 'sn', 'Your list didn’t load. Check your connection and try again.')); });
 });
 </script>
-<script src="/js/lang.js?v=52e80a5a" defer data-root="/" data-core="acab83a5" data-langs="id ms cs da de es fr it nl pl pt nb fi sv vi hi th ja ko zh-Hans zh-Hant"></script>
+<script src="/js/lang.js?v=30f264af" defer data-root="/" data-core="acab83a5" data-langs="id ms cs da de es fr it nl pl pt nb fi sv vi hi th ja ko zh-Hans zh-Hant"></script>
 </body>
 </html>

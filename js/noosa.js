@@ -643,6 +643,58 @@
     });
   }
 
+  // One big photo at a time (the Summer Swim's page): a swipe moves along, and so do these buttons.
+  $$('.flip').forEach((box) => {
+    const row = $('.flip-s', box);
+    const pages = $$('figure', row);
+    const end = pages.length - 1;
+    const step = () => pages[1].offsetLeft - pages[0].offsetLeft;
+    const near = () => Math.max(0, Math.min(end, Math.round(row.scrollLeft / step())));
+    let at = 0;
+    let going; // a button is taking it there, so the photos on the way aren't counted
+    let still;
+    const button = (cls, label, path, by) => {
+      const b = el('button', cls);
+      b.type = 'button';
+      b.setAttribute('aria-label', label);
+      b.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+      b.addEventListener('click', () => {
+        going = true;
+        show(Math.max(0, Math.min(end, at + by)));
+        row.scrollTo({ left: at * step(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+      return b;
+    };
+    const back = button('fl-b', 'Photo before', 'm15 18-6-6 6-6', -1);
+    const next = button('fl-n', 'Next photo', 'm9 18 6-6-6-6', 1);
+    const count = el('span');
+    count.setAttribute('role', 'status');
+    const show = (i) => {
+      at = i;
+      count.textContent = `${i + 1} of ${pages.length}`;
+      // The ones either side load now, so the next is there when it's asked for.
+      [i - 1, i, i + 1].forEach((n) => pages[n] && ($('img', pages[n]).loading = 'eager'));
+      // At an end its button goes, and a keyboard moves to the other one.
+      const held = d.activeElement;
+      back.hidden = i === 0;
+      next.hidden = i === end;
+      if (held === back && back.hidden) next.focus({ preventScroll: true });
+      if (held === next && next.hidden) back.focus({ preventScroll: true });
+    };
+    row.addEventListener('scroll', () => {
+      if (!going && near() !== at) show(near());
+      clearTimeout(still);
+      still = setTimeout(() => {
+        going = false;
+        if (near() !== at) show(near());
+      }, 140);
+    }, { passive: true });
+    show(0);
+    const over = el('div', 'flip-o');
+    over.append(back, next, count);
+    box.append(over);
+  });
+
   // ---------------------------------------------------------------- the clock behind all of it
 
   const beats = [];
