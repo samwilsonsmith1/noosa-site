@@ -363,7 +363,7 @@
 "Not yet. It's on iPhone for now, from the App Store.":"還沒有。目前在iPhone上，從App Store下載。",
 "How do I get my business in it?":"怎麼把我的店放進去？",
 "Listings are free. Send your details through the form on our <1>For businesses</1> page, or email <2>{0}</2>.":"刊登免費。在我們的<1>商家專區</1>頁面用表格提交資料，或發郵件到<2>{0}</2>。",
-"Run a business in Noosa?":"在Noosa開店？",
+"Run a business in Noosa?":"在Noosa有店或有生意？",
 "Car parks, time limits and when they fill up":"停車場、限時和何時停滿",
 "Most parking in Noosa is free. Near the beach there are time limits from 8am to 5pm, and on a busy day the spots go early. This summer the easy way in is the free park and ride.":"Noosa大部分停車免費。靠近海灘的地方8:00至17:00有限時，忙的日子很早就停滿。今年夏天輕鬆的來法是免費的停車換乘。",
 "Leave the car at the AFL Grounds on Weyba Road, then hop on the free bus to Hastings Street. There are more than 400 free spaces. It runs every day until {0}.":"把車停在Weyba Road的AFL Grounds，再坐免費巴士到Hastings Street。有400多個免費車位。每天運行到{0}。",
@@ -741,5 +741,14 @@
 "Hop off here":"在這裡下車",
 "Which bus to catch, when, and where it is now":"該坐哪班公車、什麼時候，以及它現在在哪",
 "Live buses on the map":"地圖上的即時公車",
-"Where every local bus is right now":"每輛本地公車此刻的位置"
+"Where every local bus is right now":"每輛本地公車此刻的位置",
+"The Today screen over Main Beach: 24 degrees and sunny, with low tide, sunset, water and surf below":"Main Beach照片上的「今天」頁面：24度，晴，下方是低潮、日落、水溫和浪況",
+"Big events: the Noosa Summer Swim, Festival of Surfing, Runaway Noosa Marathon and Noosa Food and Wine Festival":"大型活動：Noosa Summer Swim、Festival of Surfing、Runaway Noosa Marathon和Noosa Food and Wine Festival",
+"The map: places from the North Shore to Sunshine Beach as round pins and groups":"地圖：從North Shore到Sunshine Beach的地點，以圓形圖釘和分組顯示",
+"A day in the plan: Little Cove at 7am, Noosa Botanic Gardens, lunch at the Apollonian Hotel, Lake Cootharaba, then sunset on Mount Tinbeerwah":"計劃中的一天：7:00 Little Cove，Noosa Botanic Gardens，在Apollonian Hotel吃午餐，Lake Cootharaba，最後在Mount Tinbeerwah看日落",
+"Saved for later on the Plan: Boiling Pot, Granite Bay and Sunshine Beach":"計劃裡留著以後看的：Boiling Pot、Granite Bay和Sunshine Beach",
+"Sunshine Beach from above":"俯瞰Sunshine Beach",
+"Send us your details, your own photos or a correction, and we'll check it before it goes in. Listings are free. Questions? Email <1>noosaapp@gmail.com</1>.":"把店鋪資訊、自己拍的照片或需要更正的地方發給我們，核實後就會上線。收錄免費。有問題？請發郵件到<1>noosaapp@gmail.com</1>。",
+"Find it on our map":"在我們的地圖上查看",
+"Surfers waiting at the points":"衝浪者在浪點等浪"
 }

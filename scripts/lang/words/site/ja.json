@@ -363,7 +363,7 @@
 "Not yet. It's on iPhone for now, from the App Store.":"まだです。今のところiPhone用で、App Storeにあります。",
 "How do I get my business in it?":"うちのお店を載せるには？",
 "Listings are free. Send your details through the form on our <1>For businesses</1> page, or email <2>{0}</2>.":"掲載は無料です。<1>お店の方へ</1>のページのフォームで詳細を送るか、<2>{0}</2>へメールしてください。",
-"Run a business in Noosa?":"Noosaでお店をしていますか？",
+"Run a business in Noosa?":"Noosaでお店をされていますか？",
 "Car parks, time limits and when they fill up":"駐車場、時間制限、埋まる時間",
 "Most parking in Noosa is free. Near the beach there are time limits from 8am to 5pm, and on a busy day the spots go early. This summer the easy way in is the free park and ride.":"Noosaの駐車場はほとんど無料です。ビーチの近くは8:00〜17:00に時間制限があり、混む日は早く埋まります。この夏の楽な来方は、無料のパークアンドライドです。",
 "Leave the car at the AFL Grounds on Weyba Road, then hop on the free bus to Hastings Street. There are more than 400 free spaces. It runs every day until {0}.":"Weyba RoadのAFL Groundsに車を停めて、無料バスでHastings Streetへ。無料の駐車スペースが400台以上あります。{0}まで毎日運行。",
@@ -741,5 +741,14 @@
 "Hop off here":"ここで降りる",
 "Which bus to catch, when, and where it is now":"どのバスに、いつ乗るか、今どこにいるか",
 "Live buses on the map":"地図でバスの現在地を見る",
-"Where every local bus is right now":"すべての路線バスが今どこにいるか"
+"Where every local bus is right now":"すべての路線バスが今どこにいるか",
+"The Today screen over Main Beach: 24 degrees and sunny, with low tide, sunset, water and surf below":"Main Beachの写真にのった「今日」の画面：24度で晴れ、下に干潮、日の入り、水温、サーフィン",
+"Big events: the Noosa Summer Swim, Festival of Surfing, Runaway Noosa Marathon and Noosa Food and Wine Festival":"大きなイベント：Noosa Summer Swim、Festival of Surfing、Runaway Noosa Marathon、Noosa Food and Wine Festival",
+"The map: places from the North Shore to Sunshine Beach as round pins and groups":"地図：North ShoreからSunshine Beachまでの場所を丸いピンとまとまりで表示",
+"A day in the plan: Little Cove at 7am, Noosa Botanic Gardens, lunch at the Apollonian Hotel, Lake Cootharaba, then sunset on Mount Tinbeerwah":"プランの1日：7:00にLittle Cove、Noosa Botanic Gardens、Apollonian Hotelでランチ、Lake Cootharaba、最後はMount Tinbeerwahで夕日",
+"Saved for later on the Plan: Boiling Pot, Granite Bay and Sunshine Beach":"プランの「あとで」に保存：Boiling Pot、Granite Bay、Sunshine Beach",
+"Sunshine Beach from above":"上空から見たSunshine Beach",
+"Send us your details, your own photos or a correction, and we'll check it before it goes in. Listings are free. Questions? Email <1>noosaapp@gmail.com</1>.":"お店の情報、ご自身で撮った写真、修正したい点をお送りください。確認してから掲載します。掲載は無料です。ご質問は<1>noosaapp@gmail.com</1>までメールでどうぞ。",
+"Find it on our map":"地図で見る",
+"Surfers waiting at the points":"ポイントで波を待つサーファーたち"
 }
