@@ -67,7 +67,7 @@ function dayYears(words) {
 
 export function makePack(lang, given, keep) {
   const words = { ...dayYears(given), ...given };
-  const pack = { lang: lang.code, v: '', words, keep, ...(lang.dot ? {} : { comma: true }), ...(lang.stop ? { stop: lang.stop, gap: lang.gap } : {}), dates: datesOf(lang.locale) };
+  const pack = { lang: lang.code, v: '', words, keep, ...(lang.dot ? {} : { comma: true }), ...(lang.stop !== undefined ? { stop: lang.stop, gap: lang.gap } : {}), dates: datesOf(lang.locale) };
   pack.v = hash(pack);
   return pack;
 }

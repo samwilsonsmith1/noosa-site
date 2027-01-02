@@ -11,6 +11,7 @@ const DATE_IN = new RegExp(`\\b(?:(?:${D}|${D3}) )?\\d{1,2} (?:${M}|${M3})(?: \\
 const TIME_IN = /(\d{1,2})(?:[:.](\d\d))?(?: ?(am|pm))\b/g;
 const TIMES_IN = /(\d{1,2})(?:[:.](\d\d))?–(\d{1,2}(?:[:.]\d\d)? ?(am|pm))\b/g;
 const DATE_SPAN = new RegExp(`^(\\d{1,2})(?:–| to )(\\d{1,2} (?:${M}|${M3})(?: \\d{4})?)$`);
+const DATES_OVER = new RegExp(`^(\\d{1,2} (?:${M}|${M3}))(?: – |–| to )(\\d{1,2} (?:${M}|${M3})) (\\d{4})$`);
 const CLOCK = '\\d{1,2}(?:[:.]\\d\\d)?(?:am|pm)?';
 const HOURS = new RegExp(`^(?:(${D3})(?:–(${D3}))? )?(${CLOCK}|noon)–(${CLOCK}|midnight|late|noon)$`);
 const LONG_HOURS = new RegExp(`^(Open )?(every day|(?:${D3})(?:(?: to |, | and )(?:${D3}))*):? (${CLOCK}|noon) (?:to|till) (.+)$`);
@@ -19,7 +20,20 @@ const ADDRESS = /^(?:@[\w.]+|[\w.+-]+@[\w.-]+|(?:[\w-]+\.)+[a-z]{2,}(?:\/\S*)?)$
 const LETTER = /[A-Za-zÀ-ɏ]/;
 const plain = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ');
 const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’‘`]/g, '').replace(/[\s.,!?·/-]+/g, ' ').trim();
-const upper = (s) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
+const nested = (s) => {
+    const open = [];
+    for (const c of s.match(/[\uE000-\uF8FF]/g) ?? []) {
+        const at = c.charCodeAt(0);
+        if (at % 2 === 0)
+            open.push(at);
+        else if (open.pop() !== at - 1)
+            return false;
+    }
+    return !open.length;
+};
+const marksOf = (s) => s.replace(/[^\uE000-\uF8FF]+/g, '');
+const unmarked = (s) => s.replace(/^[\uE000-\uF8FF]+/, '');
+const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function makeTranslator(pack, onMiss) {
@@ -31,7 +45,13 @@ function makeTranslator(pack, onMiss) {
     const gap = pack.gap ?? ' ';
     const wide = gap === '';
     const comma = !wide ? ', ' : pack.lang.startsWith('zh') ? '，' : '、';
-    const names = [...keep].filter((n) => n.includes(' ') && n.length < 40);
+    const dots = pack.lang === 'tr';
+    const big = (raw) => {
+        const s = unmarked(raw);
+        return raw.slice(0, raw.length - s.length) + (dots && s.startsWith('i') ? `İ${s.slice(1)}` : upper(s));
+    };
+    const small = (s) => (dots && /^[Iİ]/.test(s) ? (s.startsWith('I') ? 'ı' : 'i') + s.slice(1) : lower(s));
+    const names = [...keep].filter((n) => n.includes(' ') && n.length < 40).map((n) => n.toLowerCase());
     for (const [en, to] of Object.entries(pack.words)) {
         const key = plain(en);
         if (!/\{\d\}/.test(key)) {
@@ -45,25 +65,27 @@ function makeTranslator(pack, onMiss) {
         gapped.push({
             re: new RegExp(`^${bits.map(escape).join('(.+?)')}$`),
             last: bits.length === 3 && bits[1] === ' and ' && !bits[0] && !bits[2] ? /^(.+) and (.+?)$/ : undefined,
+            stopped: key.endsWith('.'),
             dot: key.includes(' · '),
             colon: key.includes(':'),
             to: to.replace(/\{(\d)\}/g, (_, n) => `{${order.indexOf(n)}}`),
             letters: bits.join('').replace(/[^A-Za-z]/g, '').length,
             longest,
-            names: longest.trim().length > 3 ? names.map((n) => n.toLowerCase()).filter((n) => n.includes(longest.trim().toLowerCase())) : [],
+            names: longest.trim().length > 3 ? names.filter((n) => n.includes(longest.trim().toLowerCase())) : [],
             at: /^[^A-Za-z]* at [^A-Za-z]*$/.test(key) ? bits.findIndex((b) => b === ' at ') : undefined,
         });
     }
     gapped.sort((a, b) => b.letters - a.letters);
+    const stopsFirst = [...gapped.filter((g) => g.stopped), ...gapped.filter((g) => !g.stopped)];
     const time = (s) => pack.clock12
         ? s
         : s.replace(TIMES_IN, '$1:$2$4–$3').replace(/:(?=[ap]m–)/, '').replace(TIME_IN, (_, h, m, half) => `${(Number(h) % 12) + (half === 'pm' ? 12 : 0)}:${m ?? '00'}`);
+    const { dates } = pack;
     function date(s) {
         const hit = DATE.exec(s);
         if (!hit || !(hit[1] || hit[3]))
             return undefined;
         const [, w, d, m, y] = hit;
-        const { dates } = pack;
         const wi = w ? DAYS.findIndex((x) => x.startsWith(w)) : -1;
         const mi = m ? MONTHS.findIndex((x) => x.startsWith(m)) : -1;
         const long = (w?.length ?? 0) > 3 || (m?.length ?? 0) > 3;
@@ -92,8 +114,8 @@ function makeTranslator(pack, onMiss) {
             return undefined;
         if (!y || !d)
             return out;
-        const first = dates.f.My.includes('년') ? '년 ' : dates.f.My.includes('年') ? '年' : '';
-        return first ? `${y}${first}${out}` : `${out} ${y}`;
+        const day = fill(long ? f.dM : f.dm);
+        return out.replace(day, f.My.replace('{M}', day).replace('{y}', y));
     }
     function figures(s) {
         const day = date(s);
@@ -103,6 +125,12 @@ function makeTranslator(pack, onMiss) {
         const last = span && date(span[2]);
         if (span && last)
             return last.replace(/(?<!\d)\d{1,2}(?!\d|月|월)(\.?)/, (d, dot) => `${span[1]}${dot}–${d}`);
+        const over = dates.f.My.startsWith('{y}') ? DATES_OVER.exec(s) : null;
+        if (over) {
+            const [from, to] = [date(`${over[1]} ${over[3]}`), date(over[2])];
+            if (from && to)
+                return `${from} – ${to}`;
+        }
         const ends = s.split(' – ');
         if (ends.length === 2) {
             const [from, to] = ends.map(date);
@@ -148,17 +176,17 @@ function makeTranslator(pack, onMiss) {
         if (first !== first.toLowerCase()) {
             const low = words.get(lower(s));
             if (low !== undefined)
-                return upper(low);
+                return big(low);
         }
         else if (first !== first.toUpperCase()) {
             const up = words.get(upper(s));
             if (up !== undefined)
-                return pack.lang === 'de' ? up : lower(up);
+                return pack.lang === 'de' ? up : small(up);
         }
         if (s === s.toLowerCase()) {
             const any = anyCase.get(s);
             if (any !== undefined)
-                return pack.lang === 'de' ? any : lower(any);
+                return pack.lang === 'de' ? any : small(any);
         }
         return undefined;
     }
@@ -192,7 +220,21 @@ function makeTranslator(pack, onMiss) {
             let nearly;
             let nearlyMissed = [];
             const dotted = s.includes(' · ');
-            for (const g of gapped) {
+            const marked = /[\uE000-\uF8FF]/.test(s);
+            const ended = () => {
+                if (!s.endsWith('.') || /[.!?][\uE000-\uF8FF]* /.test(s))
+                    return undefined;
+                const r = pad(s.slice(0, -1), depth + 1);
+                return r.sure ? { text: r.text.replace(/[.。।]$/, '') + stop, sure: true } : undefined;
+            };
+            let tried = false;
+            for (const g of s.endsWith('.') ? stopsFirst : gapped) {
+                if (!g.stopped && !tried) {
+                    tried = true;
+                    const whole = ended();
+                    if (whole)
+                        return whole;
+                }
                 if (dotted && !g.dot)
                     continue;
                 if (g.letters < 7 && !g.colon && s.includes(': '))
@@ -204,7 +246,7 @@ function makeTranslator(pack, onMiss) {
                     continue;
                 if (g.names.length && !g.names.reduce((rest, n) => rest.split(n).join('|'), s.toLowerCase()).includes(g.longest.trim().toLowerCase()))
                     continue;
-                if (hit.slice(1).some((x) => /[.!?] [A-Z]/.test(x)) && g.letters < 25)
+                if (hit.slice(1).some((x) => /[.!?][\uE000-\uF8FF]* [\uE000-\uF8FF]*[A-Z]/.test(x)) && g.letters < 25)
                     continue;
                 let parts = hit.slice(1).map((x) => pad(x, depth + 1));
                 if (g.last && parts.some((p) => !p.sure)) {
@@ -215,7 +257,9 @@ function makeTranslator(pack, onMiss) {
                     continue;
                 const where = g.at !== undefined && !/^(\d|noon|midnight|sun)/.test(hit[g.at + 2]);
                 const text = where ? parts.map((p) => p.text).join(comma) : g.to.replace(/\{(\d)\}/g, (_, n) => parts[Number(n)]?.text ?? '');
-                const found = { text: /^[a-z]/.test(s) ? text : upper(text), sure: true };
+                if (marked && marksOf(text) !== marksOf(s) && !(nested(s) && nested(text)))
+                    continue;
+                const found = { text: /^[a-z]/.test(unmarked(s)) ? text : big(text), sure: true };
                 if (parts.every((p) => p.sure))
                     return found;
                 if (!nearly) {
@@ -223,9 +267,6 @@ function makeTranslator(pack, onMiss) {
                     nearlyMissed = hit.slice(1).filter((_, i) => !parts[i].sure);
                 }
             }
-            const bare = s.endsWith('.') && !/[.!?] /.test(s) ? one(s.slice(0, -1), depth + 1) : undefined;
-            if (bare?.sure)
-                return { text: bare.text + stop, sure: true };
             const split = splits(s, depth);
             if (split?.sure)
                 return split;
@@ -300,7 +341,7 @@ function makeTranslator(pack, onMiss) {
         const at = raw.indexOf(s.charAt(0));
         return { text: raw.slice(0, at) + r.text + raw.slice(at + s.length), sure: r.sure };
     }
-    const once = (s) => s.replace(/(?<!\.)\.\.(?!\.)/g, '.');
+    const once = (s) => s.replace(/(?<!\.)\.\.(?!\.)/g, '.').replace(/[,、，](?=[,、，])/g, '');
     const sure = (raw) => {
         const r = pad(plain(raw), 0);
         return r.sure ? once(r.text) : undefined;
