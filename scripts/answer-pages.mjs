@@ -37,6 +37,8 @@ import { weekendPage } from './weekend-page.mjs';
 import { SURF_BREAKS } from './surf-words.mjs';
 
 const EAT = ['restaurants', 'cafes', 'bars'];
+// Kinds of place that can sit in a national park: their pages look for Queensland Parks' alerts.
+const IN_PARKS = ['walks', 'beaches', 'things-to-do'];
 const CAMPAIGN = 'guide_web';
 
 // The find box on /places/: type a name, a street or a town and the lists narrow to it.
@@ -354,6 +356,12 @@ export const CSS = `${LIST_CSS}
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* Queensland Parks' alerts (js/park-alerts.js). */
+  .note.al ul { margin: 2px 0 6px; padding: 0; list-style: none; }
+  .note.al li { padding: 7px 0; }
+  .note.al li a { color: var(--ink); font-weight: 500; }
+  .note.al small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .note.al button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   /* A place's own page: its words on the left, what you need to go there on the right. */
   .flow.wide { max-width: none; }
   .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -1290,7 +1298,7 @@ ${packs.map((p) => `        <li><a href="${esc(shop.all)}" rel="noopener" data-o
   </div>
 
 ${gallery}
-  <div class="pp">
+  <div class="pp"${IN_PARKS.includes(place.category) ? ` data-parks="js/park-alerts.js?v=${h.version('js/park-alerts.js')}" data-place="${esc(place.id)}"` : ''}>
   <div class="pp-a">${chips.length ? `\n  <p class="chips">${chips.map((c) => `<span class="tag">${esc(c)}</span>`).join('')}</p>` : ''}${about ? `\n  <p class="about">${esc(about)}</p>` : ''}${notes.length ? `\n${notes.join('\n')}` : ''}
   </div>
   <aside class="pp-s" id="know" aria-label="Good to know">

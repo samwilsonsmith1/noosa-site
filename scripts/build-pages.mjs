@@ -111,7 +111,7 @@ const BUS = {
 const BUS_STOPS = JSON.parse(readFileSync(new URL('./rides.json', import.meta.url), 'utf8')).bus.stops;
 
 // When the "How we check" page's words last changed.
-const HOW_UPDATED = '2026-12-21';
+const HOW_UPDATED = '2027-01-02';
 
 // ---------------------------------------------------------------- dates (Noosa is UTC+10, no daylight saving)
 
@@ -2492,7 +2492,7 @@ function howPage({ built }) {
     rowsCard([
       "        <li><strong>Gigs, markets and events</strong> come from the venue's or organiser's own gig guide or what's on page.</li>",
       "        <li><strong>Opening hours and holiday hours</strong> on this website come from each place's own website.</li>",
-      "        <li><strong>Buses, dog areas and patrolled beaches</strong> come from Noosa Council's pages. <strong>National park walks</strong> come from Queensland Parks' pages. <strong>Ferry times</strong> come from the Noosa Ferry's own timetable.</li>",
+      "        <li><strong>Buses, dog areas and patrolled beaches</strong> come from Noosa Council's pages. <strong>National park walks</strong> come from Queensland Parks' pages, and closures there are its own park alerts, read from its feed through the day. <strong>Ferry times</strong> come from the Noosa Ferry's own timetable.</li>",
       '        <li><strong>Descriptions</strong> keep to what a place says about itself.</li>',
       "        <li><strong>Photos</strong> are our own, a business's own shared with its OK, or from Tourism and Events Queensland. A few are free photos from Wikimedia Commons. Where we have none, some places show one from Google Maps instead. Any photo that isn't ours is credited beside it, and one that shows the spot rather than the business says so.</li>",
     ]),
