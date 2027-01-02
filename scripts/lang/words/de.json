@@ -3175,5 +3175,10 @@
 "It gets in at {0}":"Ankunft um {0}",
 "About here":"Etwa hier",
 "If you tap Near me or Use my location, your location is used on your phone to show how far places are, where you are on the map and which ferry you can catch. It never leaves the phone.":"Wenn du auf „In meiner Nähe“ oder „Meinen Standort nutzen“ tippst, wird dein Standort auf deinem Handy genutzt, um Entfernungen, deine Position auf der Karte und die nächste Fähre für dich zu zeigen. Er verlässt das Handy nie.",
-"All stops":"Alle Stopps"
+"All stops":"Alle Stopps",
+"Where are you getting on?":"Wo steigst du ein?",
+"Where are you getting off?":"Wo steigst du aus?",
+"Closest to you":"Am nächsten bei dir",
+"You get on here":"Hier steigst du ein",
+"You get off here":"Hier steigst du aus"
 }

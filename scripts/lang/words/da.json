@@ -3175,5 +3175,10 @@
 "It gets in at {0}":"Den ankommer kl. {0}",
 "About here":"Cirka her",
 "If you tap Near me or Use my location, your location is used on your phone to show how far places are, where you are on the map and which ferry you can catch. It never leaves the phone.":"Hvis du trykker på Nær mig eller Brug min placering, bruges din placering på telefonen til at vise, hvor langt væk steder er, hvor du er på kortet, og hvilken færge du kan nå. Den forlader aldrig telefonen.",
-"All stops":"Alle stop"
+"All stops":"Alle stop",
+"Where are you getting on?":"Hvor står du på?",
+"Where are you getting off?":"Hvor står du af?",
+"Closest to you":"Tættest på dig",
+"You get on here":"Her står du på",
+"You get off here":"Her står du af"
 }
