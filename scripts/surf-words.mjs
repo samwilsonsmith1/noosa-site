@@ -63,6 +63,7 @@ export const SURF_BREAKS = [
     name: 'National Park',
     group: 'points',
     placeId: 'coastal-walk',
+    photo: 'jasmin-nationals-1.jpg',
     type: 'Right-hand point',
     level: 'Experienced',
     about:

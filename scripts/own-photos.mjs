@@ -13,7 +13,7 @@
 // repo). So the biggest copy of every published photo is kept, used on a page or not, and the
 // folder's name and layout must not change.
 //
-// img/photos/<size>/free/ and /gallery/ are different: those files only exist here
+// img/photos/<size>/free/, /gallery/ and /ours/ are different: those files only exist here
 // (scripts/free-photos.mjs and scripts/gallery-photos.mjs).
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
@@ -99,8 +99,8 @@ export function ownPhotos({ PHOTOS, SITE, ROOT }) {
       ? readdirSync(root, { recursive: true, withFileTypes: true })
           .filter((e) => e.isFile())
           .map((e) => `${e.parentPath}/${e.name}`.replaceAll('//', '/').split(`/${DIR}`)[1])
-          // free/ and gallery/ hold the website's own files, which Supabase doesn't have.
-          .filter((copy) => !keep.has(copy) && !/^\d+\/(free|gallery)\//.test(copy))
+          // free/, gallery/ and ours/ hold the website's own files, which Supabase doesn't have.
+          .filter((copy) => !keep.has(copy) && !/^\d+\/(free|gallery|ours)\//.test(copy))
       : [];
     for (const copy of gone) rmSync(fileOf(copy));
 

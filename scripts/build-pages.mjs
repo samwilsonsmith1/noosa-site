@@ -55,7 +55,7 @@
 //   stored: the page only says where one goes (`googleOf`) and the visitor's browser asks for it
 //   live (js/google-photos.js). Never on a page with our own drawn map. A credited photo is credited beside it every time. See `photoFor`
 //   (small photos) and `usable` (big ones). The one other home for them is this site's own
-//   img/gallery/, for a gallery's art with its artist named (scripts/gallery-photos.mjs).
+//   img/gallery/, for a gallery's art with its artist named, or img/ours/ (scripts/gallery-photos.mjs).
 // - The photo across the top of a page is of Noosa itself, never one venue (HERO below).
 // - No weather, and no yellow: the frangipani dot is the app's "on right now", which a page
 //   built twice a day can't promise.

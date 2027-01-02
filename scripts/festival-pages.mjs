@@ -432,7 +432,9 @@ export function surfPage(ctx, h) {
   const map = points.length ? h.placeMap(points[0], { w: 960, h: 420, points }) : undefined;
 
   const row = (b) => {
-    const photo = b.place && h.photoFor(b.place);
+    // A break can name one of its place's photos as its own (Nationals, on the Coastal Walk).
+    const mine = b.photo && b.place?.owned_photos?.find((p) => p.url.endsWith(`/${b.photo}`));
+    const photo = b.place && ((mine && h.photoFor({ ...b.place, owned_photos: [mine] })) || h.photoFor(b.place));
     const href = b.place && h.placeHref(b.place);
     // First Point shows the points themselves: Leon Alexandre Schouller on Unsplash, credited in the footer.
     const points = b.id === 'first-point';
