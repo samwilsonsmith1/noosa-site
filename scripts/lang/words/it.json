@@ -3180,5 +3180,12 @@
 "Where are you getting off?":"Dove scendi?",
 "Closest to you":"La più vicina a te",
 "You get on here":"Qui sali",
-"You get off here":"Qui scendi"
+"You get off here":"Qui scendi",
+"{0}, a day in Noosa:":"{0}, una giornata a Noosa:",
+"{0}m, flat":"{0}m, piatto",
+"{0}m, small":"{0}m, piccolo",
+"{0}m, fun":"{0}m, divertente",
+"{0}m, bumpy":"{0}m, mosso",
+"{0}m, messy":"{0}m, disordinato",
+"{0}m, big":"{0}m, grande"
 }

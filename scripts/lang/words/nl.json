@@ -3180,5 +3180,12 @@
 "Where are you getting off?":"Waar stap je uit?",
 "Closest to you":"Het dichtst bij je",
 "You get on here":"Hier stap je op",
-"You get off here":"Hier stap je uit"
+"You get off here":"Hier stap je uit",
+"{0}, a day in Noosa:":"{0}, een dag in Noosa:",
+"{0}m, flat":"{0}m, vlak",
+"{0}m, small":"{0}m, klein",
+"{0}m, fun":"{0}m, leuk",
+"{0}m, bumpy":"{0}m, hobbelig",
+"{0}m, messy":"{0}m, rommelig",
+"{0}m, big":"{0}m, groot"
 }
