@@ -289,6 +289,9 @@ export const LIST_CSS = `
   @media (max-width: 899px) { .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } .tl h3 { font-size: 15px; } .tl .where { font-size: 13px; } }
 `;
 
+/** A lone photo's class: a tall one gets a taller frame, so less of it is cut off. */
+export const oneClass = (p) => ` one${Number(p?.h) > Number(p?.w) ? ' tall' : ''}`;
+
 export const CSS = `${LIST_CSS}
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
@@ -431,13 +434,16 @@ export const CSS = `${LIST_CSS}
   .gallery .all { position: absolute; right: 10px; bottom: 10px; min-height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 0 16px 0 13px; border: 0; border-radius: 40px; background: rgba(255,255,255,0.94); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .gallery .pic { position: relative; display: block; }
   .gallery.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gallery.one { grid-template-columns: minmax(0, 400px); }
+  /* Only one photo: it sits at the top of the words' column, as wide as they are, with the buttons and facts beside it. */
+  .gallery.one { grid-template-columns: minmax(0, 1fr); }
+  .gallery picture { display: block; }
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gallery.one.tall img { aspect-ratio: 4 / 3; }
+  .pp .pp-a > .gallery + * { margin-top: 28px; }
   .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
   .gp-b.ph svg { width: 34px; height: 34px; }
-  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
   .gallery .gm a { color: inherit; }
   html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
@@ -506,6 +512,10 @@ ${PM_CSS}  .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px
     .pp-s { position: static; margin-top: 28px; }
     .pp .about { font-size: 17px; }
   }
+  @media (min-width: 701px) and (max-width: 999px) {
+    .gallery.one img, .gallery.one .gp-b.ph { aspect-ratio: 16 / 9; }
+    .gallery.one.tall img { aspect-ratio: 3 / 2; }
+  }
   @media (max-width: 560px) {
     .pp-h .sv.wide { width: 48px; min-height: 48px; padding: 0; }
     .pp-h .sv-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -524,7 +534,7 @@ ${PM_CSS}  .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px
     .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
     .gallery:not(.two) figure:first-child { grid-column: 1 / -1; }
     .gallery:not(.two) figure:first-child img { aspect-ratio: 3 / 2; }
-    .gallery.one { grid-template-columns: minmax(0, 1fr); }
+    .gallery.one.tall figure:first-child img { aspect-ratio: 4 / 3; }
     .about { font-size: 16px; }
     .cols { columns: 1; }
   }
@@ -1185,18 +1195,22 @@ ${HOW}`;
       const credit = p.source ? `<a href="${esc(p.source)}" rel="noopener">Photo: ${esc(p.by)}</a>, <a href="${esc(p.licenceUrl)}" rel="license noopener">${esc(p.licence)}</a>, cropped` : esc(creditWords(p.credit) ?? '');
       const caption = [esc(p.pictured ? `Pictured: ${words}` : words), credit].filter(Boolean).join(' · ');
       const focus = p.focus && Number.isFinite(Number(p.focus.x)) && Number.isFinite(Number(p.focus.y)) ? ` style="object-position: ${pct(p.focus.x)} ${pct(p.focus.y)}"` : '';
-      return `    <figure><img src="${esc(src)}" alt="${esc(String(p.caption ?? '').trim() || place.name)}" width="400" height="300"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${focus}>${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
+      const rest = `alt="${esc(String(p.caption ?? '').trim() || place.name)}" width="400" height="300"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${focus}`;
+      const big = picked.length < 3 && h.pageShot(p, picked.length, rest);
+      return `    <figure>${big || `<img src="${esc(src)}" ${rest}>`}${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
     };
     // Every photo we hold of it, for the full-screen look (js/photos.js): the biggest small copy of each,
     // which the build always keeps (scripts/own-photos.mjs), or the whole picture of a gallery's art.
     const all = [...picked, ...mine.filter((p) => !picked.includes(p))].map((p) => ({
-      u: p.whole ?? p.url.replace(h.PHOTOS, `img/photos/${Math.max(...p.sizes)}/`),
+      u: p.whole ?? h.pageFile(p) ?? p.url.replace(h.PHOTOS, `img/photos/${Math.max(...p.sizes)}/`),
       a: String(p.caption ?? '').trim() || undefined,
       c: [`${p.pictured ? 'Pictured: ' : ''}${String(p.caption ?? '').trim()}`, creditWords(p.credit)].filter(Boolean).join(' · ') || undefined,
     }));
     // None of ours: Google's, asked for by the visitor's browser (js/google-photos.js).
     const google = picked.length === 0 && h.googleOf(place);
-    const gallery = google ? `  <div class="gallery one gp-top"><figure>${h.googleTile(place, 'gp-b')}</figure></div>` : picked.length === 0 ? '' : `  <div class="gallery${picked.length === 1 ? ' one' : picked.length === 2 ? ' two' : ''}" id="top-photo" data-shots="js/photos.js?v=${h.version('js/photos.js')}" data-name="${esc(place.name)}" data-all="${esc(JSON.stringify(all))}">\n${picked.map(figure).join('\n')}\n  </div>`;
+    const gallery = google ? `  <div class="gallery one gp-top"><figure>${h.googleTile(place, 'gp-b')}</figure></div>` : picked.length === 0 ? '' : `  <div class="gallery${picked.length === 1 ? oneClass(picked[0]) : picked.length === 2 ? ' two' : ''}" id="top-photo" data-shots="js/photos.js?v=${h.version('js/photos.js')}" data-name="${esc(place.name)}" data-all="${esc(JSON.stringify(all))}">\n${picked.map(figure).join('\n')}\n  </div>`;
+
+    const alone = Boolean(google) || picked.length === 1;
 
     const chips = [
       (place.tags ?? []).includes('water-view') ? 'Water view' : '',
@@ -1384,10 +1398,9 @@ ${packs.map((p) => `        <li><a href="${esc(shop.all)}" rel="noopener" data-o
     </div>
     <button type="button" class="sv wide" data-save="${esc(place.id)}" data-name="${esc(place.name)}" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
   </div>
-
-${gallery}
+${alone ? '' : `\n${gallery}`}
   <div class="pp"${IN_PARKS.includes(place.category) ? ` data-parks="js/park-alerts.js?v=${h.version('js/park-alerts.js')}" data-place="${esc(place.id)}"` : ''}>
-  <div class="pp-a">${chips.length ? `\n  <p class="chips">${chips.map((c) => `<span class="tag">${esc(c)}</span>`).join('')}</p>` : ''}${about ? `\n  <p class="about">${esc(about)}</p>` : ''}${notes.length ? `\n${notes.join('\n')}` : ''}
+  <div class="pp-a">${alone ? `\n${gallery}` : ''}${chips.length ? `\n  <p class="chips">${chips.map((c) => `<span class="tag">${esc(c)}</span>`).join('')}</p>` : ''}${about ? `\n  <p class="about">${esc(about)}</p>` : ''}${notes.length ? `\n${notes.join('\n')}` : ''}
   </div>
   <aside class="pp-s" id="know" aria-label="Good to know">
 ${acts}
