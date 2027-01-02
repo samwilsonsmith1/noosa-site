@@ -942,10 +942,31 @@
   .trip { margin: 24px 0 28px; padding: 22px; border-radius: 20px; background: var(--surface); scroll-margin-top: 90px; }
   .trip h2 { margin: 0 0 16px; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; }
   .tr-f { display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); align-items: end; gap: 10px; }
-  .tr-f label { display: block; font-size: 14px; color: var(--muted); }
-  .tr-f select { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 34px 0 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235D6A71' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 18px; color: var(--ink); font: 600 16px/1.2 inherit; font-family: inherit; appearance: none; -webkit-appearance: none; text-overflow: ellipsis; }
+  .tr-e { position: relative; font-size: 14px; color: var(--muted); }
+  .tr-e select { display: none; }
+  .tr-pick { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin-top: 6px; padding: 6px 12px 6px 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+  .tr-pick span { flex: 1; min-width: 0; }
+  .tr-pick svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+  .tr-pick:hover, .tr-pick[aria-expanded=true] { border-color: #2F7488; }
+  .tr-pick[aria-expanded=true] svg { transform: rotate(180deg); }
+  .tr-n { position: relative; z-index: 1; flex: none; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 2px solid #2F7488; border-radius: 26px; background: #fff; color: #2F7488; font-size: 13px; font-weight: 700; font-style: normal; }
+  .tr-pick .tr-n, [aria-selected=true] .tr-n { background: #2F7488; color: #fff; }
+  .tr-list { position: absolute; z-index: 6; top: calc(100% + 6px); left: 0; width: 100%; min-width: 290px; margin: 0; padding: 6px; border: 1px solid var(--border); border-radius: 18px; background: #fff; list-style: none; animation: tr-in 0.18s ease-out; scroll-margin: 90px 0 24px; }
+  .tr-e:last-child .tr-list { left: auto; right: 0; }
+  .tr-list[hidden] { display: none; }
+  .tr-list li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 5px 12px 5px 10px; border-radius: 13px; cursor: pointer; }
+  .tr-list li::before { content: ''; position: absolute; left: 21.5px; top: 0; bottom: 0; width: 3px; background: #2F7488; }
+  .tr-list li:first-child::before { top: 50%; }
+  .tr-list li:last-child::before { bottom: 50%; }
+  .tr-list li.at { background: var(--bg); }
+  .tr-list div { flex: 1; min-width: 0; }
+  .tr-list strong { display: block; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .tr-list small { display: block; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+  .tr-list .near { color: #2F7488; font-weight: 600; }
+  .tr-list svg { flex: none; width: 18px; height: 18px; fill: none; stroke: #2F7488; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes tr-in { from { opacity: 0; transform: translateY(-6px); } }
   .tr-swap, .tr-me { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-  .tr-swap { width: 46px; height: 48px; padding: 0; }
+  .tr-swap { width: 46px; height: 52px; padding: 0; }
   .tr-me { min-height: 46px; margin-top: 14px; padding: 0 20px; }
   .tr-swap:hover, .tr-me:hover { background: var(--bg); }
   .tr-me.busy { opacity: 0.55; }
@@ -957,11 +978,12 @@
   .tr-out span { display: block; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
   .tr-go { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
   .tr-p { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-  @media (prefers-reduced-motion: reduce) { .fm-b { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .fm-b, .tr-pick svg { transition: none; } .tr-list { animation: none; } }
   @media (max-width: 480px) {
     .trip { padding: 20px 18px; }
     .tr-f { grid-template-columns: minmax(0, 1fr) 46px; }
-    .tr-f label:last-child { grid-row: 2; }
+    .tr-e:last-child { grid-row: 2; }
+    .tr-e .tr-list, .tr-e:last-child .tr-list { left: 0; right: auto; width: calc(100% + 56px); min-width: 0; }
     .tr-swap { grid-row: 1 / 3; grid-column: 2; align-self: center; margin-top: 26px; }
     .tr-swap svg { transform: none; }
   }
@@ -1035,9 +1057,9 @@
   <section class="trip" id="trip" aria-labelledby="h-trip" hidden>
     <h2 id="h-trip">Plan a ferry trip</h2>
     <div class="tr-f">
-      <label>From<select name="from"><option value="0" translate="no">Noosa Marina</option><option value="1" translate="no">Yacht Club</option><option value="2" translate="no">Pelican Boats</option><option value="3" translate="no">O-Boat Hire</option><option value="4" translate="no">Terrace Boats</option><option value="5" translate="no">Q Place</option><option value="6" selected translate="no">Hastings St</option></select></label>
+      <div class="tr-e"><span id="tr-from">From</span><select name="from" aria-labelledby="tr-from"><option value="0" translate="no">Noosa Marina</option><option value="1" translate="no">Yacht Club</option><option value="2" translate="no">Pelican Boats</option><option value="3" translate="no">O-Boat Hire</option><option value="4" translate="no">Terrace Boats</option><option value="5" translate="no">Q Place</option><option value="6" selected translate="no">Hastings St</option></select></div>
       <button class="tr-swap" type="button" aria-label="Swap the two stops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3.500 7.500L7 4l3.500 3.500M17 20V4M13.500 16.500L17 20l3.500-3.500"/></svg></button>
-      <label>To<select name="to"><option value="0" selected translate="no">Noosa Marina</option><option value="1" translate="no">Yacht Club</option><option value="2" translate="no">Pelican Boats</option><option value="3" translate="no">O-Boat Hire</option><option value="4" translate="no">Terrace Boats</option><option value="5" translate="no">Q Place</option><option value="6" translate="no">Hastings St</option></select></label>
+      <div class="tr-e"><span id="tr-to">To</span><select name="to" aria-labelledby="tr-to"><option value="0" selected translate="no">Noosa Marina</option><option value="1" translate="no">Yacht Club</option><option value="2" translate="no">Pelican Boats</option><option value="3" translate="no">O-Boat Hire</option><option value="4" translate="no">Terrace Boats</option><option value="5" translate="no">Q Place</option><option value="6" translate="no">Hastings St</option></select></div>
     </div>
     <button class="tr-me" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Use my location</button>
     <p class="tr-note" role="status" hidden></p>
@@ -1388,7 +1410,7 @@
 </script>
 <script type="application/json" id="ferry-data">{"stops":[["Noosa Marina","Tewantin",[-26.394472,153.041652]],["Yacht Club","Noosaville",[-26.396977,153.055486]],["Pelican Boats","Noosaville",[-26.397346,153.060475]],["O-Boat Hire","Noosaville",[-26.396735,153.064086]],["Terrace Boats","Noosaville",[-26.395246,153.068997]],["Q Place","Noosa Sound",[-26.390859,153.078069]],["Hastings St","Noosa Heads",[-26.387345,153.087914]]],"line":[[-26.394472,153.041652],[-26.394976,153.042055],[-26.394917,153.042495],[-26.39531,153.044362],[-26.396062,153.05387],[-26.396189,153.055013],[-26.396977,153.055486],[-26.396615,153.056004],[-26.396244,153.057451],[-26.396334,153.058462],[-26.396706,153.059383],[-26.397346,153.060475],[-26.396787,153.062023],[-26.396735,153.064086],[-26.395838,153.065152],[-26.394842,153.066199],[-26.394323,153.06744],[-26.394396,153.06848],[-26.394925,153.068882],[-26.395246,153.068997],[-26.394906,153.069901],[-26.39358,153.072725],[-26.392842,153.074004],[-26.391104,153.076573],[-26.390764,153.077522],[-26.390859,153.078069],[-26.390332,153.078742],[-26.389589,153.080222],[-26.388953,153.082244],[-26.387763,153.085837],[-26.387433,153.086564],[-26.387253,153.087122],[-26.387326,153.087594],[-26.387408,153.087805],[-26.387345,153.087914]],"days":[{"toHastings":[["09:00","09:05","09:10","09:15","09:20","09:25","09:35"],["09:45","09:50","09:55","10:00","10:05","10:10","10:20"],["10:30","10:35","10:40","10:45","10:50","10:55","11:05"],["11:15","11:20","11:25","11:30","11:35","11:40","11:50"],["12:00","12:05","12:10","12:15","12:20","12:25","12:35"],["12:45","12:50","12:55","13:00","13:05","13:10","13:20"],["13:30","13:35","13:40","13:45","13:50","13:55","14:05"],["14:15","14:20","14:25","14:30","14:35","14:40","14:50"],["15:00","15:05","15:10","15:15","15:20","15:25","15:35"],["15:45","15:50","15:55","16:00","16:05","16:10","16:20"],["16:30","16:35","16:40","16:45","16:50","16:55","17:05"],["17:15","17:20","17:25",null,"17:35","17:40","17:50"],["18:00","18:05","18:10",null,"18:20","18:25","18:35"]],"toTewantin":[["10:20","10:10","10:05","10:00","09:55","09:50","09:45"],["11:05","10:55","10:50","10:45","10:40","10:35","10:30"],["11:50","11:40","11:35","11:30","11:25","11:20","11:15"],["12:35","12:25","12:20","12:15","12:10","12:05","12:00"],["13:20","13:10","13:05","13:00","12:55","12:50","12:45"],["14:05","13:55","13:50","13:45","13:40","13:35","13:30"],["14:50","14:40","14:35","14:30","14:25","14:20","14:15"],["15:35","15:25","15:20","15:15","15:10","15:05","15:00"],["16:20","16:10","16:05","16:00","15:55","15:50","15:45"],["17:05","16:55","16:50","16:45","16:40","16:35","16:30"],["17:50","17:40","17:35","17:30","17:25","17:20","17:15"],["18:35","18:25","18:20",null,"18:10","18:05","18:00"],["19:20","19:10","19:05",null,"18:55","18:50","18:45"]]}],"on":{"2027-01-02":0,"2027-01-03":0,"2027-01-04":0,"2027-01-05":0,"2027-01-06":0,"2027-01-07":0,"2027-01-08":0,"2027-01-09":0}}</script>
 <script src="/js/ferry-core.js?v=1f4f189f" defer data-root="/"></script>
-<script src="/js/ferry.js?v=0ec2243c" defer data-root="/"></script>
+<script src="/js/ferry.js?v=7c8e230c" defer data-root="/"></script>
 <script src="/js/lang.js?v=73f72ca0" defer data-root="/" data-core="ee414110"></script>
 </body>
 </html>
