@@ -1108,6 +1108,10 @@ const CSS = `
 
   footer.foot { display: block; margin: 16px auto 0; padding-bottom: 56px; }
   .foot-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding-top: 36px; border-top: 1px solid var(--border); }
+  .foot-c { grid-column: 1 / -1; }
+  .foot-c p { margin: 4px 0 0; max-width: 46em; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+  .foot-c .foot-h { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .foot-c a { display: inline-block; padding: 11px 0; font-size: 14px; line-height: 22px; text-decoration: none; }
   .foot-b { grid-column: 1 / -1; }
   .foot .name { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
   .foot-b p { margin: 8px 0 0; max-width: 34em; font-size: 13px; color: var(--muted); }
@@ -1497,6 +1501,17 @@ ${MENU.map(([name, to]) => `      <a href="${to}"${path.startsWith(to) ? ' aria-
     <span class="get-w"><a class="pill" href="${APP_STORE}">Get the app</a><span class="scan" aria-hidden="true"><img src="/img/qr-app.svg" alt="" width="132" height="132" loading="lazy" decoding="async"><span>Point your phone’s camera here</span></span></span>
     <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">${icon('menu')}</button>`;
 }
+/**
+ * The Acknowledgement of Country, at the top of every page's footer (Sam, 2 Jan 2027). The name and
+ * "land, waterways and seas" are as Noosa Council's own acknowledgement and the Kabi Kabi Peoples
+ * Aboriginal Corporation's site have them. An acknowledgement, never a welcome: only Traditional
+ * Owners give those. The app has the same words (src/components/Acknowledgement.tsx): change both.
+ */
+const COUNTRY = `<section class="foot-c" aria-label="Acknowledgement of Country">
+      <p class="foot-h">Acknowledgement of Country</p>
+      <p>The Noosa App acknowledges the Kabi Kabi people as the Traditional Custodians of the land, waterways and seas of the Noosa region, and pays respect to their Elders past and present. We extend that respect to all Aboriginal and Torres Strait Islander peoples.</p>
+      <a href="https://www.kkpac.org.au/kabi-kabi-country">About Kabi Kabi Country</a>
+    </section>`;
 const footLists = () => `<nav class="fl" aria-label="What's on">
       <p>What's on</p>
       <a href="/whats-on/">This week</a>
@@ -1669,6 +1684,7 @@ ${body}
 
 <footer class="wrap foot">
   <div class="foot-in">
+    ${COUNTRY}
     <div class="foot-b">
       <span class="name">noosa</span>
       <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
@@ -3062,6 +3078,7 @@ const home = readFileSync(homeFile, 'utf8');
 const sameEverywhere = [
   ['<!-- menu:start', '<!-- menu:end -->', `<!-- menu:start (filled in by scripts/build-pages.mjs) -->\n    ${menuHtml('/')}\n    <!-- menu:end -->`],
   ['<!-- grow:start', '<!-- grow:end -->', `<!-- grow:start (filled in by scripts/build-pages.mjs from scripts/grow-cards.mjs) -->\n${growHead(false)}\n${wordsHead()}\n<style>${GROW_CSS}</style>\n<!-- grow:end -->`],
+  ['<!-- country:start', '<!-- country:end -->', `<!-- country:start (filled in by scripts/build-pages.mjs) -->\n    ${COUNTRY}\n    <!-- country:end -->`],
   ['<!-- foot:start', '<!-- foot:end -->', `<!-- foot:start (filled in by scripts/build-pages.mjs) -->\n    ${footLists()}\n    <!-- foot:end -->`],
 ].reduce((text, [start, end, block]) => between(text, start, end, block) ?? text, home);
 let nextHome = between(sameEverywhere, '<!-- on-in-noosa:start', STRIP_END, homeStrip({ today, data, nowMins: noosaMinutes(), weekTotal: week.total }));
