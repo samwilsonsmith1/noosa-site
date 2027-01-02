@@ -136,10 +136,31 @@ const FERRY_CSS = `  /* The ferry's route over the times: each stop's number, as
   .trip { margin: 24px 0 28px; padding: 22px; border-radius: 20px; background: var(--surface); scroll-margin-top: 90px; }
   .trip h2 { margin: 0 0 16px; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; }
   .tr-f { display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); align-items: end; gap: 10px; }
-  .tr-f label { display: block; font-size: 14px; color: var(--muted); }
-  .tr-f select { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 34px 0 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235D6A71' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 18px; color: var(--ink); font: 600 16px/1.2 inherit; font-family: inherit; appearance: none; -webkit-appearance: none; text-overflow: ellipsis; }
+  .tr-e { position: relative; font-size: 14px; color: var(--muted); }
+  .tr-e select { display: none; }
+  .tr-pick { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin-top: 6px; padding: 6px 12px 6px 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+  .tr-pick span { flex: 1; min-width: 0; }
+  .tr-pick svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+  .tr-pick:hover, .tr-pick[aria-expanded=true] { border-color: #2F7488; }
+  .tr-pick[aria-expanded=true] svg { transform: rotate(180deg); }
+  .tr-n { position: relative; z-index: 1; flex: none; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 2px solid #2F7488; border-radius: 26px; background: #fff; color: #2F7488; font-size: 13px; font-weight: 700; font-style: normal; }
+  .tr-pick .tr-n, [aria-selected=true] .tr-n { background: #2F7488; color: #fff; }
+  .tr-list { position: absolute; z-index: 6; top: calc(100% + 6px); left: 0; width: 100%; min-width: 290px; margin: 0; padding: 6px; border: 1px solid var(--border); border-radius: 18px; background: #fff; list-style: none; animation: tr-in 0.18s ease-out; scroll-margin: 90px 0 24px; }
+  .tr-e:last-child .tr-list { left: auto; right: 0; }
+  .tr-list[hidden] { display: none; }
+  .tr-list li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 5px 12px 5px 10px; border-radius: 13px; cursor: pointer; }
+  .tr-list li::before { content: ''; position: absolute; left: 21.5px; top: 0; bottom: 0; width: 3px; background: #2F7488; }
+  .tr-list li:first-child::before { top: 50%; }
+  .tr-list li:last-child::before { bottom: 50%; }
+  .tr-list li.at { background: var(--bg); }
+  .tr-list div { flex: 1; min-width: 0; }
+  .tr-list strong { display: block; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .tr-list small { display: block; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+  .tr-list .near { color: #2F7488; font-weight: 600; }
+  .tr-list svg { flex: none; width: 18px; height: 18px; fill: none; stroke: #2F7488; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes tr-in { from { opacity: 0; transform: translateY(-6px); } }
   .tr-swap, .tr-me { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-  .tr-swap { width: 46px; height: 48px; padding: 0; }
+  .tr-swap { width: 46px; height: 52px; padding: 0; }
   .tr-me { min-height: 46px; margin-top: 14px; padding: 0 20px; }
   .tr-swap:hover, .tr-me:hover { background: var(--bg); }
   .tr-me.busy { opacity: 0.55; }
@@ -151,11 +172,12 @@ const FERRY_CSS = `  /* The ferry's route over the times: each stop's number, as
   .tr-out span { display: block; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
   .tr-go { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
   .tr-p { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-  @media (prefers-reduced-motion: reduce) { .fm-b { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .fm-b, .tr-pick svg { transition: none; } .tr-list { animation: none; } }
   @media (max-width: 480px) {
     .trip { padding: 20px 18px; }
     .tr-f { grid-template-columns: minmax(0, 1fr) 46px; }
-    .tr-f label:last-child { grid-row: 2; }
+    .tr-e:last-child { grid-row: 2; }
+    .tr-e .tr-list, .tr-e:last-child .tr-list { left: 0; right: auto; width: calc(100% + 56px); min-width: 0; }
     .tr-swap { grid-row: 1 / 3; grid-column: 2; align-self: center; margin-top: 26px; }
     .tr-swap svg { transform: none; }
   }
@@ -1588,9 +1610,9 @@ ${spots.map((s, i) => `    <span class="fm-s" aria-hidden="true" style="left: ${
       ? `  <section class="trip" id="trip" aria-labelledby="h-trip" hidden>
     <h2 id="h-trip">Plan a ferry trip</h2>
     <div class="tr-f">
-      <label>From<select name="from">${stopOptions(last)}</select></label>
+      <div class="tr-e"><span id="tr-from">From</span><select name="from" aria-labelledby="tr-from">${stopOptions(last)}</select></div>
       <button class="tr-swap" type="button" aria-label="Swap the two stops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3.500 7.500L7 4l3.500 3.500M17 20V4M13.500 16.500L17 20l3.500-3.500"/></svg></button>
-      <label>To<select name="to">${stopOptions(0)}</select></label>
+      <div class="tr-e"><span id="tr-to">To</span><select name="to" aria-labelledby="tr-to">${stopOptions(0)}</select></div>
     </div>
     <button class="tr-me" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Use my location</button>
     <p class="tr-note" role="status" hidden></p>
