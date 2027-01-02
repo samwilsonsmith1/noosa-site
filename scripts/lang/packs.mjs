@@ -52,7 +52,21 @@ export function datesOf(locale) {
   return out;
 }
 
-export function makePack(lang, words, keep) {
+// "Good Friday 2026", over the look back on the public holiday pages.
+const DAYS = ['New Year’s Day', 'Australia Day', 'Easter', 'Good Friday', 'Easter Saturday', 'Easter Sunday', 'Easter Monday', 'Anzac Day', 'Labour Day', 'King’s Birthday', 'Christmas Day', 'Boxing Day', 'New Year’s Eve'];
+function dayYears(words) {
+  const now = new Date().getUTCFullYear();
+  const straight = Object.fromEntries(Object.entries(words).map(([k, v]) => [k.replace(/’/g, "'"), v]));
+  const out = {};
+  for (const day of DAYS) {
+    const name = straight[day.replace(/’/g, "'")];
+    if (name) for (let y = now - 2; y <= now + 1; y++) out[`${day} ${y}`] = /[가-힣]/.test(words.Today) ? `${y}년 ${name}` : /[一-龠]/.test(words.Today) ? `${y}年${name}` : `${name} ${y}`;
+  }
+  return out;
+}
+
+export function makePack(lang, given, keep) {
+  const words = { ...dayYears(given), ...given };
   const pack = { lang: lang.code, v: '', words, keep, ...(lang.dot ? {} : { comma: true }), ...(lang.stop ? { stop: lang.stop, gap: lang.gap } : {}), dates: datesOf(lang.locale) };
   pack.v = hash(pack);
   return pack;
