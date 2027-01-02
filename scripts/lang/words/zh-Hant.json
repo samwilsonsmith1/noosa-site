@@ -1550,7 +1550,7 @@
 "Nothing free? Call {0} on {1} and ask about cancellations.":"沒有空位？致電{0}：{1}，問問有沒有人取消。",
 "{0}, {1} at {2}":"{0}，{1} {2}",
 "Table for {0}":"{0}的桌子",
-"Booked for {0}":"已訂{0}",
+"Booked for {0}":"已訂 {0} 人",
 "people, day and time":"人數、日期和時間",
 "{0} shows {1}'s free {2} times for {3}, with the day already set.":"{0}會顯示{1}{2}的空位時間，{3}，日期已選好。",
 "people and day":"人數和日期",

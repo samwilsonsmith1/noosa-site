@@ -1498,7 +1498,7 @@
 "Nothing free? Call {0} on {1} and ask about cancellations.":"ไม่มีที่ว่างเหรอ โทรหา {0} ที่ {1} แล้วถามว่ามีใครยกเลิกไหม",
 "{0}, {1} at {2}":"{0}, {1} เวลา {2}",
 "Table for {0}":"โต๊ะสำหรับ {0}",
-"Booked for {0}":"จองไว้สำหรับ {0}",
+"Booked for {0}":"จองไว้สำหรับ {0} คน",
 "people, day and time":"จำนวนคน วัน และเวลา",
 "{0} shows {1}'s free {2} times for {3}, with the day already set.":"{0} แสดงเวลา{2}ที่ว่างของ {1} สำหรับ {3} โดยเลือกวันไว้แล้ว",
 "people and day":"จำนวนคนและวัน",
