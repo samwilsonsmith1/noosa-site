@@ -75,7 +75,7 @@ import { weatherPage } from './weather-page.mjs';
 import { mapPages, openLine, openWeeks } from './map-page.mjs';
 import { placeMaps } from './place-map.mjs';
 import { bookFile, onBusLoop, ORDER, usualTime, ways } from './trip-data.mjs';
-import { festivalPages, festivalPhotos, surfPage } from './festival-pages.mjs';
+import { FLIPS, festivalPages, festivalPhotos, surfPage } from './festival-pages.mjs';
 import { appTiles } from './app-tiles.mjs';
 import { ownPhotos } from './own-photos.mjs';
 import { lendPhotos } from './free-photos.mjs';
@@ -2934,9 +2934,10 @@ for (const g of guides) {
   if (g.photo) want(g.photo, [...heroWidths(g.photo), ...CARD_WIDTHS], !g.wide || g.wide === g.photo);
   if (g.wide && g.wide !== g.photo) want(g.wide, heroWidths(g.wide));
 }
-// And of the ones on a page that has only one or two: bigger there, so they need it.
+// And of the ones on a page that has only one or two, or one big one to click through: bigger there, so they need it.
 const few = [...[...data.places.values()].filter((p) => p.published !== false).map((p) => (p.owned_photos ?? []).filter(photoFits)), ...data.bigEvents.map((e) => festivalPhotos(e, data.places, photoFits))];
-for (const p of few.filter((photos) => photos.length <= 2).flat()) if (Number(p.w) > 0 && Number(p.h) > 0 && !p.whole) want(p, PAGE_WIDTHS);
+const flips = data.bigEvents.filter((e) => FLIPS.has(e.id)).map((e) => festivalPhotos(e, data.places, photoFits));
+for (const p of [...few.filter((photos) => photos.length <= 2), ...flips].flat()) if (Number(p.w) > 0 && Number(p.h) > 0 && !p.whole) want(p, PAGE_WIDTHS);
 const photos = await makePhotos();
 
 const ctx = { today, data, built: today, guides };
