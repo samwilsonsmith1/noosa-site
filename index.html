@@ -678,6 +678,10 @@
   footer { padding-top: 96px; }
   .foot { padding-bottom: 56px; }
   .foot-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding-top: 36px; border-top: 1px solid var(--border); }
+  .foot-c { grid-column: 1 / -1; }
+  .foot-c p { margin: 4px 0 0; max-width: 46em; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+  .foot-c .foot-h { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .foot-c a { display: inline-block; padding: 11px 0; color: var(--laguna); font-size: 14px; line-height: 22px; text-decoration: none; }
   .foot-b { grid-column: 1 / -1; }
   .foot .name { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
   .foot-b p { margin: 8px 0 0; max-width: 34em; font-size: 13px; color: var(--muted); }
@@ -828,12 +832,12 @@
   <div class="rn">
     <div class="rn-h"><h3>On today</h3></div>
     <ul class="onweek-list">
-        <li><img class="thumb" src="/img/photos/200/teq/full/teq-151125.jpg" srcset="/img/photos/200/teq/full/teq-151125.jpg 1x, /img/photos/300/teq/full/teq-151125.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">1pm to 4pm</span><strong><a href="whats-on/#2027-01-02-pomona-distilling-780">Live music in the garden bar</a></strong><span>Pomona Distilling Co</span><small>Photo courtesy of Tourism and Events Queensland</small></div></li>
         <li><img class="thumb" src="/img/photos/200/own/biz-matsos-eumundi-1.jpg" srcset="/img/photos/200/own/biz-matsos-eumundi-1.jpg 1x, /img/photos/300/own/biz-matsos-eumundi-1.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async" style="object-position: 50% 55%"><div><span class="t">2pm to 5pm</span><strong><a href="whats-on/#2027-01-02-matsos-eumundi-840">Live music in the brewpub</a></strong><span>Matso&#39;s Eumundi</span><small>Photo: Matso&#39;s</small></div></li>
         <li><img class="thumb" src="/img/photos/200/teq/full/teq-157864.jpg" srcset="/img/photos/200/teq/full/teq-157864.jpg 1x, /img/photos/300/teq/full/teq-157864.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">2pm to 6pm</span><strong><a href="whats-on/#2027-01-02-the-doonan-840">Live music in the garden</a></strong><span>The Doonan</span><small>Photo courtesy of Tourism and Events Queensland</small></div></li>
         <li><img class="thumb" src="/img/photos/200/teq/full/teq-152717.jpg" srcset="/img/photos/200/teq/full/teq-152717.jpg 1x, /img/photos/300/teq/full/teq-152717.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">3pm to 6pm</span><strong><a href="whats-on/#2027-01-02-halse-lodge-bar-900">Live music on the veranda</a></strong><span>Halse Lodge Bar</span><small>Photo courtesy of Tourism and Events Queensland</small></div></li>
+        <li><img class="thumb" src="/img/photos/200/free/noosa-marina.jpg" srcset="/img/photos/200/free/noosa-marina.jpg 1x, /img/photos/300/free/noosa-marina.jpg 2x" alt="" width="88" height="88" loading="lazy" decoding="async"><div><span class="t">4pm to 8pm</span><strong><a href="whats-on/#2027-01-02-noosa-marina-960">Twilight Markets</a></strong><span>Noosa Marina</span><small>Photo: Kgbo, CC BY-SA 4.0, cropped</small></div></li>
     </ul>
-    <p class="rn-all"><a href="whats-on/#2027-01-02">See all 13 today</a></p>
+    <p class="rn-all"><a href="whats-on/#2027-01-02">See all 12 today</a></p>
   </div>
   <a class="fest" href="festivals/"><picture><source type="image/avif" srcset="/img/p/teq-full-teq-159111-800.avif 800w, /img/p/teq-full-teq-159111-1400.avif 1400w, /img/p/teq-full-teq-159111-2000.avif 2000w" sizes="(max-width: 899px) 92vw, 480px"><img src="/img/p/teq-full-teq-159111-1400.jpg" srcset="/img/p/teq-full-teq-159111-800.jpg 800w, /img/p/teq-full-teq-159111-1400.jpg 1400w, /img/p/teq-full-teq-159111-2000.jpg 2000w" sizes="(max-width: 899px) 92vw, 480px" alt="" loading="lazy" decoding="async"></picture><span class="fest-b"><strong>Festivals and big events</strong><span>Next up: Noosa Summer Swim, 20 to 21 February 2027</span><small>Photo courtesy of Tourism and Events Queensland</small></span></a>
   </div>
@@ -968,6 +972,13 @@
 
   <footer class="foot">
     <div class="foot-in">
+      <!-- country:start (filled in by scripts/build-pages.mjs) -->
+    <section class="foot-c" aria-label="Acknowledgement of Country">
+      <p class="foot-h">Acknowledgement of Country</p>
+      <p>The Noosa App acknowledges the Kabi Kabi people as the Traditional Custodians of the land, waterways and seas of the Noosa region, and pays respect to their Elders past and present. We extend that respect to all Aboriginal and Torres Strait Islander peoples.</p>
+      <a href="https://www.kkpac.org.au/kabi-kabi-country">About Kabi Kabi Country</a>
+    </section>
+    <!-- country:end -->
       <div class="foot-b">
         <span class="name">noosa</span>
         <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
