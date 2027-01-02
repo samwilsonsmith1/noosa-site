@@ -88,7 +88,8 @@
       ...F.festivals.filter((f) => f.from <= date && f.to >= date).map((f) => ({ title: f.name, text: F.events[f.id] || f.blurb, to: `festivals/${f.id}/` })),
       ...(hol ? [{ title: 'Public holiday', text: hol.endsWith('.') ? hol : `${hol} is a public holiday, so some places shut and many add a surcharge. Check before you go.` }] : []),
       ...(surfUp ? [{ title: 'Good surf', text: F.surf, to: 'surf/' }] : []),
-      ...F.notices.filter((n) => date <= n.to),
+      // A notice's own `to` is the day it ends, not a page to open.
+      ...F.notices.filter((n) => date <= n.to).map((n) => ({ title: n.title, text: n.text })),
     ];
   }
   /** Half a day, stop by stop, from when they've parked. A stop that's shut or has gone by is left out. */
@@ -151,7 +152,7 @@
     const li = el('li');
     const s = el('strong');
     s.append(to ? link(title, to) : title);
-    li.append(s, words);
+    li.append(s, el('div', '', words));
     return li;
   };
   function spotRow(n) {
