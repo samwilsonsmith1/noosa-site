@@ -845,5 +845,7 @@
 "{0} photo chosen":"Đã chọn {0} ảnh",
 "{0} photos chosen":"Đã chọn {0} ảnh",
 "Please choose up to {0} photos.":"Vui lòng chọn tối đa {0} ảnh.",
-"Listings are free.":"Đăng miễn phí."
+"Listings are free.":"Đăng miễn phí.",
+"Photos <1>(optional)</1>":"Ảnh <1>(không bắt buộc)</1>",
+"(optional)":"(không bắt buộc)"
 }

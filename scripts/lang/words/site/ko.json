@@ -845,5 +845,7 @@
 "{0} photo chosen":"사진 {0}장 선택됨",
 "{0} photos chosen":"사진 {0}장 선택됨",
 "Please choose up to {0} photos.":"사진은 {0}장까지 골라 주세요.",
-"Listings are free.":"등록은 무료예요."
+"Listings are free.":"등록은 무료예요.",
+"Photos <1>(optional)</1>":"사진 <1>(선택)</1>",
+"(optional)":"(선택)"
 }

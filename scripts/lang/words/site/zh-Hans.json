@@ -845,5 +845,7 @@
 "{0} photo chosen":"已选{0}张照片",
 "{0} photos chosen":"已选{0}张照片",
 "Please choose up to {0} photos.":"最多选{0}张照片。",
-"Listings are free.":"收录免费。"
+"Listings are free.":"收录免费。",
+"Photos <1>(optional)</1>":"照片<1>（选填）</1>",
+"(optional)":"（选填）"
 }

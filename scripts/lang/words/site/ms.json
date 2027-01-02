@@ -845,5 +845,7 @@
 "{0} photo chosen":"{0} gambar dipilih",
 "{0} photos chosen":"{0} gambar dipilih",
 "Please choose up to {0} photos.":"Pilih paling banyak {0} gambar.",
-"Listings are free.":"Percuma."
+"Listings are free.":"Percuma.",
+"Photos <1>(optional)</1>":"Foto <1>(pilihan)</1>",
+"(optional)":"(pilihan)"
 }

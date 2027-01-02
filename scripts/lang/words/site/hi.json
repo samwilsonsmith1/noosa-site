@@ -845,5 +845,7 @@
 "{0} photo chosen":"{0} फ़ोटो चुनी गई",
 "{0} photos chosen":"{0} फ़ोटो चुनी गईं",
 "Please choose up to {0} photos.":"ज़्यादा से ज़्यादा {0} फ़ोटो चुनें।",
-"Listings are free.":"लिस्टिंग मुफ़्त है।"
+"Listings are free.":"लिस्टिंग मुफ़्त है।",
+"Photos <1>(optional)</1>":"फ़ोटो <1>(ज़रूरी नहीं)</1>",
+"(optional)":"(ज़रूरी नहीं)"
 }

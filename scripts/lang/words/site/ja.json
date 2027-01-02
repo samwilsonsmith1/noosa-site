@@ -845,5 +845,7 @@
 "{0} photo chosen":"{0}枚選択中",
 "{0} photos chosen":"{0}枚選択中",
 "Please choose up to {0} photos.":"写真は{0}枚まで選べます。",
-"Listings are free.":"掲載は無料です。"
+"Listings are free.":"掲載は無料です。",
+"Photos <1>(optional)</1>":"写真 <1>（任意）</1>",
+"(optional)":"（任意）"
 }

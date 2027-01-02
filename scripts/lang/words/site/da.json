@@ -845,5 +845,7 @@
 "{0} photo chosen":"{0} billede valgt",
 "{0} photos chosen":"{0} billeder valgt",
 "Please choose up to {0} photos.":"Vælg højst {0} billeder.",
-"Listings are free.":"Det er gratis at være med."
+"Listings are free.":"Det er gratis at være med.",
+"Photos <1>(optional)</1>":"Fotos <1>(valgfrit)</1>",
+"(optional)":"(valgfrit)"
 }

@@ -845,5 +845,7 @@
 "{0} photo chosen":"{0} zdjęcie wybrane",
 "{0} photos chosen":"Wybrane zdjęcia: {0}",
 "Please choose up to {0} photos.":"Wybierz najwyżej {0} zdjęć.",
-"Listings are free.":"Wpisy są bezpłatne."
+"Listings are free.":"Wpisy są bezpłatne.",
+"Photos <1>(optional)</1>":"Zdjęcia <1>(opcjonalnie)</1>",
+"(optional)":"(opcjonalnie)"
 }

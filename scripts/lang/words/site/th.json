@@ -845,5 +845,7 @@
 "{0} photo chosen":"เลือกแล้ว {0} รูป",
 "{0} photos chosen":"เลือกแล้ว {0} รูป",
 "Please choose up to {0} photos.":"กรุณาเลือกไม่เกิน {0} รูป",
-"Listings are free.":"ลงข้อมูลฟรี"
+"Listings are free.":"ลงข้อมูลฟรี",
+"Photos <1>(optional)</1>":"รูป <1>(ไม่บังคับ)</1>",
+"(optional)":"(ไม่บังคับ)"
 }

@@ -845,5 +845,7 @@
 "{0} photo chosen":"{0} kuva valittu",
 "{0} photos chosen":"{0} kuvaa valittu",
 "Please choose up to {0} photos.":"Valitse enintään {0} kuvaa.",
-"Listings are free.":"Mukanaolo on ilmaista."
+"Listings are free.":"Mukanaolo on ilmaista.",
+"Photos <1>(optional)</1>":"Kuvat <1>(ei pakollinen)</1>",
+"(optional)":"(ei pakollinen)"
 }

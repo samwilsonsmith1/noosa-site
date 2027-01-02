@@ -845,5 +845,7 @@
 "{0} photo chosen":"{0} fotka vybrána",
 "{0} photos chosen":"Vybrané fotky: {0}",
 "Please choose up to {0} photos.":"Vyberte nejvýš {0} fotek.",
-"Listings are free.":"Zápis je zdarma."
+"Listings are free.":"Zápis je zdarma.",
+"Photos <1>(optional)</1>":"Fotky <1>(nepovinné)</1>",
+"(optional)":"(nepovinné)"
 }

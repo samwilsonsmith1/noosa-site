@@ -845,5 +845,7 @@
 "{0} photo chosen":"{0} foto gekozen",
 "{0} photos chosen":"{0} foto's gekozen",
 "Please choose up to {0} photos.":"Kies maximaal {0} foto's.",
-"Listings are free.":"Een vermelding is gratis."
+"Listings are free.":"Een vermelding is gratis.",
+"Photos <1>(optional)</1>":"Foto's <1>(niet verplicht)</1>",
+"(optional)":"(niet verplicht)"
 }
