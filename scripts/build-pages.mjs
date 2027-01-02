@@ -75,7 +75,7 @@ import { weatherPage } from './weather-page.mjs';
 import { mapPages, openLine, openWeeks } from './map-page.mjs';
 import { placeMaps } from './place-map.mjs';
 import { bookFile, onBusLoop, ORDER, usualTime, ways } from './trip-data.mjs';
-import { festivalPages, surfPage } from './festival-pages.mjs';
+import { festivalPages, festivalPhotos, surfPage } from './festival-pages.mjs';
 import { appTiles } from './app-tiles.mjs';
 import { ownPhotos } from './own-photos.mjs';
 import { lendPhotos } from './free-photos.mjs';
@@ -636,6 +636,9 @@ const HERO_WIDTHS = [800, 1400, 2000];
 const TALL_WIDTHS = [600, 900, 1200];
 const heroWidths = (photo) => (isWide(photo) ? HERO_WIDTHS : TALL_WIDTHS);
 const CARD_WIDTHS = [520, 900];
+// The top photo of a page that has only one or two (a festival's, a place's): see `pageShot`.
+const PAGE_WIDTHS = [720, 1200];
+const PAGE_SIZES = { 1: '(max-width: 999px) 94vw, 668px', 2: '(max-width: 700px) 46vw, (max-width: 1240px) 46vw, 548px' };
 // Every copy comes twice: as AVIF, which newer browsers take, and as the JPEG for the rest. At this
 // quality the AVIF is at least as close to the original as the JPEG, photo for photo, and about a
 // quarter lighter (measured 2 Jan 2027 with SSIMULACRA 2 and Butteraugli on every photo here).
@@ -723,10 +726,14 @@ async function makePhotos() {
     /** The photo upright and cut, with nothing lost yet: every copy is made from this. Fetched once at most. */
     const original = () => (asked ??= fetchOriginal());
     const fetchOriginal = async () => {
-      const res = await fetch(photo.url);
-      if (!res.ok) throw new Error(`fetch ${res.status}`);
+      const bytes = async () => {
+        if (photo.big) return readFileSync(new URL(photo.big, ROOT)); // the site's own (scripts/free-photos.mjs)
+        const res = await fetch(photo.url);
+        if (!res.ok) throw new Error(`fetch ${res.status}`);
+        return Buffer.from(await res.arrayBuffer());
+      };
       // .rotate() turns a phone photo upright; sharp drops all metadata (location included) by default.
-      let upright = await sharp(Buffer.from(await res.arrayBuffer())).rotate().png({ compressionLevel: 1 }).toBuffer();
+      let upright = await sharp(await bytes()).rotate().png({ compressionLevel: 1 }).toBuffer();
       if (photo.cut !== undefined) {
         const { width, height } = await sharp(upright).metadata();
         const band = Math.min(height, Math.round(width / CUT_SHAPE));
@@ -807,6 +814,17 @@ function pictureOf(photo, widths, sizes, attrs, { first = '', phone = false } = 
   const img = `<img ${s.attrs} ${attrs}>`;
   return sources.length ? `<picture>${sources.join('')}${img}</picture>` : img;
 }
+
+/**
+ * The top photo of a page with only `of` photos, 1 or 2, drawn big enough to need more than the small
+ * 400 px copies the rest of the site uses. Undefined when its bigger copies aren't there: use a small one.
+ */
+function pageShot(photo, of, attrs) {
+  if (!made.has(`${keyOf(photo)} ${widthsFor(photo, PAGE_WIDTHS)[0]}`)) return undefined;
+  return pictureOf(photo, PAGE_WIDTHS, PAGE_SIZES[of], attrs);
+}
+/** The biggest copy `pageShot` has of a photo, for the full-screen look. */
+const pageFile = (photo) => made.get(`${keyOf(photo)} ${widthsFor(photo, PAGE_WIDTHS).at(-1)}`)?.slice(1);
 
 // ---------------------------------------------------------------- the pages' shared frame
 
@@ -2916,6 +2934,9 @@ for (const g of guides) {
   if (g.photo) want(g.photo, [...heroWidths(g.photo), ...CARD_WIDTHS], !g.wide || g.wide === g.photo);
   if (g.wide && g.wide !== g.photo) want(g.wide, heroWidths(g.wide));
 }
+// And of the ones on a page that has only one or two: bigger there, so they need it.
+const few = [...[...data.places.values()].filter((p) => p.published !== false).map((p) => (p.owned_photos ?? []).filter(photoFits)), ...data.bigEvents.map((e) => festivalPhotos(e, data.places, photoFits))];
+for (const p of few.filter((photos) => photos.length <= 2).flat()) if (Number(p.w) > 0 && Number(p.h) > 0 && !p.whole) want(p, PAGE_WIDTHS);
 const photos = await makePhotos();
 
 const ctx = { today, data, built: today, guides };
@@ -3004,7 +3025,7 @@ const waysTo = (place) => ways(place, data.places, (id) => data.areas.get(id)?.n
 const answers = answerPages(ctx, {
   weekOf: weekOfHours, weekOfYear: openWeeks({ daysOf, minutesOf, addDays, today, ahead: 400 }), openLine, version, jsTag, waysTo, onBusLoop, ORDER, BUS,
   SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, fromLine, appCard, backPill, esc, safeUrl, list, upFirst, venueLink, ticketWords,
-  photoFor, photoFits, googleOf, googleTile, placeHref, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
+  photoFor, photoFits, pageShot, pageFile, googleOf, googleTile, placeHref, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
   addDays, dayAndDate, fullDate, dateSpan, clock, placeMap: placeMaps(ROOT), dayOf, eventCard, block, guideGrid,
   // A page that no longer has anything to say: its file and its line in the sitemap go.
   drop: (path) => {
@@ -3018,7 +3039,7 @@ const answers = answerPages(ctx, {
 // The festivals, a page each, and the surf guide (scripts/festival-pages.mjs).
 {
   const helpers = {
-    SITE, PHOTOS, ROOT, frame, save, updatedLine, fromLine, appCard, backPill, block, esc, safeUrl, list, venueLink, photoFor, photoFits, placeHref,
+    SITE, PHOTOS, ROOT, frame, save, updatedLine, fromLine, appCard, backPill, block, esc, safeUrl, list, venueLink, photoFor, photoFits, pageShot, placeHref,
     addDays, fullDate, dateSpan, placeMap: placeMaps(ROOT), PIN_SVG,
     drop: (path) => {
       rmSync(new URL(path.slice(1), ROOT), { recursive: true, force: true });

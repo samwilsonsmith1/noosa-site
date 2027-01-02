@@ -6,7 +6,8 @@
 // - FREE: photos from Wikimedia Commons, under Creative Commons licences that allow business use
 //   as long as the photographer and the licence are named beside the photo, with a word when it's
 //   cropped. Their files are the site's own, in img/photos/<200|300|400>/free/<file>.jpg (never in
-//   Supabase), and own-photos.mjs leaves that folder alone.
+//   Supabase), and own-photos.mjs leaves that folder alone. A bigger copy of each, 1280 wide, is in
+//   img/free/<file>.jpg for its page's own top photo (build-pages.mjs, `pageShot`).
 // - BORROWED: a photo the app already has of the spot, with its own caption and credit.
 //
 // `pictured` marks a photo of the spot, not of the business: wherever it shows, its line starts
@@ -18,6 +19,12 @@ const LICENCES = {
   'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
 };
 const commons = (file, title, by, more) => ({ file, title, by, licence: 'CC BY-SA 4.0', ...more });
+
+// How tall each bigger copy in img/free/ is. All are 1280 wide.
+const TALL = {
+  'butter-factory': 898, catalina: 960, 'charlie-moreland': 960, 'heads-of-noosa': 960, 'kenilworth-park': 857, lucios: 960, 'memorial-park': 960, 'mothar-mountain': 576,
+  'noosa-marina': 720, 'noosa-marina-2': 720, 'noosa-museum': 960, peppers: 960, 'royal-mail': 1346, 'trattoria-benati': 960, 'war-memorial': 1750,
+};
 
 const MARINA = commons('noosa-marina', 'Noosa Marina, Tewantin, Queensland, 2021, 03.jpg', 'Kgbo');
 const MARINA_2 = commons('noosa-marina-2', 'Noosa Marina, Tewantin, Queensland, 2021, 02.jpg', 'Kgbo');
@@ -80,6 +87,7 @@ export function lendPhotos(places, { PHOTOS, photoFits }) {
     give(id, {
       url: `${PHOTOS}free/${f.file}.jpg`,
       sizes: [200, 300, 400],
+      ...(TALL[f.file] ? { big: `img/free/${f.file}.jpg`, w: 1280, h: TALL[f.file] } : {}),
       caption: f.caption,
       credit: `Photo: ${f.by}, ${f.licence}, cropped`,
       by: f.by,

@@ -619,7 +619,7 @@
     const total = JSON.parse(shots.dataset.all).length;
     const figures = $$('figure', shots);
     figures.forEach((f, i) => {
-      const img = $('img', f);
+      const img = $('picture', f) || $('img', f);
       const pic = el('span', 'pic');
       const b = el('button', 'shot');
       b.type = 'button';

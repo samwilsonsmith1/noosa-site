@@ -3,9 +3,18 @@
 // they borrow. Festivals come from the app's own big events, so new dates reach these pages with
 // the next build; the surf guide's words are in surf-words.mjs.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { CSS as LISTS } from './answer-pages.mjs';
+import { CSS as LISTS, oneClass } from './answer-pages.mjs';
 import { CSS as ANSWERS, shown } from './big-days-pages.mjs';
 import { ETIQUETTE_INTRO, ETIQUETTE_MORE, ETIQUETTE_RULES, ETIQUETTE_SOURCE, ETIQUETTE_URL, SURF_BREAKS, SURF_GROUPS, SURF_SOURCES } from './surf-words.mjs';
+
+/** A festival's photos: its own, else the one of its venue's it was given, else that venue's first. */
+export function festivalPhotos(e, places, fits) {
+  const own = (e.owned_photos ?? []).filter(fits);
+  if (own.length) return own;
+  const venue = (places.get(e.place_id)?.owned_photos ?? []).filter(fits);
+  const cover = venue.filter((p) => p.url === e.cover_photo);
+  return cover.length ? cover : venue.slice(0, 1);
+}
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
@@ -149,18 +158,13 @@ export function festivalPages(ctx, h) {
   if (!dated.length) return { festivals: 0 };
 
   const venueOf = (e) => (e.place_id ? data.places.get(e.place_id) : undefined);
-  const photosOf = (e) => {
-    const own = (e.owned_photos ?? []).filter(h.photoFits);
-    if (own.length) return own;
-    const venue = (venueOf(e)?.owned_photos ?? []).filter(h.photoFits);
-    const cover = venue.filter((p) => p.url === e.cover_photo);
-    return cover.length ? cover : venue.slice(0, 1);
-  };
+  const photosOf = (e) => festivalPhotos(e, data.places, h.photoFits);
   const pct = (n) => `${Math.round(Math.min(1, Math.max(0, Number(n))) * 100)}%`;
-  const img = (p, alt, lazy = true) => {
+  const img = (p, alt, lazy = true, of = 0) => {
     const size = p.sizes.includes(400) ? 400 : 300;
     const at = p.focus && Number.isFinite(Number(p.focus.x)) && Number.isFinite(Number(p.focus.y)) ? ` style="object-position: ${pct(p.focus.x)} ${pct(p.focus.y)}"` : '';
-    return `<img src="${esc(p.url.replace(h.PHOTOS, `${h.PHOTOS}copies/${size}/`))}" alt="${esc(alt)}" width="400" height="300"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async"${at}>`;
+    const rest = `alt="${esc(alt)}" width="400" height="300"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async"${at}`;
+    return (of && h.pageShot(p, of, rest)) || `<img src="${esc(p.url.replace(h.PHOTOS, `${h.PHOTOS}copies/${size}/`))}" ${rest}>`;
   };
   const creditOf = (p) => {
     const c = String(p.credit ?? '').trim();
@@ -256,8 +260,8 @@ ${h.appCard('Never miss a good weekend', 'The Noosa App shows what’s on today,
     const site = safeUrl(e.website);
     const photos = photosOf(e).slice(0, 3);
     const coming = dated.includes(e);
-    const figure = (p, i) => `    <figure>${img(p, String(p.caption ?? '').trim() || e.name, i > 0)}${caption(p) ? `<figcaption>${esc(caption(p))}</figcaption>` : ''}</figure>`;
-    const gallery = photos.length ? `  <div class="gallery${photos.length === 1 ? ' one' : photos.length === 2 ? ' two' : ''}" id="top-photo">\n${photos.map(figure).join('\n')}\n  </div>` : '';
+    const figure = (p, i) => `    <figure>${img(p, String(p.caption ?? '').trim() || e.name, i > 0, photos.length < 3 ? photos.length : 0)}${caption(p) ? `<figcaption>${esc(caption(p))}</figcaption>` : ''}</figure>`;
+    const gallery = photos.length ? `  <div class="gallery${photos.length === 1 ? oneClass(photos[0]) : photos.length === 2 ? ' two' : ''}" id="top-photo">\n${photos.map(figure).join('\n')}\n  </div>` : '';
     const map = venue ? h.placeMap(venue) : undefined;
     const ideas = (Array.isArray(e.ideas) ? e.ideas : []).map((i) => [data.places.get(i.placeId), i.line]).filter(([p, line]) => p && line);
     const more = [...dated, ...others].filter((x) => x !== e).slice(0, 3);
@@ -280,11 +284,10 @@ ${h.appCard('Never miss a good weekend', 'The Noosa App shows what’s on today,
     const main = `  <a class="back" href="/festivals/">‹ Festivals in Noosa</a>
   <h1>${esc(e.name)}</h1>
   <p class="fest-when">${coming ? `<time datetime="${e.starts_on}">${esc(whenOf(e))}</time> <span class="tag">${soon(e)}</span>` : esc(whenOf(e))}</p>
-
-${gallery}
+${photos.length === 1 ? '' : `\n${gallery}`}
   <div class="pp">
   <div class="pp-a">
-  ${ran ? `<p class="where">From the last one, ${esc(ran)}</p>
+${photos.length === 1 ? `${gallery}\n` : ''}  ${ran ? `<p class="where">From the last one, ${esc(ran)}</p>
   ` : ''}<p class="about">${esc(e.description || e.blurb || '')}</p>
   </div>
   <aside class="pp-s" aria-label="Good to know">
