@@ -133,7 +133,7 @@ ${P.longer.rows.map((r) => `        <div><dt>${esc(r.limit)}</dt><dd>${esc(r.ear
     name: 'Where to park in Noosa',
     modified: P.read,
     hero: { photo, h1: 'Where to park in Noosa', sub: 'Car parks, time limits and when they fill up' },
-    intro: `${fromLine}    <p class="lead">${esc(P.lead)}${riding ? ' This summer the easy way in is the free park and ride.' : ''}</p>`,
+    intro: `${fromLine}    <p class="lead">${esc(P.lead)}${riding ? ' This summer the easy way in is the free park and ride.' : ''} <a href="/day-trip/">Coming for the day? See when to leave</a>.</p>`,
     rail: 'toc',
     content: sections.filter(Boolean).join('\n\n'),
     css: CSS,

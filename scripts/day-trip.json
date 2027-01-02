@@ -1,0 +1,89 @@
+{
+  "about": "Coming for the day? The same file in the app (src/data/dayTrip.json) and noosa-site (scripts/day-trip.json): change both. Parking, its limits and the free bus are never written here: they come from parking.json, parkingBusy.json and the bus’s own dates. Distances: Queensland Parks says Noosa is 160 km north of Brisbane, Tourism Australia says the Gold Coast to Brisbane typically takes an hour, Brisbane to the Sunshine Coast is roughly an hour and a half, and Australia Zoo to Noosa just under an hour (all read 2 Jan 2027). No official page gives a drive time all the way to Noosa, so `drive` is what we allow, rounded up, and the page says so.",
+  "read": "2027-01-02",
+  "title": "Coming for the day?",
+  "lead": "When to leave, where to park and whether the free bus is on, for the day you pick.",
+  "from": [
+    { "id": "sunshine-coast", "name": "Sunshine Coast", "drive": 60, "allow": "We’ve allowed an hour from the Sunshine Coast, and 15 minutes to find a park." },
+    { "id": "brisbane", "name": "Brisbane", "drive": 120, "allow": "It’s 160 km from Brisbane. We’ve allowed 2 hours, and 15 minutes to find a park." },
+    { "id": "gold-coast", "name": "Gold Coast", "drive": 180, "allow": "You come through Brisbane on the way. We’ve allowed 3 hours, and 15 minutes to find a park." }
+  ],
+  "usual": "brisbane",
+  "find": 15,
+  "check": "It’s not a live drive time, so check your maps app before you leave.",
+  "starts": {
+    "early": { "label": "Early start", "busy": "8:00", "quiet": "9:00" },
+    "late": { "label": "Later start", "busy": "10:00", "quiet": "10:30" }
+  },
+  "why": {
+    "early": "The car parks by Main Beach fill by about 8 to 8:30am on a busy day.",
+    "ride": "Nearly everything by the beach is taken by then, so head for the park and ride.",
+    "hard": "Nearly everything by the beach is taken by then, so go straight to one of these.",
+    "eases": "Spots open up round Main Beach after 4pm.",
+    "quiet": "You shouldn’t have to hunt for long."
+  },
+  "park": {
+    "line": "You can leave the car at any of these for the day.",
+    "none": "It’ll be hard to find a spot for the whole day then. The map shows the best of what’s left.",
+    "nationalBusy": "For the national park car park you’d need to be here by 6:30am. It’s easier to park in town and walk, about a kilometre along the boardwalk.",
+    "nationalQuiet": "The national park is about a kilometre along the boardwalk from Hastings Street, so you can park in town and walk."
+  },
+  "bus": {
+    "on": "The free bus is on that day",
+    "off": "No free bus that day",
+    "summer": "It runs over the summer holidays.",
+    "instead": "From Noosa Junction the 620 and 627 buses go down to Hastings Street for 50 cents, or it’s about a 20 minute walk. From Noosaville or Tewantin you can come in on the Noosa Ferry.",
+    "market": "On Sundays the farmers market is at the same grounds till noon.",
+    "maybe": [
+      { "from": "2027-03-26", "to": "2027-04-11", "title": "No free bus dates yet", "text": "There’s been a free bus at Easter before, but we haven’t seen dates for this one. Check Council’s page closer to the day." },
+      { "from": "2027-12-11", "to": "2028-01-26", "title": "No free bus dates yet", "text": "There’s usually a free bus over the summer holidays, but we haven’t seen dates for this one. Check Council’s page closer to the day." },
+      { "from": "2028-04-01", "to": "2028-04-17", "title": "No free bus dates yet", "text": "There’s been a free bus at Easter before, but we haven’t seen dates for this one. Check Council’s page closer to the day." }
+    ]
+  },
+  "surf": "The surf’s up. That makes parking a lot harder, especially at the national park.",
+  "events": {
+    "runaway-noosa-marathon": "It starts at 6:15am and roads shut around Noosa Heads. Check the closures before you drive in.",
+    "noosa-tri": "It’s one of the biggest weekends of the year in town. Check for road closures before you drive in."
+  },
+  "wet": "It looks wet, so here’s what to do under cover.",
+  "shapes": [
+    {
+      "id": "beach", "title": "A beach morning", "line": "All on foot from Hastings Street.", "must": "swim", "guide": "perfect-beach-day",
+      "stops": [
+        { "key": "swim", "say": "First swim", "after": 30, "till": "11:15", "places": ["main-beach"], "note": "Swim between the flags, then find a bit of sand and stay put." },
+        { "key": "walk", "say": "A walk", "after": 120, "till": "11:30", "places": ["noosa-boardwalk"], "note": "Along the front of Main Beach to the national park. Take water and a hat." },
+        { "key": "lunch", "say": "Lunch", "at": "12:00", "after": 45, "till": "13:45", "meal": "lunch", "places": ["bistro-c", "season", "noosa-surf-club"], "note": "Lunch looking over Main Beach." }
+      ]
+    },
+    {
+      "id": "arvo", "title": "A slow arvo", "line": "Hastings Street, then the river for sunset.", "must": "sunset", "guide": "river-and-sunset",
+      "stops": [
+        { "key": "art", "say": "A look around", "at": "14:00", "after": 30, "till": "16:00", "places": ["the-g-contemporary"], "note": "A gallery on Hastings Street." },
+        { "key": "gelato", "say": "Gelato", "at": "15:00", "after": 45, "till": "17:00", "places": ["massimos"], "note": "Walk Hastings Street with one in hand." },
+        { "key": "sunset", "say": "Sunset", "sun": 45, "places": ["noosa-spit"], "note": "Where the river meets the sea. Keep to the sand, no swimming." }
+      ]
+    },
+    {
+      "id": "town", "wet": true, "title": "Under cover in town", "line": "A gallery, a long lunch and a movie.", "must": "lunch",
+      "stops": [
+        { "key": "art", "say": "A look around", "at": "10:15", "after": 45, "till": "11:30", "places": ["the-g-contemporary"], "note": "A gallery on Hastings Street." },
+        { "key": "lunch", "say": "A long lunch", "at": "12:30", "after": 45, "till": "13:45", "meal": "lunch", "places": ["season", "bistro-c", "noosa-surf-club"], "note": "Settle in and watch the weather." },
+        { "key": "movie", "say": "A movie", "at": "14:30", "after": 45, "till": "18:00", "places": ["event-cinemas-noosa"], "note": "Up the hill in Noosa Junction. Check the session times before you go." }
+      ]
+    },
+    {
+      "id": "tewantin", "wet": true, "title": "Dry in Tewantin", "line": "Up the river, where the Council Chambers car park has no time limit.", "must": "gallery", "guide": "rainy-day",
+      "stops": [
+        { "key": "gallery", "say": "The gallery", "at": "11:00", "after": 60, "till": "14:00", "stay": 60, "places": ["noosa-regional-gallery"], "note": "Something to look at while it pours." },
+        { "key": "lunch", "say": "Lunch by the water", "at": "12:30", "after": 60, "till": "13:45", "meal": "lunch", "places": ["lucios-marina", "noosa-yacht-club", "land-and-sea"], "note": "Have a long one." }
+      ]
+    }
+  ],
+  "home": {
+    "before": "Home before dark",
+    "stay": "Or stay for the sunset",
+    "break": "On a long drive, stop for a break every 2 hours.",
+    "traffic": "Check QLDTraffic for crashes and roadworks before you set off.",
+    "trafficUrl": "https://qldtraffic.qld.gov.au/"
+  }
+}
