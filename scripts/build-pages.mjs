@@ -2508,7 +2508,7 @@ ${block(
         <div><dt>Every month</dt><dd>Dates for Noosa's festivals, and every website, booking and ticket link in the guide.</dd></div>
         <div><dt>Twice a day</dt><dd>The pages on this website are rebuilt from the same listings the app shows, early in the morning and again around midday.</dd></div>
       </dl>
-      <p class="text">Each page shows the date it was last updated.</p>`,
+      <p class="text">Each page shows the date it was last updated. A place's own page shows the day we last checked that place against its own website, once we have one. We never guess it.</p>`,
 )}
 
 ${block(
@@ -2527,7 +2527,7 @@ ${block(
   'fix',
   'Spotted something wrong?',
   '',
-  `      <p class="text">Tell us and we'll check it against the venue's own page before anything changes. Businesses can send a correction, new details or their own photos through <a href="/business/">the business form</a>. Anyone can email <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>.</p>`,
+  `      <p class="text">Tell us and we'll check it against the venue's own page before anything changes. "Something changed?" at the foot of a place's page starts an email to us. Businesses can send a correction, new details or their own photos through <a href="/business/">the business form</a>. Anyone can email <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>.</p>`,
 )}
 
 ${block(

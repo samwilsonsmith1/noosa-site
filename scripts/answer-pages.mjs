@@ -418,7 +418,8 @@ export const CSS = `${LIST_CSS}
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
-  .pp-u a { color: inherit; }
+  .pp-u a { display: inline-block; padding: 12px 0; color: inherit; }
+  .pp-u.biz { margin-top: 0; }
   @media (max-width: 999px) {
     .pp { display: block; margin-top: 24px; }
     .pp-s { position: static; margin-top: 28px; }
@@ -1288,6 +1289,12 @@ ${packs.map((p) => `        <li><a href="${esc(shop.all)}" rel="noopener" data-o
     const soon = [today, h.addDays(today, 1)].flatMap((d) => here.flatMap((e) => h.listedOn(e, place, d).map(([s, t]) => [d, s, t, e.title, e.ends_estimated ? 1 : 0])));
     const onNow = soon.length ? `\n      <p class="here" data-on="${esc(JSON.stringify(soon))}" hidden></p>` : '';
 
+    // The day this very place was last read against its own page (places.checked_on), never the day the page
+    // was built. Without one the foot says when the page last changed, as before. "Something changed?" is an
+    // email to us with the place already in it, as in the app (somethingChangedUrl in its src/lib/links.ts).
+    const checked = /^\d{4}-\d\d-\d\d$/.test(place.checked_on ?? '') && place.checked_on <= today ? h.fullDate(place.checked_on).replace(/^\w+ /, '') : undefined;
+    const changed = `mailto:noosaapp@gmail.com?subject=${encodeURIComponent(`Something changed at ${place.name}`)}&body=${encodeURIComponent(`\n\n\n${place.name} (${place.id})`)}`;
+
     const main = `  <a class="back" href="${hub ? hub[1] : '/places/'}">‹ ${esc(hub ? hub[0] : 'Places in the Noosa App')}</a>
   <div class="pp-h">
     <div>
@@ -1354,7 +1361,11 @@ ${h.appCard(
   eat ? 'See what’s on tonight and how far it is from you, then add it to a plan for your day. Free, no account.' : 'See it with today’s tide, weather and sunset, and add it to a plan for your day. Free, no account.',
   'iPhone and iPad only for now.',
 )}
-  <p class="pp-u">Updated <time datetime="${today}">${esc(h.fullDate(today))}</time>. Something not right? <a href="/business/?place=${place.id}&amp;name=${encodeURIComponent(place.name)}">Tell us</a>.</p>`;
+  <p class="pp-u">${checked ? `Checked ${esc(checked)}` : `Updated <time datetime="${today}">${esc(h.fullDate(today))}</time>`}. <a href="${esc(changed)}">Something changed?</a></p>${
+      ['walks', 'beaches'].includes(place.category)
+        ? ''
+        : `\n  <p class="pp-u biz">Is this your business? <a href="/business/?place=${place.id}&amp;name=${encodeURIComponent(place.name)}">Suggest an edit</a></p>`
+    }`;
 
     const sameAs = [site, ...Object.values(place.socials ?? {}).map(safeUrl)].filter(Boolean);
     const spec = hoursSpec(hours);
