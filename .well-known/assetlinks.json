@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.samwilsonsmith.noosa",
+      "sha256_cert_fingerprints": [
+        "63:23:23:D6:C2:35:61:52:7A:36:A2:9C:02:17:F5:85:14:09:B3:65:B2:E5:45:77:D8:7D:79:98:E0:52:32:60"
+      ]
+    }
+  }
+]
