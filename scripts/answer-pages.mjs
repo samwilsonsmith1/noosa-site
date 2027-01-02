@@ -120,7 +120,21 @@ const FERRY_SCRIPT = `<script>
 </script>
 `;
 
-const FERRY_CSS = `  /* The ferry's route over the times: each stop's number, as on the big map, and its name where there's room. */
+// A small map of ours on a page (placeMaps), opening the big one.
+export const PM_CSS = `  .pm { position: relative; display: block; overflow: hidden; aspect-ratio: 640 / 420; border-radius: 20px; background: #F1F4F1; }
+  .pm > svg { width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pm:hover > svg { transform: scale(1.02); }
+  .pm-n { font: 500 20px Manrope, sans-serif; fill: #5F6E76; stroke: #fff; stroke-width: 5; paint-order: stroke; text-anchor: middle; }
+  .pm-pin { position: absolute; width: 38px; height: 46px; margin: -44px 0 0 -19px; }
+  .pm-pin path { fill: var(--c); stroke: #fff; stroke-width: 2.4; }
+  .pm-pin circle { fill: #fff; }
+  .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
+  .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
+  .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
+  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
+`;
+
+export const FERRY_CSS = `  /* The ferry's route over the times: each stop's number, as on the big map, and its name where there's room. */
   .fm { margin-top: 24px; aspect-ratio: 720 / 290; }
   .fm .pm-n { display: none; }
   .fm .pm-go { top: auto; bottom: 10px; }
@@ -482,18 +496,7 @@ export const CSS = `${LIST_CSS}
   .wk > span { display: grid; grid-template-columns: 88px minmax(0, 1fr); padding: 1px 0; }
   .wk .shut { color: var(--muted); }
   .wk .today { font-weight: 600; color: var(--ink); }
-  .pm { position: relative; display: block; overflow: hidden; aspect-ratio: 640 / 420; border-radius: 20px; background: #F1F4F1; }
-  .pm > svg { width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .pm:hover > svg { transform: scale(1.02); }
-  .pm-n { font: 500 20px Manrope, sans-serif; fill: #5F6E76; stroke: #fff; stroke-width: 5; paint-order: stroke; text-anchor: middle; }
-  .pm-pin { position: absolute; width: 38px; height: 46px; margin: -44px 0 0 -19px; }
-  .pm-pin path { fill: var(--c); stroke: #fff; stroke-width: 2.4; }
-  .pm-pin circle { fill: #fff; }
-  .pm-go { position: absolute; right: 10px; top: 10px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 20px; }
-  .pm-o { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin: 8px 4px 0; font-size: 14.5px; font-weight: 600; }
-  .pm-o a { padding: 3px 0; font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none; }
-  .pm-link a { padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--laguna); text-decoration: underline; }
-  .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+${PM_CSS}  .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
   .pp-u a { display: inline-block; padding: 12px 0; color: inherit; }

@@ -13,7 +13,8 @@
 //   whats-on/trivia/       trivia only
 //   ideas/                 the app's guides ("Ideas for a day"), and ideas/<guide id>/ for each
 //   free-holiday-bus/      Council's free summer loop bus (facts in BUS below)
-//   bus-times/             Translink's routes round Noosa, each with a link to its own timetable
+//   bus-times/             Translink's routes round Noosa, a trip planner and where the buses are now, from
+//                          its open data (times.json, made by scripts/bus-data.mjs)
 //                          (scripts/bus-page.mjs, with the home page's bus and ferry strip)
 //   day-trip/              coming for the day: when to leave, where to park, the free bus (scripts/day-trip-page.mjs)
 //   parking/               car parks, their limits and when they fill (scripts/parking.json, the app's own file)
@@ -67,6 +68,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { langCodes, langPacks } from './lang/packs.mjs';
 import { answerPages, LIST_CSS, PIN_SVG } from './answer-pages.mjs';
+import { busTimesFile } from './bus-data.mjs';
 import { aroundStrip, busTimesPage } from './bus-page.mjs';
 import { parkingFile, parkingPage } from './parking-page.mjs';
 import { weatherPage } from './weather-page.mjs';
@@ -2930,7 +2932,8 @@ if (week.total < 5) throw new Error(`Only ${week.total} listings in the next ${D
 save('/whats-on/', week.html, today);
 for (const view of VIEWS.filter((v) => v.kind)) save(view.path, viewPage(view, ctx), today);
 save('/free-holiday-bus/', busPage(ctx), today);
-save('/bus-times/', busTimesPage({ today, built: ctx.built, photo: data.heroes.get('/bus-times/') }, { frame, block, rowsCard, esc, dateSpan, fullDate, addDays, BUS, big: data.big, qaCss: BIG_DAYS_CSS }), today);
+const busTimes = await busTimesFile(fileURLToPath(ROOT).replace(/\/$/, ''), today);
+save('/bus-times/', busTimesPage({ today, built: ctx.built, photo: data.heroes.get('/bus-times/'), times: busTimes }, { frame, block, rowsCard, esc, dateSpan, fullDate, addDays, BUS, big: data.big, qaCss: BIG_DAYS_CSS, jsTag, placeMap: placeMaps(ROOT) }), today);
 parkingFile(ROOT, BUS);
 save('/parking/', parkingPage({ today, built: ctx.built, photo: data.heroes.get('/parking/') }, { frame, block, esc, fullDate, fromLine, version, jsTag, BUS }), today);
 save('/weather/', weatherPage({ built: ctx.built, photo: data.heroes.get('/weather/') }, { frame, block, rowsCard, fromLine, jsTag }), today);
@@ -3043,6 +3046,8 @@ const PAGES = [
   ['Sunset spots', 'Where to watch it go down', '/sunset/', 'sunset dusk views'],
   ['Noosa with the dog', 'Beaches, cafes and days out', '/dog-friendly/', 'dog dogs puppy pet off leash'],
   ['Noosa Ferry times', 'Every stop, today and tomorrow', '/ferry-times/', 'ferry boat timetable river'],
+  ['Plan a bus trip', 'Which bus to catch, when, and where it is now', '/bus-times/#trip', 'bus buses trip planner route live tracker track where is my bus'],
+  ['Live buses on the map', 'Where every local bus is right now', '/map/?show=buses', 'bus buses live map tracker track translink'],
   ['Noosa bus times', 'Which bus goes where, and its timetable', '/bus-times/', 'bus buses timetable translink transport 620 622 626 627 628 629 630 631 632 sunshine peregian eumundi airport train'],
   ['Where to park in Noosa', 'Car parks, time limits and when they fill', '/parking/', 'parking park car parks carpark park and ride hastings street main beach national park time limit fine'],
   ['Noosa weather', 'The next seven days, hour by hour', '/weather/', 'weather forecast rain wind uv temperature sunny tomorrow'],
@@ -3073,6 +3078,7 @@ const extra = [
 
 // The map, the saved list and the files they read (scripts/map-page.mjs).
 const onMap = mapPages(ctx, {
+  buses: !!busTimes,
   weekOf: weekOfHours, version, jsTag, own, LIST_CSS, waysTo, bookFile, ORDER, usualTime, BUS, ferry: answers.ferry,
   PHOTOS, ROOT, frame, save, dropFromSitemap, block, appCard, esc, safeUrl, list, venueLink, photoFor, placeHref, whereOf, dayOf, addDays, timesWords, extra,
 });
