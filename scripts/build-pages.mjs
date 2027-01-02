@@ -65,7 +65,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { langPacks } from './lang/packs.mjs';
+import { langCodes, langPacks } from './lang/packs.mjs';
 import { answerPages, LIST_CSS, PIN_SVG } from './answer-pages.mjs';
 import { aroundStrip, busTimesPage } from './bus-page.mjs';
 import { parkingFile, parkingPage } from './parking-page.mjs';
@@ -634,6 +634,14 @@ const HERO_WIDTHS = [800, 1400, 2000];
 const TALL_WIDTHS = [600, 900, 1200];
 const heroWidths = (photo) => (isWide(photo) ? HERO_WIDTHS : TALL_WIDTHS);
 const CARD_WIDTHS = [520, 900];
+// Every copy comes twice: as AVIF, which newer browsers take, and as the JPEG for the rest. At this
+// quality the AVIF is at least as close to the original as the JPEG, photo for photo, and about a
+// quarter lighter (measured 2 Jan 2027 with SSIMULACRA 2 and Butteraugli on every photo here).
+const AVIF = { quality: 59, effort: 5, chromaSubsampling: '4:4:4' };
+// A phone stands the top photo up tall, so it only ever shows the middle of a wide one. This is that
+// middle on its own, as sharp as the 2000 px copy: the widest a phone's crop gets is 440 by 420.
+const PHONE_SCREEN = '(max-width: 440px)';
+const PHONE_SHAPE = 1.05;
 const HERO_SIZES = '(max-width: 700px) 240vw, 100vw';
 const CARD_SIZES = '(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px';
 
@@ -677,12 +685,13 @@ const slugOf = (url) =>
     .toLowerCase();
 /** A photo and its wide cut are two different sets of copies. */
 const keyOf = (photo) => (photo.cut === undefined ? photo.url : `${photo.url}#cut`);
-const nameOf = (photo, w) => `${slugOf(photo.url)}${photo.cut === undefined ? '' : '-cut'}-${w}.jpg`;
+const nameOf = (photo, w, type = 'jpg') => `${slugOf(photo.url)}${photo.cut === undefined ? '' : '-cut'}-${w}.${type}`;
 /** The wide band of a tall photo, its middle `y` of the way down. Its copies are cut, the original never is. */
 const cutOf = (photo, y = 0.5) => ({ ...photo, cut: Math.min(1, Math.max(0, Number(y) || 0)), h: Math.round(Number(photo.w) / CUT_SHAPE), focus: undefined });
-function want(photo, widths) {
+function want(photo, widths, phone = false) {
   if (!photo) return;
-  const entry = wanted.get(keyOf(photo)) ?? { photo, widths: new Set() };
+  const entry = wanted.get(keyOf(photo)) ?? { photo, widths: new Set(), phone: false };
+  if (phone && isWide(photo)) entry.phone = true;
   for (const w of widthsFor(photo, widths)) entry.widths.add(w);
   wanted.set(keyOf(photo), entry);
 }
@@ -707,26 +716,29 @@ async function makePhotos() {
   }
   const keep = new Set();
   let fresh = 0;
-  for (const [key, { photo, widths }] of wanted) {
-    let upright;
-    for (const w of widths) {
-      const name = nameOf(photo, w);
+  const makeOne = async ([key, { photo, widths, phone }]) => {
+    let asked;
+    /** The photo upright and cut, with nothing lost yet: every copy is made from this. Fetched once at most. */
+    const original = () => (asked ??= fetchOriginal());
+    const fetchOriginal = async () => {
+      const res = await fetch(photo.url);
+      if (!res.ok) throw new Error(`fetch ${res.status}`);
+      // .rotate() turns a phone photo upright; sharp drops all metadata (location included) by default.
+      let upright = await sharp(Buffer.from(await res.arrayBuffer())).rotate().png({ compressionLevel: 1 }).toBuffer();
+      if (photo.cut !== undefined) {
+        const { width, height } = await sharp(upright).metadata();
+        const band = Math.min(height, Math.round(width / CUT_SHAPE));
+        const top = Math.min(height - band, Math.max(0, Math.round(photo.cut * height - band / 2)));
+        upright = await sharp(upright).extract({ left: 0, top, width, height: band }).png({ compressionLevel: 1 }).toBuffer();
+      }
+      return upright;
+    };
+    /** Makes a copy that isn't there yet, and notes it either way. */
+    const copy = async (name, as, make) => {
       const file = new URL(name, dir);
       if (!existsSync(file) && sharp) {
         try {
-          if (!upright) {
-            const res = await fetch(photo.url);
-            if (!res.ok) throw new Error(`fetch ${res.status}`);
-            // .rotate() turns a phone photo upright; sharp drops all metadata (location included) by default.
-            upright = await sharp(Buffer.from(await res.arrayBuffer())).rotate().toBuffer();
-            if (photo.cut !== undefined) {
-              const { width, height } = await sharp(upright).metadata();
-              const band = Math.min(height, Math.round(width / CUT_SHAPE));
-              const top = Math.min(height - band, Math.max(0, Math.round(photo.cut * height - band / 2)));
-              upright = await sharp(upright).extract({ left: 0, top, width, height: band }).toBuffer();
-            }
-          }
-          await sharp(upright).resize({ width: w, withoutEnlargement: true }).jpeg({ quality: 76, mozjpeg: true }).toFile(fileURLToPath(file));
+          await make(sharp(await original())).toFile(fileURLToPath(file));
           fresh += 1;
         } catch (e) {
           console.log(`photos: ${name} not made (${e.message})`);
@@ -734,13 +746,23 @@ async function makePhotos() {
       }
       if (existsSync(file)) {
         keep.add(name);
-        made.set(`${key} ${w}`, `/${PIC_DIR}${name}`);
+        made.set(`${key} ${as}`, `/${PIC_DIR}${name}`);
       }
+    };
+    for (const w of widths) {
+      const at = (pic) => pic.resize({ width: w, withoutEnlargement: true });
+      await copy(nameOf(photo, w), w, (pic) => at(pic).jpeg({ quality: 76, mozjpeg: true }));
+      await copy(nameOf(photo, w, 'avif'), `${w} avif`, (pic) => at(pic).avif(AVIF));
     }
-  }
+    const box = phone && phoneBox(photo);
+    if (box) await copy(nameOf(photo, 'phone', 'avif'), 'phone', (pic) => pic.resize({ width: box.full, height: box.height, fit: 'fill' }).extract({ left: box.left, top: 0, width: box.width, height: box.height }).avif(AVIF));
+  };
+  // A few photos at once: an AVIF takes some seconds to make.
+  const queue = [...wanted];
+  await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) await makeOne(queue.shift()); }));
   let gone = 0;
   for (const name of readdirSync(dir)) {
-    if (/-\d+\.jpg$/.test(name) && !keep.has(name)) {
+    if (/-(\d+|phone)\.(jpg|avif)$/.test(name) && !keep.has(name)) {
       unlinkSync(new URL(name, dir));
       gone += 1;
     }
@@ -755,6 +777,33 @@ function shot(photo, widths, sizes) {
   const at = (w) => made.get(`${keyOf(photo)} ${w}`);
   const src = at(ws[Math.min(1, ws.length - 1)]);
   return { attrs: `src="${src}" srcset="${ws.map((w) => `${at(w)} ${w}w`).join(', ')}" sizes="${sizes}"`, set: ws.map((w) => `${at(w)} ${w}w`).join(', '), src, local: true };
+}
+
+/**
+ * The middle of a wide photo that a phone shows, in pixels of its biggest copy. It's taken from the
+ * same spot across as the page's own crop (`object-position`), so what shows doesn't move.
+ */
+function phoneBox(photo) {
+  const full = Math.min(HERO_WIDTHS.at(-1), Number(photo.w));
+  const height = Math.round((full * Number(photo.h)) / Number(photo.w));
+  const width = Math.round(height * PHONE_SHAPE);
+  if (width > full * 0.9) return undefined; // nearly all of it shows anyway
+  const x = focusOf(photo) ? parseInt(focusOf(photo), 10) / 100 : 0.5;
+  return { full, height, width, left: Math.round((full - width) * x) };
+}
+
+/** A big photo with its lighter copies: the browser takes the first it can read. `attrs` go on the picture itself. */
+function pictureOf(photo, widths, sizes, attrs, { first = '', phone = false } = {}) {
+  const s = shot(photo, widths, sizes);
+  const light = (as) => made.get(`${keyOf(photo)} ${as}`);
+  const ws = widthsFor(photo, widths);
+  const sources = [
+    first,
+    phone && light('phone') ? `<source type="image/avif" media="${PHONE_SCREEN}" srcset="${light('phone')}">` : '',
+    s.local && ws.every((w) => light(`${w} avif`)) ? `<source type="image/avif" srcset="${ws.map((w) => `${light(`${w} avif`)} ${w}w`).join(', ')}" sizes="${sizes}">` : '',
+  ].filter(Boolean);
+  const img = `<img ${s.attrs} ${attrs}>`;
+  return sources.length ? `<picture>${sources.join('')}${img}</picture>` : img;
 }
 
 // ---------------------------------------------------------------- the pages' shared frame
@@ -847,6 +896,7 @@ const CSS = `
   .over:not(.stuck) .pill:hover { background: rgba(255,255,255,0.28); }
 
   .hero { position: relative; height: clamp(460px, 64vh, 640px); overflow: hidden; border-radius: 0 0 32px 32px; background: #22323A; color: #fff; }
+  picture { display: contents; }
   .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hero::before, .hero::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
   .hero::before { top: 0; height: 180px; background: linear-gradient(rgba(18,28,34,0.5), rgba(18,28,34,0)); }
@@ -1383,21 +1433,24 @@ ${pills.length ? `    <p class="eyebrow">${pills.join(' ')}</p>\n` : ''}    <h1>
 </div>`;
   }
   const two = wide && keyOf(wide) !== keyOf(photo);
-  const main = shot(photo, heroWidths(photo), two || !isWide(photo) ? '100vw' : HERO_SIZES);
   const style = (p) => (focusOf(p) ? ` style="object-position: ${focusOf(p)}"` : '');
   const alt = (p) => esc(String(p.caption ?? '').trim() || p.owner || 'Noosa');
   const capWords = (p) => [String(p.caption ?? '').trim(), creditWords(p.credit)].filter(Boolean).map(esc).join(' · ');
   let picture;
   let caps;
+  const attrs = `alt="${alt(photo)}" fetchpriority="high" decoding="async"${style(photo)}`;
+  const sizes = two || !isWide(photo) ? '100vw' : HERO_SIZES;
   if (two) {
+    // Everything wider than a phone gets the wide photo.
     const big = shot(wide, heroWidths(wide), '100vw');
-    picture = `  <picture>
-    <source media="(min-width: 701px)" ${big.local ? `srcset="${big.set}" sizes="100vw"` : `srcset="${esc(big.src)}"`}>
-    <img ${main.attrs} alt="${alt(photo)}" fetchpriority="high" decoding="async"${style(photo)}>
-  </picture>`;
+    const light = widthsFor(wide, heroWidths(wide)).map((w) => [made.get(`${keyOf(wide)} ${w} avif`), w]);
+    const first =
+      (big.local && light.every(([f]) => f) ? `<source type="image/avif" media="(min-width: 701px)" srcset="${light.map(([f, w]) => `${f} ${w}w`).join(', ')}" sizes="100vw">` : '') +
+      `<source media="(min-width: 701px)" ${big.local ? `srcset="${big.set}" sizes="100vw"` : `srcset="${esc(big.src)}"`}>`;
+    picture = `  ${pictureOf(photo, heroWidths(photo), sizes, attrs, { first })}`;
     caps = `${capWords(wide) ? `\n  <p class="cap wide">${capWords(wide)}</p>` : ''}${capWords(photo) ? `\n  <p class="cap tall">${capWords(photo)}</p>` : ''}`;
   } else {
-    picture = `  <img ${main.attrs} alt="${alt(photo)}" fetchpriority="high" decoding="async"${style(photo)}>`;
+    picture = `  ${pictureOf(photo, heroWidths(photo), sizes, attrs, { phone: isWide(photo) })}`;
     caps = capWords(photo) ? `\n  <p class="cap">${capWords(photo)}</p>` : '';
   }
   return `<div class="hero${dim ? ' dim' : ''}" id="top-photo">
@@ -1593,6 +1646,7 @@ ${content}
 <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className = 'js';</script>
 ${growHead(body.includes('id="top-photo"'))}
+${wordsHead()}
 <script type="application/ld+json">
 ${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}
 </script>
@@ -1636,8 +1690,17 @@ function version(path) {
 /** One of the site's own script files (js/), run once the page has been read. */
 const jsTag = (path, more = '') => `<script src="/${path}?v=${version(path)}" defer data-root="/"${more}></script>\n`;
 
+/**
+ * For someone whose browser isn't in English: asks for their language's words as the page starts to
+ * arrive, ahead of its photos, so js/lang.js has them sooner. Only where it's plain which language
+ * that is (js/lang.js works out the rest), and nothing at all happens in English.
+ */
+const wordsHead = () =>
+  `<script>(function(l,n,c){try{n=localStorage.getItem('noosa-lang')}catch(e){}n=n||navigator.language||'en';c=l.indexOf(n)<0?n.split('-')[0]:n;if(l.indexOf(c)<0)return;function f(p){p=fetch('/lang/'+p+c+'.json',{priority:'high'});p.catch(function(){});return p}window.noosaWords={lang:c,app:f(''),site:f('site/')}})(${JSON.stringify(LANGS.split(' '))})</script>`;
+
 /** The site in other languages (js/lang.js): last, so the other scripts have put their words in first. */
-const langTag = () => jsTag('js/lang.js', ` data-core="${version('js/lang-core.js')}"`);
+const LANGS = langCodes(fileURLToPath(ROOT)).join(' ');
+const langTag = () => jsTag('js/lang.js', ` data-core="${version('js/lang-core.js')}" data-langs="${LANGS}"`);
 
 /** Who the page is from, in plain words near its top: people land here from a search without ever having heard of the app. */
 const FROM_APP = `From the <a href="/">Noosa App</a>, a free local guide to Noosa`;
@@ -1754,7 +1817,7 @@ function guideCard(g, data, brief = false) {
   const credit = p && creditWords(p.credit);
   const pos = p && focusOf(p);
   return `        <li><a class="g" href="/ideas/${esc(g.id)}/">
-          <div class="g-p">${p ? `<img ${shot(p, CARD_WIDTHS, CARD_SIZES).attrs} alt="${esc(String(p.caption ?? '').trim() || g.title)}" loading="lazy" decoding="async"${pos ? ` style="object-position: ${pos}"` : ''}>` : icon('pin')}</div>
+          <div class="g-p">${p ? pictureOf(p, CARD_WIDTHS, CARD_SIZES, `alt="${esc(String(p.caption ?? '').trim() || g.title)}" loading="lazy" decoding="async"${pos ? ` style="object-position: ${pos}"` : ''}`) : icon('pin')}</div>
           <div class="g-b">${g.good_when ? `\n            <div class="g-o">${esc(g.good_when)}</div>` : ''}
             <h3 class="g-t">${esc(g.title)}</h3>
 ${brief ? '' : `            <div class="g-s">${esc(g.summary ?? '')}</div>\n`}            <div class="g-m">${esc(meta)}</div>${credit ? `\n            <div class="g-c">${esc(credit)}</div>` : ''}
@@ -2426,11 +2489,11 @@ function nyePage({ today, data, built }) {
 
   return frame({
     path: '/new-years-eve/',
-    title: early ? `New Year's Eve in Noosa ${year}: fireworks, events and buses home` : `New Year's Eve in Noosa ${year}: what's on and the free bus home`,
+    title: early ? `New Year's Eve in Noosa ${year}: fireworks, events and buses home` : `New Year's Eve in Noosa ${year}: what's on${busLate ? ' and the free bus home' : ' and who\'s open'}`,
     description:
       early && before.back.length
         ? `New Year's Eve in Noosa: where the fireworks were in ${year - 1}, what was on, what sold out, road closures and late buses, and where ${year}'s plans go as venues post them.`
-        : `What's on in Noosa on New Year's Eve ${year}, from each venue's own page, with late opening hours, New Year's Day closures and the free holiday bus that runs until 1am.`,
+        : `What's on in Noosa on New Year's Eve ${year}, from each venue's own page, with late opening hours${busLate ? ', New Year\'s Day closures and the free holiday bus that runs until 1am' : ' and New Year\'s Day closures'}.`,
     name: "New Year's Eve in Noosa",
     modified: today,
     hero: {
@@ -2649,7 +2712,7 @@ function festCard(data, today) {
   if (!next || !p) return '';
   const words = next.starts_on <= today ? `On now: ${next.name}` : `Next up: ${next.name}, ${dateSpan(next.starts_on, next.ends_on)}`;
   const credit = creditWords(p.credit);
-  return `  <a class="fest" href="festivals/"><img ${shot(p, heroWidths(p), '(max-width: 899px) 92vw, 480px').attrs} alt="" loading="lazy" decoding="async"><span class="fest-b"><strong>Festivals and big events</strong><span>${esc(words)}</span>${credit ? `<small>${esc(credit)}</small>` : ''}</span></a>`;
+  return `  <a class="fest" href="festivals/">${pictureOf(p, heroWidths(p), '(max-width: 899px) 92vw, 480px', 'alt="" loading="lazy" decoding="async"')}<span class="fest-b"><strong>Festivals and big events</strong><span>${esc(words)}</span>${credit ? `<small>${esc(credit)}</small>` : ''}</span></a>`;
 }
 function homeStrip({ today, data, nowMins, weekTotal }) {
   let date = today;
@@ -2700,7 +2763,7 @@ ${STRIP_END}`;
 function weekendCard({ data }) {
   const p = data.heroes.get('/long-weekend/');
   return `<a class="lw-card" href="/long-weekend/">
-    <span class="lw-pic">${p ? `<img ${shot(p, CARD_WIDTHS, '(max-width: 700px) 100vw, 560px').attrs} alt="" loading="lazy" decoding="async">` : icon('pin')}</span>
+    <span class="lw-pic">${p ? pictureOf(p, CARD_WIDTHS, '(max-width: 700px) 100vw, 560px', 'alt="" loading="lazy" decoding="async"') : icon('pin')}</span>
     <span class="lw-words"><strong>The perfect long weekend</strong><span>Three days, stop by stop. Pick your weekend and it changes with the season, the festivals and what’s open.</span><b>See the three days</b>${p && creditWords(p.credit) ? `<small>${esc(creditWords(p.credit))}</small>` : ''}</span>
   </a>`;
 }
@@ -2717,7 +2780,7 @@ function homeIdeas({ today, data, guides }) {
     const p = g.photo;
     const pos = p && focusOf(p);
     return `    <li><a class="day" href="/ideas/${esc(g.id)}/">
-      <div class="g-p">${p ? `<img ${shot(p, CARD_WIDTHS, CARD_SIZES).attrs} alt="" loading="lazy" decoding="async"${pos ? ` style="object-position: ${pos}"` : ''}>` : icon('pin')}</div>
+      <div class="g-p">${p ? pictureOf(p, CARD_WIDTHS, CARD_SIZES, `alt="" loading="lazy" decoding="async"${pos ? ` style="object-position: ${pos}"` : ''}`) : icon('pin')}</div>
       <h3>${esc(g.title)}</h3>
       <p>${esc([`${g.stops.length} stops`, g.time_span].filter(Boolean).join(' · '))}</p>${!same && credits[i] ? `\n      <small>${esc(credits[i])}</small>` : ''}
     </a></li>`;
@@ -2823,10 +2886,10 @@ const art = galleryPhotos(data.places, { PHOTOS, SITE, ROOT });
 const lent = lendPhotos(data.places, { PHOTOS, photoFits });
 
 // The copies of the big photos, made before any page is written so each page can point at them.
-for (const photo of data.heroes.values()) want(photo, heroWidths(photo));
+for (const photo of data.heroes.values()) want(photo, heroWidths(photo), true);
 want(data.heroes.get('/long-weekend/'), CARD_WIDTHS); // its card on the home page and Ideas for a day
 for (const g of guides) {
-  if (g.photo) want(g.photo, [...heroWidths(g.photo), ...CARD_WIDTHS]);
+  if (g.photo) want(g.photo, [...heroWidths(g.photo), ...CARD_WIDTHS], !g.wide || g.wide === g.photo);
   if (g.wide && g.wide !== g.photo) want(g.wide, heroWidths(g.wide));
 }
 const photos = await makePhotos();
@@ -2997,7 +3060,7 @@ const homeFile = new URL('index.html', ROOT);
 const home = readFileSync(homeFile, 'utf8');
 const sameEverywhere = [
   ['<!-- menu:start', '<!-- menu:end -->', `<!-- menu:start (filled in by scripts/build-pages.mjs) -->\n    ${menuHtml('/')}\n    <!-- menu:end -->`],
-  ['<!-- grow:start', '<!-- grow:end -->', `<!-- grow:start (filled in by scripts/build-pages.mjs from scripts/grow-cards.mjs) -->\n${growHead(false)}\n<style>${GROW_CSS}</style>\n<!-- grow:end -->`],
+  ['<!-- grow:start', '<!-- grow:end -->', `<!-- grow:start (filled in by scripts/build-pages.mjs from scripts/grow-cards.mjs) -->\n${growHead(false)}\n${wordsHead()}\n<style>${GROW_CSS}</style>\n<!-- grow:end -->`],
   ['<!-- foot:start', '<!-- foot:end -->', `<!-- foot:start (filled in by scripts/build-pages.mjs) -->\n    ${footLists()}\n    <!-- foot:end -->`],
 ].reduce((text, [start, end, block]) => between(text, start, end, block) ?? text, home);
 let nextHome = between(sameEverywhere, '<!-- on-in-noosa:start', STRIP_END, homeStrip({ today, data, nowMins: noosaMinutes(), weekTotal: week.total }));
@@ -3036,7 +3099,7 @@ const nyeHead =
 nextHome = between(nextHome, '<!-- new-year:start', '<!-- new-year:end -->', `<!-- new-year:start (filled in by scripts/build-pages.mjs) -->${nyeHead}<!-- new-year:end -->`) ?? nextHome;
 nextHome = own(nextHome);
 // A script's own print goes in its address, so a changed one is never read from an old copy.
-nextHome = nextHome.replace(/data-core="\w*"/, `data-core="${version('js/lang-core.js')}"`);
+nextHome = nextHome.replace(/data-core="\w*"(?: data-langs="[^"]*")?/, `data-core="${version('js/lang-core.js')}" data-langs="${LANGS}"`);
 nextHome = nextHome.replace(/(src|data-trip|data-touch)="(js\/[\w-]+\.js)(?:\?v=\w*)?"/g, (_, at, path) => `${at}="${path}?v=${version(path)}"`);
 if (nextHome !== home) {
   writeFileSync(homeFile, nextHome);

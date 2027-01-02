@@ -111,6 +111,7 @@
   });
 })();</script>
 <link rel="expect" href="#top-photo" blocking="render">
+<script>(function(l,n,c){try{n=localStorage.getItem('noosa-lang')}catch(e){}n=n||navigator.language||'en';c=l.indexOf(n)<0?n.split('-')[0]:n;if(l.indexOf(c)<0)return;function f(p){p=fetch('/lang/'+p+c+'.json',{priority:'high'});p.catch(function(){});return p}window.noosaWords={lang:c,app:f(''),site:f('site/')}})(["da","de","es","fr","it","nl","pt","nb","sv","ja","ko","zh-Hans","zh-Hant"])</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -272,6 +273,7 @@
   .over:not(.stuck) .pill:hover { background: rgba(255,255,255,0.28); }
 
   .hero { position: relative; height: clamp(460px, 64vh, 640px); overflow: hidden; border-radius: 0 0 32px 32px; background: #22323A; color: #fff; }
+  picture { display: contents; }
   .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hero::before, .hero::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
   .hero::before { top: 0; height: 180px; background: linear-gradient(rgba(18,28,34,0.5), rgba(18,28,34,0)); }
@@ -719,7 +721,7 @@
   </div>
 </header>
 <div class="hero" id="top-photo">
-  <img src="/img/p/teq-full-teq-154898-1400.jpg" srcset="/img/p/teq-full-teq-154898-800.jpg 800w, /img/p/teq-full-teq-154898-1400.jpg 1400w, /img/p/teq-full-teq-154898-2000.jpg 2000w" sizes="(max-width: 700px) 240vw, 100vw" alt="Noosa Boardwalk, Noosa Heads, Queensland" fetchpriority="high" decoding="async" style="object-position: 82% 50%">
+  <picture><source type="image/avif" media="(max-width: 440px)" srcset="/img/p/teq-full-teq-154898-phone.avif"><source type="image/avif" srcset="/img/p/teq-full-teq-154898-800.avif 800w, /img/p/teq-full-teq-154898-1400.avif 1400w, /img/p/teq-full-teq-154898-2000.avif 2000w" sizes="(max-width: 700px) 240vw, 100vw"><img src="/img/p/teq-full-teq-154898-1400.jpg" srcset="/img/p/teq-full-teq-154898-800.jpg 800w, /img/p/teq-full-teq-154898-1400.jpg 1400w, /img/p/teq-full-teq-154898-2000.jpg 2000w" sizes="(max-width: 700px) 240vw, 100vw" alt="Noosa Boardwalk, Noosa Heads, Queensland" fetchpriority="high" decoding="async" style="object-position: 82% 50%"></picture>
   <div class="wrap">
     <div class="pills"><a class="glass" href="/ideas/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Ideas for a day</a></div>
     <h1>A self-care day</h1>
@@ -850,7 +852,7 @@
       </div>
       <ul class="guides three">
         <li><a class="g" href="/ideas/hinterland-brewery-tour/">
-          <div class="g-p"><img src="/img/p/teq-full-teq-151083-900.jpg" srcset="/img/p/teq-full-teq-151083-520.jpg 520w, /img/p/teq-full-teq-151083-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px" alt="Copperhead Brewery, Cooroy, Queensland" loading="lazy" decoding="async"></div>
+          <div class="g-p"><picture><source type="image/avif" srcset="/img/p/teq-full-teq-151083-520.avif 520w, /img/p/teq-full-teq-151083-900.avif 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px"><img src="/img/p/teq-full-teq-151083-900.jpg" srcset="/img/p/teq-full-teq-151083-520.jpg 520w, /img/p/teq-full-teq-151083-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px" alt="Copperhead Brewery, Cooroy, Queensland" loading="lazy" decoding="async"></picture></div>
           <div class="g-b">
             <div class="g-o">Wednesday or Saturday</div>
             <h3 class="g-t">Hinterland brewery tour</h3>
@@ -860,7 +862,7 @@
           </div>
         </a></li>
         <li><a class="g" href="/ideas/little-adventure/">
-          <div class="g-p"><img src="/img/p/teq-full-teq-160485-900.jpg" srcset="/img/p/teq-full-teq-160485-520.jpg 520w, /img/p/teq-full-teq-160485-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px" alt="Double Island Point, Great Sandy National Park, Queensland" loading="lazy" decoding="async" style="object-position: 50% 60%"></div>
+          <div class="g-p"><picture><source type="image/avif" srcset="/img/p/teq-full-teq-160485-520.avif 520w, /img/p/teq-full-teq-160485-900.avif 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px"><img src="/img/p/teq-full-teq-160485-900.jpg" srcset="/img/p/teq-full-teq-160485-520.jpg 520w, /img/p/teq-full-teq-160485-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px" alt="Double Island Point, Great Sandy National Park, Queensland" loading="lazy" decoding="async" style="object-position: 50% 60%"></picture></div>
           <div class="g-b">
             <div class="g-o">Clear morning, calm sea</div>
             <h3 class="g-t">Adventure time</h3>
@@ -870,7 +872,7 @@
           </div>
         </a></li>
         <li><a class="g" href="/ideas/river-boat-day/">
-          <div class="g-p"><img src="/img/p/teq-full-teq-151110-900.jpg" srcset="/img/p/teq-full-teq-151110-520.jpg 520w, /img/p/teq-full-teq-151110-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px" alt="Pelican Boat Hire, Noosa River, Noosaville, Queensland" loading="lazy" decoding="async"></div>
+          <div class="g-p"><picture><source type="image/avif" srcset="/img/p/teq-full-teq-151110-520.avif 520w, /img/p/teq-full-teq-151110-900.avif 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px"><img src="/img/p/teq-full-teq-151110-900.jpg" srcset="/img/p/teq-full-teq-151110-520.jpg 520w, /img/p/teq-full-teq-151110-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 999px) 46vw, 360px" alt="Pelican Boat Hire, Noosa River, Noosaville, Queensland" loading="lazy" decoding="async"></picture></div>
           <div class="g-b">
             <div class="g-o">Clear morning, light wind</div>
             <h3 class="g-t">A day on the river</h3>
@@ -1012,7 +1014,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=d8b847f7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=4085b211" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script>
 (function () {
   var els = document.querySelectorAll('[data-sun]');
@@ -1035,6 +1037,6 @@
   els.forEach(function (e) { e.textContent = words(sun[e.getAttribute('data-sun')] + Number(e.getAttribute('data-offset') || 0)); });
 })();
 </script>
-<script src="/js/lang.js?v=05551614" defer data-root="/" data-core="fcfe3fb8"></script>
+<script src="/js/lang.js?v=ac733e60" defer data-root="/" data-core="fcfe3fb8" data-langs="da de es fr it nl pt nb sv ja ko zh-Hans zh-Hant"></script>
 </body>
 </html>

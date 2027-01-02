@@ -111,6 +111,7 @@
   });
 })();</script>
 <link rel="expect" href="#top-photo" blocking="render">
+<script>(function(l,n,c){try{n=localStorage.getItem('noosa-lang')}catch(e){}n=n||navigator.language||'en';c=l.indexOf(n)<0?n.split('-')[0]:n;if(l.indexOf(c)<0)return;function f(p){p=fetch('/lang/'+p+c+'.json',{priority:'high'});p.catch(function(){});return p}window.noosaWords={lang:c,app:f(''),site:f('site/')}})(["da","de","es","fr","it","nl","pt","nb","sv","ja","ko","zh-Hans","zh-Hant"])</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -275,6 +276,7 @@
   .over:not(.stuck) .pill:hover { background: rgba(255,255,255,0.28); }
 
   .hero { position: relative; height: clamp(460px, 64vh, 640px); overflow: hidden; border-radius: 0 0 32px 32px; background: #22323A; color: #fff; }
+  picture { display: contents; }
   .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hero::before, .hero::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
   .hero::before { top: 0; height: 180px; background: linear-gradient(rgba(18,28,34,0.5), rgba(18,28,34,0)); }
@@ -735,7 +737,7 @@
   </div>
 </header>
 <div class="hero dim" id="top-photo">
-  <img src="/img/p/own-jasmin-christmas-on-hastings-1-1400.jpg" srcset="/img/p/own-jasmin-christmas-on-hastings-1-800.jpg 800w, /img/p/own-jasmin-christmas-on-hastings-1-1400.jpg 1400w, /img/p/own-jasmin-christmas-on-hastings-1-2000.jpg 2000w" sizes="(max-width: 700px) 240vw, 100vw" alt="Christmas on Hastings Street" fetchpriority="high" decoding="async">
+  <picture><source type="image/avif" media="(max-width: 440px)" srcset="/img/p/own-jasmin-christmas-on-hastings-1-phone.avif"><source type="image/avif" srcset="/img/p/own-jasmin-christmas-on-hastings-1-800.avif 800w, /img/p/own-jasmin-christmas-on-hastings-1-1400.avif 1400w, /img/p/own-jasmin-christmas-on-hastings-1-2000.avif 2000w" sizes="(max-width: 700px) 240vw, 100vw"><img src="/img/p/own-jasmin-christmas-on-hastings-1-1400.jpg" srcset="/img/p/own-jasmin-christmas-on-hastings-1-800.jpg 800w, /img/p/own-jasmin-christmas-on-hastings-1-1400.jpg 1400w, /img/p/own-jasmin-christmas-on-hastings-1-2000.jpg 2000w" sizes="(max-width: 700px) 240vw, 100vw" alt="Christmas on Hastings Street" fetchpriority="high" decoding="async"></picture>
   <div class="wrap">
     <div class="pills"><a class="glass" href="/whats-on/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>What's on</a><span class="glass"><span>Updated <time datetime="2027-01-02">Saturday 2 January 2027</time></span></span></div>
     <h1>What's open in Noosa on Christmas Day</h1>
@@ -958,7 +960,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=d8b847f7" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
-<script src="/js/lang.js?v=05551614" defer data-root="/" data-core="fcfe3fb8"></script>
+<script src="/js/noosa.js?v=4085b211" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/lang.js?v=ac733e60" defer data-root="/" data-core="fcfe3fb8" data-langs="da de es fr it nl pt nb sv ja ko zh-Hans zh-Hant"></script>
 </body>
 </html>

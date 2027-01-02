@@ -224,7 +224,7 @@ export function bigDays(rows, h) {
     const school = byId.get('school-holidays');
     const ahead = school?.dates.filter((e) => e.to >= today).slice(0, 5) ?? [];
     const content = [
-      ...years.map((y, i) => block(`y${y}`, String(y), i === 0 ? 'Christmas Eve is one too, from 6pm to midnight.' : 'The Noosa Show holiday for this year isn’t out yet.', rowsCard(holidays.filter((d) => yearOf(d.date) === y).map(line), 'split'))),
+      ...years.map((y, i) => block(`y${y}`, String(y), i === 0 ? 'Christmas Eve is one too, from 6pm to midnight.' : holidays.some((d) => yearOf(d.date) === y && d.row.id === 'noosa-show-day') ? '' : 'The Noosa Show holiday for this year isn’t out yet.', rowsCard(holidays.filter((d) => yearOf(d.date) === y).map(line), 'split'))),
       facts.length ? block('know', 'What people ask', '', answers(facts)) : '',
       ahead.length
         ? block('school', 'School holidays', '', `${rowsCard(ahead.map((e) => `        <li><div><strong>${esc(SEASON[e.label] ?? e.label)}</strong></div><div class="v">${esc(dateSpan(e.from, e.to))}</div></li>`), 'split')}\n      <p class="count">Queensland state schools. <a href="/school-holidays/">What’s on in each one</a>.</p>`)
