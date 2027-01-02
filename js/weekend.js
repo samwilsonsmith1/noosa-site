@@ -337,7 +337,7 @@
       return b;
     };
     const missing = shown.filter((s) => (N.days.get(s.id) || {}).d === undefined);
-    const url = `https://noosaapp.com.au${location.pathname}${q}`;
+    const url = `https://noosaapp.com.au${N.path}${q}`;
     const title = `The perfect long weekend in Noosa, ${dates(sat, way)}`;
     const add = missing.length
       ? button(missing.length < shown.length ? `Add the other ${missing.length} to my plan` : 'Add the weekend to my plan', 'btn', () => {

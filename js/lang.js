@@ -6,6 +6,10 @@
 // translator is js/lang-core.js. Words it doesn't know stay in English.
 //
 // An English visitor downloads none of that. The pick is kept in the visitor's own browser.
+//
+// The languages with pages of their own (German under /de/ and so on) are made from the English ones as the site is
+// published (scripts/lang/pages.mjs), with the swapping below, so the two always read the same. On
+// one of those this only does what the other scripts add, and keeps links in that language.
 (() => {
   const d = document;
   const w = window;
@@ -32,7 +36,13 @@
     const want = SAME[base] || base;
     return codes.find((c) => c.toLowerCase() === low) || codes.find((c) => c.split('-')[0] === want);
   }
-  const picked = memory('localStorage', KEY);
+  // A page with its language in its address is always in that language, whatever was picked before.
+  // data-own is "de fr zh-Hans:zh": the languages, and the folder where it isn't the same.
+  const OWN = new Map((me && me.dataset.own ? me.dataset.own : '').split(' ').filter(Boolean).map((c) => [c.split(':')[0], `/${c.split(':').pop()}`]));
+  const here = [...OWN.keys()].find((c) => location.pathname.startsWith(`${OWN.get(c)}/`));
+  const made = d.documentElement.dataset.made; // its words are already in the page
+  const ONLY = new Set(me && me.dataset.only ? me.dataset.only.split(' ') : []); // pages there are in English only
+  const picked = here || memory('localStorage', KEY);
   const first = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
   const english = picked ? picked === 'en' : /^en\b/i.test(first);
 
@@ -50,7 +60,14 @@
   const marks = (s) => s.replace(/<(\d+)\/>/g, (_, n) => open(+n) + close(+n)).replace(/<(\d+)>/g, (_, n) => open(+n)).replace(/<\/(\d+)>/g, (_, n) => close(+n));
   const LETTER = /[A-Za-zÀ-ɏ]/;
 
-  function start(lang, app, site) {
+  /** /beaches/#main-beach -> /de/beaches/#main-beach, for a page of ours there is in that language. */
+  function inLang(code, to) {
+    const m = /^(\/(?:[^?#]*\/)?)([?#].*)?$/.exec(to);
+    return !m || ONLY.has(m[1]) || [...OWN.values()].some((dir) => m[1].startsWith(`${dir}/`)) ? to : OWN.get(code) + to;
+  }
+
+  /** `ours` is what a page made in this language already says, so it's never looked up as if it were English. */
+  function start(lang, app, site, ours) {
     const words = { ...app.words };
     for (const en in site.words) words[marks(en)] = marks(site.words[en]);
     const t = w.NoosaLang.makeTranslator({ ...app, words, keep: app.keep.concat(site.keep || []) });
@@ -101,7 +118,7 @@
 
     function text(node) {
       const s = node.data;
-      if (done.get(node) === s || !(LETTER.test(s) || /\d/.test(s))) return;
+      if (done.get(node) === s || (ours && ours.has(s.trim())) || !(LETTER.test(s) || /\d/.test(s))) return;
       const was = t.sure(s);
       const out = was === undefined ? t(s) : was;
       if (was === undefined) miss(s);
@@ -116,7 +133,7 @@
         const s = e.getAttribute(name);
         if (!s || !LETTER.test(s)) continue;
         const seen = done.get(e) || {};
-        if (seen[name] === s) continue;
+        if (seen[name] === s || (ours && ours.has(s.trim()))) continue;
         const was = t.sure(s);
         const out = was === undefined ? t(s) : was;
         if (was === undefined) miss(s);
@@ -125,7 +142,14 @@
       }
     }
     const lines = new WeakMap();
+    const allOurs = (e) => [...e.childNodes].every((c) => (c.nodeType === 3 ? !c.data.trim() || ours.has(c.data.trim()) : c.nodeType !== 1 || allOurs(c)));
+    function link(a) {
+      const to = a.getAttribute('href');
+      const own = to && inLang(here, to);
+      if (own && own !== to) a.setAttribute('href', own);
+    }
     function visit(e) {
+      if (here) for (const a of [e, ...e.querySelectorAll('a[href^="/"]')]) if (a.tagName === 'A') link(a);
       if (skipped(e)) return;
       shown(e);
       for (const c of e.querySelectorAll('[aria-label],[placeholder],[title],[alt]')) if (!c.closest('[translate="no"]')) shown(c);
@@ -143,7 +167,7 @@
       const own = [...e.childNodes].some((c) => c.nodeType === 3 && c.data.trim());
       if (own && allInline(e) && ![...e.querySelectorAll('[translate="no"]')].length) {
         const { s, tags } = read(e);
-        if (lines.get(e) === s) return;
+        if (lines.get(e) === s || (ours && allOurs(e))) return;
         const out = LETTER.test(s) ? t.sure(s) : undefined;
         if (out === undefined || !write(e, out, tags)) {
           const before = missed && missed.size;
@@ -165,7 +189,8 @@
       const again = new Set();
       for (const c of changes) {
         if (c.type === 'attributes') {
-          if (!skipped(c.target)) shown(c.target);
+          if (c.attributeName === 'href') c.target.tagName === 'A' && link(c.target);
+          else if (!skipped(c.target)) shown(c.target);
         } else if (c.type === 'characterData') c.target.parentElement && again.add(lineOf(c.target.parentElement));
         else if (c.addedNodes.length && c.target.nodeType === 1) again.add(lineOf(c.target));
       }
@@ -175,7 +200,7 @@
     });
     function head() {
       const s = d.title;
-      if (done.get(d) === s) return;
+      if (done.get(d) === s || (ours && ours.has(s.trim()))) return;
       const out = t(s);
       if (t.sure(s) === undefined) miss(s);
       done.set(d, out);
@@ -185,9 +210,18 @@
     visit(d.body);
     head();
     watch.takeRecords();
-    watch.observe(d.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: SHOWN });
+    watch.observe(d.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: here ? [...SHOWN, 'href'] : SHOWN });
     w.NoosaLang.t = t;
+    return t;
   }
+  // scripts/lang/pages.mjs runs this file as the site is published, to make the pages themselves.
+  if (w.noosaMake) return w.noosaMake(start);
+
+  /** What a page made in its own language says before any other script adds to it (kept by the line at its foot). */
+  const said = () => {
+    const kept = w.noosaSaid;
+    return made && kept ? new Set(kept) : undefined;
+  };
 
   // ---------------------------------------------------------------- the switch
 
@@ -209,7 +243,11 @@
     select.value = lang;
     select.addEventListener('change', () => {
       memory('localStorage', KEY, select.value);
-      location.reload();
+      // To that language's own page where it has one, else the English address, which swaps its words.
+      const plain = location.pathname.replace(here ? `${OWN.get(here)}/` : '/', '/');
+      const to = (OWN.has(select.value) ? inLang(select.value, plain) : plain) + location.search + location.hash;
+      if (to === location.pathname + location.search + location.hash) location.reload();
+      else location.href = to;
     });
     label.append(select);
     return label;
@@ -249,17 +287,17 @@
           json(`lang/site/${lang}.json`, early.site).catch(() => ({ words: {} })),
           script(`js/lang-core.js?v=${me.dataset.core || ''}`),
         ]);
-        start(lang, app, site);
+        start(lang, app, site, lang === made ? said() : undefined);
       } catch (e) {
-        lang = 'en'; // No words, or a browser too old for them: English it is.
-        d.documentElement.lang = 'en-AU';
+        lang = made || 'en'; // No words, or a browser too old for them: English it is.
+        if (!made) d.documentElement.lang = 'en-AU';
       }
     }
     const list = await list$;
     css();
     const foot = d.querySelector('.foot-b');
     const nav = d.querySelector('#nav');
-    if (lang !== 'en' && foot) {
+    if (lang !== 'en' && foot && !made) {
       const p = d.createElement('p');
       p.textContent = 'Translated from English by computer, so some of it may read oddly. For anything about safety, go by the signs, the flags and the lifeguards. If the two differ, the English is the one to trust.';
       foot.append(p);

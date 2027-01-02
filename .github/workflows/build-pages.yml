@@ -29,8 +29,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      changed: ${{ steps.build.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,13 +41,10 @@ jobs:
         continue-on-error: true
         run: npm install --prefix "$RUNNER_TEMP/photo-tools" --no-audit --no-fund sharp@0.35.6
       - name: Build the pages from the app's listings
-        id: build
         env:
           SHARP_FROM: ${{ runner.temp }}/photo-tools
           CHANGED_FILE: ${{ runner.temp }}/changed.txt
-        run: |
-          node scripts/build-pages.mjs
-          echo "changed=$(tr '\n' ' ' < "$CHANGED_FILE")" >> "$GITHUB_OUTPUT"
+        run: node scripts/build-pages.mjs
       - name: Save what changed
         run: |
           if [ -n "$(git status --porcelain)" ]; then
@@ -63,6 +58,21 @@ jobs:
         run: |
           mkdir _site
           rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'scripts' ./ _site/
+      # /de/, /fr/, /nl/, /it/, /es/, /sv/ and /zh/: a copy of every page in each language, made here
+      # from the English ones and the words in scripts/lang/words, and never saved in the repo.
+      # If this fails nothing is published, so a language never half disappears.
+      - name: Make the pages in other languages
+        env:
+          CHANGED_FILE: ${{ runner.temp }}/changed.txt
+        run: node scripts/lang/pages.mjs _site
+      # Too long a list to hand over any other way: a change to every page is over 2,000 addresses.
+      - name: Keep the list of changed pages for the last step
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: changed
+          path: ${{ runner.temp }}/changed.txt
+          retention-days: 1
       - uses: actions/configure-pages@v5
       # .well-known holds the file that lets a sent plan's link open in the app. Folders that start
       # with a dot are left out unless this says otherwise.
@@ -83,16 +93,22 @@ jobs:
       # IndexNow (indexnow.org) is how Bing, and the AI assistants that search through Bing,
       # hear that a page changed without waiting to crawl it. Free, no account: the key is
       # the text file of the same name at the top of the site. A failed ping never fails the run.
+      - name: Get the list of changed pages
+        id: list
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: changed
+          path: ${{ runner.temp }}
       - name: Tell the IndexNow search engines which pages changed
-        if: needs.build.outputs.changed != ''
+        if: steps.list.outcome == 'success'
         continue-on-error: true
         env:
-          CHANGED: ${{ needs.build.outputs.changed }}
           KEY: a596be6f684fe515fbcfaa1f84a3b1a6
         run: |
-          jq -n --arg paths "$CHANGED" --arg key "$KEY" \
-            '{host: "noosaapp.com.au", key: $key, keyLocation: ("https://noosaapp.com.au/" + $key + ".txt"), urlList: ($paths | split(" ") | map(select(length > 0) | "https://noosaapp.com.au" + .))}' \
+          [ -s "$RUNNER_TEMP/changed.txt" ] || exit 0
+          jq -n --rawfile paths "$RUNNER_TEMP/changed.txt" --arg key "$KEY" \
+            '{host: "noosaapp.com.au", key: $key, keyLocation: ("https://noosaapp.com.au/" + $key + ".txt"), urlList: ($paths | split("\n") | map(select(length > 0) | "https://noosaapp.com.au" + .))}' \
             > "$RUNNER_TEMP/indexnow.json"
           curl -sS -o /dev/null -w 'IndexNow answered %{http_code}\n' -X POST 'https://api.indexnow.org/indexnow' \
             -H 'Content-Type: application/json; charset=utf-8' --data @"$RUNNER_TEMP/indexnow.json"
-

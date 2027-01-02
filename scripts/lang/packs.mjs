@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { keepNames } from './content.mjs';
+import { findWords } from './find.mjs';
 import { LANGUAGES } from './languages.mjs';
 
 const hash = (x) => createHash('sha1').update(JSON.stringify(x)).digest('hex').slice(0, 10);
@@ -67,7 +68,7 @@ function dayYears(words) {
 
 export function makePack(lang, given, keep) {
   const words = { ...dayYears(given), ...given };
-  const pack = { lang: lang.code, v: '', words, keep, ...(lang.dot ? {} : { comma: true }), ...(lang.stop !== undefined ? { stop: lang.stop, gap: lang.gap } : {}), dates: datesOf(lang.locale) };
+  const pack = { lang: lang.code, v: '', words, keep, find: findWords(lang.code), ...(lang.dot ? {} : { comma: true }), ...(lang.stop !== undefined ? { stop: lang.stop, gap: lang.gap } : {}), dates: datesOf(lang.locale) };
   pack.v = hash(pack);
   return pack;
 }
