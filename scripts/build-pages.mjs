@@ -16,6 +16,7 @@
 //   bus-times/             Translink's routes round Noosa, a trip planner and where the buses are now, from
 //                          its open data (times.json, made by scripts/bus-data.mjs)
 //                          (scripts/bus-page.mjs, with the home page's bus and ferry strip)
+//   months/                when to come: a page a month, weather, sea, whales, crowds (scripts/months-pages.mjs)
 //   day-trip/              coming for the day: when to leave, where to park, the free bus (scripts/day-trip-page.mjs)
 //   parking/               car parks, their limits and when they fill (scripts/parking.json, the app's own file)
 //   new-years-eve/         what's on that night, late hours and getting home
@@ -82,6 +83,7 @@ import { lendPhotos } from './free-photos.mjs';
 import { galleryPhotos } from './gallery-photos.mjs';
 import { GROW_CSS, growHead } from './grow-cards.mjs';
 import { bigDays, CSS as BIG_DAYS_CSS, ENOUGH } from './big-days-pages.mjs';
+import { MONTHS as BY_MONTH, monthPages } from './months-pages.mjs';
 import { HOME, NYE, NYE_READ, SHOWS } from './new-year.mjs';
 
 // The public address and key the app itself ships with (read-only, published rows only).
@@ -610,6 +612,9 @@ const HERO = {
   '/sunset/': 'own/dad-main-beach-1.jpg', // Main Beach at dusk
   '/long-weekend/': 'teq/full/teq-140034.jpg', // First Point from the boardwalk
   '/day-trip/': 'teq/full/teq-154898.jpg', // the boardwalk along Main Beach
+  // Month by month (scripts/months.json): each one's photo is the top of another page here too.
+  '/months/': BY_MONTH.cover,
+  ...Object.fromEntries(BY_MONTH.months.map((m) => [`/months/${m.id}/`, m.photo])),
 };
 // A guide's cover where the app's own choice is one this website can't show (a bundled photo),
 // and the wide photo for a guide whose cover is tall. Both must be one of its stops' own photos.
@@ -1568,6 +1573,7 @@ const footLists = () => `<nav class="fl" aria-label="What's on">
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/months/">When to come</a>
       <a href="/day-trip/">A day trip</a>
       <a href="/long-weekend/">A long weekend</a>
       <a href="/plan/">Make a day of it</a>
@@ -2180,15 +2186,15 @@ const howMade = (today) =>
       <p class="foot"><span>Updated <time datetime="${today}">${fullDate(today)}</time></span><a href="/how-we-check/">More on how we check</a><a href="/business/">Add or fix a listing</a></p>`,
   );
 
-/** A festival as a row: its dates, its name, where, and a photo of its own or its venue's. */
-function festRow(e, data) {
+/** A festival as a row: its dates, its name, where, and a photo of its own or its venue's. `when` is for one with no dates out. */
+function festRow(e, data, when) {
   const site = safeUrl(e.website);
   const venue = e.place_id ? data.places.get(e.place_id) : undefined;
   const own = photoFor({ name: e.name, owned_photos: e.owned_photos });
   const cover = e.cover_photo && venue ? photoFor({ name: e.name, owned_photos: (venue.owned_photos ?? []).filter((p) => p?.url === e.cover_photo) }) : undefined;
   const photo = own ?? cover ?? (venue ? photoFor(venue) : undefined);
   return `        <li class="ev">
-          <p class="when"><time datetime="${e.starts_on}">${esc(dateSpan(e.starts_on, e.ends_on))}</time></p>
+          <p class="when">${when ? esc(when) : `<time datetime="${e.starts_on}">${esc(dateSpan(e.starts_on, e.ends_on))}</time>`}</p>
           <div class="what">
             <h3><a href="/festivals/${esc(e.id)}/">${esc(e.name)}</a></h3>${e.where_text ? `\n            <p class="where">${esc(e.where_text)}</p>` : ''}${e.blurb ? `\n            <p class="blurb">${esc(e.blurb)}</p>` : ''}${site ? `\n            <p class="tix"><a href="${esc(site)}" rel="noopener">${esc(hostOf(site))}</a></p>` : ''}${photo?.credit ? `\n            <p class="credit">${esc(photo.credit)}</p>` : ''}
           </div>
@@ -2976,6 +2982,11 @@ if (bigDayRows.length) {
   save('/new-years-eve/', nyePage(ctx), today);
   save('/christmas-day/', christmasPage(ctx), today);
   for (const [path, html] of data.big?.pages() ?? []) save(path, html, today);
+  for (const [path, html] of monthPages(bigDayRows, {
+    data, today, esc, safeUrl, fullDate, dateSpan, clock, minutesOf, block, rowsCard, festRow, photoFor, thumbOf, placeHref, whereOf, fromLine, appCard, backPill, glassPill, updatedPill, frame, qaCss: BIG_DAYS_CSS,
+    photoOf: (file) => photoFor({ name: '', owned_photos: [index.get(PHOTOS + file)].filter(Boolean) }),
+  }))
+    save(path, html, today);
 }
 save('/how-we-check/', howPage(ctx), today);
 // The page a wrong address gets (GitHub Pages serves 404.html from the site's root for any of them):
@@ -3075,6 +3086,8 @@ const PAGES = [
   ['Plan a day', 'Tell us who’s coming and get a day', '/plan/', 'itinerary planner trip day'],
   ['The perfect long weekend', 'Three days in Noosa, stop by stop', '/long-weekend/', 'long weekend itinerary 3 days three days 2 days two days getaway easter public holiday trip'],
   ['Coming for the day?', 'When to leave, where to park and the free bus', '/day-trip/', 'day trip daytrip day visit brisbane gold coast sunshine coast drive driving from when to leave parking park and ride one day'],
+  [BY_MONTH.title, BY_MONTH.line, '/months/', 'best time to visit when to come month months season whales sea temperature weather crowds quiet'],
+  ...BY_MONTH.months.map((m) => [`Noosa in ${m.name}`, m.line, `/months/${m.id}/`, `${m.name} month weather sea temperature best time to visit`]),
   ['Around Noosa', 'Each town and what it’s known for', '/around/', 'areas towns suburbs'],
   ['Noosa with the kids', 'Playgrounds, patrolled beaches and days out', '/with-kids/', 'kids children family playground toddler'],
   ['When it rains', 'Where to go when it’s wet', '/rainy-day/', 'rain rainy wet indoor'],

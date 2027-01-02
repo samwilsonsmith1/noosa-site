@@ -992,5 +992,13 @@
 "Open {0} to late on {1}.":"Öppet {1}: {0} till sent.",
 "Table for {0}, on {1} at {2}":"Bord för {0}, {1} klockan {2}",
 "Booked for {0}, on {1} at {2}":"Bokat för {0}, {1} klockan {2}",
-"In your plan on {0}":"I din plan, {0}"
+"In your plan on {0}":"I din plan, {0}",
+"The weather this week":"Vädret den här veckan",
+"Working out when to come":"Funderar du på när du ska komma?",
+"<1>Noosa month by month</1> has the weather, the sea, whales and crowds for each one.":"<1>Noosa månad för månad</1> har vädret, havet, valarna och folkmängden för varje månad.",
+"Coming later in the year":"Kommer du senare på året?",
+"What each month is usually like, and how warm the sea is.":"Hur varje månad brukar vara, och hur varmt havet är.",
+"Best time to visit Noosa: weather, sea and crowds by month":"Bästa tiden för Noosa: väder, hav och folkmängd per månad",
+"Noosa in {0}: weather, sea temperature, crowds and what’s on":"Noosa i {0}: väder, havstemperatur, folkmängd och vad som händer",
+"Markets and live music run every week too.":"Det är också marknader och livemusik varje vecka."
 }

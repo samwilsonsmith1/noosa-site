@@ -45,6 +45,8 @@ export function contentWords({ places = [], areas = [], categories = [], events 
     answers(d.facts);
   }
   for (const f of SHARED) for (const s of strings(read(f))) if (s.includes(' ') && /[a-z]{3}/.test(s) && !/^(M|https?:)/.test(s)) add(s);
+  // Month by month, a sentence at a time: the same few are in most months, and the lookup goes by sentence.
+  for (const s of strings(read('../months.json'))) if (!/\.jpg$|^https?:|^\/|^\d\d:|^([Jj]anuary|[Ff]ebruary|[Mm]arch|[Aa]pril|[Mm]ay|[Jj]une|[Jj]uly|[Aa]ugust|[Ss]eptember|[Oo]ctober|[Nn]ovember|[Dd]ecember|(seaW|seaM|seaC|surf[BS]|whales|turtles|flowers|pack)\w*)$/.test(s)) add(...s.split(/(?<=[.?]) (?=[A-Z])/));
   return [...out].filter((s) => !/\.jpg$/.test(s));
 }
 

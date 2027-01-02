@@ -992,5 +992,13 @@
 "Open {0} to late on {1}.":"Nyitva, {1}: {0}-tól késő estig.",
 "Table for {0}, on {1} at {2}":"Asztal {0} főre, {1} {2}",
 "Booked for {0}, on {1} at {2}":"Foglalva {0} főre, {1} {2}",
-"In your plan on {0}":"A tervedben: {0}"
+"In your plan on {0}":"A tervedben: {0}",
+"The weather this week":"Az időjárás ezen a héten",
+"Working out when to come":"Azon gondolkodsz, mikor gyere?",
+"<1>Noosa month by month</1> has the weather, the sea, whales and crowds for each one.":"<1>Noosa hónapról hónapra</1>: minden hónap időjárása, tengere, bálnái és tömege.",
+"Coming later in the year":"Később jössz az évben?",
+"What each month is usually like, and how warm the sea is.":"Milyen általában az egyes hónapokban, és milyen meleg a tenger.",
+"Best time to visit Noosa: weather, sea and crowds by month":"Mikor menj Noosába: időjárás, tenger és tömeg havonta",
+"Noosa in {0}: weather, sea temperature, crowds and what’s on":"Noosa {0} hónapban: időjárás, tengerhőmérséklet, tömeg és programok",
+"Markets and live music run every week too.":"Piacok és élőzene is van minden héten."
 }

@@ -992,5 +992,13 @@
 "Open {0} to late on {1}.":"{1}เปิด {0} ถึงดึก",
 "Table for {0}, on {1} at {2}":"โต๊ะสำหรับ {0} คน {1} เวลา {2}",
 "Booked for {0}, on {1} at {2}":"จองไว้สำหรับ {0} คน {1} เวลา {2}",
-"In your plan on {0}":"อยู่ในแผน: {0}"
+"In your plan on {0}":"อยู่ในแผน: {0}",
+"The weather this week":"อากาศสัปดาห์นี้",
+"Working out when to come":"กำลังคิดว่าจะมาเมื่อไร",
+"<1>Noosa month by month</1> has the weather, the sea, whales and crowds for each one.":"<1>Noosa เดือนต่อเดือน</1> มีข้อมูลอากาศ ทะเล วาฬ และผู้คนของทุกเดือน",
+"Coming later in the year":"จะมาช่วงอื่นของปี",
+"What each month is usually like, and how warm the sea is.":"ปกติแต่ละเดือนเป็นอย่างไร และทะเลอุ่นแค่ไหน",
+"Best time to visit Noosa: weather, sea and crowds by month":"ไป Noosa ช่วงไหนดี อากาศ ทะเล และผู้คนรายเดือน",
+"Noosa in {0}: weather, sea temperature, crowds and what’s on":"Noosa เดือน{0}: อากาศ อุณหภูมิน้ำทะเล ผู้คน และมีอะไรบ้าง",
+"Markets and live music run every week too.":"มีตลาดนัดและดนตรีสดทุกสัปดาห์ด้วย"
 }

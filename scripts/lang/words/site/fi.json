@@ -992,5 +992,13 @@
 "Open {0} to late on {1}.":"Avoinna {1}: {0} myöhään.",
 "Table for {0}, on {1} at {2}":"Pöytä {0} hengelle, {1} klo {2}",
 "Booked for {0}, on {1} at {2}":"Varattu {0} hengelle, {1} klo {2}",
-"In your plan on {0}":"Suunnitelmassasi, {0}"
+"In your plan on {0}":"Suunnitelmassasi, {0}",
+"The weather this week":"Tämän viikon sää",
+"Working out when to come":"Mietitkö, milloin tulla?",
+"<1>Noosa month by month</1> has the weather, the sea, whales and crowds for each one.":"<1>Noosa kuukausi kuukaudelta</1> kertoo kunkin kuukauden sään, meren, valaat ja väenpaljouden.",
+"Coming later in the year":"Tulossa myöhemmin vuoden aikana?",
+"What each month is usually like, and how warm the sea is.":"Millainen kukin kuukausi yleensä on ja kuinka lämmin meri on.",
+"Best time to visit Noosa: weather, sea and crowds by month":"Paras aika käydä Noosassa: sää, meri ja väenpaljous kuukausittain",
+"Noosa in {0}: weather, sea temperature, crowds and what’s on":"Noosa {0}ssa: sää, meriveden lämpötila, väenpaljous ja tapahtumat",
+"Markets and live music run every week too.":"Markkinoita ja livemusiikkia on myös joka viikko."
 }

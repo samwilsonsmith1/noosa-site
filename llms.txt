@@ -29,6 +29,7 @@ Noosa Heads, Noosaville, Tewantin, Sunshine Beach and Peregian, plus the Noosa h
 - [Festivals in Noosa](https://noosaapp.com.au/festivals/): the big ones through the year with their next dates, each with its own page and a calendar file once dates are out
 - [Noosa's free holiday bus](https://noosaapp.com.au/free-holiday-bus/): dates, times, stops and park and ride for Council's free summer loop bus (route 065)
 - [Public holidays in Noosa](https://noosaapp.com.au/public-holidays/): every date this year and next, the Noosa Show holiday included, which days big shops are shut, and whether buses, the ferry, bins and the tip run
+- [Noosa month by month](https://noosaapp.com.au/months/): the best time to visit, with a page for each month on the weather, sea temperature, rain, surf, whales, crowds, festivals and holidays (averages from weather station and wave buoy records)
 - [School holidays in Noosa](https://noosaapp.com.au/school-holidays/): Queensland school holiday dates for the next two years, what's on in each, and what to do with the kids
 - [Australia Day in Noosa](https://noosaapp.com.au/australia-day/): what's open on 26 January, what's on, parking and the free bus
 - [Easter in Noosa](https://noosaapp.com.au/easter/): what's open each day from Good Friday to Easter Monday, markets, buses and the free bus
