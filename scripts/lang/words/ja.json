@@ -1550,7 +1550,7 @@
 "Nothing free? Call {0} on {1} and ask about cancellations.":"空きがない？ {0}（{1}）に電話して、キャンセルがないか聞いてみてください。",
 "{0}, {1} at {2}":"{0}、{1} {2}",
 "Table for {0}":"{0}のテーブル",
-"Booked for {0}":"{0}で予約済み",
+"Booked for {0}":"{0}名で予約済み",
 "people, day and time":"人数、日、時刻",
 "{0} shows {1}'s free {2} times for {3}, with the day already set.":"{0}に、{1}の{2}の空き時間が{3}で表示されます。日はもう入っています。",
 "people and day":"人数と日",

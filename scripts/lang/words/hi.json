@@ -1498,7 +1498,7 @@
 "Nothing free? Call {0} on {1} and ask about cancellations.":"कुछ ख़ाली नहीं? {0} को {1} पर कॉल करें और रद्द हुई बुकिंग के बारे में पूछें।",
 "{0}, {1} at {2}":"{0}, {1} {2} पर",
 "Table for {0}":"{0} के लिए टेबल",
-"Booked for {0}":"{0} के लिए बुक",
+"Booked for {0}":"{0} लोगों के लिए बुक",
 "people, day and time":"लोग, दिन और समय",
 "{0} shows {1}'s free {2} times for {3}, with the day already set.":"{0} दिन पहले से चुनकर {3} के लिए {1} के ख़ाली {2} समय दिखाता है।",
 "people and day":"लोग और दिन",
