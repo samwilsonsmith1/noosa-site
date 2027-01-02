@@ -940,6 +940,7 @@ const CSS = `
   .rg.kinds li { flex: 1 1 auto; }
   .rg.kinds a { justify-content: center; padding: 0 8px; border: 0; font-size: 14px; white-space: nowrap; }
   .rg.kinds a[aria-current] { background: var(--ink); color: #fff; font-weight: 600; }
+  @media (max-width: 359px) { .rg.kinds a { padding: 0 5px; font-size: 13px; } }
   .rg.season { order: 3; margin-bottom: 6px; }
   .rg.season ul { gap: 0 20px; padding: 0 4px; }
   .rg.season a { padding: 0; border: 0; font-size: 14px; font-weight: 600; color: var(--laguna); }

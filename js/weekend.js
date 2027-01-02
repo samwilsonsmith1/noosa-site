@@ -188,7 +188,7 @@
     const ul = el('ul');
     rows.forEach((g) => {
       const li = el('li');
-      li.append(g.u ? Object.assign(el('a', '', g.t), { href: N.at(g.u) }) : g.t, `${g.t === g.v ? '' : ` at ${g.v}`}, ${g.w}`);
+      li.append(g.u ? Object.assign(el('a', '', g.t), { href: N.at(g.u) }) : g.t, `${g.t === g.v ? '' : ` · ${g.v}`}, ${g.w}`);
       ul.append(li);
     });
     w.replaceChildren(el('h3', '', 'Also on that day'), ul);

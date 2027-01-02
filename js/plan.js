@@ -688,7 +688,7 @@
     if (!rows.length && !nye) return;
     const w = el('div', 'pd-on');
     const ul = el('ul');
-    rows.forEach((r) => ul.append(el('li', '', `${r[0]}${r[0] === r[1] ? '' : ` at ${r[1]}`}, ${r[3][0].toLowerCase()}${r[3].slice(1)}`)));
+    rows.forEach((r) => ul.append(el('li', '', `${r[0]}${r[0] === r[1] ? '' : ` · ${r[1]}`}, ${r[3][0].toLowerCase()}${r[3].slice(1)}`)));
     const more = el('li');
     more.append(nye ? link('Fireworks and everything on that night', N.at('new-years-eve/')) : link('Everything on that day', N.at(`whats-on/#${pick.day}`)));
     ul.append(more);
