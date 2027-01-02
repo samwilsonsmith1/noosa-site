@@ -1,7 +1,8 @@
 // What the pages work out in the visitor's browser: the time in Noosa, who's open, what's on
 // right now, the filters on the lists and the saved list. Every page is whole without it.
 //
-// Nothing here is sent anywhere: the saved list stays on the visitor's own device.
+// The saved list stays on the visitor's own device. The only thing sent is one anonymous count for
+// each page opened, at the foot of this file.
 (() => {
   const d = document;
   const w = window;
@@ -654,4 +655,71 @@
     if (d.body.classList.contains('filtering')) runFilters();
     beats.forEach((f) => f());
   }, 5000);
+})();
+
+// ---------------------------------------------------------------- counting visits
+//
+// One count for each page opened (Sam, 2 Jan 2027: "Add the counter"), so we can see everyone and
+// not only the people Google sends. No cookie, no ID, nothing kept in the browser: it says which
+// page, whether they've just arrived and the name of the site they came from, and the language
+// shown. Our server adds one to that day's totals and keeps nothing else (count_visit in the
+// app's repo, docs/analytics.md there). The privacy policy describes it, and has the switch that
+// turns it off in this browser, so change them together.
+(() => {
+  const d = document;
+  const w = window;
+  const SITE = 'noosaapp.com.au';
+  const URL_ = 'https://umktkwggbjhwotnvafjo.supabase.co/rest/v1/rpc/count_visit';
+  const KEY = 'sb_publishable_M7yFbPRsyRWmJ05qo6pfeg_fIoabeMV'; // the app's public key: it can add one, never read
+  const box = (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  };
+  // Only the real site, never our own checks, and never someone who has switched it off.
+  if (location.hostname !== SITE || navigator.webdriver || box('noosa-no-count')) return;
+  // A page loaded again, or gone back to, was counted the first time.
+  const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (nav && nav.type !== 'navigate' && nav.type !== 'prerender') return;
+
+  let from = '';
+  try {
+    from = d.referrer ? new URL(d.referrer).hostname : '';
+  } catch {
+    // An address we can't read counts as no address.
+  }
+  const inside = from === SITE || from === `www.${SITE}`;
+  const q = new URLSearchParams(location.search);
+  const tag = q.get('utm_source') || (q.has('igsh') || q.has('igshid') ? 'instagram' : q.has('fbclid') ? 'meta' : null);
+  // A page's own address for itself: the page for a wrong address has none, and counts as one.
+  const own = d.querySelector('link[rel="canonical"]');
+  const page = own ? new URL(own.href).pathname : /^\/saved\/?$/.test(location.pathname) ? '/saved/' : '/404';
+
+  let sent = false;
+  const send = () => {
+    if (sent) return;
+    sent = true;
+    fetch(URL_, {
+      method: 'POST',
+      keepalive: true, // still goes if they tap on straight away
+      credentials: 'omit', // and no cookie either way
+      referrerPolicy: 'no-referrer',
+      headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_page: page, p_arrived: !inside, p_ref: inside ? null : from || null, p_tag: inside ? null : tag, p_lang: d.documentElement.lang || 'en' }),
+    }).catch(() => {});
+  };
+  const ready = () => {
+    // Once the page is in, so it never holds anything up. In another language the words (and so
+    // the page's language) arrive a moment later. Whoever leaves before either still counts.
+    const english = /^en\b/i.test(box('noosa-lang') || navigator.language || 'en');
+    if (english && d.readyState === 'complete') return send();
+    if (english) w.addEventListener('load', send, { once: true });
+    setTimeout(send, 4000);
+    w.addEventListener('pagehide', send, { once: true });
+  };
+  // A page the browser fetches ahead counts only once someone is really looking at it.
+  if (d.prerendering) d.addEventListener('prerenderingchange', ready, { once: true });
+  else ready();
 })();
