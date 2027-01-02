@@ -113,6 +113,19 @@ const setRaw = (e, raw) => e.replaceChildren(rawText(raw));
 /** Keeps what the page says, so js/lang.js can tell it from what the other scripts add in English. */
 const SAID = `<script>(function(s,w,n){while(n=w.nextNode())s.push(n.data.trim());document.querySelectorAll('[aria-label],[placeholder],[title],[alt]').forEach(function(e){['aria-label','placeholder','title','alt'].forEach(function(a){if(e.hasAttribute(a))s.push(e.getAttribute(a).trim())})})})(window.noosaSaid=[document.title],document.createTreeWalker(document.body,4))</script>\n`;
 
+/** The sentences in it that aren't known, so one line in the words does for all the places. */
+function unknown(s, t) {
+  const bits = s.split(/(?<=[.!?]) (?=[A-Z0-9"'$])/);
+  const out = [];
+  for (let i = 0; i < bits.length; i++) {
+    let end = bits.length;
+    while (end > i && t.sure(bits.slice(i, end).join(' ')) === undefined) end--;
+    if (end > i) i = end - 1;
+    else out.push(bits[i]);
+  }
+  return out;
+}
+
 const headOf = (page, name, key = 'name') => page.head.querySelectorAll('meta').find((m) => m.getAttribute(key) === name);
 
 function makePage(path, source, lang, kit) {
@@ -133,8 +146,7 @@ function makePage(path, source, lang, kit) {
   const say = (s) => {
     if (cuts.has(s)) return cuts.get(s);
     const sure = t.sure(s);
-    // Listed a sentence at a time, as the words are: one line then does for all the places.
-    if (sure === undefined && !kit.app.keep.includes(s)) for (const x of s.split(/(?<=[.!?]) (?=[A-Z0-9"'$])/)) if (t.sure(x) === undefined) head.add(x);
+    if (sure === undefined && !kit.app.keep.includes(s)) for (const x of unknown(s, t)) head.add(x);
     return sure ?? t(s);
   };
   // js/lang.js has done the title, perhaps in part: again from the English, to know if it's whole.
@@ -180,6 +192,7 @@ function makePage(path, source, lang, kit) {
     setRaw(s, `\n${JSON.stringify(graph).replace(/</g, '\\u003c')}\n`);
   }
 
+  page.html.setAttribute('lang', code);
   page.html.setAttribute('data-made', code);
   page.html.setAttribute('data-dir', dir);
   for (const s of page.root.querySelectorAll('script[data-root]')) s.setAttribute('data-root', '/');
@@ -230,6 +243,9 @@ for (const code of CODES) {
   // A sentence with a link in it is one line with its tags numbered; search engines get it without them.
   const bare = (s) => s.replace(/<\/?\d+\/?>/g, '').trim();
   for (const [en, to] of Object.entries(own.words)) if (/<\d/.test(en) && /\S \S/.test(bare(en))) heads[bare(en)] ??= bare(to);
+  // And an answer without the "read more" link at its end.
+  const more = /(?<=[.?!。？！])\s*<1>[^<]*<\/1>[.。]?$/;
+  for (const [en, to] of Object.entries(own.words)) if (more.test(en) && more.test(to) && bare(en.replace(more, ''))) heads[bare(en.replace(more, ''))] ??= bare(to.replace(more, ''));
   const kit = { doc, w, start, app, site: { ...own, words: { ...heads, ...own.words } } };
   const gone = new Map();
   const held = [];

@@ -1,19 +1,22 @@
 // What still shows in English, per language: node scripts/lang/missing.mjs [code]
 // Reads the live listings with the app's public key. Add the translations with
 //   node scripts/lang/missing.mjs --add <code> [--site] < file.json    ({ "English": "translated", ... })
-// --site is for the website's own sentences (words/site), which the app never shows.
+// --site is for the website's own sentences (words/site), which the app never shows, and --head for the
+// titles and descriptions only search engines see (words/head; seven languages have pages of their own).
+// This lists the listings' words. For every line still English on the website's pages, titles included:
+//   node scripts/lang/pages.mjs <a fresh copy of the site, in a folder outside the repo> --missing
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { contentWords } from './content.mjs';
 import { LANGUAGES } from './languages.mjs';
 
-const fileOf = (code, site) => fileURLToPath(new URL(`words/${site ? 'site/' : ''}${code}.json`, import.meta.url));
+const fileOf = (code, site) => fileURLToPath(new URL(`words/${site ? `${site}/` : ''}${code}.json`, import.meta.url));
 const load = (code, site) => (existsSync(fileOf(code, site)) ? JSON.parse(readFileSync(fileOf(code, site), 'utf8')) : {});
 const gaps = (s) => (s.match(/\{\d\}|<\/?\d+\/?>/g) ?? []).sort().join();
 const args = process.argv.slice(2);
 
 if (args[0] === '--add') {
-  const site = args.includes('--site');
+  const site = args.includes('--site') ? 'site' : args.includes('--head') && 'head';
   const words = load(args[1], site);
   let n = 0;
   for (const [en, to] of Object.entries(JSON.parse(readFileSync(0, 'utf8')))) {
