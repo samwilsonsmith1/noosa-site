@@ -3115,5 +3115,21 @@
 "Plan reminders":"Erinnerungen zum Plan",
 "To see where you are, turn it on in Settings, under Permissions.":"Um zu sehen, wo du bist, schalte ihn in den Einstellungen unter „Berechtigungen“ ein.",
 "Open Settings":"Einstellungen öffnen",
-"Add to my calendar opens your own calendar app with the day filled in. noosa can’t see what’s already in it.":"„Zu meinem Kalender hinzufügen“ öffnet deine eigene Kalender-App, der Tag ist schon eingetragen. noosa sieht nicht, was sonst darin steht."
+"Add to my calendar opens your own calendar app with the day filled in. noosa can’t see what’s already in it.":"„Zu meinem Kalender hinzufügen“ öffnet deine eigene Kalender-App, der Tag ist schon eingetragen. noosa sieht nicht, was sonst darin steht.",
+"{0} from Hastings St":"{0} von der Hastings St",
+"{0} from Gympie Tce":"{0} von der Gympie Tce",
+"{0} from Poinciana Ave":"{0} von der Poinciana Ave",
+"{0} from Duke St":"{0} von der Duke St",
+"{0} from Peregian Square":"{0} vom Peregian Square",
+"Low tide {0}, sunrise {1}.":"Ebbe {0}, Sonnenaufgang {1}.",
+"High tide {0}, sunrise {1}.":"Flut {0}, Sonnenaufgang {1}.",
+"{0} till late":"{0} bis spät",
+"{0} till an early night":"{0} bis zum frühen Feierabend",
+"{0} till dinner":"{0} bis zum Abendessen",
+"Morning till sunset":"Vom Morgen bis Sonnenuntergang",
+"Sunset till late":"Ab Sonnenuntergang bis spät",
+"{0} till sunset":"{0} bis Sonnenuntergang",
+"{0} till late arvo":"{0} bis zum späten Nachmittag",
+"Sunrise till sunset":"Sonnenaufgang bis Sonnenuntergang",
+"Live music, markets and trivia, from Noosa Heads to the hinterland.":"Livemusik, Märkte und Quizabende, von Noosa Heads bis ins Hinterland."
 }
