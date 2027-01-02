@@ -154,6 +154,7 @@ export function aroundStrip({ today }, h) {
       <h3><a href="/parking/">Where to park</a></h3>
       <p class="go-now">Car parks, limits and when they fill</p>
       <p class="go-m">Main Beach, the national park, Noosa Junction and the river</p>
+      <a class="go-map" href="/day-trip/">Coming for the day?</a>
     </li>`);
   return `<section class="wrap around-now" id="getting-around" aria-labelledby="around-title">
   <div class="ideas-head">

@@ -33,6 +33,7 @@ import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'no
 import { pickPages } from './pick-pages.mjs';
 import { PARKING } from './parking-page.mjs';
 import { planPage } from './plan-page.mjs';
+import { dayTripPage } from './day-trip-page.mjs';
 import { weekendPage } from './weekend-page.mjs';
 import { SURF_BREAKS } from './surf-words.mjs';
 
@@ -1638,6 +1639,7 @@ ${h.appCard(
   pickPages(ctx, h, kit);
   planPage(ctx, h, kit);
   if (!weekendPage(ctx, h, kit)) h.drop('/long-weekend/');
+  if (!dayTripPage(ctx, h, kit)) h.drop('/day-trip/');
 
   // A place that's gone, or has lost its photos (and has nothing in What's on), loses its page and its line in the sitemap.
   const dir = new URL('places/', h.ROOT);

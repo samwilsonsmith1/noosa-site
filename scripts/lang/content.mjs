@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const read = (p) => JSON.parse(readFileSync(here(p), 'utf8'));
-const SHARED = ['../long-weekend.json', '../parking.json', '../surf-scenes.json', '../rides.json'];
+const SHARED = ['../long-weekend.json', '../day-trip.json', '../parking.json', '../surf-scenes.json', '../rides.json'];
 const NOT_WORDS = new Set(['id', 'place', 'places', 'placeId', 'url', 'link', 'from', 'to', 'event', 'icon', 'spare', 'swap', 'read', 'about', 'photo', 'image']);
 
 function* strings(o) {

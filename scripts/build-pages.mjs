@@ -15,6 +15,7 @@
 //   free-holiday-bus/      Council's free summer loop bus (facts in BUS below)
 //   bus-times/             Translink's routes round Noosa, each with a link to its own timetable
 //                          (scripts/bus-page.mjs, with the home page's bus and ferry strip)
+//   day-trip/              coming for the day: when to leave, where to park, the free bus (scripts/day-trip-page.mjs)
 //   parking/               car parks, their limits and when they fill (scripts/parking.json, the app's own file)
 //   new-years-eve/         what's on that night, late hours and getting home
 //   christmas-day/         what's open on Christmas Day and Boxing Day
@@ -599,6 +600,7 @@ const HERO = {
   '/with-kids/': 'teq/full/teq-154898.jpg', // the boardwalk along Main Beach
   '/sunset/': 'own/dad-main-beach-1.jpg', // Main Beach at dusk
   '/long-weekend/': 'teq/full/teq-140034.jpg', // First Point from the boardwalk
+  '/day-trip/': 'teq/full/teq-154898.jpg', // the boardwalk along Main Beach
 };
 // A guide's cover where the app's own choice is one this website can't show (a bundled photo),
 // and the wide photo for a guide whose cover is tall. Both must be one of its stops' own photos.
@@ -1457,6 +1459,7 @@ const footLists = () => `<nav class="fl" aria-label="What's on">
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/day-trip/">A day trip</a>
       <a href="/long-weekend/">A long weekend</a>
       <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
@@ -1561,8 +1564,8 @@ ${content}
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
 <meta name="apple-itunes-app" content="app-id=${APP_ID}, app-argument=${url}">${
-    // A plan or a weekend someone sent keeps its days when Safari's banner opens it in the app.
-    ['/plan/', '/long-weekend/'].includes(path) ? `\n<script>if (location.search) document.querySelector('meta[name="apple-itunes-app"]').content = 'app-id=${APP_ID}, app-argument=' + location.href</script>` : ''
+    // A plan, a weekend or a day trip someone sent keeps its days when Safari's banner opens it in the app.
+    ['/plan/', '/long-weekend/', '/day-trip/'].includes(path) ? `\n<script>if (location.search) document.querySelector('meta[name="apple-itunes-app"]').content = 'app-id=${APP_ID}, app-argument=' + location.href</script>` : ''
   }
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosa App">
@@ -2859,6 +2862,7 @@ const PAGES = [
   ['Map of Noosa', 'Every place on one map', '/map/', 'directions where'],
   ['Plan a day', 'Tell us who’s coming and get a day', '/plan/', 'itinerary planner trip day'],
   ['The perfect long weekend', 'Three days in Noosa, stop by stop', '/long-weekend/', 'long weekend itinerary 3 days three days 2 days two days getaway easter public holiday trip'],
+  ['Coming for the day?', 'When to leave, where to park and the free bus', '/day-trip/', 'day trip daytrip day visit brisbane gold coast sunshine coast drive driving from when to leave parking park and ride one day'],
   ['Around Noosa', 'Each town and what it’s known for', '/around/', 'areas towns suburbs'],
   ['Noosa with the kids', 'Playgrounds, patrolled beaches and days out', '/with-kids/', 'kids children family playground toddler'],
   ['When it rains', 'Where to go when it’s wet', '/rainy-day/', 'rain rainy wet indoor'],
