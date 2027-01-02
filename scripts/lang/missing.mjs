@@ -24,10 +24,10 @@ if (args[0] === '--add') {
   console.log(`${args[1]}: ${n} added, ${Object.keys(words).length} in all`);
 } else {
   const { table } = await import('./supabase.mjs');
-  const [places, areas, categories, events, bigEvents, guides] = await Promise.all(['places', 'areas', 'categories', 'events', 'big_events', 'guides'].map(table));
+  const [places, areas, categories, events, bigEvents, guides, bigDays] = await Promise.all(['places', 'areas', 'categories', 'events', 'big_events', 'guides', 'big_days'].map(table));
   const today = new Date(Date.now() + 10 * 3600e3).toISOString().slice(0, 10);
   const shown = (p) => p.published !== false;
-  const want = contentWords({ places: places.filter(shown), areas, categories, events: events.filter(shown), bigEvents: bigEvents.filter(shown), guides: guides.filter(shown) }, today);
+  const want = contentWords({ places: places.filter(shown), areas, categories, events: events.filter(shown), bigEvents: bigEvents.filter(shown), guides: guides.filter(shown), bigDays }, today);
   const all = new Set(want);
   const packs = LANGUAGES.map((l) => [l.code, load(l.code)]);
   // The app's own wording isn't in Supabase, so a phrase any language has is wanted in them all.

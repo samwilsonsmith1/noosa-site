@@ -79,6 +79,7 @@ import { ownPhotos } from './own-photos.mjs';
 import { lendPhotos } from './free-photos.mjs';
 import { galleryPhotos } from './gallery-photos.mjs';
 import { GROW_CSS, growHead } from './grow-cards.mjs';
+import { bigDays, CSS as BIG_DAYS_CSS, ENOUGH } from './big-days-pages.mjs';
 import { HOME, NYE, NYE_READ, SHOWS } from './new-year.mjs';
 
 // The public address and key the app itself ships with (read-only, published rows only).
@@ -576,6 +577,12 @@ const HERO = {
   '/parking/': 'teq/full/teq-159110.jpg', // Main Beach from over First Point
   '/weather/': 'own/dad-main-beach-1.jpg',
   '/new-years-eve/': 'teq/full/teq-140038.jpg', // Little Cove at dusk
+  // Shared with other pages, so no new photo is fetched for them.
+  '/public-holidays/': 'teq/full/teq-159110.jpg', // Main Beach from over First Point
+  '/school-holidays/': 'teq/full/teq-154898.jpg', // the boardwalk along Main Beach
+  '/australia-day/': 'teq/full/teq-160484.jpg', // Main Beach from over the bay
+  '/easter/': 'teq/full/teq-140034.jpg', // First Point from the boardwalk
+  '/anzac-day/': 'teq/full/teq-160480.jpg', // the river after sunset
   '/christmas-day/': 'own/jasmin-christmas-on-hastings-1.jpg', // the lights on Hastings Street
   '/ideas/': 'teq/full/teq-138689.jpg', // the national park headland from above
   '/business/': 'teq/full/teq-160484.jpg', // Main Beach and Hastings Street from over the bay
@@ -1443,6 +1450,8 @@ const footLists = () => `<nav class="fl" aria-label="What's on">
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
       <a href="/festivals/">Festivals</a>
+      <a href="/public-holidays/">Public holidays</a>
+      <a href="/school-holidays/">School holidays</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/bus-times/">Bus times</a>
@@ -1971,8 +1980,9 @@ const VIEWS = [
 ];
 
 /** Links to the summer pages, each only while it's useful. */
-function seasonLinks(today) {
+function seasonLinks(today, data) {
   const links = [];
+  links.push(...(data.big?.soon() ?? []));
   if (today >= addDays(BUS.from, -14) && today <= BUS.to) links.push(['The free holiday bus', '/free-holiday-bus/', 'Free bus']);
   if (today.slice(5) >= '12-01' && today.slice(5) <= '12-26') links.push(['Open on Christmas Day', '/christmas-day/', 'Christmas Day']);
   if (today.slice(5) >= '12-01') links.push(["New Year's Eve", '/new-years-eve/']);
@@ -2004,8 +2014,8 @@ ${days
       : '';
   const summer = season.length
     ? `
-      <nav class="rg season" aria-label="This summer">
-        <p class="rl">This summer</p>
+      <nav class="rg season" aria-label="Coming up">
+        <p class="rl">Coming up</p>
         <ul>
 ${season.map(([label, href, short]) => `          <li><a href="${href}">${short ? `<span class="lg">${label}</span><span class="sm">${short}</span>` : label}</a></li>`).join('\n')}
         </ul>
@@ -2110,7 +2120,7 @@ function weekPage({ today, data, built, guides }) {
         sub: `This week <span aria-hidden="true">·</span> <time datetime="${today}">${weekSpan(today, lastDay)}</time>`,
       },
       intro: `${fromLine}    <p class="lead">${all.length === 0 ? 'Nothing is listed for the next seven days yet.' : 'Live music, markets and trivia, from Noosa Heads to the hinterland.'}</p>`,
-      rail: whatsOnRail('all', days, seasonLinks(today)),
+      rail: whatsOnRail('all', days, seasonLinks(today, data)),
       content,
       script: TODAY_SCRIPT,
       built,
@@ -2191,6 +2201,19 @@ function busPage({ today, data, built }) {
       ? `Noosa Council's free Go Noosa Loop Bus (route 065) ran from ${dateSpan(BUS.from, BUS.to)}. It comes back each Christmas holidays, and Council usually posts the next summer's dates late in the year. This page keeps the same address every year, and below is how it ran last time.`
       : `Noosa Council's Go Noosa Loop Bus (route 065) is free from ${dateSpan(BUS.from, BUS.to)}, public holidays included. It runs every 15 minutes from 7am to 7pm and every 30 minutes from 7pm to 10pm, on a loop past Hastings Street and the park and ride on Weyba Road.`;
   const council = `<a href="${BUS.source}" rel="noopener">Noosa Council's holiday travel page</a>`;
+  const asked = [
+    {
+      q: 'Is there a timetable for the free bus?',
+      a: `There are no set times at each stop. One comes every 15 minutes from 7am to 7pm, then every 30 minutes until 10pm${state === 'after' ? ', going by last summer' : ''}.`,
+    },
+    { q: 'Is it really free?', a: 'Yes, there’s no fare. Only the loop bus is free. Other Translink buses are 50 cents a trip.', link: { label: 'Which bus goes where', to: '/bus-times/' } },
+    {
+      q: 'Does the free bus run on public holidays?',
+      a: state === 'after' ? 'Last summer it ran every day, Christmas Day included.' : `Yes, every day until ${fullDate(BUS.to)}.`,
+      link: { label: 'Public holidays in Noosa', to: '/public-holidays/' },
+    },
+    { q: 'Is there a free bus at Easter?', a: 'There was in 2026, over the Easter school holidays. Council hasn’t given the next dates yet, and they go on our Easter page when it does.', link: { label: 'Easter in Noosa', to: '/easter/' } },
+  ];
 
   const content = `${block(
     'facts',
@@ -2206,6 +2229,8 @@ function busPage({ today, data, built }) {
         <div><dt>Park and ride</dt><dd>The AFL Grounds on Weyba Road, Noosaville, with more than 400 car spaces.</dd></div>
       </dl>`,
   )}
+
+${block('ask', 'What people ask', '', data.big.answers(asked))}
 
 ${block(
   'stops',
@@ -2279,8 +2304,8 @@ ${appCard(
 
   return frame({
     path: '/free-holiday-bus/',
-    title: `Noosa's free holiday bus: dates, times and stops (${BUS.summer})`,
-    description: `Noosa Council's free Go Noosa Loop Bus (route 065) runs ${dateSpan(BUS.from, BUS.to)}, every 15 minutes by day, with park and ride on Weyba Road.`,
+    title: `Noosa free bus timetable, stops and dates (${BUS.summer})`,
+    description: `How often Noosa's free bus comes and where it stops. Council's Go Noosa Loop Bus (route 065) ${state === 'after' ? 'ran' : 'runs'} ${dateSpan(BUS.from, BUS.to)}, every 15 minutes by day, with park and ride on Weyba Road.`,
     name: "Noosa's free holiday bus",
     modified: BUS.read,
     hero: {
@@ -2292,6 +2317,8 @@ ${appCard(
     intro: `${fromLine}    <p class="lead">${lead}</p>`,
     rail: 'toc',
     content,
+    css: BIG_DAYS_CSS,
+    graph: data.big.faq(asked),
     built,
   });
 }
@@ -2322,9 +2349,12 @@ function nyePage({ today, data, built }) {
   const busLate = !early && BUS.nye === nye;
   const options = { source: true, campaign: 'nye_web' };
   const known = oneOffs.length + weekly.length + hours.open.length + fest.length;
+  const before = lastTime('new-years-eve', data, early, oneOffs.length + hours.open.length);
 
   const lead =
-    known === 0
+    early && before.back.length
+      ? `${esc(before.row.lead)} Nothing is listed for ${fullDate(nye)} yet, so here's how ${year - 1} went and what to book early.`
+      : known === 0
       ? `We list New Year's Eve here from early December, once venues post their plans on their own sites. Nothing is listed for ${fullDate(nye)} yet.`
       : `${oneOffs.length === 0 ? 'No one-off New Year\'s Eve events are listed yet' : `${oneOffs.length === 1 ? 'One New Year\'s Eve event is' : `${oneOffs.length} New Year's Eve events are`} listed so far`} for ${fullDate(nye)}, each from the venue's own page${weekly.length ? `, and ${weekly.length === 1 ? 'one weekly regular falls' : `${weekly.length} weekly regulars fall`} on the night` : ''}.${busLate ? ' The free holiday bus runs every 30 minutes through the evening until 1am.' : ''}`;
 
@@ -2353,6 +2383,8 @@ function nyePage({ today, data, built }) {
   else if (ferry) travel.push(`<li><strong>The Noosa Ferry</strong> has its own timetable for the day.${ferry.source ? ` <a href="${esc(ferry.source)}" rel="noopener">Check the last run on their timetable</a>.` : ''}</li>`);
 
   const content = [
+    early ? before.know : '',
+    ...(early ? before.back : []),
     fest.length
       ? block(
           'big',
@@ -2378,6 +2410,8 @@ function nyePage({ today, data, built }) {
           `${after.open.length ? rowsCard(after.open.map((h) => hoursLine(h, data, 'nye_web')), 'split') : ''}${after.shut.length ? `\n      <p class="text">Closed on New Year's Day: ${list(after.shut.map((p) => esc(p.name)))}.</p>` : ''}`,
         )
       : '',
+    early ? '' : before.know,
+    ...(early ? [] : before.back),
     block(
       'how',
       'How this page is made',
@@ -2392,8 +2426,11 @@ function nyePage({ today, data, built }) {
 
   return frame({
     path: '/new-years-eve/',
-    title: `New Year's Eve in Noosa ${year}: what's on and the free bus home`,
-    description: `What's on in Noosa on New Year's Eve ${year}, from each venue's own page, with late opening hours, New Year's Day closures and the free holiday bus that runs until 1am.`,
+    title: early ? `New Year's Eve in Noosa ${year}: fireworks, events and buses home` : `New Year's Eve in Noosa ${year}: what's on and the free bus home`,
+    description:
+      early && before.back.length
+        ? `New Year's Eve in Noosa: where the fireworks were in ${year - 1}, what was on, what sold out, road closures and late buses, and where ${year}'s plans go as venues post them.`
+        : `What's on in Noosa on New Year's Eve ${year}, from each venue's own page, with late opening hours, New Year's Day closures and the free holiday bus that runs until 1am.`,
     name: "New Year's Eve in Noosa",
     modified: today,
     hero: {
@@ -2405,14 +2442,37 @@ function nyePage({ today, data, built }) {
     intro: `${fromLine}    <p class="lead">${lead}</p>`,
     rail: 'toc',
     content,
+    css: BIG_DAYS_CSS,
+    graph: before.graph,
     built,
   });
 }
 
 // ---------------------------------------------------------------- summer: Christmas Day and Boxing Day
 
+/**
+ * While there's nothing to say about the next one yet, a page shows the last one instead of
+ * nothing (Sam, 2 Jan 2027: "it's not going to be dead space"), and the questions people ask
+ * every year stay up all year round.
+ */
+function lastTime(id, data, early, known) {
+  const row = data.big?.byId.get(id);
+  if (!row) return { row: undefined, know: '', back: [], graph: [] };
+  // The fireworks list on New Year's Eve's page beats last year's once it's in.
+  const facts = data.big.facts(row).filter((f) => early || !f.app);
+  return {
+    row,
+    know: facts.length ? block('know', 'What people ask', '', data.big.answers(facts)) : '',
+    // Above this year's while there's none of it, below while it's filling in.
+    back: early || known < ENOUGH ? data.big.lookBack(row) : [],
+    graph: data.big.faq(facts),
+  };
+}
+
 function christmasPage({ today, data, built }) {
-  const year = today <= `${yearOf(today)}-12-26` ? yearOf(today) : yearOf(today) + 1;
+  // Stays on this year's until the public holidays that go with it are over.
+  const over = data.big?.byId.get('christmas-day')?.dates.find((e) => yearOf(e.from) === yearOf(today))?.to ?? `${yearOf(today)}-12-26`;
+  const year = today <= over ? yearOf(today) : yearOf(today) + 1;
   const xmas = `${year}-12-25`;
   const boxing = `${year}-12-26`;
   const campaign = 'christmas_web';
@@ -2428,10 +2488,13 @@ function christmasPage({ today, data, built }) {
   const ferry = early ? undefined : ferryOn(data, xmas);
   const busRuns = !early && BUS.from <= xmas && xmas <= BUS.to;
   const known = day.open.length + day.shut.length;
+  const before = lastTime('christmas-day', data, early, known);
 
   const lead =
-    known === 0
-      ? `We list Christmas Day hours here from early December, once venues post them on their own sites. Nothing is listed for ${fullDate(xmas)} yet.`
+    early && before.back.length
+      ? `${esc(before.row.lead)} Nobody has posted hours for ${fullDate(xmas)} yet, so here's who opened in ${year - 1} and what stays the same each year.`
+      : known === 0
+      ? `We list Christmas Day hours here as venues post them on their own sites, from November. Nothing is listed for ${fullDate(xmas)} yet.`
       : `Most of Noosa shuts on Christmas Day. Of the places in our guide that have posted their own Christmas hours for ${fullDate(xmas)}, ${day.open.length === 1 ? 'one is' : `${day.open.length} are`} open and ${day.shut.length === 1 ? 'one is' : `${day.shut.length} are`} closed. Anywhere not listed here hasn't told us, so check with them before you set out.`;
 
   const travel = [];
@@ -2439,6 +2502,8 @@ function christmasPage({ today, data, built }) {
   if (busRuns) travel.push(`        <li><strong>The free holiday bus runs.</strong> Council's free loop bus (route 065) runs on public holidays too: every 15 minutes from 7am to 7pm, then every 30 minutes to 10pm. <a href="/free-holiday-bus/">Dates, times and stops</a>.</li>`);
 
   const content = [
+    early ? before.know : '',
+    ...(early ? before.back : []),
     day.open.length
       ? block('open', 'Open on Christmas Day', 'Each of these names Christmas Day on its own website, with these hours. Christmas lunch usually needs a booking, so ring ahead.', rowsCard(day.open.map((h) => hoursLine(h, data, campaign)), 'split'))
       : '',
@@ -2455,6 +2520,8 @@ function christmasPage({ today, data, built }) {
           }`,
         )
       : '',
+    early ? '' : before.know,
+    ...(early ? [] : before.back),
     block(
       'how',
       'How this page is made',
@@ -2470,7 +2537,10 @@ function christmasPage({ today, data, built }) {
   return frame({
     path: '/christmas-day/',
     title: `What's open in Noosa on Christmas Day and Boxing Day ${year}`,
-    description: `Which restaurants, bars and things to do in Noosa are open on Christmas Day ${year}, with hours from each venue's own site, plus Boxing Day, the ferry and the free bus.`,
+    description:
+      early && before.back.length
+        ? `Which restaurants in Noosa open on Christmas Day, going by ${year - 1}, when to book lunch for ${year}, and what shops, buses and the ferry do on the day and Boxing Day.`
+        : `Which restaurants, bars and things to do in Noosa are open on Christmas Day ${year}, with hours from each venue's own site, plus Boxing Day, the ferry and the free bus.`,
     name: "What's open in Noosa on Christmas Day",
     modified: today,
     hero: {
@@ -2483,6 +2553,8 @@ function christmasPage({ today, data, built }) {
     intro: `${fromLine}    <p class="lead">${lead}</p>`,
     rail: 'toc',
     content,
+    css: BIG_DAYS_CSS,
+    graph: before.graph,
     built,
   });
 }
@@ -2725,6 +2797,12 @@ const guideRows = await table('guides').catch((e) => {
   return [];
 });
 
+// The same for the days people look up (public holidays, Easter and so on).
+const bigDayRows = await table('big_days').catch((e) => {
+  console.log(`big_days: not read (${e.message}), their pages are left as they are`);
+  return [];
+});
+
 const data = {
   events: eventRows.filter(listable),
   places: new Map(placeRows.map((p) => [p.id, p])),
@@ -2756,18 +2834,27 @@ const photos = await makePhotos();
 const ctx = { today, data, built: today, guides };
 const weekOfHours = openWeeks({ daysOf, minutesOf, addDays, today });
 
+data.big = bigDays(bigDayRows.sort((a, b) => a.sort - b.sort), {
+  data, today, esc, safeUrl, fullDate, dayAndDate, dateSpan, yearOf, upFirst, list, block, rowsCard, eventCard, dayOf, holidayHours, placeName, whereOf,
+  timesWords, festRow, addDays, fromLine, appCard, backPill, glassPill, updatedPill, frame,
+});
+
 const week = weekPage(ctx);
 if (week.total < 5) throw new Error(`Only ${week.total} listings in the next ${DAYS_SHOWN} days. Nothing was written.`);
 
 save('/whats-on/', week.html, today);
 for (const view of VIEWS.filter((v) => v.kind)) save(view.path, viewPage(view, ctx), today);
 save('/free-holiday-bus/', busPage(ctx), today);
-save('/bus-times/', busTimesPage({ today, built: ctx.built, photo: data.heroes.get('/bus-times/') }, { frame, block, rowsCard, esc, dateSpan, fullDate, addDays, BUS }), today);
+save('/bus-times/', busTimesPage({ today, built: ctx.built, photo: data.heroes.get('/bus-times/') }, { frame, block, rowsCard, esc, dateSpan, fullDate, addDays, BUS, big: data.big, qaCss: BIG_DAYS_CSS }), today);
 parkingFile(ROOT, BUS);
 save('/parking/', parkingPage({ today, built: ctx.built, photo: data.heroes.get('/parking/') }, { frame, block, esc, fullDate, fromLine, version, jsTag, BUS }), today);
 save('/weather/', weatherPage({ built: ctx.built, photo: data.heroes.get('/weather/') }, { frame, block, rowsCard, fromLine, jsTag }), today);
-save('/new-years-eve/', nyePage(ctx), today);
-save('/christmas-day/', christmasPage(ctx), today);
+// Without the questions and last year's list these two would go out bare, so they wait for the next build.
+if (bigDayRows.length) {
+  save('/new-years-eve/', nyePage(ctx), today);
+  save('/christmas-day/', christmasPage(ctx), today);
+  for (const [path, html] of data.big?.pages() ?? []) save(path, html, today);
+}
 save('/how-we-check/', howPage(ctx), today);
 // The page a wrong address gets (GitHub Pages serves 404.html from the site's root for any of them):
 // the same frame, kept out of search and the sitemap, with ways back in.
@@ -2882,6 +2969,11 @@ const PAGES = [
   ['Trivia this week', 'Which pub, which night', '/whats-on/trivia/', 'quiz trivia'],
   ['New Year’s Eve in Noosa', 'What’s on and the bus home', '/new-years-eve/', 'nye fireworks new year new years 2027 countdown'],
   ['Christmas Day in Noosa', 'Who’s open', '/christmas-day/', 'christmas boxing day open'],
+  ['Public holidays in Noosa', 'Every date, and what’s open', '/public-holidays/', 'public holiday bank holiday long weekend labour day kings birthday show holiday shops open supermarket bins'],
+  ['School holidays in Noosa', 'Queensland’s dates and what to do', '/school-holidays/', 'school holidays kids term dates easter winter spring summer'],
+  ['Australia Day in Noosa', 'What’s open and what’s on', '/australia-day/', 'australia day 26 january shops open'],
+  ['Easter in Noosa', 'What’s open, Good Friday to Monday', '/easter/', 'easter good friday sunday monday shops open supermarket'],
+  ['Anzac Day in Noosa', 'The dawn service, shops and pubs', '/anzac-day/', 'anzac day dawn service march 25 april'],
   ['Festivals', 'The big ones through the year', '/festivals/', 'festival events'],
   ['Your saved places', 'Kept in this browser', '/saved/', 'saved list bookmarks'],
   ['For businesses', 'Add or correct a listing', '/business/', 'business listing advertise'],
@@ -2958,7 +3050,7 @@ console.log(`  photos: ${photos.kept} copies in ${PIC_DIR}${photos.fresh ? `, ${
 console.log(`  on the map: ${onMap.places} places`);
 console.log(`  places with a page: ${answers.places}${answers.removed.length ? `, taken away: ${answers.removed.join(' ')}` : ''}`);
 // The words each other language is read from, for the app and for js/lang.js (scripts/lang).
-const langs = langPacks({ root: fileURLToPath(ROOT), places: placeRows, areas: areaRows, events: eventRows, bigEvents: bigRows, guides: guideRows });
+const langs = langPacks({ root: fileURLToPath(ROOT), places: placeRows, areas: areaRows, events: eventRows, bigEvents: bigRows, guides: guideRows, bigDays: bigDayRows });
 console.log(`  languages: ${Object.keys(langs).join(', ')}`);
 const dropped = eventRows.length - data.events.length;
 if (dropped) console.log(`  left out as drink deals: ${dropped}`);

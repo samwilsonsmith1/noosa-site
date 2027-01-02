@@ -38,6 +38,9 @@ const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 /** When the free holiday bus is on, or about to be: the home page mentions it from two weeks before. */
 const busSoon = (BUS, today, addDays) => today >= addDays(BUS.from, -14) && today <= BUS.to;
 
+/** Days we looked at on Translink for every route here, both ways, on 2 January 2027. */
+const SEEN = { days: 'Sunday 24 January and Australia Day, Tuesday 26 January 2027', until: '2027-01-26' };
+
 export function busTimesPage({ today, built, photo }, h) {
   const { BUS, block, rowsCard, esc, dateSpan, fullDate, addDays } = h;
   const free = busSoon(BUS, today, addDays);
@@ -46,6 +49,25 @@ export function busTimesPage({ today, built, photo }, h) {
           <div><h3>${esc(where)}</h3><p>${esc(via)}.</p><p class="for">Handy for ${esc(handy[0] === 'T' ? handy[0].toLowerCase() + handy.slice(1) : handy)}</p></div>
           <a class="btn-line" href="${TIMETABLE(route)}" rel="noopener" aria-label="Route ${route} times on Translink">${route} times</a>
         </li>`;
+
+  // What people type into a search engine, word for word where it reads well (Search Console, 2 Jan 2027).
+  const asked = [
+    {
+      q: 'Where’s the Noosa bus timetable?',
+      a: 'Each route has its own on Translink’s site. Tap the button beside a route above, pick the day and which way you’re going, and it shows every stop and time.',
+    },
+    {
+      q: 'Do buses run on Sundays and public holidays?',
+      a: `Yes, most do, often at different times from a weekday and with fewer trips.${today <= SEEN.until ? ` Translink has buses on every route here on ${SEEN.days}.` : ''} Pick your date on the timetable to be sure. Christmas Day is the big exception.`,
+      link: { label: 'Public holidays in Noosa', to: '/public-holidays/' },
+    },
+    { q: 'Do buses run on Christmas Day?', a: `Hardly. In ${CHRISTMAS.date.slice(0, 4)} Translink showed none on routes ${CHRISTMAS.off.slice(0, -1).join(', ')} and ${CHRISTMAS.off.at(-1)}.`, link: { label: 'What’s open on Christmas Day', to: '/christmas-day/' } },
+    {
+      q: 'Is there a free bus in Noosa?',
+      a: `In the summer school holidays, yes: Council’s loop bus. ${free ? `This summer’s runs ${today < BUS.from ? dateSpan(BUS.from, BUS.to) : `until ${fullDate(BUS.to)}`}.` : 'It’s finished for now.'} Every other bus is 50 cents a trip.`,
+      link: { label: 'The free bus, its times and stops', to: '/free-holiday-bus/' },
+    },
+  ];
 
   const content = `${
     free
@@ -58,6 +80,8 @@ export function busTimesPage({ today, built, photo }, h) {
         )}\n\n`
       : ''
   }${block('routes', 'Which bus goes where', "Each button opens that bus's timetable on Translink's own site, where you can pick the day and the way you're going.", `      <ul class="routes">\n${ROUTES.map(row).join('\n')}\n      </ul>`)}
+
+${h.block('ask', 'What people ask', '', h.big.answers(asked))}
 
 ${block(
   'know',
@@ -80,15 +104,16 @@ ${block('source', 'Where this comes from', '', `      <p class="text">The routes
 
   return h.frame({
     path: '/bus-times/',
-    title: 'Noosa bus times: which bus goes where, and its timetable',
-    description: 'Buses in Noosa by route: Tewantin, Noosaville, Hastings Street, Sunshine Beach, Peregian, Eumundi and the airport, with a link to each one’s live Translink timetable.',
+    title: 'Noosa bus timetable: which bus goes where, route by route',
+    description: 'The Noosa bus timetable by route: Tewantin, Noosaville, Hastings Street, Sunshine Beach, Peregian, Eumundi and the airport, with a link to each one’s live Translink timetable.',
     name: 'Noosa bus times',
     modified: ROUTES_READ,
     hero: { photo, h1: 'Noosa bus times', sub: 'Which bus goes where, with its timetable a tap away' },
     intro: `    <p class="lead">${['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][ROUTES.length]} Translink buses run around Noosa, and every trip is 50 cents.${free ? ' Over the summer holidays there’s a free one as well.' : ''}</p>`,
     rail: 'toc',
     content,
-    css: CSS,
+    css: CSS + h.qaCss,
+    graph: h.big.faq(asked),
     built,
   });
 }
