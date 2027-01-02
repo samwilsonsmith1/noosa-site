@@ -18,6 +18,7 @@ const WHEN = new RegExp(`^(tomorrow|today|${D}|${D3}) (\\d{1,2}(?::\\d\\d)?(?:am
 const ADDRESS = /^(?:@[\w.]+|[\w.+-]+@[\w.-]+|(?:[\w-]+\.)+[a-z]{2,}(?:\/\S*)?)$/i;
 const LETTER = /[A-Za-zÀ-ɏ]/;
 const plain = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ');
+const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’‘`]/g, '').replace(/[\s.,!?·/-]+/g, ' ').trim();
 const upper = (s) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -293,9 +294,10 @@ function makeTranslator(pack, onMiss) {
         const at = raw.indexOf(s.charAt(0));
         return { text: raw.slice(0, at) + r.text + raw.slice(at + s.length), sure: r.sure };
     }
+    const once = (s) => s.replace(/(?<!\.)\.\.(?!\.)/g, '.');
     const sure = (raw) => {
         const r = pad(plain(raw), 0);
-        return r.sure ? r.text : undefined;
+        return r.sure ? once(r.text) : undefined;
     };
     const translate = (raw) => {
         const s = plain(raw);
@@ -303,14 +305,75 @@ function makeTranslator(pack, onMiss) {
             return pack.comma ? amount(raw) : raw;
         const r = pad(s, 0);
         if (r.sure)
-            return r.text;
+            return once(r.text);
         if (onMiss)
             missing(s);
         if (r.text !== s)
-            return r.text;
+            return once(r.text);
         return time(raw).replace(DATE_IN, (x) => date(x) ?? x);
     };
-    return Object.assign(translate, { sure });
+    let finds;
+    let named = [];
+    const spaced = pack.gap !== '';
+    function readFinds() {
+        finds = new Map();
+        for (const [word, en] of Object.entries(pack.find ?? {}))
+            finds.set(fold(word), en);
+        for (const [en, word] of Object.entries(pack.words)) {
+            const key = fold(word);
+            if (en.length < 24 && key.length > 1 && /^[A-Za-z' -]+$/.test(en) && en.split(' ').length < 3 && !finds.has(key))
+                finds.set(key, en.toLowerCase());
+        }
+        named = pack.keep.map(fold);
+    }
+    const back = (typed) => {
+        if (!finds)
+            readFinds();
+        const known = finds;
+        const q = fold(typed);
+        if (!q)
+            return undefined;
+        const whole = known.get(q);
+        if (whole)
+            return whole;
+        if (q.length > 2 && named.some((n) => n.startsWith(q) || ` ${n}`.includes(` ${q}`)))
+            return undefined;
+        const out = [];
+        let hits = 0;
+        if (!spaced || !/^[\x00-\x7f]*$/.test(q)) {
+            const run = q.replace(/ /g, '');
+            const keys = [...known.keys()].filter((k) => !/^[\x00-\x7f]*$/.test(k)).map((k) => [k.replace(/ /g, ''), known.get(k)]).sort((a, b) => b[0].length - a[0].length);
+            for (let i = 0; i < run.length;) {
+                const hit = keys.find(([k]) => run.startsWith(k, i)) ?? keys.filter(([k]) => k.startsWith(run.slice(i))).pop();
+                if (hit)
+                    hits = out.push(hit[1]);
+                i += hit ? hit[0].length : 1;
+            }
+        }
+        if (!hits) {
+            const bits = q.split(' ');
+            for (let i = 0; i < bits.length;) {
+                let n = Math.min(3, bits.length - i);
+                while (n > 0 && !known.has(bits.slice(i, i + n).join(' ')))
+                    n--;
+                const bit = bits[i];
+                let en = n > 0 ? known.get(bits.slice(i, i + n).join(' ')) : undefined;
+                if (!en && i === bits.length - 1 && bit.length > 2)
+                    en = known.get([...known.keys()].filter((k) => k.startsWith(bits.slice(i).join(' '))).sort((a, b) => a.length - b.length)[0] ?? '');
+                if (!en && bit.length > 5)
+                    en = known.get([...known.keys()].filter((k) => k.length > 3 && bit.startsWith(k)).sort((a, b) => b.length - a.length)[0] ?? '');
+                if (en) {
+                    out.push(en);
+                    hits++;
+                }
+                else if (named.some((x) => ` ${x} `.includes(` ${bit} `)) && bit.length > 3)
+                    out.push(bit);
+                i += Math.max(n, 1);
+            }
+        }
+        return hits ? [...new Set(out)].join(' ') : undefined;
+    };
+    return Object.assign(translate, { sure, back });
 }
 window.NoosaLang = { makeTranslator: makeTranslator };
 })();
