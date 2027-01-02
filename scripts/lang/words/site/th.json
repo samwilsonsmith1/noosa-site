@@ -369,7 +369,7 @@
 "Not yet. It's on iPhone for now, from the App Store.":"ยังไม่มี ตอนนี้มีบน iPhone จาก App Store",
 "How do I get my business in it?":"จะให้ธุรกิจของฉันอยู่ในแอปได้อย่างไร?",
 "Listings are free. Send your details through the form on our <1>For businesses</1> page, or email <2>{0}</2>.":"ลงรายการฟรี ส่งรายละเอียดผ่านแบบฟอร์มในหน้า<1>สำหรับธุรกิจ</1>ของเรา หรืออีเมล <2>{0}</2>",
-"Run a business in Noosa?":"ทำธุรกิจใน Noosa อยู่?",
+"Run a business in Noosa?":"มีร้านหรือธุรกิจใน Noosa ไหม?",
 "Car parks, time limits and when they fill up":"ที่จอดรถ เวลาจำกัด และเต็มเมื่อไหร่",
 "Most parking in Noosa is free. Near the beach there are time limits from 8am to 5pm, and on a busy day the spots go early. This summer the easy way in is the free park and ride.":"ที่จอดรถส่วนใหญ่ใน Noosa ฟรี ใกล้หาดมีเวลาจำกัดตั้งแต่ 8:00 ถึง 17:00 และวันคนเยอะที่จะหมดเร็ว ฤดูร้อนนี้ทางง่ายคือจอดแล้วจรฟรี",
 "Leave the car at the AFL Grounds on Weyba Road, then hop on the free bus to Hastings Street. There are more than 400 free spaces. It runs every day until {0}.":"จอดรถที่ AFL Grounds บน Weyba Road แล้วขึ้นรถบัสฟรีไป Hastings Street มีที่จอดฟรีกว่า 400 คัน วิ่งทุกวันถึง {0}",
@@ -741,5 +741,14 @@
 "Hop off here":"ลงรถที่นี่",
 "Which bus to catch, when, and where it is now":"ขึ้นรถบัสคันไหน เมื่อไหร่ และตอนนี้อยู่ที่ไหน",
 "Live buses on the map":"รถบัสแบบสดบนแผนที่",
-"Where every local bus is right now":"ตอนนี้รถบัสท้องถิ่นแต่ละคันอยู่ที่ไหน"
+"Where every local bus is right now":"ตอนนี้รถบัสท้องถิ่นแต่ละคันอยู่ที่ไหน",
+"The Today screen over Main Beach: 24 degrees and sunny, with low tide, sunset, water and surf below":"หน้าจอวันนี้บนภาพ Main Beach: 24 องศา แดดออก ด้านล่างมีเวลาน้ำลง พระอาทิตย์ตก อุณหภูมิน้ำ และคลื่น",
+"Big events: the Noosa Summer Swim, Festival of Surfing, Runaway Noosa Marathon and Noosa Food and Wine Festival":"งานใหญ่: Noosa Summer Swim, Festival of Surfing, Runaway Noosa Marathon และ Noosa Food and Wine Festival",
+"The map: places from the North Shore to Sunshine Beach as round pins and groups":"แผนที่: สถานที่ตั้งแต่ North Shore ถึง Sunshine Beach เป็นหมุดกลมและกลุ่ม",
+"A day in the plan: Little Cove at 7am, Noosa Botanic Gardens, lunch at the Apollonian Hotel, Lake Cootharaba, then sunset on Mount Tinbeerwah":"หนึ่งวันในแผน: Little Cove ตอน 7:00, Noosa Botanic Gardens, มื้อเที่ยงที่ Apollonian Hotel, Lake Cootharaba แล้วดูพระอาทิตย์ตกที่ Mount Tinbeerwah",
+"Saved for later on the Plan: Boiling Pot, Granite Bay and Sunshine Beach":"เก็บไว้ดูทีหลังในแผน: Boiling Pot, Granite Bay และ Sunshine Beach",
+"Sunshine Beach from above":"Sunshine Beach จากมุมสูง",
+"Send us your details, your own photos or a correction, and we'll check it before it goes in. Listings are free. Questions? Email <1>noosaapp@gmail.com</1>.":"ส่งรายละเอียด รูปที่คุณถ่ายเอง หรือจุดที่อยากให้แก้มาให้เรา เราจะตรวจสอบก่อนลง ลงข้อมูลฟรี มีคำถาม? อีเมลมาที่ <1>noosaapp@gmail.com</1>",
+"Find it on our map":"ดูบนแผนที่ของเรา",
+"Surfers waiting at the points":"นักเซิร์ฟกำลังรอคลื่นที่พอยต์"
 }

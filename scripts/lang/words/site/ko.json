@@ -363,7 +363,7 @@
 "Not yet. It's on iPhone for now, from the App Store.":"아직이에요. 지금은 iPhone용이고 App Store에 있어요.",
 "How do I get my business in it?":"제 가게를 넣으려면요?",
 "Listings are free. Send your details through the form on our <1>For businesses</1> page, or email <2>{0}</2>.":"등록은 무료예요. <1>사업자용</1> 페이지의 양식으로 정보를 보내거나 <2>{0}</2>로 이메일 주세요.",
-"Run a business in Noosa?":"Noosa에서 사업을 하세요?",
+"Run a business in Noosa?":"Noosa에서 가게를 하시나요?",
 "Car parks, time limits and when they fill up":"주차장, 시간제한, 차는 시간",
 "Most parking in Noosa is free. Near the beach there are time limits from 8am to 5pm, and on a busy day the spots go early. This summer the easy way in is the free park and ride.":"Noosa의 주차는 대부분 무료예요. 해변 근처는 8:00~17:00에 시간제한이 있고 바쁜 날엔 일찍 차요. 이번 여름에 쉬운 방법은 무료 환승 주차장이에요.",
 "Leave the car at the AFL Grounds on Weyba Road, then hop on the free bus to Hastings Street. There are more than 400 free spaces. It runs every day until {0}.":"Weyba Road의 AFL Grounds에 차를 두고 무료 버스로 Hastings Street에 가세요. 무료 자리가 400개가 넘어요. {0}까지 매일 다녀요.",
@@ -741,5 +741,14 @@
 "Hop off here":"여기서 내리기",
 "Which bus to catch, when, and where it is now":"어떤 버스를 언제 탈지, 지금 어디 있는지",
 "Live buses on the map":"지도에서 실시간 버스 보기",
-"Where every local bus is right now":"모든 일반 버스가 지금 있는 곳"
+"Where every local bus is right now":"모든 일반 버스가 지금 있는 곳",
+"The Today screen over Main Beach: 24 degrees and sunny, with low tide, sunset, water and surf below":"Main Beach 사진 위의 오늘 화면: 24도에 맑음, 아래에 간조, 일몰, 수온, 파도",
+"Big events: the Noosa Summer Swim, Festival of Surfing, Runaway Noosa Marathon and Noosa Food and Wine Festival":"큰 행사: Noosa Summer Swim, Festival of Surfing, Runaway Noosa Marathon, Noosa Food and Wine Festival",
+"The map: places from the North Shore to Sunshine Beach as round pins and groups":"지도: North Shore부터 Sunshine Beach까지 둥근 핀과 묶음으로 표시",
+"A day in the plan: Little Cove at 7am, Noosa Botanic Gardens, lunch at the Apollonian Hotel, Lake Cootharaba, then sunset on Mount Tinbeerwah":"일정 속 하루: 7:00 Little Cove, Noosa Botanic Gardens, Apollonian Hotel에서 점심, Lake Cootharaba, 마지막은 Mount Tinbeerwah에서 일몰",
+"Saved for later on the Plan: Boiling Pot, Granite Bay and Sunshine Beach":"일정에 저장해 둔 곳: Boiling Pot, Granite Bay, Sunshine Beach",
+"Sunshine Beach from above":"하늘에서 본 Sunshine Beach",
+"Send us your details, your own photos or a correction, and we'll check it before it goes in. Listings are free. Questions? Email <1>noosaapp@gmail.com</1>.":"가게 정보나 직접 찍은 사진, 고칠 내용을 보내 주세요. 확인한 뒤에 올려 드려요. 등록은 무료예요. 궁금한 점은 <1>noosaapp@gmail.com</1>으로 메일 주세요.",
+"Find it on our map":"지도에서 보기",
+"Surfers waiting at the points":"포인트에서 파도를 기다리는 서퍼들"
 }

@@ -369,7 +369,7 @@
 "Not yet. It's on iPhone for now, from the App Store.":"अभी नहीं। फ़िलहाल यह iPhone पर है, App Store से।",
 "How do I get my business in it?":"अपना व्यवसाय इसमें कैसे लाऊँ?",
 "Listings are free. Send your details through the form on our <1>For businesses</1> page, or email <2>{0}</2>.":"सूची में आना मुफ़्त है। हमारे <1>व्यवसायों के लिए</1> पेज के फ़ॉर्म से अपनी जानकारी भेजें, या <2>{0}</2> पर ईमेल करें।",
-"Run a business in Noosa?":"Noosa में व्यवसाय चलाते हैं?",
+"Run a business in Noosa?":"Noosa में आपका कोई बिज़नेस है?",
 "Car parks, time limits and when they fill up":"पार्किंग, समय-सीमा और कब भरती हैं",
 "Most parking in Noosa is free. Near the beach there are time limits from 8am to 5pm, and on a busy day the spots go early. This summer the easy way in is the free park and ride.":"Noosa में ज़्यादातर पार्किंग मुफ़्त है। समुद्र तट के पास 8:00 से 17:00 तक समय-सीमा है, और भीड़ वाले दिन जगहें जल्दी भर जाती हैं। इस गर्मी आने का आसान तरीक़ा मुफ़्त पार्क एंड राइड है।",
 "Leave the car at the AFL Grounds on Weyba Road, then hop on the free bus to Hastings Street. There are more than 400 free spaces. It runs every day until {0}.":"Weyba Road के AFL Grounds पर गाड़ी छोड़ें, फिर Hastings Street की मुफ़्त बस लें। 400 से ज़्यादा मुफ़्त जगहें हैं। वह {0} तक हर दिन चलती है।",
@@ -741,5 +741,14 @@
 "Hop off here":"यहाँ उतरें",
 "Which bus to catch, when, and where it is now":"कौन सी बस लें, कब, और वह अभी कहाँ है",
 "Live buses on the map":"नक़्शे पर लाइव बसें",
-"Where every local bus is right now":"हर स्थानीय बस इस वक़्त कहाँ है"
+"Where every local bus is right now":"हर स्थानीय बस इस वक़्त कहाँ है",
+"The Today screen over Main Beach: 24 degrees and sunny, with low tide, sunset, water and surf below":"Main Beach की तस्वीर पर आज की स्क्रीन: 24 डिग्री और धूप, नीचे भाटा, सूर्यास्त, पानी और लहरें",
+"Big events: the Noosa Summer Swim, Festival of Surfing, Runaway Noosa Marathon and Noosa Food and Wine Festival":"बड़े आयोजन: Noosa Summer Swim, Festival of Surfing, Runaway Noosa Marathon और Noosa Food and Wine Festival",
+"The map: places from the North Shore to Sunshine Beach as round pins and groups":"नक्शा: North Shore से Sunshine Beach तक की जगहें, गोल पिन और समूहों में",
+"A day in the plan: Little Cove at 7am, Noosa Botanic Gardens, lunch at the Apollonian Hotel, Lake Cootharaba, then sunset on Mount Tinbeerwah":"प्लान में एक दिन: सुबह 7:00 बजे Little Cove, Noosa Botanic Gardens, Apollonian Hotel में लंच, Lake Cootharaba, फिर Mount Tinbeerwah पर सूर्यास्त",
+"Saved for later on the Plan: Boiling Pot, Granite Bay and Sunshine Beach":"प्लान में बाद के लिए सेव: Boiling Pot, Granite Bay और Sunshine Beach",
+"Sunshine Beach from above":"ऊपर से Sunshine Beach",
+"Send us your details, your own photos or a correction, and we'll check it before it goes in. Listings are free. Questions? Email <1>noosaapp@gmail.com</1>.":"हमें अपनी जानकारी, अपनी खींची फ़ोटो या कोई सुधार भेजें। डालने से पहले हम सब जाँच लेते हैं। लिस्टिंग मुफ़्त है। कोई सवाल? <1>noosaapp@gmail.com</1> पर ईमेल करें।",
+"Find it on our map":"हमारे नक्शे पर देखें",
+"Surfers waiting at the points":"पॉइंट पर लहर का इंतज़ार करते सर्फ़र"
 }
