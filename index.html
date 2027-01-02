@@ -1042,7 +1042,7 @@
 </div>
 </main>
 
-<script defer src="js/noosa.js?v=6297e093" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
+<script defer src="js/noosa.js?v=267192ed" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78"></script>
 <script defer src="js/home.js?v=52ceebe5"></script>
 <script>
 // The menu on small screens.
@@ -1101,7 +1101,7 @@
   var button = document.getElementById('hero-pause'), icon = document.getElementById('hero-pause-icon');
   var cues = [{"at": 0, "place": "Noosa River, Noosa Heads"}, {"at": 2.45, "place": "Main Beach, Noosa Heads"}, {"at": 5.75, "place": "Little Cove, Noosa National Park"}, {"at": 8.95, "place": "Coastal Walk, Noosa National Park"}, {"at": 11.15, "place": "Noosa Spit, Noosa Heads"}, {"at": 14.15, "place": "Noosa Everglades, Great Sandy National Park"}, {"at": 17.35, "place": "Noosa Everglades, Great Sandy National Park"}, {"at": 20.65, "place": "Lake Cootharaba"}];
   var tall = window.matchMedia('(max-width: 760px)').matches;
-  video.poster = tall ? 'video/hero-tall.jpg' : 'video/hero-wide.jpg';
+  video.poster = tall ? '/video/hero-tall.jpg' : '/video/hero-wide.jpg';
   if (tall) hero.classList.add('tall');
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // The still stays for anyone saving data or on a slow connection: the video is 13 MB.
@@ -1116,7 +1116,7 @@
   // The video starts once the page itself has loaded, so it never holds up the words or the still.
   function start() {
     if (hero.classList.contains('nye')) return; // New Year's Eve has its own top photo
-    video.src = tall ? 'video/hero-tall.mp4' : 'video/hero-wide.mp4';
+    video.src = tall ? '/video/hero-tall.mp4' : '/video/hero-wide.mp4';
     roll();
     button.hidden = false;
     // Scrolled past, it stops (and soon stops downloading), and carries on when it's back in view.
@@ -1169,6 +1169,6 @@
   });
 })();
 </script>
-<script defer src="js/lang.js?v=52e80a5a" data-core="acab83a5" data-langs="id ms cs da de es fr it nl pl pt nb fi sv vi hi th ja ko zh-Hans zh-Hant"></script>
+<script defer src="js/lang.js?v=30f264af" data-core="acab83a5" data-langs="id ms cs da de es fr it nl pl pt nb fi sv vi hi th ja ko zh-Hans zh-Hant"></script>
 </body>
 </html>

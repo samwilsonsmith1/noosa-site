@@ -1666,7 +1666,7 @@ ${content}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · Noosa App</title>
-<meta name="description" content="${esc(description)}">
+<meta name="description" content="${esc(description)}"${fulls.has(description) ? ` data-full="${esc(fulls.get(description))}"` : ''}>
 <link rel="canonical" href="${url}">
 <meta name="apple-itunes-app" content="app-id=${APP_ID}, app-argument=${url}">${
     // A plan, a weekend or a day trip someone sent keeps its days when Safari's banner opens it in the app.
@@ -1721,6 +1721,14 @@ ${body}
 ${SITE_SCRIPT}${jsTag('js/noosa.js', ` data-trip="js/trip.js?v=${version('js/trip.js')}" data-touch="js/touch.js?v=${version('js/touch.js')}" data-google="js/google-photos.js?v=${version('js/google-photos.js')}"`)}${script}${langTag()}</body>
 </html>
 `;
+}
+
+/** A description cut to fit a search result, and the whole of it, for the pages in other languages to
+ * translate and cut for themselves (scripts/lang/pages.mjs, which takes it out of the English page). */
+const fulls = new Map();
+function cutTo(short, full) {
+  if (short !== full) fulls.set(short, full);
+  return short;
 }
 
 /** The first letters of a file's fingerprint, so a browser asks for it again only when it has changed. */
@@ -3027,6 +3035,7 @@ const answers = answerPages(ctx, {
   SITE, PHOTOS, ROOT, DAY_NAMES, frame, save, updatedLine, fromLine, appCard, backPill, esc, safeUrl, list, upFirst, venueLink, ticketWords,
   photoFor, photoFits, pageShot, pageFile, googleOf, googleTile, placeHref, whereOf, daysOf, minutesOf, hoursWords, timesWords, everyWeekWords, listedOn, festivals,
   addDays, dayAndDate, fullDate, dateSpan, clock, placeMap: placeMaps(ROOT), dayOf, eventCard, block, guideGrid,
+  cutTo,
   // A page that no longer has anything to say: its file and its line in the sitemap go.
   drop: (path) => {
     const dir = new URL(`${path.slice(1)}`, ROOT);
@@ -3040,7 +3049,7 @@ const answers = answerPages(ctx, {
 {
   const helpers = {
     SITE, PHOTOS, ROOT, frame, save, updatedLine, fromLine, appCard, backPill, block, esc, safeUrl, list, venueLink, photoFor, photoFits, pageShot, placeHref,
-    addDays, fullDate, dateSpan, placeMap: placeMaps(ROOT), PIN_SVG,
+    addDays, fullDate, dateSpan, placeMap: placeMaps(ROOT), PIN_SVG, cutTo,
     drop: (path) => {
       rmSync(new URL(path.slice(1), ROOT), { recursive: true, force: true });
       dropFromSitemap(path);

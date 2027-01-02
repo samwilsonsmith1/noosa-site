@@ -169,7 +169,7 @@
 
   const photo = d.querySelector('#hero, .hero#top-photo');
   const COUNT = 27; // the 27th on the New Year's Eve page sets off the lot
-  const night = /^\/new-years-eve\//.test(location.pathname);
+  const night = /^\/new-years-eve\//.test(N.path);
   if (photo && on()) {
     photo.classList.add('sky-on');
     let said;
@@ -221,7 +221,7 @@
   }
 
   // The name, on the front page where it has nowhere to go.
-  if (location.pathname === new URL(N.at('') || './', location.href).pathname)
+  if (N.path === '/')
     d.querySelectorAll('.brand').forEach((a) =>
       a.addEventListener('click', (e) => {
         if (!on() || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -240,7 +240,7 @@
   });
 
   // A venue with fireworks says so, with one over its photo.
-  const place = /^\/places\/([a-z0-9-]+)\/$/.exec(location.pathname);
+  const place = /^\/places\/([a-z0-9-]+)\/$/.exec(N.path);
   if (place && Date.now() < MIDNIGHT)
     N.newYear().then(({ shows }) => {
       const at = shows.filter((s) => s.placeId === place[1]).map((s) => (s.time === '24:00' ? 'midnight' : N.clock(Number(s.time.slice(0, 2)) * 60 + Number(s.time.slice(3)))));
@@ -373,7 +373,7 @@
   }
   function out() {
     // Not over the map, where the foot of the window has its own buttons.
-    if (/^\/map\//.test(location.pathname)) return;
+    if (/^\/map\//.test(N.path)) return;
     setTimeout(turkey, Math.max(T.afterMs, Number(kept(sessionStorage, 'noosa-turkey') || 0) + T.againMs - Date.now()));
   }
   if (on()) out();
