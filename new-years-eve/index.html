@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>New Year&#39;s Eve in Noosa 2027: what&#39;s on and the free bus home · Noosa App</title>
-<meta name="description" content="What&#39;s on in Noosa on New Year&#39;s Eve 2027, from each venue&#39;s own page, with late opening hours, New Year&#39;s Day closures and the free holiday bus that runs until 1am.">
+<title>New Year&#39;s Eve in Noosa 2027: fireworks, events and buses home · Noosa App</title>
+<meta name="description" content="New Year&#39;s Eve in Noosa: where the fireworks were in 2026, what was on, what sold out, road closures and late buses, and where 2027&#39;s plans go as venues post them.">
 <link rel="canonical" href="https://noosaapp.com.au/new-years-eve/">
 <meta name="apple-itunes-app" content="app-id=6828637417, app-argument=https://noosaapp.com.au/new-years-eve/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosa App">
 <meta property="og:locale" content="en_AU">
 <meta property="og:title" content="New Year&#39;s Eve in Noosa">
-<meta property="og:description" content="What&#39;s on in Noosa on New Year&#39;s Eve 2027, from each venue&#39;s own page, with late opening hours, New Year&#39;s Day closures and the free holiday bus that runs until 1am.">
+<meta property="og:description" content="New Year&#39;s Eve in Noosa: where the fireworks were in 2026, what was on, what sold out, road closures and late buses, and where 2027&#39;s plans go as venues post them.">
 <meta property="og:image" content="https://noosaapp.com.au/img/p/teq-full-teq-140038-1400.jpg">
 <meta property="og:image:alt" content="Little Cove, Noosa National Park, Queensland">
 <meta property="og:url" content="https://noosaapp.com.au/new-years-eve/">
@@ -120,7 +120,7 @@
       "@id": "https://noosaapp.com.au/new-years-eve/#page",
       "url": "https://noosaapp.com.au/new-years-eve/",
       "name": "New Year's Eve in Noosa",
-      "description": "What's on in Noosa on New Year's Eve 2027, from each venue's own page, with late opening hours, New Year's Day closures and the free holiday bus that runs until 1am.",
+      "description": "New Year's Eve in Noosa: where the fireworks were in 2026, what was on, what sold out, road closures and late buses, and where 2027's plans go as venues post them.",
       "inLanguage": "en-AU",
       "dateModified": "2027-01-02",
       "isPartOf": {
@@ -161,6 +161,51 @@
           "position": 2,
           "name": "New Year's Eve in Noosa",
           "item": "https://noosaapp.com.au/new-years-eve/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Where are the New Year’s Eve fireworks in Noosa?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In 2026 there were six shows through the night. The next ones aren’t announced until closer to the day. 8:30pm: Tickle Park, Coolum Beach (Free family night from 5pm). 9pm: Noosa Boathouse (Over the river at Noosaville). 9pm: Sunshine Beach Surf Club (By the beach). 10pm: Rickys (Over the river at Noosa Sound). 11pm: Noosa Marina (Over the river at Tewantin). Midnight: Sunshine Beach Surf Club (By the beach)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What sells out first?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In 2026 dinner at Rickys, Sails and the Noosa Boathouse was booked out before the night, and so was the river cruise and Lola’s presale. Book as soon as a venue posts its night."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Hastings Street closed on New Year’s Eve?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In 2026 cars were kept out from 9pm to 2am, and the Main Beach surf club car park was shut all day."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I get home on New Year’s Eve?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In 2026 every public bus was free from 8pm to 5:30am. The 626 and 627 ran every 30 minutes until after 2am, the 620 until 2am, and Council’s free loop bus until 1am."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What’s open on New Year’s Day?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Supermarkets can open from 9am to 6pm on the public holiday. We list cafes and restaurants here as they post their own hours."
+          }
         }
       ]
     }
@@ -652,6 +697,19 @@
     /* A page that was grown into doesn't settle its photo as well. */
     .js.grown .hero > img, .js.grown .hero > picture img { animation: none; }
   }
+  .qa { margin: 0; padding: 4px 24px; list-style: none; background: var(--surface); border-radius: 20px; }
+  .qa > li { padding: 20px 0; border-top: 1px solid var(--hairline); }
+  .qa > li:first-child { border-top: 0; }
+  .qa h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+  .qa p { margin: 6px 0 0; max-width: 42em; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+  .qa .src { font-size: 14px; color: var(--muted); }
+  .qa .src a { color: inherit; }
+  .qa .times { margin: 12px 0 0; padding: 0; list-style: none; max-width: 34em; font-size: 15px; line-height: 1.5; }
+  .qa .times li { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 16px; padding: 8px 0; border-top: 1px solid var(--hairline); color: var(--ink-soft); }
+  .qa .times b { font-weight: 600; color: var(--ink); }
+  .qa .times .s { display: block; font-size: 14px; color: var(--muted); }
+  h3.sub { margin: 28px 0 12px; font-size: 17px; font-weight: 600; }
+  @media (max-width: 699px) { .qa { padding: 2px 18px; } }
 </style>
 </head>
 <body>
@@ -686,12 +744,138 @@
   <p class="cap">Little Cove, Noosa National Park, Queensland · Photo courtesy of Tourism and Events Queensland</p>
 </div>
 
-<main class="wrap page">
+<main class="wrap page railed">
   <div class="intro">
     <p class="updated">From the <a href="/">Noosa App</a>, a free local guide to Noosa</p>
-    <p class="lead">We list New Year's Eve here from early December, once venues post their plans on their own sites. Nothing is listed for Friday 31 December 2027 yet.</p>
+    <p class="lead">There are fireworks along the river and the beach through the night, and buses run late. Nothing is listed for Friday 31 December 2027 yet, so here's how 2026 went and what to book early.</p>
   </div>
+  <aside class="rail">
+    <div class="rail-in">
+      <nav class="rg toc" aria-label="On this page">
+        <p class="rl">On this page</p>
+        <ul>
+          <li><a href="#know">What people ask</a></li>
+          <li><a href="#last-2026-12-31">New Year’s Eve 2026, looking back</a></li>
+          <li><a href="#last-2027-01-01">New Year’s Day 2027, looking back</a></li>
+          <li><a href="#how">How this page is made</a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
   <div class="content">
+    <section id="know" aria-labelledby="h-know">
+      <h2 id="h-know">What people ask</h2>
+      <ul class="qa">
+        <li>
+          <h3>Where are the New Year’s Eve fireworks in Noosa?</h3>
+          <p>In 2026 there were six shows through the night. The next ones aren’t announced until closer to the day.</p>
+          <ul class="times"><li><b>8:30pm</b><div>Tickle Park, Coolum Beach<span class="s">Free family night from 5pm</span></div></li><li><b>9pm</b><div>Noosa Boathouse<span class="s">Over the river at Noosaville</span></div></li><li><b>9pm</b><div>Sunshine Beach Surf Club<span class="s">By the beach</span></div></li><li><b>10pm</b><div>Rickys<span class="s">Over the river at Noosa Sound</span></div></li><li><b>11pm</b><div>Noosa Marina<span class="s">Over the river at Tewantin</span></div></li><li><b>Midnight</b><div>Sunshine Beach Surf Club<span class="s">By the beach</span></div></li></ul>
+        </li>
+        <li>
+          <h3>What sells out first?</h3>
+          <p>In 2026 dinner at Rickys, Sails and the Noosa Boathouse was booked out before the night, and so was the river cruise and Lola’s presale. Book as soon as a venue posts its night.</p>
+        </li>
+        <li>
+          <h3>Is Hastings Street closed on New Year’s Eve?</h3>
+          <p>In 2026 cars were kept out from 9pm to 2am, and the Main Beach surf club car park was shut all day.</p>
+          <p class="src">From <a href="https://www.noosa.qld.gov.au/Community/Transport-and-roads/Go-Noosa-Transport/Go-Noosa-Holidays" rel="noopener">Noosa Council</a>, read Tuesday 29 December 2026.</p>
+        </li>
+        <li>
+          <h3>How do I get home on New Year’s Eve?</h3>
+          <p>In 2026 every public bus was free from 8pm to 5:30am. The 626 and 627 ran every 30 minutes until after 2am, the 620 until 2am, and Council’s free loop bus until 1am.</p>
+          <p class="src">From <a href="https://translink.com.au/plan-your-journey/event-transport/1233936" rel="noopener">Translink</a>, read Tuesday 29 December 2026.</p>
+        </li>
+        <li>
+          <h3>What’s open on New Year’s Day?</h3>
+          <p>Supermarkets can open from 9am to 6pm on the public holiday. We list cafes and restaurants here as they post their own hours.</p>
+          <p class="src">From <a href="https://www.business.qld.gov.au/running-business/marketing-sales/trading-hours/hours/queensland" rel="noopener">Business Queensland</a>, read Saturday 2 January 2027.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="last-2026-12-31" aria-labelledby="h-last-2026-12-31">
+      <h2 id="h-last-2026-12-31">New Year’s Eve 2026, looking back</h2>
+      <p class="text">It was a <time datetime="2026-12-31">Thursday</time>. Use it as a guide to next time, not a promise. Only places that posted hours of their own for the day are here.</p>
+      <h3 class="sub">Who was open</h3>
+      <ul class="rows split">
+        <li><div><strong><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a></strong><span class="s">Noosa Junction, Noosa Heads</span></div><div class="v">11am to 3am</div></li>
+        <li><div><strong><a href="/places/boardwalk-boat-hire/">Boardwalk Boat Hire</a></strong><span class="s">Hastings St, Noosa Heads · its holiday hours</span></div><div class="v">8am to 5pm</div></li>
+        <li><div><strong><a href="/places/eumundi-meats/">Eumundi Meats</a></strong><span class="s">Rene St, Noosaville · its holiday hours</span></div><div class="v">6am to 5:30pm</div></li>
+        <li><div><strong><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a></strong><span class="s">Halse Ln, Noosa Heads · its holiday hours</span></div><div class="v">11am to 9pm</div></li>
+        <li><div><strong><a href="/places/hinterland-playground/">Hinterland Adventure Playground</a></strong><span class="s">Cooroy · its holiday hours</span></div><div class="v">6am to 7pm</div></li>
+        <li><div><strong><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a></strong><span class="s">Noosaville · its holiday hours</span></div><div class="v">11:30am till late</div></li>
+        <li><div><strong><a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a></strong><span class="s">Hastings St, Noosa Heads</span></div><div class="v">Noon to 1:45am</div></li>
+        <li><div><strong><a href="/places/pomona-distilling/">Pomona Distilling Co</a></strong><span class="s">Pomona</span></div><div class="v">Noon to 3pm</div></li>
+        <li><div><strong><a href="/places/relish-noosa-springs/">Relish</a></strong><span class="s">Noosa Springs, Noosa Heads</span></div><div class="v">6am to 3pm and 5pm to 8:30pm</div></li>
+        <li><div><strong><a href="/places/rickys/">Rickys River Bar</a></strong><span class="s">Noosa Sound, Noosaville</span></div><div class="v">Noon to 4pm</div></li>
+        <li><div><strong><a href="/places/somedays-pizza/">Somedays Pizza</a></strong><span class="s">Noosa Junction, Noosa Heads · its holiday hours</span></div><div class="v">Noon to 2:30pm and 5pm to 8:15pm</div></li>
+        <li><div><strong><a href="/places/the-g-contemporary/">The G Contemporary</a></strong><span class="s">Hastings St, Noosa Heads</span></div><div class="v">10am to 1pm</div></li>
+      </ul>
+      <h3 class="sub">Who was shut</h3>
+      <p class="text">Butter Factory Arts Centre, Flaxton Gardens and Noosa Regional Gallery.</p>
+      <h3 class="sub">What was on</h3>
+      <ul class="rows split">
+        <li><div><strong>Outdoor yoga in Noosa Woods</strong><span class="s"><a href="/places/noosa-beach-yoga/">Noosa Beach Yoga</a></span></div><div class="v">9:30am to 10:30am</div></li>
+        <li><div><strong>Live music: Mark Moroney, New Year&#39;s Eve</strong><span class="s"><a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a></span></div><div class="v">From 2pm</div></li>
+        <li><div><strong>New Year&#39;s Eve sunset cruise: DJ Loveridge</strong><span class="s"><a href="/places/catalina-noosa/">Catalina Noosa</a></span></div><div class="v">3:30pm to 7:30pm</div></li>
+        <li><div><strong>New Year&#39;s Eve: Club Tropicana</strong><span class="s"><a href="/places/noosa-marina/">Noosa Marina</a></span></div><div class="v">4pm to midnight</div></li>
+        <li><div><strong>Acoustic: New Year&#39;s Eve in the beer garden</strong><span class="s"><a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a></span></div><div class="v">4pm to 7pm</div></li>
+        <li><div><strong>New Year&#39;s Eve early dinner with live music</strong><span class="s"><a href="/places/locale/">Locale</a></span></div><div class="v">4:30pm to 7:30pm</div></li>
+        <li><div><strong>New Year&#39;s Eve dinner and fireworks</strong><span class="s"><a href="/places/rickys/">Rickys River Bar</a></span></div><div class="v">From 4:30pm</div></li>
+        <li><div><strong>New Year&#39;s Eve: Raw Ordio, Kid Kenobi and tributes to Fleetwood Mac and The Cure</strong><span class="s"><a href="/places/imperial-hotel-eumundi/">Imperial Hotel</a></span></div><div class="v">5pm to 1am</div></li>
+        <li><div><strong>New Year&#39;s Eve: acoustic set, then DJs</strong><span class="s"><a href="/places/new-york-minute/">New York Minute</a></span></div><div class="v">5pm to 2am</div></li>
+        <li><div><strong>New Year&#39;s Eve dinner on the river</strong><span class="s"><a href="/places/noosa-boathouse/">Noosa Boathouse</a></span></div><div class="v">5pm to 10pm</div></li>
+        <li><div><strong>New Year&#39;s Eve dinner by the golf course</strong><span class="s"><a href="/places/relish-noosa-springs/">Relish</a></span></div><div class="v">From 5pm</div></li>
+        <li><div><strong>New Year&#39;s Eve fireworks at Coolum</strong><span class="s">Tickle Park, Coolum Beach</span></div><div class="v">5pm to 9pm</div></li>
+        <li><div><strong>New Year&#39;s Eve sunset party: Craig Madden</strong><span class="s">Cooroy RSL, Maple Street, Cooroy</span></div><div class="v">5:30pm to 8:30pm</div></li>
+        <li><div><strong>New Year&#39;s Eve: Once Upon a Time in Mapleton</strong><span class="s"><a href="/places/mapleton-public-house/">Mapleton Public House</a></span></div><div class="v">From 6pm</div></li>
+        <li><div><strong>New Year&#39;s Eve: Sunset Bar and fireworks</strong><span class="s"><a href="/places/noosa-boathouse/">Noosa Boathouse</a></span></div><div class="v">From 6pm</div></li>
+        <li><div><strong>New Year&#39;s Eve</strong><span class="s"><a href="/places/apollonian-hotel/">Apollonian Hotel</a></span></div><div class="v">7pm to 1am</div></li>
+        <li><div><strong>New Year&#39;s Eve: LOCO NYE</strong><span class="s"><a href="/places/lola-noosa/">Lola</a></span></div><div class="v">7pm to 3am</div></li>
+        <li><div><strong>New Year&#39;s Eve gala dinner</strong><span class="s"><a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a></span></div><div class="v">From 7pm</div></li>
+        <li><div><strong>New Year&#39;s Eve dinner with live music</strong><span class="s">Gusto, Gympie Terrace, Noosaville</span></div><div class="v">From 7:15pm</div></li>
+        <li><div><strong>New Year&#39;s Eve: Midnight in Manhattan</strong><span class="s"><a href="/places/sails/">Sails</a></span></div><div class="v">From 7:30pm</div></li>
+        <li><div><strong>New Year&#39;s Eve by the beach</strong><span class="s"><a href="/places/sunshine-beach-surf-club/">Sunshine Beach Surf Club</a></span></div><div class="v">From 7:30pm</div></li>
+        <li><div><strong>New Year&#39;s Eve piano bar</strong><span class="s"><a href="/places/beach-road-4-pines/">Beach Road by 4 Pines</a></span></div><div class="v">8pm to 3am</div></li>
+        <li><div><strong>New Year&#39;s Eve late dinner with a DJ</strong><span class="s"><a href="/places/locale/">Locale</a></span></div><div class="v">From 8pm</div></li>
+        <li><div><strong>NYE Rodeo Disco</strong><span class="s"><a href="/places/pomona-distilling/">Pomona Distilling Co</a></span></div><div class="v">8pm to 1am</div></li>
+        <li><div><strong>New Year&#39;s Eve fireworks cruise</strong><span class="s">Jetty 186, Gympie Terrace, Noosaville</span></div><div class="v">8:30pm to 10:30pm</div></li>
+        <li><div><strong>New Year&#39;s Eve: live band</strong><span class="s"><a href="/places/royal-mail-tewantin/">Royal Mail Hotel</a></span></div><div class="v">8:30pm to 1am</div></li>
+        <li><div><strong>New Year&#39;s Eve countdown cruise: DJ Karlos</strong><span class="s"><a href="/places/catalina-noosa/">Catalina Noosa</a></span></div><div class="v">9:30pm to 12:30am</div></li>
+        <li><div><strong>New Year&#39;s Eve party: DJs Dé Saint, Paluma and Greg Sara</strong><span class="s"><a href="/places/miss-moneypennys/">Miss Moneypenny&#39;s</a></span></div><div class="v">9:30pm to 1:45am</div></li>
+        <li><div><strong>New Year&#39;s Eve party: DJ Dave Warren</strong><span class="s">Coolum Surf Club, Coolum Beach</span></div><div class="v">10pm to 2am</div></li>
+      </ul>
+    </section>
+
+    <section id="last-2027-01-01" aria-labelledby="h-last-2027-01-01">
+      <h2 id="h-last-2027-01-01">New Year’s Day 2027, looking back</h2>
+      <p class="text">It was a <time datetime="2027-01-01">Friday</time>. The same goes here: only places that posted hours of their own.</p>
+      <h3 class="sub">Who was open</h3>
+      <ul class="rows split">
+        <li><div><strong><a href="/places/boardwalk-boat-hire/">Boardwalk Boat Hire</a></strong><span class="s">Hastings St, Noosa Heads · its holiday hours</span></div><div class="v">8am to 5pm</div></li>
+        <li><div><strong><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a></strong><span class="s">Halse Ln, Noosa Heads · its holiday hours</span></div><div class="v">11am to 9pm</div></li>
+        <li><div><strong><a href="/places/hinterland-playground/">Hinterland Adventure Playground</a></strong><span class="s">Cooroy · its holiday hours</span></div><div class="v">6am to 7pm</div></li>
+        <li><div><strong><a href="/places/land-and-sea/">Land &amp; Sea Brewery</a></strong><span class="s">Noosaville · its holiday hours</span></div><div class="v">11:30am till late</div></li>
+        <li><div><strong><a href="/places/pomona-distilling/">Pomona Distilling Co</a></strong><span class="s">Pomona</span></div><div class="v">Noon to 9pm</div></li>
+        <li><div><strong><a href="/places/somedays-pizza/">Somedays Pizza</a></strong><span class="s">Noosa Junction, Noosa Heads · its holiday hours</span></div><div class="v">Noon to 2:30pm and 4pm to 8:45pm</div></li>
+      </ul>
+      <h3 class="sub">Who was shut</h3>
+      <p class="text">Butter Factory Arts Centre, Clandestino Coffee, Eumundi Meats, Fairhill Adventure Gardens, Flaxton Gardens, Ikatan Balinese Day Spa, Merrick&#39;s Learn to Surf, Noosa Aquatic Centre, Noosa Regional Gallery, The G Contemporary and Vault Espresso.</p>
+      <h3 class="sub">What was on</h3>
+      <ul class="rows split">
+        <li><div><strong>New Year&#39;s Day parkrun</strong><span class="s"><a href="/places/noosa-parkrun/">Noosa parkrun</a></span></div><div class="v">From 7am</div></li>
+        <li><div><strong>Outdoor yoga in Noosa Woods</strong><span class="s"><a href="/places/noosa-beach-yoga/">Noosa Beach Yoga</a></span></div><div class="v">9:30am to 10:30am</div></li>
+        <li><div><strong>New Year&#39;s Day: DJ Ryskee and INX</strong><span class="s"><a href="/places/peregian-beach-hotel/">Peregian Beach Hotel</a></span></div><div class="v">From 2pm</div></li>
+        <li><div><strong>New Year&#39;s Day long lunch: La Dolce Vita</strong><span class="s"><a href="/places/bistro-c/">Bistro C</a></span></div><div class="v">From 2:30pm</div></li>
+        <li><div><strong>New Year&#39;s Day disco cruise: Paluma, Joskie and Alexa</strong><span class="s"><a href="/places/catalina-noosa/">Catalina Noosa</a></span></div><div class="v">2:30pm to 7pm</div></li>
+        <li><div><strong>New Year&#39;s Day live music: Jackson Greene</strong><span class="s"><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a></span></div><div class="v">3pm to 6pm</div></li>
+        <li><div><strong>New Year&#39;s Day silent disco on the beach</strong><span class="s">Coolum Beach, south of the surf club</span></div><div class="v">4pm to 7pm</div></li>
+        <li><div><strong>New Year&#39;s Day disco after party</strong><span class="s"><a href="/places/bistro-c/">Bistro C</a></span></div><div class="v">From 6pm</div></li>
+        <li><div><strong>New Year&#39;s Day vinyl night: Rich</strong><span class="s"><a href="/places/halse-lodge-bar/">Halse Lodge Bar</a></span></div><div class="v">6pm to 9pm</div></li>
+        <li><div><strong>Sunset sessions: Benjy Pocock</strong><span class="s">Noosa Sports Club, Tewantin</span></div><div class="v">6pm to 10pm</div></li>
+      </ul>
+    </section>
+
     <section id="how" aria-labelledby="h-how">
       <h2 id="h-how">How this page is made</h2>
       <p class="text">Everything here is from the venues' own websites, Noosa Council's holiday travel page and the ferry's own timetable. We don't list drink deals. This page is rebuilt every morning, keeps the same address every year, and fills in through December as venues post their plans.</p>
@@ -726,6 +910,8 @@
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
       <a href="/festivals/">Festivals</a>
+      <a href="/public-holidays/">Public holidays</a>
+      <a href="/school-holidays/">School holidays</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/bus-times/">Bus times</a>

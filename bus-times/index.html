@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Noosa bus times: which bus goes where, and its timetable · Noosa App</title>
-<meta name="description" content="Buses in Noosa by route: Tewantin, Noosaville, Hastings Street, Sunshine Beach, Peregian, Eumundi and the airport, with a link to each one’s live Translink timetable.">
+<title>Noosa bus timetable: which bus goes where, route by route · Noosa App</title>
+<meta name="description" content="The Noosa bus timetable by route: Tewantin, Noosaville, Hastings Street, Sunshine Beach, Peregian, Eumundi and the airport, with a link to each one’s live Translink timetable.">
 <link rel="canonical" href="https://noosaapp.com.au/bus-times/">
 <meta name="apple-itunes-app" content="app-id=6828637417, app-argument=https://noosaapp.com.au/bus-times/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosa App">
 <meta property="og:locale" content="en_AU">
 <meta property="og:title" content="Noosa bus times">
-<meta property="og:description" content="Buses in Noosa by route: Tewantin, Noosaville, Hastings Street, Sunshine Beach, Peregian, Eumundi and the airport, with a link to each one’s live Translink timetable.">
+<meta property="og:description" content="The Noosa bus timetable by route: Tewantin, Noosaville, Hastings Street, Sunshine Beach, Peregian, Eumundi and the airport, with a link to each one’s live Translink timetable.">
 <meta property="og:image" content="https://noosaapp.com.au/img/p/teq-full-teq-160484-1400.jpg">
 <meta property="og:image:alt" content="Main Beach, Noosa Heads, Queensland">
 <meta property="og:url" content="https://noosaapp.com.au/bus-times/">
@@ -120,7 +120,7 @@
       "@id": "https://noosaapp.com.au/bus-times/#page",
       "url": "https://noosaapp.com.au/bus-times/",
       "name": "Noosa bus times",
-      "description": "Buses in Noosa by route: Tewantin, Noosaville, Hastings Street, Sunshine Beach, Peregian, Eumundi and the airport, with a link to each one’s live Translink timetable.",
+      "description": "The Noosa bus timetable by route: Tewantin, Noosaville, Hastings Street, Sunshine Beach, Peregian, Eumundi and the airport, with a link to each one’s live Translink timetable.",
       "inLanguage": "en-AU",
       "dateModified": "2026-12-24",
       "isPartOf": {
@@ -161,6 +161,43 @@
           "position": 2,
           "name": "Noosa bus times",
           "item": "https://noosaapp.com.au/bus-times/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Where’s the Noosa bus timetable?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each route has its own on Translink’s site. Tap the button beside a route above, pick the day and which way you’re going, and it shows every stop and time."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do buses run on Sundays and public holidays?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, most do, often at different times from a weekday and with fewer trips. Translink has buses on every route here on Sunday 24 January and Australia Day, Tuesday 26 January 2027. Pick your date on the timetable to be sure. Christmas Day is the big exception."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do buses run on Christmas Day?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hardly. In 2026 Translink showed none on routes 626, 627, 628, 629, 630 and 632."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a free bus in Noosa?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In the summer school holidays, yes: Council’s loop bus. This summer’s runs until Tuesday 26 January 2027. Every other bus is 50 cents a trip."
+          }
         }
       ]
     }
@@ -667,6 +704,19 @@
     .routes li { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 14px 14px; padding: 18px; }
     .routes .btn-line { grid-column: 1 / -1; justify-content: center; align-self: stretch; }
   }
+  .qa { margin: 0; padding: 4px 24px; list-style: none; background: var(--surface); border-radius: 20px; }
+  .qa > li { padding: 20px 0; border-top: 1px solid var(--hairline); }
+  .qa > li:first-child { border-top: 0; }
+  .qa h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+  .qa p { margin: 6px 0 0; max-width: 42em; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+  .qa .src { font-size: 14px; color: var(--muted); }
+  .qa .src a { color: inherit; }
+  .qa .times { margin: 12px 0 0; padding: 0; list-style: none; max-width: 34em; font-size: 15px; line-height: 1.5; }
+  .qa .times li { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 16px; padding: 8px 0; border-top: 1px solid var(--hairline); color: var(--ink-soft); }
+  .qa .times b { font-weight: 600; color: var(--ink); }
+  .qa .times .s { display: block; font-size: 14px; color: var(--muted); }
+  h3.sub { margin: 28px 0 12px; font-size: 17px; font-weight: 600; }
+  @media (max-width: 699px) { .qa { padding: 2px 18px; } }
 </style>
 </head>
 <body>
@@ -711,6 +761,7 @@
         <ul>
           <li><a href="#free">The free one first</a></li>
           <li><a href="#routes">Which bus goes where</a></li>
+          <li><a href="#ask">What people ask</a></li>
           <li><a href="#know">Good to know</a></li>
           <li><a href="#ferry">Or go by river</a></li>
           <li><a href="#source">Where this comes from</a></li>
@@ -777,6 +828,28 @@
       </ul>
     </section>
 
+    <section id="ask" aria-labelledby="h-ask">
+      <h2 id="h-ask">What people ask</h2>
+      <ul class="qa">
+        <li>
+          <h3>Where’s the Noosa bus timetable?</h3>
+          <p>Each route has its own on Translink’s site. Tap the button beside a route above, pick the day and which way you’re going, and it shows every stop and time.</p>
+        </li>
+        <li>
+          <h3>Do buses run on Sundays and public holidays?</h3>
+          <p>Yes, most do, often at different times from a weekday and with fewer trips. Translink has buses on every route here on Sunday 24 January and Australia Day, Tuesday 26 January 2027. Pick your date on the timetable to be sure. Christmas Day is the big exception. <a href="/public-holidays/">Public holidays in Noosa</a>.</p>
+        </li>
+        <li>
+          <h3>Do buses run on Christmas Day?</h3>
+          <p>Hardly. In 2026 Translink showed none on routes 626, 627, 628, 629, 630 and 632. <a href="/christmas-day/">What’s open on Christmas Day</a>.</p>
+        </li>
+        <li>
+          <h3>Is there a free bus in Noosa?</h3>
+          <p>In the summer school holidays, yes: Council’s loop bus. This summer’s runs until Tuesday 26 January 2027. Every other bus is 50 cents a trip. <a href="/free-holiday-bus/">The free bus, its times and stops</a>.</p>
+        </li>
+      </ul>
+    </section>
+
     <section id="know" aria-labelledby="h-know">
       <h2 id="h-know">Good to know</h2>
       <ul class="rows">
@@ -813,6 +886,8 @@
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
       <a href="/festivals/">Festivals</a>
+      <a href="/public-holidays/">Public holidays</a>
+      <a href="/school-holidays/">School holidays</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/bus-times/">Bus times</a>

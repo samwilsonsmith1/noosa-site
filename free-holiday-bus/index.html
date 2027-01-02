@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Noosa&#39;s free holiday bus: dates, times and stops (2026 to 2027) · Noosa App</title>
-<meta name="description" content="Noosa Council&#39;s free Go Noosa Loop Bus (route 065) runs 9 December 2026 to 26 January 2027, every 15 minutes by day, with park and ride on Weyba Road.">
+<title>Noosa free bus timetable, stops and dates (2026 to 2027) · Noosa App</title>
+<meta name="description" content="How often Noosa&#39;s free bus comes and where it stops. Council&#39;s Go Noosa Loop Bus (route 065) runs 9 December 2026 to 26 January 2027, every 15 minutes by day, with park and ride on Weyba Road.">
 <link rel="canonical" href="https://noosaapp.com.au/free-holiday-bus/">
 <meta name="apple-itunes-app" content="app-id=6828637417, app-argument=https://noosaapp.com.au/free-holiday-bus/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosa App">
 <meta property="og:locale" content="en_AU">
 <meta property="og:title" content="Noosa&#39;s free holiday bus">
-<meta property="og:description" content="Noosa Council&#39;s free Go Noosa Loop Bus (route 065) runs 9 December 2026 to 26 January 2027, every 15 minutes by day, with park and ride on Weyba Road.">
+<meta property="og:description" content="How often Noosa&#39;s free bus comes and where it stops. Council&#39;s Go Noosa Loop Bus (route 065) runs 9 December 2026 to 26 January 2027, every 15 minutes by day, with park and ride on Weyba Road.">
 <meta property="og:image" content="https://noosaapp.com.au/img/p/teq-full-teq-159111-1400.jpg">
 <meta property="og:image:alt" content="Main Beach, Noosa Heads, Queensland">
 <meta property="og:url" content="https://noosaapp.com.au/free-holiday-bus/">
@@ -120,7 +120,7 @@
       "@id": "https://noosaapp.com.au/free-holiday-bus/#page",
       "url": "https://noosaapp.com.au/free-holiday-bus/",
       "name": "Noosa's free holiday bus",
-      "description": "Noosa Council's free Go Noosa Loop Bus (route 065) runs 9 December 2026 to 26 January 2027, every 15 minutes by day, with park and ride on Weyba Road.",
+      "description": "How often Noosa's free bus comes and where it stops. Council's Go Noosa Loop Bus (route 065) runs 9 December 2026 to 26 January 2027, every 15 minutes by day, with park and ride on Weyba Road.",
       "inLanguage": "en-AU",
       "dateModified": "2026-12-20",
       "isPartOf": {
@@ -161,6 +161,43 @@
           "position": 2,
           "name": "Noosa's free holiday bus",
           "item": "https://noosaapp.com.au/free-holiday-bus/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is there a timetable for the free bus?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There are no set times at each stop. One comes every 15 minutes from 7am to 7pm, then every 30 minutes until 10pm."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it really free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, there’s no fare. Only the loop bus is free. Other Translink buses are 50 cents a trip."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the free bus run on public holidays?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, every day until Tuesday 26 January 2027."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a free bus at Easter?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There was in 2026, over the Easter school holidays. Council hasn’t given the next dates yet, and they go on our Easter page when it does."
+          }
         }
       ]
     }
@@ -652,6 +689,19 @@
     /* A page that was grown into doesn't settle its photo as well. */
     .js.grown .hero > img, .js.grown .hero > picture img { animation: none; }
   }
+  .qa { margin: 0; padding: 4px 24px; list-style: none; background: var(--surface); border-radius: 20px; }
+  .qa > li { padding: 20px 0; border-top: 1px solid var(--hairline); }
+  .qa > li:first-child { border-top: 0; }
+  .qa h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+  .qa p { margin: 6px 0 0; max-width: 42em; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+  .qa .src { font-size: 14px; color: var(--muted); }
+  .qa .src a { color: inherit; }
+  .qa .times { margin: 12px 0 0; padding: 0; list-style: none; max-width: 34em; font-size: 15px; line-height: 1.5; }
+  .qa .times li { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 16px; padding: 8px 0; border-top: 1px solid var(--hairline); color: var(--ink-soft); }
+  .qa .times b { font-weight: 600; color: var(--ink); }
+  .qa .times .s { display: block; font-size: 14px; color: var(--muted); }
+  h3.sub { margin: 28px 0 12px; font-size: 17px; font-weight: 600; }
+  @media (max-width: 699px) { .qa { padding: 2px 18px; } }
 </style>
 </head>
 <body>
@@ -697,6 +747,7 @@
         <p class="rl">On this page</p>
         <ul>
           <li><a href="#facts">The short version, summer 2026 to 2027</a></li>
+          <li><a href="#ask">What people ask</a></li>
           <li><a href="#stops">The loop and its stops</a></li>
           <li><a href="#park">Park and ride</a></li>
           <li><a href="#bring">What you can bring</a></li>
@@ -719,6 +770,28 @@
         <div><dt>Where it goes</dt><dd>A clockwise loop along Noosa Drive, Weyba Road, Noosa Parade and Hastings Street.</dd></div>
         <div><dt>Park and ride</dt><dd>The AFL Grounds on Weyba Road, Noosaville, with more than 400 car spaces.</dd></div>
       </dl>
+    </section>
+
+    <section id="ask" aria-labelledby="h-ask">
+      <h2 id="h-ask">What people ask</h2>
+      <ul class="qa">
+        <li>
+          <h3>Is there a timetable for the free bus?</h3>
+          <p>There are no set times at each stop. One comes every 15 minutes from 7am to 7pm, then every 30 minutes until 10pm.</p>
+        </li>
+        <li>
+          <h3>Is it really free?</h3>
+          <p>Yes, there’s no fare. Only the loop bus is free. Other Translink buses are 50 cents a trip. <a href="/bus-times/">Which bus goes where</a>.</p>
+        </li>
+        <li>
+          <h3>Does the free bus run on public holidays?</h3>
+          <p>Yes, every day until Tuesday 26 January 2027. <a href="/public-holidays/">Public holidays in Noosa</a>.</p>
+        </li>
+        <li>
+          <h3>Is there a free bus at Easter?</h3>
+          <p>There was in 2026, over the Easter school holidays. Council hasn’t given the next dates yet, and they go on our Easter page when it does. <a href="/easter/">Easter in Noosa</a>.</p>
+        </li>
+      </ul>
     </section>
 
     <section id="stops" aria-labelledby="h-stops">
@@ -805,6 +878,8 @@
       <a href="/whats-on/markets/">Markets</a>
       <a href="/whats-on/trivia/">Trivia</a>
       <a href="/festivals/">Festivals</a>
+      <a href="/public-holidays/">Public holidays</a>
+      <a href="/school-holidays/">School holidays</a>
       <a href="/free-holiday-bus/">Free holiday bus</a>
       <a href="/ferry-times/">Ferry times</a>
       <a href="/bus-times/">Bus times</a>
