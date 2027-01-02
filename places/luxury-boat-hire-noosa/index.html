@@ -835,13 +835,16 @@
   .gallery .all { position: absolute; right: 10px; bottom: 10px; min-height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 0 16px 0 13px; border: 0; border-radius: 40px; background: rgba(255,255,255,0.94); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .gallery .pic { position: relative; display: block; }
   .gallery.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gallery.one { grid-template-columns: minmax(0, 400px); }
+  /* Only one photo: it sits at the top of the words' column, as wide as they are, with the buttons and facts beside it. */
+  .gallery.one { grid-template-columns: minmax(0, 1fr); }
+  .gallery picture { display: block; }
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gallery.one.tall img { aspect-ratio: 4 / 3; }
+  .pp .pp-a > .gallery + * { margin-top: 28px; }
   .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
   .gp-b.ph svg { width: 34px; height: 34px; }
-  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
   .gallery .gm a { color: inherit; }
   html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
@@ -921,6 +924,10 @@
     .pp-s { position: static; margin-top: 28px; }
     .pp .about { font-size: 17px; }
   }
+  @media (min-width: 701px) and (max-width: 999px) {
+    .gallery.one img, .gallery.one .gp-b.ph { aspect-ratio: 16 / 9; }
+    .gallery.one.tall img { aspect-ratio: 3 / 2; }
+  }
   @media (max-width: 560px) {
     .pp-h .sv.wide { width: 48px; min-height: 48px; padding: 0; }
     .pp-h .sv-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -939,7 +946,7 @@
     .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
     .gallery:not(.two) figure:first-child { grid-column: 1 / -1; }
     .gallery:not(.two) figure:first-child img { aspect-ratio: 3 / 2; }
-    .gallery.one { grid-template-columns: minmax(0, 1fr); }
+    .gallery.one.tall figure:first-child img { aspect-ratio: 4 / 3; }
     .about { font-size: 16px; }
     .cols { columns: 1; }
   }
@@ -978,11 +985,11 @@
     <button type="button" class="sv wide" data-save="luxury-boat-hire-noosa" data-name="Luxury Boat Hire Noosa" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
   </div>
 
-  <div class="gallery one" id="top-photo" data-shots="js/photos.js?v=9c4be9bf" data-name="Luxury Boat Hire Noosa" data-all="[{&quot;u&quot;:&quot;img/photos/400/free/noosa-marina.jpg&quot;,&quot;a&quot;:&quot;Noosa Marina, where you pick up the boat&quot;,&quot;c&quot;:&quot;Pictured: Noosa Marina, where you pick up the boat · Photo: Kgbo, CC BY-SA 4.0, cropped&quot;}]">
-    <figure><img src="/img/photos/400/free/noosa-marina.jpg" alt="Noosa Marina, where you pick up the boat" width="400" height="300" fetchpriority="high" decoding="async"><figcaption>Pictured: Noosa Marina, where you pick up the boat · <a href="https://commons.wikimedia.org/wiki/File:Noosa_Marina%2C_Tewantin%2C_Queensland%2C_2021%2C_03.jpg" rel="noopener">Photo: Kgbo</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a>, cropped</figcaption></figure>
-  </div>
   <div class="pp" data-parks="js/park-alerts.js?v=b40fdf22" data-place="luxury-boat-hire-noosa">
   <div class="pp-a">
+  <div class="gallery one" id="top-photo" data-shots="js/photos.js?v=9c4be9bf" data-name="Luxury Boat Hire Noosa" data-all="[{&quot;u&quot;:&quot;img/p/free-noosa-marina-1200.jpg&quot;,&quot;a&quot;:&quot;Noosa Marina, where you pick up the boat&quot;,&quot;c&quot;:&quot;Pictured: Noosa Marina, where you pick up the boat · Photo: Kgbo, CC BY-SA 4.0, cropped&quot;}]">
+    <figure><picture><source type="image/avif" srcset="/img/p/free-noosa-marina-720.avif 720w, /img/p/free-noosa-marina-1200.avif 1200w" sizes="(max-width: 999px) 94vw, 668px"><img src="/img/p/free-noosa-marina-1200.jpg" srcset="/img/p/free-noosa-marina-720.jpg 720w, /img/p/free-noosa-marina-1200.jpg 1200w" sizes="(max-width: 999px) 94vw, 668px" alt="Noosa Marina, where you pick up the boat" width="400" height="300" fetchpriority="high" decoding="async"></picture><figcaption>Pictured: Noosa Marina, where you pick up the boat · <a href="https://commons.wikimedia.org/wiki/File:Noosa_Marina%2C_Tewantin%2C_Queensland%2C_2021%2C_03.jpg" rel="noopener">Photo: Kgbo</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a>, cropped</figcaption></figure>
+  </div>
   <p class="chips"><span class="tag">Water view</span><span class="tag">Dog friendly</span></p>
   <p class="about">Luxury Boat Hire Noosa runs its pontoons from Noosa Marina, 2 Parkyn Court, Tewantin, where there&#39;s three hours&#39; free parking, or come by the Noosa Ferry. Every boat has a gas barbecue, a pizza oven and a flush toilet, in sizes for 4, 8, 12 and 16, and there are slide boats with a slide for the kids. The company says its standard boats for up to 12 need no boat licence; boats for more than 12 and the full-size slide boat need a licensed driver. Whoever drives must be 25 or over with a car licence, or hire one of their skippers. Hires are four or six hours or a full day, four hours from $299. Up to two dogs a boat. Book online.</p>
   </div>
@@ -1196,7 +1203,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=4085b211" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=6297e093" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=52e80a5a" defer data-root="/" data-core="acab83a5" data-langs="id ms cs da de es fr it nl pl pt nb fi sv vi hi th ja ko zh-Hans zh-Hant"></script>
 </body>
 </html>

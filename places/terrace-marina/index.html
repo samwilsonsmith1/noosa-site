@@ -835,13 +835,16 @@
   .gallery .all { position: absolute; right: 10px; bottom: 10px; min-height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 0 16px 0 13px; border: 0; border-radius: 40px; background: rgba(255,255,255,0.94); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .gallery .pic { position: relative; display: block; }
   .gallery.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gallery.one { grid-template-columns: minmax(0, 400px); }
+  /* Only one photo: it sits at the top of the words' column, as wide as they are, with the buttons and facts beside it. */
+  .gallery.one { grid-template-columns: minmax(0, 1fr); }
+  .gallery picture { display: block; }
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gallery.one.tall img { aspect-ratio: 4 / 3; }
+  .pp .pp-a > .gallery + * { margin-top: 28px; }
   .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
   .gp-b.ph svg { width: 34px; height: 34px; }
-  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
   .gallery .gm a { color: inherit; }
   html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
@@ -921,6 +924,10 @@
     .pp-s { position: static; margin-top: 28px; }
     .pp .about { font-size: 17px; }
   }
+  @media (min-width: 701px) and (max-width: 999px) {
+    .gallery.one img, .gallery.one .gp-b.ph { aspect-ratio: 16 / 9; }
+    .gallery.one.tall img { aspect-ratio: 3 / 2; }
+  }
   @media (max-width: 560px) {
     .pp-h .sv.wide { width: 48px; min-height: 48px; padding: 0; }
     .pp-h .sv-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -939,7 +946,7 @@
     .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
     .gallery:not(.two) figure:first-child { grid-column: 1 / -1; }
     .gallery:not(.two) figure:first-child img { aspect-ratio: 3 / 2; }
-    .gallery.one { grid-template-columns: minmax(0, 1fr); }
+    .gallery.one.tall figure:first-child img { aspect-ratio: 4 / 3; }
     .about { font-size: 16px; }
     .cols { columns: 1; }
   }
@@ -979,11 +986,11 @@
     <button type="button" class="sv wide" data-save="terrace-marina" data-name="Terrace Marina" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
   </div>
 
-  <div class="gallery one" id="top-photo" data-shots="js/photos.js?v=9c4be9bf" data-name="Terrace Marina" data-all="[{&quot;u&quot;:&quot;img/photos/400/own/jasmin-terrace-marina-1.jpg&quot;}]">
-    <figure><img src="/img/photos/400/own/jasmin-terrace-marina-1.jpg" alt="Terrace Marina" width="400" height="300" fetchpriority="high" decoding="async"></figure>
-  </div>
   <div class="pp" data-parks="js/park-alerts.js?v=b40fdf22" data-place="terrace-marina">
   <div class="pp-a">
+  <div class="gallery one" id="top-photo" data-shots="js/photos.js?v=9c4be9bf" data-name="Terrace Marina" data-all="[{&quot;u&quot;:&quot;img/p/own-jasmin-terrace-marina-1-1200.jpg&quot;}]">
+    <figure><picture><source type="image/avif" srcset="/img/p/own-jasmin-terrace-marina-1-720.avif 720w, /img/p/own-jasmin-terrace-marina-1-1200.avif 1200w" sizes="(max-width: 999px) 94vw, 668px"><img src="/img/p/own-jasmin-terrace-marina-1-1200.jpg" srcset="/img/p/own-jasmin-terrace-marina-1-720.jpg 720w, /img/p/own-jasmin-terrace-marina-1-1200.jpg 1200w" sizes="(max-width: 999px) 94vw, 668px" alt="Terrace Marina" width="400" height="300" fetchpriority="high" decoding="async"></picture></figure>
+  </div>
   <p class="chips"><span class="tag">Water view</span><span class="tag">Dog friendly</span></p>
   <p class="about">Terrace Marina (it used to be T Boat Hire) is at 290 Gympie Terrace, Noosaville, and has hired boats on the river since 1938. Barbecue pontoons take groups of 8 to 25, from two hours to a full day, and bowriders go by the hour; the company says groups of up to 12 need no boat licence. There are kayaks, paddleboards and a Hobie Cat too, and jet skis on the river circuit across the water, always with one of their guides; you must be 16 to ride alone. Pets are welcome. Boat hire runs from 7:30am to 6pm every day, and the cafe opens at 5:45am for coffee, breakfast and the day&#39;s ice and bait, till 1pm. Book online.</p>
   </div>
@@ -1218,7 +1225,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=4085b211" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=6297e093" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=52e80a5a" defer data-root="/" data-core="acab83a5" data-langs="id ms cs da de es fr it nl pl pt nb fi sv vi hi th ja ko zh-Hans zh-Hant"></script>
 </body>
 </html>

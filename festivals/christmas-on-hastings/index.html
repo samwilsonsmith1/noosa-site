@@ -870,13 +870,16 @@
   .gallery .all { position: absolute; right: 10px; bottom: 10px; min-height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 0 16px 0 13px; border: 0; border-radius: 40px; background: rgba(255,255,255,0.94); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .gallery .pic { position: relative; display: block; }
   .gallery.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gallery.one { grid-template-columns: minmax(0, 400px); }
+  /* Only one photo: it sits at the top of the words' column, as wide as they are, with the buttons and facts beside it. */
+  .gallery.one { grid-template-columns: minmax(0, 1fr); }
+  .gallery picture { display: block; }
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gallery.one.tall img { aspect-ratio: 4 / 3; }
+  .pp .pp-a > .gallery + * { margin-top: 28px; }
   .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
   .gp-b.ph svg { width: 34px; height: 34px; }
-  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
   .gallery .gm a { color: inherit; }
   html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
@@ -956,6 +959,10 @@
     .pp-s { position: static; margin-top: 28px; }
     .pp .about { font-size: 17px; }
   }
+  @media (min-width: 701px) and (max-width: 999px) {
+    .gallery.one img, .gallery.one .gp-b.ph { aspect-ratio: 16 / 9; }
+    .gallery.one.tall img { aspect-ratio: 3 / 2; }
+  }
   @media (max-width: 560px) {
     .pp-h .sv.wide { width: 48px; min-height: 48px; padding: 0; }
     .pp-h .sv-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -974,7 +981,7 @@
     .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
     .gallery:not(.two) figure:first-child { grid-column: 1 / -1; }
     .gallery:not(.two) figure:first-child img { aspect-ratio: 3 / 2; }
-    .gallery.one { grid-template-columns: minmax(0, 1fr); }
+    .gallery.one.tall figure:first-child img { aspect-ratio: 4 / 3; }
     .about { font-size: 16px; }
     .cols { columns: 1; }
   }
@@ -1025,11 +1032,11 @@
   <h1>Christmas on Hastings Street</h1>
   <p class="fest-when">Usually December</p>
 
-  <div class="gallery one" id="top-photo">
-    <figure><img src="/img/photos/400/own/jasmin-christmas-on-hastings-1.jpg" alt="Christmas on Hastings Street" width="400" height="300" fetchpriority="high" decoding="async"></figure>
-  </div>
   <div class="pp">
   <div class="pp-a">
+  <div class="gallery one" id="top-photo">
+    <figure><picture><source type="image/avif" srcset="/img/p/own-jasmin-christmas-on-hastings-1-720.avif 720w, /img/p/own-jasmin-christmas-on-hastings-1-1200.avif 1200w" sizes="(max-width: 999px) 94vw, 668px"><img src="/img/p/own-jasmin-christmas-on-hastings-1-1200.jpg" srcset="/img/p/own-jasmin-christmas-on-hastings-1-720.jpg 720w, /img/p/own-jasmin-christmas-on-hastings-1-1200.jpg 1200w" sizes="(max-width: 999px) 94vw, 668px" alt="Christmas on Hastings Street" width="400" height="300" fetchpriority="high" decoding="async"></picture></figure>
+  </div>
   <p class="where">From the last one, 16 to 19 December 2026</p>
   <p class="about">Christmas on Hastings Street, from the Hastings Street Association. Santa sits in his hut on Main Beach, right in front of the Surf Club, from Wednesday 16 to Saturday 19 December, 4pm to 6pm: book a five-minute photo with him on Eventbrite, or join the queue on the day. Sunset Carols is on Main Beach on Friday 18 December from 6pm to 8pm, free, so bring something to sit on the sand. All December till the 24th, ten nutcrackers are hidden in shops along Hastings Street: find them all and scan the QR code to go in the draw for a Hastings Street prize.</p>
   </div>
@@ -1247,7 +1254,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=4085b211" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=6297e093" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=52e80a5a" defer data-root="/" data-core="acab83a5" data-langs="id ms cs da de es fr it nl pl pt nb fi sv vi hi th ja ko zh-Hans zh-Hant"></script>
 </body>
 </html>

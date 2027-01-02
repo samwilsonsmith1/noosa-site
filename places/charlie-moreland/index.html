@@ -835,13 +835,16 @@
   .gallery .all { position: absolute; right: 10px; bottom: 10px; min-height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 0 16px 0 13px; border: 0; border-radius: 40px; background: rgba(255,255,255,0.94); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .gallery .pic { position: relative; display: block; }
   .gallery.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gallery.one { grid-template-columns: minmax(0, 400px); }
+  /* Only one photo: it sits at the top of the words' column, as wide as they are, with the buttons and facts beside it. */
+  .gallery.one { grid-template-columns: minmax(0, 1fr); }
+  .gallery picture { display: block; }
   .gallery figure { margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
+  .gallery.one.tall img { aspect-ratio: 4 / 3; }
+  .pp .pp-a > .gallery + * { margin-top: 28px; }
   .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
   .gp-b.ph svg { width: 34px; height: 34px; }
-  .gallery.gp-top { grid-template-columns: minmax(0, 640px); }
   .gallery .gm a { color: inherit; }
   html:not(.js) .gp-top { display: none; }
   .gallery figcaption { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
@@ -921,6 +924,10 @@
     .pp-s { position: static; margin-top: 28px; }
     .pp .about { font-size: 17px; }
   }
+  @media (min-width: 701px) and (max-width: 999px) {
+    .gallery.one img, .gallery.one .gp-b.ph { aspect-ratio: 16 / 9; }
+    .gallery.one.tall img { aspect-ratio: 3 / 2; }
+  }
   @media (max-width: 560px) {
     .pp-h .sv.wide { width: 48px; min-height: 48px; padding: 0; }
     .pp-h .sv-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -939,7 +946,7 @@
     .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
     .gallery:not(.two) figure:first-child { grid-column: 1 / -1; }
     .gallery:not(.two) figure:first-child img { aspect-ratio: 3 / 2; }
-    .gallery.one { grid-template-columns: minmax(0, 1fr); }
+    .gallery.one.tall figure:first-child img { aspect-ratio: 4 / 3; }
     .about { font-size: 16px; }
     .cols { columns: 1; }
   }
@@ -978,11 +985,11 @@
     <button type="button" class="sv wide" data-save="charlie-moreland" data-name="Charlie Moreland" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg><span class="sv-w">Save</span></button>
   </div>
 
-  <div class="gallery one" id="top-photo" data-shots="js/photos.js?v=9c4be9bf" data-name="Charlie Moreland" data-all="[{&quot;u&quot;:&quot;img/photos/400/free/charlie-moreland.jpg&quot;,&quot;a&quot;:&quot;The creek near the camping area&quot;,&quot;c&quot;:&quot;The creek near the camping area · Photo: Kgbo, CC BY-SA 4.0, cropped&quot;}]">
-    <figure><img src="/img/photos/400/free/charlie-moreland.jpg" alt="The creek near the camping area" width="400" height="300" fetchpriority="high" decoding="async"><figcaption>The creek near the camping area · <a href="https://commons.wikimedia.org/wiki/File:Conondale_National_Park%2C_Queensland%2C_2023%2C_01.jpg" rel="noopener">Photo: Kgbo</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a>, cropped</figcaption></figure>
-  </div>
   <div class="pp" data-parks="js/park-alerts.js?v=b40fdf22" data-place="charlie-moreland">
   <div class="pp-a">
+  <div class="gallery one" id="top-photo" data-shots="js/photos.js?v=9c4be9bf" data-name="Charlie Moreland" data-all="[{&quot;u&quot;:&quot;img/p/free-charlie-moreland-1200.jpg&quot;,&quot;a&quot;:&quot;The creek near the camping area&quot;,&quot;c&quot;:&quot;The creek near the camping area · Photo: Kgbo, CC BY-SA 4.0, cropped&quot;}]">
+    <figure><picture><source type="image/avif" srcset="/img/p/free-charlie-moreland-720.avif 720w, /img/p/free-charlie-moreland-1200.avif 1200w" sizes="(max-width: 999px) 94vw, 668px"><img src="/img/p/free-charlie-moreland-1200.jpg" srcset="/img/p/free-charlie-moreland-720.jpg 720w, /img/p/free-charlie-moreland-1200.jpg 1200w" sizes="(max-width: 999px) 94vw, 668px" alt="The creek near the camping area" width="400" height="300" fetchpriority="high" decoding="async"></picture><figcaption>The creek near the camping area · <a href="https://commons.wikimedia.org/wiki/File:Conondale_National_Park%2C_Queensland%2C_2023%2C_01.jpg" rel="noopener">Photo: Kgbo</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a>, cropped</figcaption></figure>
+  </div>
   <p class="chips"><span class="tag">No lifeguards here</span></p>
   <p class="about">Queensland Parks&#39; camping and day-use area beside Little Yabba Creek in Imbil State Forest: 6.2 km from Kenilworth along the Maleny-Kenilworth Road, then 5 km on Sunday Creek Road. A normal two-wheel-drive car gets in coming from the east on Sunday Creek Road, which is unsealed with a concrete causeway over the creek; take care in the wet, as heavy rain floods crossings, and check park alerts before you go. The Fig tree walk is a 780 m circuit under 150-year-old Moreton Bay figs, the Little Yabba circuit follows the creek for 1.5 km, and carrying on around the Piccabeen circuit makes 3.3 km, about 2 hours. Flushing toilets; bring drinking water. There are no lifeguards: Parks warns never to dive into creeks or rock pools. No dogs and no phone coverage. Camping must be booked ahead (Queensland Parks, 4 Nov 2026).</p>
   <div class="note"><strong>No lifeguards here</strong>Swimming isn’t advised.</div>
@@ -1193,7 +1200,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=4085b211" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=6297e093" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=52e80a5a" defer data-root="/" data-core="acab83a5" data-langs="id ms cs da de es fr it nl pl pt nb fi sv vi hi th ja ko zh-Hans zh-Hant"></script>
 </body>
 </html>
