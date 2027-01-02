@@ -80,9 +80,10 @@ export function placeMaps(root) {
   /**
    * The picture around a place: `metres` across, in a frame `w` by `h`. `route` is a walk's track
    * (lists of [lat, lng]), drawn over it, and then the frame holds the whole track. With `points`
-   * ({ lat, lng }) the frame holds them all, and `at` says where each one landed.
+   * ({ lat, lng }) the frame holds them all, and `at` says where each one landed. `color` is the
+   * track's own, where it isn't a walk's.
    */
-  return function placeMap(place, { w = 640, h = 420, metres = 1300, route, points } = {}) {
+  return function placeMap(place, { w = 640, h = 420, metres = 1300, route, points, color = C.walk } = {}) {
     const lat = Number(place.lat);
     const lng = Number(place.lng);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return undefined;
@@ -151,7 +152,7 @@ export function placeMaps(root) {
     }
     if (track.length) {
       const d = track.map(line).join('');
-      parts.push(`<path fill="none" stroke="#fff" stroke-width="9" d="${d}"/><path fill="none" stroke="${C.walk}" stroke-width="5" d="${d}"/>`);
+      parts.push(`<path fill="none" stroke="#fff" stroke-width="9" d="${d}"/><path fill="none" stroke="${color}" stroke-width="5" d="${d}"/>`);
     }
     if (names.length) parts.push(`<g class="pm-n">${names.map((n) => n.text).join('')}</g>`);
     return {

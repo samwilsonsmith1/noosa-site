@@ -117,6 +117,25 @@ const FERRY_SCRIPT = `<script>
 </script>
 `;
 
+const FERRY_CSS = `  /* The ferry's route over the times: each stop's number, as on the big map, and its name where there's room. */
+  .fm { margin-top: 24px; aspect-ratio: 720 / 290; }
+  .fm .pm-n { display: none; }
+  .fm .pm-go { top: auto; bottom: 10px; }
+  .fm-s { position: absolute; }
+  .fm-s b { position: absolute; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 2px solid #fff; border-radius: 26px; background: #2F7488; color: #fff; font-size: 12.5px; font-weight: 600; }
+  .fm-s i { position: absolute; left: 0; top: 16px; transform: translateX(-50%); color: var(--ink); font-size: 12.5px; font-style: normal; font-weight: 600; line-height: 16px; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+  .fm-s:nth-of-type(even) i { top: auto; bottom: 16px; }
+  .fm-o { margin-bottom: 24px; }
+  @media (max-width: 700px) {
+    .fm .pm-go { left: 8px; right: auto; top: 8px; bottom: auto; padding: 3px 12px; }
+    .fm-s b { width: 20px; height: 20px; margin: -10px 0 0 -10px; border-width: 1.5px; font-size: 11px; }
+    .fm-s i { display: none; }
+    .fm-s:first-of-type i, .fm-s:nth-last-of-type(2) i { display: block; top: auto; bottom: 11px; }
+    .fm-s:first-of-type i { left: -10px; transform: none; }
+    .fm-s:nth-last-of-type(2) i { left: auto; right: -10px; transform: none; }
+  }
+`;
+
 // The areas in the order a visitor meets them, and what to call the far ones.
 const AREA_ORDER = ['noosa-heads', 'noosaville', 'sunshine-beach', 'peregian', 'tewantin', 'north-shore', 'everglades', 'hinterland', 'coolum'];
 
@@ -1491,11 +1510,29 @@ ${body}
     const fares = (t.fares ?? []).filter((f) => typeof f === 'string' && f.trim());
     const about = pathOf(ferry) ? `<a href="${pathOf(ferry)}">${esc(ferry.name)}</a>` : esc(ferry.name);
 
+    // The route and its stops, small, above the times (Sam, 2 Jan 2027). A tap opens the big map on the
+    // ferry. A stop whose spot we don't know is left off, as it is there (see map-page.mjs).
+    const known = JSON.parse(readFileSync(new URL('./rides.json', import.meta.url), 'utf8')).ferry;
+    const spots = t.stops.map((s) => ({ name: s.name, at: known.stops.find((k) => k.name === s.name)?.at })).filter((s) => s.at);
+    const points = spots.map((s) => ({ lat: s.at[0], lng: s.at[1] }));
+    const drawn = points.length > 1 ? h.placeMap(points[0], { w: 720, h: 290, route: [known.line], points, color: '#2F7488' }) : undefined;
+    const pct = (n) => `${(n * 100).toFixed(1)}%`;
+    const routeMap = drawn
+      ? `  <a class="pm fm" href="/map/?show=ferry" aria-describedby="route-map">
+    ${drawn.svg}
+${spots.map((s, i) => `    <span class="fm-s" aria-hidden="true" style="left: ${pct(drawn.at[i][0])}; top: ${pct(drawn.at[i][1])}"><b>${i + 1}</b><i translate="no">${esc(s.name)}</i></span>`).join('\n')}
+    <span class="pm-go">Open the map</span>
+  </a>
+  <p class="pm-o fm-o"><span id="route-map">The route and its stops</span> <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
+
+`
+      : '';
+
     const head = { back: ['Things to do in Noosa', '/things-to-do/'], h1: 'Noosa Ferry times', sub: `Every stop from ${ends.toTewantin} to ${ends.toHastings}, today and tomorrow` };
     const intro = `${h.updatedLine(today)}
   <p class="lead">The Noosa Ferry runs along the river between ${esc(t.stops[0].name)} in ${esc(t.stops[0].area)} and ${esc(t.stops[last].name)} in ${esc(t.stops[last].area)}, with ${t.stops.length - 2} stops on the way. These times are from ${theirs}${checked ? `, checked ${esc(h.dayAndDate(checked))}` : ''}.${stale ? ' They may have changed since, so check its page before you go.' : ''}</p>
 
-${jump([['Today', 'today'], ['Tomorrow', 'tomorrow'], ['The days after', 'ahead'], ...(fares.length ? [['Fares', 'fares']] : []), ['Stops', 'stops']])}`;
+${routeMap}${jump([['Today', 'today'], ['Tomorrow', 'tomorrow'], ['The days after', 'ahead'], ...(fares.length ? [['Fares', 'fares']] : []), ['Stops', 'stops']])}`;
 
     const main = `${dayBlock('today', today, 'Today')}
 
@@ -1549,6 +1586,7 @@ ${h.appCard(
         intro,
         main,
         script: FERRY_SCRIPT,
+        css: FERRY_CSS,
       }),
     );
     return true;
