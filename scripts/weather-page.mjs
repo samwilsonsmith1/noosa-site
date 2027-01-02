@@ -45,6 +45,7 @@ ${block(
     '        <li><strong><a href="/rainy-day/">Wet</a></strong><span class="s">Galleries, the cinema and a long lunch.</span></li>',
     '        <li><strong><a href="/surf/">A bit of swell</a></strong><span class="s">The 13 breaks, and the wind each one likes.</span></li>',
     '        <li><strong><a href="/sunset/">Clear at the end of it</a></strong><span class="s">Where to watch the sun go down.</span></li>',
+    '        <li><strong><a href="/months/">Coming later in the year</a></strong><span class="s">What each month is usually like, and how warm the sea is.</span></li>',
   ]),
 )}`,
     script: h.jsTag('js/weather.js'),

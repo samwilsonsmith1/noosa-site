@@ -992,5 +992,13 @@
 "Open {0} to late on {1}.":"{1}: {0} itibarıyla geç saate kadar açık.",
 "Table for {0}, on {1} at {2}":"{0} kişilik masa, {1} {2}",
 "Booked for {0}, on {1} at {2}":"{0} kişilik rezervasyon, {1} {2}",
-"In your plan on {0}":"{0} planında"
+"In your plan on {0}":"{0} planında",
+"The weather this week":"Bu haftanın havası",
+"Working out when to come":"Ne zaman geleceğini mi düşünüyorsun?",
+"<1>Noosa month by month</1> has the weather, the sea, whales and crowds for each one.":"<1>Ay ay Noosa</1> her ayın havasını, denizini, balinalarını ve kalabalığını anlatır.",
+"Coming later in the year":"Yılın ilerleyen aylarında mı geliyorsun?",
+"What each month is usually like, and how warm the sea is.":"Her ay genelde nasıl geçer ve deniz ne kadar sıcak olur.",
+"Best time to visit Noosa: weather, sea and crowds by month":"Noosa'ya en iyi zaman: ay ay hava, deniz ve kalabalık",
+"Noosa in {0}: weather, sea temperature, crowds and what’s on":"{0} ayında Noosa: hava, deniz sıcaklığı, kalabalık ve neler var",
+"Markets and live music run every week too.":"Her hafta pazarlar ve canlı müzik de var."
 }

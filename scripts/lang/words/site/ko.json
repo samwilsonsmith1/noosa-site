@@ -992,5 +992,13 @@
 "Open {0} to late on {1}.":"{1} 영업시간: {0}~늦은 밤.",
 "Table for {0}, on {1} at {2}":"{0}명 자리, {1} {2}",
 "Booked for {0}, on {1} at {2}":"{0}명 예약, {1} {2}",
-"In your plan on {0}":"{0} 일정에 있어요"
+"In your plan on {0}":"{0} 일정에 있어요",
+"The weather this week":"이번 주 날씨",
+"Working out when to come":"언제 갈지 고민 중인가요?",
+"<1>Noosa month by month</1> has the weather, the sea, whales and crowds for each one.":"<1>Noosa 월별 가이드</1>에서 달마다 날씨, 바다, 고래, 붐비는 정도를 볼 수 있어요.",
+"Coming later in the year":"올해 더 늦게 오시나요?",
+"What each month is usually like, and how warm the sea is.":"달마다 보통 어떤지, 바다는 얼마나 따뜻한지.",
+"Best time to visit Noosa: weather, sea and crowds by month":"Noosa 여행 적기: 월별 날씨, 바다, 붐비는 정도",
+"Noosa in {0}: weather, sea temperature, crowds and what’s on":"{0}의 Noosa: 날씨, 바닷물 온도, 붐비는 정도, 행사",
+"Markets and live music run every week too.":"마켓과 라이브 음악은 매주 있어요."
 }

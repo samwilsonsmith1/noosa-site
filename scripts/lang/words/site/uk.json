@@ -992,5 +992,13 @@
 "Open {0} to late on {1}.":"Відчинено, {1}: з {0} допізна.",
 "Table for {0}, on {1} at {2}":"Столик, гостей: {0}, {1} о {2}",
 "Booked for {0}, on {1} at {2}":"Заброньовано, гостей: {0}, {1} о {2}",
-"In your plan on {0}":"У вашому плані: {0}"
+"In your plan on {0}":"У вашому плані: {0}",
+"The weather this week":"Погода цього тижня",
+"Working out when to come":"Думаєте, коли приїхати?",
+"<1>Noosa month by month</1> has the weather, the sea, whales and crowds for each one.":"<1>Noosa за місяцями</1>: погода, море, кити й скільки людей у кожному місяці.",
+"Coming later in the year":"Приїдете пізніше цього року?",
+"What each month is usually like, and how warm the sea is.":"Яким зазвичай буває кожен місяць і наскільки тепле море.",
+"Best time to visit Noosa: weather, sea and crowds by month":"Коли їхати до Noosa: погода, море й скільки людей за місяцями",
+"Noosa in {0}: weather, sea temperature, crowds and what’s on":"Noosa, {0}: погода, температура моря, скільки людей і що відбувається",
+"Markets and live music run every week too.":"Ринки й жива музика бувають також щотижня."
 }

@@ -247,6 +247,8 @@ ${rows
   <p class="lead">Next up: ${list(names)}. Each one has its own guide: what’s on, getting there, and what isn’t out yet. It all comes from the festival’s own website, and we read it again every week as it gets close.</p>`,
       content: `${h.block('coming', 'Coming up', '', cards(dated))}${others.length ? `\n\n${h.block('later', 'Dates still to come', '', `      <p class="text">These come round every year. Their next dates aren’t out yet.</p>\n${cards(others)}`)}` : ''}
 
+${h.block('months', 'Working out when to come', '', `      <p class="text"><a href="/months/">Noosa month by month</a> has the weather, the sea, whales and crowds for each one.</p>`)}
+
 ${h.appCard('Never miss a good weekend', 'The Noosa App shows what’s on today, this week and all year, with each festival’s dates as soon as they’re out. Free, no account.', 'iPhone and iPad only for now.', 'events')}`,
       graph: [
         {

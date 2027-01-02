@@ -212,6 +212,12 @@ function makeTranslator(pack, onMiss) {
         const hit = keep.has(bare) ? bare : (exact(bare) ?? figures(bare));
         return hit === undefined ? undefined : hit + (end === '.' ? stop : end);
     }
+    function monthIn(raw, before) {
+        const mi = MONTHS.indexOf((raw ?? '').trim());
+        if (mi < 0 || !before.trim() || /[.!?¿¡]\s*$/.test(before))
+            return undefined;
+        return pack.lang === 'vi' ? small(dates.M[mi]) : dates.M[mi];
+    }
     function work(s, depth) {
         const hit = known(s);
         if (hit !== undefined)
@@ -256,7 +262,7 @@ function makeTranslator(pack, onMiss) {
                 if (g.letters < 7 && parts.some((p) => !p.sure))
                     continue;
                 const where = g.at !== undefined && !/^(\d|noon|midnight|sun)/.test(hit[g.at + 2]);
-                const text = where ? parts.map((p) => p.text).join(comma) : g.to.replace(/\{(\d)\}/g, (_, n) => parts[Number(n)]?.text ?? '');
+                const text = where ? parts.map((p) => p.text).join(comma) : g.to.replace(/\{(\d)\}/g, (_, n, at) => monthIn(hit[Number(n) + 1], g.to.slice(0, at)) ?? parts[Number(n)]?.text ?? '');
                 if (marked && marksOf(text) !== marksOf(s) && !(nested(s) && nested(text)))
                     continue;
                 const found = { text: /^[a-z]/.test(unmarked(s)) ? text : big(text), sure: true };

@@ -992,5 +992,13 @@
 "Open {0} to late on {1}.":"Ouvert {1} : {0} à tard.",
 "Table for {0}, on {1} at {2}":"Table pour {0}, {1} à {2}",
 "Booked for {0}, on {1} at {2}":"Réservé pour {0}, {1} à {2}",
-"In your plan on {0}":"Dans ton programme, {0}"
+"In your plan on {0}":"Dans ton programme, {0}",
+"The weather this week":"La météo de la semaine",
+"Working out when to come":"Tu cherches quand venir ?",
+"<1>Noosa month by month</1> has the weather, the sea, whales and crowds for each one.":"<1>Noosa mois par mois</1> donne la météo, la mer, les baleines et l'affluence pour chaque mois.",
+"Coming later in the year":"Tu viens plus tard dans l'année",
+"What each month is usually like, and how warm the sea is.":"Comment est chaque mois en général, et la température de la mer.",
+"Best time to visit Noosa: weather, sea and crowds by month":"Quand partir à Noosa : météo, mer et affluence mois par mois",
+"Noosa in {0}: weather, sea temperature, crowds and what’s on":"Noosa en {0} : météo, température de la mer, affluence et que faire",
+"Markets and live music run every week too.":"Il y a aussi des marchés et de la musique live chaque semaine."
 }
