@@ -2426,11 +2426,11 @@ function nyePage({ today, data, built }) {
 
   return frame({
     path: '/new-years-eve/',
-    title: early ? `New Year's Eve in Noosa ${year}: fireworks, events and buses home` : `New Year's Eve in Noosa ${year}: what's on and the free bus home`,
+    title: early ? `New Year's Eve in Noosa ${year}: fireworks, events and buses home` : `New Year's Eve in Noosa ${year}: what's on${busLate ? ' and the free bus home' : ' and who\'s open'}`,
     description:
       early && before.back.length
         ? `New Year's Eve in Noosa: where the fireworks were in ${year - 1}, what was on, what sold out, road closures and late buses, and where ${year}'s plans go as venues post them.`
-        : `What's on in Noosa on New Year's Eve ${year}, from each venue's own page, with late opening hours, New Year's Day closures and the free holiday bus that runs until 1am.`,
+        : `What's on in Noosa on New Year's Eve ${year}, from each venue's own page, with late opening hours${busLate ? ', New Year\'s Day closures and the free holiday bus that runs until 1am' : ' and New Year\'s Day closures'}.`,
     name: "New Year's Eve in Noosa",
     modified: today,
     hero: {
