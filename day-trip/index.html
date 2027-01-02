@@ -843,6 +843,15 @@
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--tint); color: transparent; font-size: 0; }
   .gallery.one img { aspect-ratio: 3 / 2; }
   .gallery.one.tall img { aspect-ratio: 4 / 3; }
+  .flip-s { display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .flip-s::-webkit-scrollbar { display: none; }
+  .flip-s figure { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .flip-o { position: absolute; inset: 0 0 auto; aspect-ratio: 3 / 2; pointer-events: none; }
+  .flip-o button { position: absolute; top: 50%; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-top: -24px; padding: 0; border: 0; border-radius: 48px; background: rgba(255,255,255,0.94); color: var(--ink); cursor: pointer; pointer-events: auto; }
+  .flip-o button:hover { background: #fff; }
+  .flip-o button[hidden] { display: none; }
+  .flip-o .fl-b { left: 12px; } .flip-o .fl-n { right: 12px; }
+  .flip-o span { position: absolute; right: 12px; bottom: 12px; padding: 6px 12px; border-radius: 30px; background: rgba(255,255,255,0.94); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; }
   .pp .pp-a > .gallery + * { margin-top: 28px; }
   .gp-b.ph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--ph); color: var(--knob); }
   .gp-b.ph svg { width: 34px; height: 34px; }
@@ -926,7 +935,7 @@
     .pp .about { font-size: 17px; }
   }
   @media (min-width: 701px) and (max-width: 999px) {
-    .gallery.one img, .gallery.one .gp-b.ph { aspect-ratio: 16 / 9; }
+    .gallery.one img, .gallery.one .gp-b.ph, .flip-o { aspect-ratio: 16 / 9; }
     .gallery.one.tall img { aspect-ratio: 3 / 2; }
   }
   @media (max-width: 560px) {
@@ -1362,7 +1371,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=6297e093" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=07fa98d4" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/weather.js?v=1c9e5367" defer data-root="/"></script>
 <script src="/js/parking.js?v=9cbb4646" defer data-root="/"></script>
 <script src="/js/day-trip.js?v=3e3a0063" defer data-root="/"></script>
