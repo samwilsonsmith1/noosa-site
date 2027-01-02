@@ -449,6 +449,10 @@
 
   footer.foot { display: block; margin: 16px auto 0; padding-bottom: 56px; }
   .foot-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding-top: 36px; border-top: 1px solid var(--border); }
+  .foot-c { grid-column: 1 / -1; }
+  .foot-c p { margin: 4px 0 0; max-width: 46em; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+  .foot-c .foot-h { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .foot-c a { display: inline-block; padding: 11px 0; color: var(--laguna); font-size: 14px; line-height: 22px; text-decoration: none; }
   .foot-b { grid-column: 1 / -1; }
   .foot .name { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
   .foot-b p { margin: 8px 0 0; max-width: 34em; font-size: 13px; color: var(--muted); }
@@ -828,6 +832,11 @@
 
 <footer class="wrap foot">
   <div class="foot-in">
+    <section class="foot-c" aria-label="Acknowledgement of Country">
+      <p class="foot-h">Acknowledgement of Country</p>
+      <p>The Noosa App acknowledges the Kabi Kabi people as the Traditional Custodians of the land, waterways and seas of the Noosa region, and pays respect to their Elders past and present. We extend that respect to all Aboriginal and Torres Strait Islander peoples.</p>
+      <a href="https://www.kkpac.org.au/kabi-kabi-country">About Kabi Kabi Country</a>
+    </section>
     <div class="foot-b">
       <span class="name">noosa</span>
       <p>The Noosa App is a free local guide to Noosa, made by two people who live here.</p>
