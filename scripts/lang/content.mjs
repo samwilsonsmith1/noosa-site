@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const read = (p) => JSON.parse(readFileSync(here(p), 'utf8'));
 const SHARED = ['../long-weekend.json', '../parking.json', '../surf-scenes.json', '../rides.json'];
-const NOT_WORDS = new Set(['id', 'place', 'places', 'placeId', 'url', 'link', 'from', 'to', 'event', 'icon', 'spare', 'swap', 'read', 'about', 'note', 'photo', 'image']);
+const NOT_WORDS = new Set(['id', 'place', 'places', 'placeId', 'url', 'link', 'from', 'to', 'event', 'icon', 'spare', 'swap', 'read', 'about', 'photo', 'image']);
 
 function* strings(o) {
   if (typeof o === 'string') yield o;
@@ -34,7 +34,7 @@ export function contentWords({ places = [], areas = [], categories = [], events 
     (b.ideas ?? []).forEach((i) => add(i.line));
   }
   for (const f of SHARED) for (const s of strings(read(f))) if (s.includes(' ') && /[a-z]{3}/.test(s) && !/^(M|https?:)/.test(s)) add(s);
-  return [...out];
+  return [...out].filter((s) => !/\.jpg$/.test(s));
 }
 
 // Localities with words in them ("Pick-up in Noosa") are translated, not kept.

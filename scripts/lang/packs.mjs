@@ -11,6 +11,8 @@ import { join } from 'node:path';
 import { keepNames } from './content.mjs';
 import { LANGUAGES } from './languages.mjs';
 
+const hash = (x) => createHash('sha1').update(JSON.stringify(x)).digest('hex').slice(0, 10);
+
 /** Day and month names and how a date is put together, from the language itself (Intl), never by hand. */
 export function datesOf(locale) {
   const utc = (y, m, d) => new Date(Date.UTC(y, m, d));
@@ -46,14 +48,14 @@ export function datesOf(locale) {
 
 export function makePack(lang, words, keep) {
   const pack = { lang: lang.code, v: '', words, keep, ...(lang.dot ? {} : { comma: true }), ...(lang.stop ? { stop: lang.stop, gap: lang.gap } : {}), dates: datesOf(lang.locale) };
-  pack.v = createHash('sha1').update(JSON.stringify(pack)).digest('hex').slice(0, 10);
+  pack.v = hash(pack);
   return pack;
 }
 
 /** Writes every pack that has words, and returns what was written. */
 export function langPacks({ root, ...content }) {
   const out = join(root, 'lang');
-  mkdirSync(out, { recursive: true });
+  mkdirSync(join(out, 'site'), { recursive: true });
   const keep = keepNames(content, LANGUAGES);
   const index = {};
   const save = (file, text) => {
@@ -65,6 +67,14 @@ export function langPacks({ root, ...content }) {
     const pack = makePack(lang, JSON.parse(readFileSync(file, 'utf8')), keep);
     index[lang.code] = { v: pack.v, name: lang.name, english: lang.english };
     save(join(out, `${lang.code}.json`), JSON.stringify(pack));
+    // Words only the website has, which the app never needs to download. A line with a link or bold
+    // words in it is written with its tags numbered: "From the <1>Noosa App</1>, a free local guide".
+    const site = join(root, 'scripts/lang/words/site', `${lang.code}.json`);
+    if (existsSync(site)) {
+      const words = { words: JSON.parse(readFileSync(site, 'utf8')) };
+      index[lang.code].s = hash(words);
+      save(join(out, 'site', `${lang.code}.json`), JSON.stringify(words));
+    }
   }
   save(join(out, 'index.json'), JSON.stringify(index));
   return index;
