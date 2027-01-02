@@ -385,11 +385,11 @@ export const CSS = `${LIST_CSS}
     html:not(.as-list) .pics .where { font-size: 13px; }
   }
   @media (max-width: 799px) {
-    .tools { grid-template-columns: auto auto minmax(0, 1fr); gap: 12px 8px; }
-    .tools .view { grid-column: 1; }
-    .js .tools .f-more { display: inline-flex; align-items: center; grid-column: 2; grid-row: 1; min-height: 52px; }
+    /* Side by side, or one under the other where a language's words are longer. */
+    .tools { display: flex; flex-wrap: wrap; gap: 12px 8px; }
+    .js .tools .f-more { display: inline-flex; align-items: center; min-height: 52px; }
     .js .tools .f-more[hidden] { display: none; }
-    .tools .filters { grid-column: 1 / -1; grid-row: 2; }
+    .tools .filters { flex: 1 0 100%; }
     .js .tools .filters:not(.up) .f-g { display: none; }
     .js .tools .filters:not(.up) .f-r:not(.has) { display: none; }
     html:not(.as-list) .pics .blurb, html:not(.as-list) .pics .nopic .blurb { display: none; }
@@ -688,7 +688,7 @@ export function answerPages(ctx, h) {
     const site = safeUrl(place.website);
     return site ? `<a href="${esc(h.venueLink(site, place.id, CAMPAIGN))}" rel="noopener">${esc(place.name)}</a>` : esc(place.name);
   }
-  const names = (rows) => list(rows.map(nameLink));
+  const names = (rows) => rows.map(nameLink).join(', '); // no "and": it would stay English in every other language
 
   /** What a list's filters can ask of a place, as short words. */
   function traits(place) {
@@ -1426,7 +1426,7 @@ ${stops.map(stopLine).join('\n')}
     <ul class="tl">
 ${near.map(placeTile).join('\n')}
     </ul>
-    <p class="text pp-n">${corner.length ? `Also round the corner: ${list(corner.map((p) => `${nameLink(p)} (${farWords(metres(p))})`))}. ` : ''}${hub ? `See <a href="${hub[1]}">${esc(hub[0].replace(/^Where/, 'where').replace(/^Things/, 'things').replace(/^Walks/, 'walks').replace(/^Noosa's/, "all of Noosa's"))}</a>.` : ''}</p>
+    <p class="text pp-n">${corner.length ? `Also round the corner: ${corner.map((p) => `${nameLink(p)} (${farWords(metres(p))})`).join(', ')}. ` : ''}${hub ? `See <a href="${hub[1]}">${esc(hub[0].replace(/^Where/, 'where').replace(/^Things/, 'things').replace(/^Walks/, 'walks').replace(/^Noosa's/, "all of Noosa's"))}</a>.` : ''}</p>
   </section>
 `
     : ''
@@ -1674,7 +1674,7 @@ ${fares.map((f) => `      <li>${esc(f)}</li>`).join('\n')}
 }
   <section id="stops" data-toc="The ${t.stops.length} stops" aria-labelledby="h-stops">
     <h2 id="h-stops">The ${t.stops.length} stops</h2>
-    <p class="text">${list(t.stops.map((s) => `${esc(s.name)}${s.area && s.area !== s.name ? ` in ${esc(s.area)}` : ''}`))}.</p>${ferry.description ? `\n    <p class="text">${esc(ferry.description)}</p>` : ''}
+    <p class="text">${t.stops.map((s) => `${esc(s.name)}${s.area && s.area !== s.name ? ` (${esc(s.area)})` : ''}`).join(', ')}</p>${ferry.description ? `\n    <p class="text">${esc(ferry.description)}</p>` : ''}
     <p class="text">More on the ${about}${site ? `, or see ${theirs}` : ''}.</p>
     <p class="acts"><a class="btn" href="/map/?show=ferry">See the stops on the map</a></p>
   </section>
