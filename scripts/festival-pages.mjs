@@ -16,6 +16,14 @@ export function festivalPhotos(e, places, fits) {
   return cover.length ? cover : venue.slice(0, 1);
 }
 
+/**
+ * Festivals whose page has one big photo you click or swipe through, not three side by side (Sam,
+ * 2 Jan 2027, of the Summer Swim: "a bigger picture like eg country show but then have buttons where
+ * you click through a few"). The buttons come from js/noosa.js; the app's list is `SWIPES` in its
+ * src/app/event/[id].tsx.
+ */
+export const FLIPS = new Set(['noosa-summer-swim']);
+
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
 const CSS = `${LISTS}${ANSWERS}
@@ -258,10 +266,13 @@ ${h.appCard('Never miss a good weekend', 'The Noosa App shows what’s on today,
     const path = `/festivals/${e.id}/`;
     const venue = venueOf(e);
     const site = safeUrl(e.website);
-    const photos = photosOf(e).slice(0, 3);
+    const own = photosOf(e);
+    const flip = FLIPS.has(e.id) && own.length > 1;
+    const photos = flip ? own : own.slice(0, 3);
+    const big = flip || photos.length === 1; // the one big photo sits at the top of the words' column
     const coming = dated.includes(e);
-    const figure = (p, i) => `    <figure>${img(p, String(p.caption ?? '').trim() || e.name, i > 0, photos.length < 3 ? photos.length : 0)}${caption(p) ? `<figcaption>${esc(caption(p))}</figcaption>` : ''}</figure>`;
-    const gallery = photos.length ? `  <div class="gallery${photos.length === 1 ? oneClass(photos[0]) : photos.length === 2 ? ' two' : ''}" id="top-photo">\n${photos.map(figure).join('\n')}\n  </div>` : '';
+    const figure = (p, i) => `    <figure>${img(p, String(p.caption ?? '').trim() || e.name, i > 0, big ? 1 : photos.length < 3 ? photos.length : 0)}${caption(p) ? `<figcaption>${esc(caption(p))}</figcaption>` : ''}</figure>`;
+    const gallery = photos.length ? flip ? `  <div class="gallery one flip" id="top-photo">\n  <div class="flip-s">\n${photos.map(figure).join('\n')}\n  </div>\n  </div>` : `  <div class="gallery${photos.length === 1 ? oneClass(photos[0]) : photos.length === 2 ? ' two' : ''}" id="top-photo">\n${photos.map(figure).join('\n')}\n  </div>` : '';
     const map = venue ? h.placeMap(venue) : undefined;
     const ideas = (Array.isArray(e.ideas) ? e.ideas : []).map((i) => [data.places.get(i.placeId), i.line]).filter(([p, line]) => p && line);
     const more = [...dated, ...others].filter((x) => x !== e).slice(0, 3);
@@ -284,10 +295,10 @@ ${h.appCard('Never miss a good weekend', 'The Noosa App shows what’s on today,
     const main = `  <a class="back" href="/festivals/">‹ Festivals in Noosa</a>
   <h1>${esc(e.name)}</h1>
   <p class="fest-when">${coming ? `<time datetime="${e.starts_on}">${esc(whenOf(e))}</time> <span class="tag">${soon(e)}</span>` : esc(whenOf(e))}</p>
-${photos.length === 1 ? '' : `\n${gallery}`}
+${big ? '' : `\n${gallery}`}
   <div class="pp">
   <div class="pp-a">
-${photos.length === 1 ? `${gallery}\n` : ''}  ${ran ? `<p class="where">From the last one, ${esc(ran)}</p>
+${big ? `${gallery}\n` : ''}  ${ran ? `<p class="where">From the last one, ${esc(ran)}</p>
   ` : ''}<p class="about">${esc(e.description || e.blurb || '')}</p>
   </div>
   <aside class="pp-s" aria-label="Good to know">
