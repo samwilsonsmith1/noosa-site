@@ -65,5 +65,9 @@ export function keepNames({ places = [], areas = [], events = [], bigEvents = []
         for (const s of [i.caption, i.credit]) if (s) [s, ...s.split(', ')].forEach((x) => x.length > 3 && keep.add(x));
       }
   events.forEach((e) => e.where_text && keep.add(e.where_text));
+  // Where each bus ends up, and the stations with a platform to say ("Noosa Heads station, platform 2").
+  const bus = read('../../bus-times/times.json');
+  bus.patterns.forEach((p) => keep.add(p[2]));
+  bus.stops.forEach((s) => s[5] && keep.add(s[1]));
   return [...keep];
 }

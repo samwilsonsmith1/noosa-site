@@ -1279,8 +1279,8 @@
       let n = 0;
       legs.forEach((l, i) => {
         // Changing at the one stop is one pin.
-        if (!i || legs[i - 1].to !== l.from) at(l.from, ++n, 'Get on here');
-        at(l.to, ++n, 'Get off here');
+        if (!i || legs[i - 1].to !== l.from) at(l.from, ++n, 'Hop on here');
+        at(l.to, ++n, 'Hop off here');
       });
     }
     const seen = [];
@@ -1357,7 +1357,7 @@
         .forEach((s) => {
           const li = el('li');
           li.append(el('strong', '', s.head));
-          s.lines.filter((l) => l.live || s.kind === 'ride').forEach((l) => li.append(el('span', l.live ? 'on' : '', l.text)));
+          s.lines.forEach((l) => li.append(el('span', l.live ? 'on' : '', l.text)));
           ul.append(li);
         });
       b.append(ul);

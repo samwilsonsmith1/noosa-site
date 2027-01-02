@@ -88,7 +88,7 @@ export function busTimesPage({ today, built, photo, times }, h) {
     <h2 id="h-trip">Plan a bus trip</h2>
     <div class="tr-f">
       ${end('From', 'bt-from')}
-      <button class="tr-swap" type="button" aria-label="Swap the two stops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3.500 7.500L7 4l3.500 3.500M17 20V4M13.500 16.500L17 20l3.500-3.500"/></svg></button>
+      <button class="tr-swap" type="button" aria-label="Swap the two bus stops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3.500 7.500L7 4l3.500 3.500M17 20V4M13.500 16.500L17 20l3.500-3.500"/></svg></button>
       ${end('To', 'bt-to')}
     </div>
     <div class="bw">
@@ -309,7 +309,7 @@ export function aroundStrip({ today }, h) {
   cards.push(`    <li class="go">
       <span class="go-i">${svg(TIMES_ICON)}</span>
       <h3><a href="/bus-times/">Local buses</a></h3>
-      <p class="go-now">Plan a trip and see them live, 50 cents a ride</p>
+      <p class="go-now">Plan a trip and see them live, 50 cents a trip</p>
       <p class="go-m">Tewantin, Sunshine Beach, Peregian, Eumundi Markets and the airport</p>
     </li>`);
   cards.push(`    <li class="go">

@@ -182,7 +182,8 @@ const CSS = `
   .mp-b h2.bus-h { display: flex; align-items: center; gap: 10px; }
   .bus-h b { flex: none; min-width: 42px; height: 27px; padding: 0 4px; font-size: 14.5px; letter-spacing: 0; }
   .mp-r .on, .mp-b p.now.on.bus-l, .bus-r .now.on { color: #2C7A57; font-weight: 600; }
-  @media (max-width: 700px) { .bus-s span:not(.on) { display: none; } .bus-s strong { font-size: 14px; } }
+  @media (max-width: 700px) { .bus-s { max-height: 29svh; overflow-y: auto; overscroll-behavior: contain; } .bus-s strong { font-size: 14px; } }
+  @media (max-width: 700px) and (max-height: 640px) { .bus-s { max-height: 20svh; } }
   .mp-r span { display: block; }
   .mp-list .bus-r { grid-template-columns: 46px minmax(0, 1fr); }
   .bus-r b { height: 29px; font-size: 14.5px; }

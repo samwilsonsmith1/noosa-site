@@ -411,7 +411,7 @@ function busSteps(net, trip, now, { clock, distance, dayName }) {
     const time = (mins) => clock(((shown(mins) % DAY) + DAY) % DAY);
     const first = trip.legs[0];
     if (trip.walk)
-        steps.push({ kind: 'walk', head: `Walk to ${busStopName(net.stops[first.from])}`, stop: first.from, lines: [{ text: `${distance(trip.walkKm)} away, about ${trip.walk} min on foot` }] });
+        steps.push({ kind: 'walk', head: `Walk to your stop: ${busStopName(net.stops[first.from])}`, stop: first.from, lines: [{ text: `${distance(trip.walkKm)} away, about ${trip.walk} min on foot` }] });
     trip.legs.forEach((leg, n) => {
         const stop = net.stops[leg.from];
         const day = Math.floor(leg.leave / DAY);
@@ -424,14 +424,14 @@ function busSteps(net, trip, now, { clock, distance, dayName }) {
             const same = net.stops[before.to] === stop || net.stops[before.to].group === stop.group;
             lines.push({ text: same ? `${wait} min to change` : `${wait} min to change, from the stop close by` });
         }
-        lines.push({ text: `From ${busStopName(stop)}` });
+        lines.push({ text: `Hop on at ${busStopName(stop)}` });
         lines.push({ text: Math.abs(leg.leave - leg.due) < LATE_MIN || !leg.live ? how.text : `${how.text} (due ${time(leg.due)})`, live: how.live });
         const away = awayWords(net, leg);
         if (away)
             lines.push({ text: away, live: true });
         steps.push({ kind: 'ride', head: n ? `Change to the ${leg.route} to ${leg.end} ${when}` : `Catch the ${leg.route} to ${leg.end} ${when}`, route: leg.route, stop: leg.from, lines });
         const rode = minsLong(leg.arrive - leg.leave);
-        steps.push({ kind: 'off', head: `Get off at ${busStopName(net.stops[leg.to])} at ${time(leg.arrive)}`, stop: leg.to, lines: [{ text: leg.stops === 1 ? `${rode} on the bus, the next stop` : `${rode} on the bus, ${leg.stops} stops` }] });
+        steps.push({ kind: 'off', head: `Hop off at ${busStopName(net.stops[leg.to])}`, stop: leg.to, lines: [{ text: `${time(leg.arrive)} · ${leg.stops === 1 ? `${rode} on the bus, the next stop` : `${rode} on the bus, ${leg.stops} stops`}` }] });
     });
     if (trip.after)
         steps.push({ kind: 'walk', head: `Then about ${trip.after} min on foot`, lines: [] });
@@ -443,7 +443,7 @@ function busNowWords(net, bus) {
     const lines = [];
     const stop = bus.next === undefined ? undefined : net?.stops[bus.next];
     if (stop)
-        lines.push(bus.there ? `At ${stop.name}` : `Next stop ${stop.name}`);
+        lines.push(bus.there ? `Stopped at ${stop.name}` : `Next stop ${stop.name}`);
     if (bus.old)
         lines.push(`Last seen ${Math.round(bus.ago / 60)} min ago`);
     else if (bus.late !== undefined) {

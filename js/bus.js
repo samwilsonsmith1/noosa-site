@@ -36,7 +36,7 @@
     const panel = el('div', 'bp');
     const find = el('input');
     const list = el('ul');
-    const title = which ? 'Where are you going?' : 'Where are you getting on?';
+    const title = which ? 'Where are you going?' : 'Where will you hop on?';
     panel.hidden = true;
     list.id = `bp-${which}`;
     list.setAttribute('role', 'listbox');
@@ -336,10 +336,10 @@
         const spot = [coords.latitude, coords.longitude];
         const km = B.busKms(net, spot);
         const near = km.indexOf(Math.min(...km));
-        if (km[near] > HERE_MAX_KM) return say('You’re not in Noosa yet. Pick a stop and see the times for now.');
+        if (km[near] > HERE_MAX_KM) return say('You’re not in Noosa yet. Pick a bus stop and see the times for now.');
         here = spot;
         ends[0] = 'here';
-        say(`${net.places[near].name} is the closest stop to you.`);
+        say(`Closest bus stop: ${net.places[near].name}.`);
         changed();
       },
       () => {
