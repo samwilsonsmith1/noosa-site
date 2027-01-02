@@ -469,7 +469,7 @@ export function surfPage(ctx, h) {
       name: 'Noosa surf guide',
       crumbs: [['Things to do in Noosa', '/things-to-do/']],
       type: 'Article',
-      modified: '2026-12-29',
+      modified: '2027-01-02',
       built,
       css: SURF_CSS,
       foot: 'First Point photo by Leon Alexandre Schouller on Unsplash.',
