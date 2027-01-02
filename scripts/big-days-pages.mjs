@@ -58,7 +58,8 @@ export const CSS = `  .qa { margin: 0; padding: 4px 24px; list-style: none; back
 const last = (row, today) => row.dates.filter((e) => e.to < today).at(-1);
 export const nextOf = (row, today) => row.dates.find((e) => e.to >= today);
 export const lastOf = last;
-const shown = (row, today) => row.facts.filter((f) => (!f.from || f.from <= today) && (!f.until || today <= f.until));
+/** The answers to show today. A festival's guide (`facts` in big_events) goes by the same dates. */
+export const shown = (row, today) => (row.facts ?? []).filter((f) => (!f.from || f.from <= today) && (!f.until || today <= f.until));
 
 /** The helpers every page here is made with. `h` is build-pages.mjs's own. */
 export function bigDays(rows, h) {
