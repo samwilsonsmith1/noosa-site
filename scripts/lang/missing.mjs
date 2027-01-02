@@ -35,13 +35,13 @@ if (args[0] === '--add') {
   const packs = LANGUAGES.map((l) => [l.code, load(l.code)]);
   // The app's own wording isn't in Supabase, so a phrase any language has is wanted in them all.
   for (const [, w] of packs) for (const k of Object.keys(w)) if (!want.includes(k)) all.add(k);
-  const siteAll = new Set(LANGUAGES.flatMap((l) => Object.keys(load(l.code, true))));
+  const siteAll = new Set(LANGUAGES.flatMap((l) => Object.keys(load(l.code, 'site'))));
   for (const [code, words] of packs) {
     if (args[0] && !args[0].startsWith('--') && args[0] !== code) continue;
     const gone = [...all].filter((s) => !(s in words) && !/^[\d\s:.,–-]+$/.test(s));
     console.log(`## ${code}: ${gone.length} missing`);
     gone.forEach((s) => console.log(JSON.stringify(s)));
-    const own = [...siteAll].filter((s) => !(s in load(code, true)));
+    const own = [...siteAll].filter((s) => !(s in load(code, 'site')));
     if (own.length) console.log(`## ${code}, website only: ${own.length} missing`);
     own.forEach((s) => console.log(JSON.stringify(s)));
   }
