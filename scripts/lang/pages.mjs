@@ -113,13 +113,28 @@ const setRaw = (e, raw) => e.replaceChildren(rawText(raw));
 /** Keeps what the page says, so js/lang.js can tell it from what the other scripts add in English. */
 const SAID = `<script>(function(s,w,n){while(n=w.nextNode())s.push(n.data.trim());document.querySelectorAll('[aria-label],[placeholder],[title],[alt]').forEach(function(e){['aria-label','placeholder','title','alt'].forEach(function(a){if(e.hasAttribute(a))s.push(e.getAttribute(a).trim())})})})(window.noosaSaid=[document.title],document.createTreeWalker(document.body,4))</script>\n`;
 
+const SENTENCES = /(?<=[.!?]) (?=[A-Z0-9"'$])/;
+/** "Noosa的What's open on Australia Day": a pattern that fitted round words nobody has written yet. */
+const LEFT = /(?<![\p{L}'’])(the|and|with|what['’]?s|where|which|from|who|how|when)(?![\p{L}'’])/giu;
+function half(out, s, kit) {
+  if (kit.app.keep.includes(s)) return false;
+  const bare = (x) => x.replace(/’/g, "'");
+  let left = bare(out);
+  for (const n of kit.app.keep) if (n.includes(' ') && left.includes(bare(n))) left = left.split(bare(n)).join(' ');
+  if ((left.match(LEFT) ?? []).length > 1) return true;
+  // Or four plain English words in a row.
+  const said = bare(s).split(/\s+/);
+  return said.some((_, i) => said.slice(i, i + 4).length === 4 && said.slice(i, i + 4).every((x) => /^[a-z']+,?$/.test(x)) && left.includes(said.slice(i, i + 4).join(' ')));
+}
+
 /** The sentences in it that aren't known, so one line in the words does for all the places. */
-function unknown(s, t) {
-  const bits = s.split(/(?<=[.!?]) (?=[A-Z0-9"'$])/);
+function unknown(s, t, kit) {
+  const bits = s.split(SENTENCES);
+  const fine = (x) => t.sure(x) !== undefined && !half(t.sure(x), x, kit);
   const out = [];
   for (let i = 0; i < bits.length; i++) {
     let end = bits.length;
-    while (end > i && t.sure(bits.slice(i, end).join(' ')) === undefined) end--;
+    while (end > i && !fine(bits.slice(i, end).join(' '))) end--;
     if (end > i) i = end - 1;
     else out.push(bits[i]);
   }
@@ -145,9 +160,18 @@ function makePage(path, source, lang, kit) {
   const cuts = new Map();
   const say = (s) => {
     if (cuts.has(s)) return cuts.get(s);
+    // "Noosa Ultra-Trail, 20 March 2027; …" on the festivals page: each name as it is, each date in the language.
+    const dated = s.includes('; ') && s.split(SENTENCES).map((x) => x.split('; ').map((y) => /^(.+), (\d[\w ]* \d{4})(\.?)$/.exec(y) ?? y));
+    if (dated && dated.flat().some((x) => Array.isArray(x))) {
+      const zh = code.startsWith('zh');
+      return dated.map((x) => x.map((y) => (Array.isArray(y) ? `${y[1]}${zh ? '，' : ', '}${t(y[2])}${y[3] && (zh ? '。' : '.')}` : say(y))).join(zh ? '；' : '; ')).join(zh ? '' : ' ');
+    }
     const sure = t.sure(s);
-    if (sure === undefined && !kit.app.keep.includes(s)) for (const x of unknown(s, t)) head.add(x);
-    return sure ?? t(s);
+    if (sure !== undefined && !half(sure, s, kit)) return sure;
+    if (kit.app.keep.includes(s)) return t(s);
+    for (const x of unknown(s, t, kit)) head.add(x);
+    // A sentence at a time, and one that's half done stays in English: search engines show it on its own.
+    return s.split(SENTENCES).map((x) => (half(t(x), x, kit) ? x : t(x))).join(code.startsWith('zh') ? '' : ' ');
   };
   // js/lang.js has done the title, perhaps in part: again from the English, to know if it's whole.
   page.title.replaceChildren();
