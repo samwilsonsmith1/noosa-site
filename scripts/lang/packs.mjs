@@ -58,6 +58,9 @@ export function makePack(lang, words, keep) {
   return pack;
 }
 
+/** The languages with words, in the order of lang/index.json. */
+export const langCodes = (root) => LANGUAGES.map((l) => l.code).filter((code) => existsSync(join(root, 'scripts/lang/words', `${code}.json`)));
+
 /** Writes every pack that has words, and returns what was written. */
 export function langPacks({ root, ...content }) {
   const out = join(root, 'lang');

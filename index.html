@@ -291,6 +291,7 @@
   a, button, label { -webkit-tap-highlight-color: transparent; }
   ::selection { background: rgba(63,110,130,0.2); }
   img { display: block; max-width: 100%; }
+  picture { display: contents; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ic { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   :focus-visible { outline: 2px solid var(--laguna); outline-offset: 2px; }
@@ -1099,9 +1100,21 @@
   function start() {
     if (hero.classList.contains('nye')) return; // New Year's Eve has its own top photo
     video.src = tall ? 'video/hero-tall.mp4' : 'video/hero-wide.mp4';
+    roll();
+    button.hidden = false;
+    // Scrolled past, it stops (and soon stops downloading), and carries on when it's back in view.
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (seen) {
+        var away = !seen[seen.length - 1].isIntersecting;
+        if (away && !video.paused) { resting = true; video.pause(); }
+        else if (!away && resting) { resting = false; roll(); }
+      }).observe(hero);
+    }
+  }
+  var resting = false;
+  function roll() {
     var play = video.play();
     if (play && play.catch) play.catch(function () {});
-    button.hidden = false;
   }
   if (document.readyState === 'complete') start(); else window.addEventListener('load', function () { setTimeout(start, 200); }, { once: true });
   button.addEventListener('click', function () {
