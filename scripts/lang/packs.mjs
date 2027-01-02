@@ -28,7 +28,7 @@ export function datesOf(locale) {
       .join('');
   const s = 'short';
   const l = 'long';
-  return {
+  const out = {
     w: days.map((d) => alone(d, { weekday: s }, 'weekday')),
     W: days.map((d) => alone(d, { weekday: l }, 'weekday')),
     m: months.map((d) => alone(d, { month: s }, 'month')),
@@ -44,6 +44,12 @@ export function datesOf(locale) {
       My: shape({ month: l, year: 'numeric' }, { month: '{M}', year: '{y}' }),
     },
   };
+  // Japanese and Chinese months are a number and 月, which Intl only writes beside a day or a year.
+  if (out.f.dm.includes('月')) {
+    out.m = out.M = months.map((_, i) => `${i + 1}月`);
+    out.f.My = '{y}年{M}';
+  }
+  return out;
 }
 
 export function makePack(lang, words, keep) {
