@@ -111,7 +111,7 @@ const BUS = {
 const BUS_STOPS = JSON.parse(readFileSync(new URL('./rides.json', import.meta.url), 'utf8')).bus.stops;
 
 // When the "How we check" page's words last changed.
-const HOW_UPDATED = '2026-12-21';
+const HOW_UPDATED = '2027-01-02';
 
 // ---------------------------------------------------------------- dates (Noosa is UTC+10, no daylight saving)
 
@@ -2494,7 +2494,7 @@ function howPage({ built }) {
     rowsCard([
       "        <li><strong>Gigs, markets and events</strong> come from the venue's or organiser's own gig guide or what's on page.</li>",
       "        <li><strong>Opening hours and holiday hours</strong> on this website come from each place's own website.</li>",
-      "        <li><strong>Buses, dog areas and patrolled beaches</strong> come from Noosa Council's pages. <strong>National park walks</strong> come from Queensland Parks' pages. <strong>Ferry times</strong> come from the Noosa Ferry's own timetable.</li>",
+      "        <li><strong>Buses, dog areas and patrolled beaches</strong> come from Noosa Council's pages. <strong>National park walks</strong> come from Queensland Parks' pages, and closures there are its own park alerts, read from its feed through the day. <strong>Ferry times</strong> come from the Noosa Ferry's own timetable.</li>",
       '        <li><strong>Descriptions</strong> keep to what a place says about itself.</li>',
       "        <li><strong>Photos</strong> are our own, a business's own shared with its OK, or from Tourism and Events Queensland. A few are free photos from Wikimedia Commons. Where we have none, some places show one from Google Maps instead. Any photo that isn't ours is credited beside it, and one that shows the spot rather than the business says so.</li>",
     ]),
@@ -2510,7 +2510,7 @@ ${block(
         <div><dt>Every month</dt><dd>Dates for Noosa's festivals, and every website, booking and ticket link in the guide.</dd></div>
         <div><dt>Twice a day</dt><dd>The pages on this website are rebuilt from the same listings the app shows, early in the morning and again around midday.</dd></div>
       </dl>
-      <p class="text">Each page shows the date it was last updated.</p>`,
+      <p class="text">Each page shows the date it was last updated. A place's own page shows the day we last checked that place against its own website, once we have one. We never guess it.</p>`,
 )}
 
 ${block(
@@ -2529,7 +2529,7 @@ ${block(
   'fix',
   'Spotted something wrong?',
   '',
-  `      <p class="text">Tell us and we'll check it against the venue's own page before anything changes. Businesses can send a correction, new details or their own photos through <a href="/business/">the business form</a>. Anyone can email <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>.</p>`,
+  `      <p class="text">Tell us and we'll check it against the venue's own page before anything changes. "Something changed?" at the foot of a place's page starts an email to us. Businesses can send a correction, new details or their own photos through <a href="/business/">the business form</a>. Anyone can email <a href="mailto:noosaapp@gmail.com">noosaapp@gmail.com</a>.</p>`,
 )}
 
 ${block(

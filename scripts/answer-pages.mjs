@@ -37,6 +37,8 @@ import { weekendPage } from './weekend-page.mjs';
 import { SURF_BREAKS } from './surf-words.mjs';
 
 const EAT = ['restaurants', 'cafes', 'bars'];
+// Kinds of place that can sit in a national park: their pages look for Queensland Parks' alerts.
+const IN_PARKS = ['walks', 'beaches', 'things-to-do'];
 const CAMPAIGN = 'guide_web';
 
 // The find box on /places/: type a name, a street or a town and the lists narrow to it.
@@ -430,6 +432,12 @@ export const CSS = `${LIST_CSS}
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* Queensland Parks' alerts (js/park-alerts.js). */
+  .note.al ul { margin: 2px 0 6px; padding: 0; list-style: none; }
+  .note.al li { padding: 7px 0; }
+  .note.al li a { color: var(--ink); font-weight: 500; }
+  .note.al small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .note.al button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   /* A place's own page: its words on the left, what you need to go there on the right. */
   .flow.wide { max-width: none; }
   .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -486,7 +494,8 @@ export const CSS = `${LIST_CSS}
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
-  .pp-u a { color: inherit; }
+  .pp-u a { display: inline-block; padding: 12px 0; color: inherit; }
+  .pp-u.biz { margin-top: 0; }
   @media (max-width: 999px) {
     .pp { display: block; margin-top: 24px; }
     .pp-s { position: static; margin-top: 28px; }
@@ -1356,6 +1365,12 @@ ${packs.map((p) => `        <li><a href="${esc(shop.all)}" rel="noopener" data-o
     const soon = [today, h.addDays(today, 1)].flatMap((d) => here.flatMap((e) => h.listedOn(e, place, d).map(([s, t]) => [d, s, t, e.title, e.ends_estimated ? 1 : 0])));
     const onNow = soon.length ? `\n      <p class="here" data-on="${esc(JSON.stringify(soon))}" hidden></p>` : '';
 
+    // The day this very place was last read against its own page (places.checked_on), never the day the page
+    // was built. Without one the foot says when the page last changed, as before. "Something changed?" is an
+    // email to us with the place already in it, as in the app (somethingChangedUrl in its src/lib/links.ts).
+    const checked = /^\d{4}-\d\d-\d\d$/.test(place.checked_on ?? '') && place.checked_on <= today ? h.fullDate(place.checked_on).replace(/^\w+ /, '') : undefined;
+    const changed = `mailto:noosaapp@gmail.com?subject=${encodeURIComponent(`Something changed at ${place.name}`)}&body=${encodeURIComponent(`\n\n\n${place.name} (${place.id})`)}`;
+
     const main = `  <a class="back" href="${hub ? hub[1] : '/places/'}">‹ ${esc(hub ? hub[0] : 'Places in the Noosa App')}</a>
   <div class="pp-h">
     <div>
@@ -1366,7 +1381,7 @@ ${packs.map((p) => `        <li><a href="${esc(shop.all)}" rel="noopener" data-o
   </div>
 
 ${gallery}
-  <div class="pp">
+  <div class="pp"${IN_PARKS.includes(place.category) ? ` data-parks="js/park-alerts.js?v=${h.version('js/park-alerts.js')}" data-place="${esc(place.id)}"` : ''}>
   <div class="pp-a">${chips.length ? `\n  <p class="chips">${chips.map((c) => `<span class="tag">${esc(c)}</span>`).join('')}</p>` : ''}${about ? `\n  <p class="about">${esc(about)}</p>` : ''}${notes.length ? `\n${notes.join('\n')}` : ''}
   </div>
   <aside class="pp-s" id="know" aria-label="Good to know">
@@ -1422,7 +1437,11 @@ ${h.appCard(
   eat ? 'See what’s on tonight and how far it is from you, then add it to a plan for your day. Free, no account.' : 'See it with today’s tide, weather and sunset, and add it to a plan for your day. Free, no account.',
   'iPhone and iPad only for now.',
 )}
-  <p class="pp-u">Updated <time datetime="${today}">${esc(h.fullDate(today))}</time>. Something not right? <a href="/business/?place=${place.id}&amp;name=${encodeURIComponent(place.name)}">Tell us</a>.</p>`;
+  <p class="pp-u">${checked ? `Checked ${esc(checked)}` : `Updated <time datetime="${today}">${esc(h.fullDate(today))}</time>`}. <a href="${esc(changed)}">Something changed?</a></p>${
+      ['walks', 'beaches'].includes(place.category)
+        ? ''
+        : `\n  <p class="pp-u biz">Is this your business? <a href="/business/?place=${place.id}&amp;name=${encodeURIComponent(place.name)}">Suggest an edit</a></p>`
+    }`;
 
     const sameAs = [site, ...Object.values(place.socials ?? {}).map(safeUrl)].filter(Boolean);
     const spec = hoursSpec(hours);

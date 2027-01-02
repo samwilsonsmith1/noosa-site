@@ -337,6 +337,9 @@
     if (gig) x.append(gig);
     const n = note(d);
     if (n) x.append(n);
+    // Queensland Parks' alerts for that very day.
+    const shut = N.parkAlerts && N.parkAlerts.note(b.i, pick.day, b.u && to);
+    if (shut) x.append(shut);
     const rain = rainWords(d);
     if (rain) x.append(el('p', 'pd-n wet', rain));
     if (b.cr && img) x.append(el('p', 'credit', b.cr));
@@ -700,18 +703,21 @@
   const setSky = (days) => (sky = new Map(days.map((d) => [d.date, d])));
   const weather = N.forecast ? N.forecast().then(setSky).catch(() => {}) : Promise.resolve();
   const gigs = fetch(N.at('map/search.json')).then((r) => (r.ok ? r.json() : {})).then((f) => (listed = f.week || [])).catch(() => {});
-  const soon = Promise.race([Promise.all([weather, gigs]), new Promise((f) => setTimeout(f, 1500))]);
+  const parks = N.parkAlerts ? N.parkAlerts.ready : Promise.resolve();
+  let parksIn = false;
+  parks.then(() => (parksIn = true));
+  const soon = Promise.race([Promise.all([weather, gigs, parks]), new Promise((f) => setTimeout(f, 1500))]);
   Promise.all([N.places(), fetch(N.at(box.dataset.more)).then((r) => (r.ok ? r.json() : Promise.reject(r.status))), soon]).then(
     ([file, more]) => {
       base = new Map(file.places.map((p) => [p.i, p]));
       all = more.filter((p) => base.has(p.i)).map((p) => Object.assign(p, { p: base.get(p.i) }));
       by = new Map(all.map((p) => [p.i, p]));
       followSky();
-      const early = sky.size > 0 && listed.length > 0;
+      const early = sky.size > 0 && listed.length > 0 && parksIn;
       showPicks();
       draw(true);
       // Late to land: their lines go in, the day itself stays as it is.
-      if (!early) Promise.all([weather, gigs]).then(() => draw(false));
+      if (!early) Promise.all([weather, gigs, parks]).then(() => draw(false));
       // A stop moved, booked or taken out in a sheet, or in another tab.
       N.days.onChange(() => {
         if (quiet) return;

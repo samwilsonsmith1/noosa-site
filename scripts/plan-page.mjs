@@ -55,6 +55,11 @@ export const planCss = `
   .pd-i { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
   .pd-n { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; font-weight: 600; color: var(--laguna); }
   .pd-n a { color: inherit; }
+  .pd-al { margin: 10px 0 0; padding: 10px 14px; background: var(--tint); border-radius: 14px; font-size: 13.5px; line-height: 1.5; }
+  .pd-al strong, .pd-al a, .pd-al small { display: block; }
+  .pd-al strong { font-weight: 600; }
+  .pd-al a { padding: 4px 0; color: var(--ink); }
+  .pd-al small { font-size: 12.5px; color: var(--muted); }
   .pd-b .credit { margin: 6px 0 0; font-size: 11px; }
   .pd-a { display: flex; flex-wrap: wrap; gap: 0 2px; margin: auto 0 0 -12px; padding-top: 6px; }
   .pd-ask .f .has { display: none; width: 7px; height: 7px; margin-left: 8px; border-radius: 7px; background: var(--laguna); }
@@ -236,7 +241,7 @@ ${guides.length >= 3 ? h.block('ideas', 'Or borrow a ready-made day', '', `${h.g
 
 ${h.appCard('Then take it with you', 'In the Noosa App, your day sits beside the tide, the weather and the sunset, with a nudge before each stop if you want one. Free, no account.', 'iPhone and iPad only for now.', 'plan')}`,
       css: planCss,
-      script: h.jsTag('js/weather.js') + h.jsTag('js/plan.js'),
+      script: h.jsTag('js/weather.js') + h.jsTag('js/park-alerts.js') + h.jsTag('js/plan.js'),
     }),
   );
   return rows.length;
