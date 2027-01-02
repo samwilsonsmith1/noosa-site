@@ -74,5 +74,6 @@ Times in these days are a guide. Stops timed for sunrise or sunset move with the
 
 - [Home](https://noosaapp.com.au/): what the app does, with screenshots
 - [For businesses](https://noosaapp.com.au/business/): free listings, corrections and photos
+- The same pages in other languages: [Deutsch](https://noosaapp.com.au/de/), [Français](https://noosaapp.com.au/fr/), [Nederlands](https://noosaapp.com.au/nl/), [Italiano](https://noosaapp.com.au/it/), [Español](https://noosaapp.com.au/es/), [Svenska](https://noosaapp.com.au/sv/) and [简体中文](https://noosaapp.com.au/zh/), translated from the English
 - [Privacy policy](https://noosaapp.com.au/privacy/)
 - [Terms of use](https://noosaapp.com.au/terms/)

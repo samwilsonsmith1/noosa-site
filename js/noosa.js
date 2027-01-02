@@ -22,6 +22,11 @@
   // Where the site sits: "/" on noosaapp.com.au.
   const me = d.currentScript;
   N.root = (me && me.dataset.root) || '/';
+  // The page's English address, whichever language it's in: what a plan is sent as, so whoever gets
+  // it reads it in their own language, and it opens in the app. (Seven have pages of their own, under /de/ and so on.)
+  N.path = location.pathname.slice((d.documentElement.dataset.dir || '').length);
+  // Search reads English, so a word typed in another language goes in as the English for it ("Strand" is beach).
+  N.meant = (typed) => (window.NoosaLang && NoosaLang.t && NoosaLang.t.back(typed.trim())) || typed;
   N.at = (path) => (/^https?:/.test(path) ? path : N.root + String(path).replace(/^\//, ''));
 
   // ---------------------------------------------------------------- the time in Noosa (UTC+10 all year)
@@ -314,7 +319,7 @@
     if (words) words.textContent = on ? 'Saved' : 'Save';
   }
   // Rows get their button here, so a page without scripts has no dead buttons on it.
-  $$('.pl[data-id], .pv [data-id]').forEach((row) => row.append(N.saveButton(row.dataset.id, $('h3 a, h3', row).textContent)));
+  $$('.pl[data-id], .pv [data-id]').forEach((row) => row.append(N.saveButton(row.dataset.id, ($('h3 a', row) || $('h3', row)).textContent)));
   $$('.sv[data-save]').forEach((b) => {
     b.hidden = false;
     showSaved(b);
@@ -784,7 +789,7 @@
   const tag = q.get('utm_source') || (q.has('igsh') || q.has('igshid') ? 'instagram' : q.has('fbclid') ? 'meta' : null);
   // A page's own address for itself: the page for a wrong address has none, and counts as one.
   const own = d.querySelector('link[rel="canonical"]');
-  const page = own ? new URL(own.href).pathname : /^\/saved\/?$/.test(location.pathname) ? '/saved/' : '/404';
+  const page = own ? new URL(own.href).pathname : /^\/saved\/?$/.test(N.path) ? location.pathname.replace(/\/?$/, '/') : '/404';
 
   let sent = false;
   const send = () => {

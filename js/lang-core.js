@@ -193,12 +193,12 @@ function makeTranslator(pack, onMiss) {
     const seen = new Map();
     function one(s, depth) {
         const before = seen.get(s);
-        if (before)
+        if (before && before.depth <= depth)
             return before;
         const r = work(s, depth);
         if (seen.size > 6000)
             seen.clear();
-        seen.set(s, r);
+        seen.set(s, { ...r, depth });
         return r;
     }
     function known(s) {

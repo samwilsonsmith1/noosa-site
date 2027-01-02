@@ -530,7 +530,7 @@
     try {
       history.replaceState(null, '', `${location.pathname}?${decodeURIComponent(q)}`);
     } catch { /* a page shown inside another can't change its address */ }
-    return `${location.origin}${location.pathname}?${decodeURIComponent(full)}`;
+    return `${location.origin}${N.path}?${decodeURIComponent(full)}`;
   }
   const button = (words, cls, act) => {
     const b = el('button', cls, words);

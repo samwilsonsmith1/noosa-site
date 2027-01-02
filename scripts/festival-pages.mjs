@@ -358,7 +358,7 @@ ${h.appCard(`Plan around it`, 'See what’s on that week, borrow a local’s day
       h.frame({
         path,
         title: short.replace(/(\d{4}) \1$/, '$1'),
-        description: `${coming ? `${h.dateSpan(e.starts_on, e.ends_on)}${e.where_text ? `, ${e.where_text}` : ''}. ` : ''}${String(e.blurb ?? '')} ${String(e.description ?? '')}`.trim().replace(/^(.{0,152}[\w)])[\s\S]*$/, (t, cut) => (t.length > 156 ? `${cut.slice(0, cut.lastIndexOf(' '))}…` : t)),
+        description: `${coming ? `${h.dateSpan(e.starts_on, e.ends_on)}${e.where_text ? `, ${e.where_text}` : ''}. ` : ''}${String(e.blurb ?? '')} ${String(e.description ?? '')}`.trim().replace(/^(.{0,152}[\w)])[\s\S]*$/, (t, cut) => (t.length > 156 ? h.cutTo(`${cut.slice(0, cut.lastIndexOf(' '))}…`, t) : t)),
         name: e.name,
         crumbs: [["What's on", '/whats-on/'], ['Festivals', '/festivals/']],
         modified: today,

@@ -1496,7 +1496,7 @@ ${h.appCard(
     const short = (text, max) => {
       if (text.length <= max) return text;
       const cut = text.slice(0, max - 1);
-      return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.]$/, '')}…`;
+      return h.cutTo(`${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.]$/, '')}…`, text);
     };
     put(
       path,

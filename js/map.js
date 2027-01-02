@@ -1701,7 +1701,7 @@
   };
   function filter(move) {
     if (only && (mode || find.value)) only = undefined;
-    const typed = plain(find.value).split(' ').filter(Boolean);
+    const typed = plain(N.meant(find.value)).split(' ').filter(Boolean);
     picks = typed.length ? new Set(typed) : undefined;
     const fits = FITS[mode] || ((p) => !mode || kindOf(p) === mode || p.c === mode);
     list = all.filter((p) => (only ? only.has(p.i) : fits(p)) && typed.every((t) => p.q.includes(` ${t}`)));

@@ -354,7 +354,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (sent.length) acts.append(button('btn', 'Keep them all', function (b) { N.saved.set(sent.concat(N.saved.all())); b.textContent = 'Saved to your list'; b.disabled = true; }));
     else {
       acts.append(button('btn', 'Share this list', function (b) {
-        var url = location.origin + location.pathname + '?p=' + N.saved.all().join(',');
+        var url = location.origin + N.path + '?p=' + N.saved.all().join(',');
         var done = function () { b.textContent = 'Link copied'; setTimeout(function () { b.textContent = 'Share this list'; }, 2500); };
         if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: 'A list for Noosa', url: url }).catch(function () {});
         else if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt2(url); }); else prompt2(url);

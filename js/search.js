@@ -109,7 +109,7 @@
   }
 
   function find(data, typed) {
-    const every = plain(typed).split(' ').filter(Boolean);
+    const every = plain(N.meant(typed)).split(' ').filter(Boolean);
     const main = every.filter((w) => !SMALL.has(w));
     const words = main.length ? main : every;
     if (!words.length) return undefined;
@@ -183,7 +183,7 @@
   .sk-r img, .sk-r i { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 13px; object-fit: cover; background: #E9EEF0; color: #8FA0A6; }
   .sk-r strong { display: block; font-size: 16px; line-height: 1.35; font-weight: 600; letter-spacing: -0.005em; }
   .sk-r small { display: block; font-size: 13.5px; line-height: 1.45; color: #5D6A71; }
-  .sk-r .now { display: inline; margin: 0; font-size: 13.5px; }
+  .sk-r .now { margin: 0; font-size: 13.5px; }
   .sk-c { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
   .sk-c button { min-height: 44px; padding: 0 17px; border: 1px solid #D5DDE0; border-radius: 99px; background: #fff; color: #3B4950; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
   .sk-c button:hover { border-color: #1F2D35; color: #1F2D35; }
@@ -297,10 +297,10 @@
     const small = el('small', '', p.m);
     const is = N.open(p);
     if (is && !(is.head === 'Till late')) {
-      const now = el('span', 'now');
+      // A line of its own (a div, not a span after a break), or other languages read the two as one sentence.
+      const now = el('div', 'now');
       N.fillStatus(now, is);
-      now.classList.add('now');
-      small.append(el('br'), now);
+      small.append(now);
     }
     return line({ to: N.href(p) || N.at(`map/?place=${p.i}`), title: p.n, small, photo: N.photo(p), mark: PIN });
   }
@@ -349,7 +349,7 @@
     };
     const week = got.week.length ? [heading('On this week'), list(got.week.slice(0, 4).map(eventLine))] : [];
     // Someone after music or markets wants the days first; a page or an idea by its name comes first too.
-    const words = plain(typed).split(' ');
+    const words = plain(N.meant(typed)).split(' ');
     const eventful = words.some((w) => GIGS[w]);
     if (eventful) parts.push(...week);
     if (got.places.length) {
