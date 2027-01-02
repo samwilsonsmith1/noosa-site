@@ -133,6 +133,8 @@
       swap(e);
     }
     function swap(e) {
+      // A chart's own words.
+      if (e.tagName === 'svg' && e.translate !== false) for (const c of e.querySelectorAll('text,tspan')) for (const n of c.childNodes) if (n.nodeType === 3) text(n);
       if (skipped(e)) return;
       if (!e.firstElementChild) {
         for (const c of e.childNodes) if (c.nodeType === 3) text(c);

@@ -10,7 +10,7 @@ const DATE = new RegExp(`^(?:(${D}|${D3}),? ?)?(?:(\\d{1,2})(?: |$))?(?:(${M}|${
 const DATE_IN = new RegExp(`\\b(?:(?:${D}|${D3}) )?\\d{1,2} (?:${M}|${M3})(?: \\d{4})?\\b|\\b(?:${D3}) \\d{1,2}\\b`, 'g');
 const TIME_IN = /(\d{1,2})(?:[:.](\d\d))?(?: ?(am|pm))\b/g;
 const TIMES_IN = /(\d{1,2})(?:[:.](\d\d))?–(\d{1,2}(?:[:.]\d\d)? ?(am|pm))\b/g;
-const DATE_SPAN = new RegExp(`^(\\d{1,2})–(\\d{1,2} (?:${M}|${M3})(?: \\d{4})?)$`);
+const DATE_SPAN = new RegExp(`^(\\d{1,2})(?:–| to )(\\d{1,2} (?:${M}|${M3})(?: \\d{4})?)$`);
 const CLOCK = '\\d{1,2}(?:[:.]\\d\\d)?(?:am|pm)?';
 const HOURS = new RegExp(`^(?:(${D3})(?:–(${D3}))? )?(${CLOCK}|noon)–(${CLOCK}|midnight|late|noon)$`);
 const LONG_HOURS = new RegExp(`^(Open )?(every day|(?:${D3})(?:(?: to |, | and )(?:${D3}))*):? (${CLOCK}|noon) (?:to|till) (.+)$`);
@@ -44,6 +44,7 @@ function makeTranslator(pack, onMiss) {
             re: new RegExp(`^${bits.map(escape).join('(.+?)')}$`),
             last: bits.length === 3 && bits[1] === ' and ' && !bits[0] && !bits[2] ? /^(.+) and (.+?)$/ : undefined,
             dot: key.includes(' · '),
+            colon: key.includes(':'),
             to: to.replace(/\{(\d)\}/g, (_, n) => `{${order.indexOf(n)}}`),
             letters: bits.join('').replace(/[^A-Za-z]/g, '').length,
             longest,
@@ -96,7 +97,7 @@ function makeTranslator(pack, onMiss) {
         const span = DATE_SPAN.exec(s);
         const last = span && date(span[2]);
         if (span && last)
-            return last.replace(/\d+/, (d) => (Number(d) > 31 ? d : `${span[1]}–${d}`));
+            return last.replace(/(?<!\d)\d{1,2}(?!\d|月|월)(\.?)/, (d, dot) => `${span[1]}${dot}–${d}`);
         const ends = s.split(' – ');
         if (ends.length === 2) {
             const [from, to] = ends.map(date);
@@ -188,6 +189,8 @@ function makeTranslator(pack, onMiss) {
             const dotted = s.includes(' · ');
             for (const g of gapped) {
                 if (dotted && !g.dot)
+                    continue;
+                if (g.letters < 7 && !g.colon && s.includes(': '))
                     continue;
                 if (g.longest && !s.toLowerCase().includes(g.longest.toLowerCase()))
                     continue;
