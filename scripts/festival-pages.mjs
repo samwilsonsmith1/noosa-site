@@ -4,11 +4,13 @@
 // the next build; the surf guide's words are in surf-words.mjs.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { CSS as LISTS } from './answer-pages.mjs';
+import { CSS as ANSWERS, shown } from './big-days-pages.mjs';
 import { ETIQUETTE_INTRO, ETIQUETTE_MORE, ETIQUETTE_RULES, ETIQUETTE_SOURCE, ETIQUETTE_URL, SURF_BREAKS, SURF_GROUPS, SURF_SOURCES } from './surf-words.mjs';
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
-const CSS = `${LISTS}
+const CSS = `${LISTS}${ANSWERS}
+  .pp-b > .guide { margin-bottom: 40px; }
   .fest-when { margin: 14px 0 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
   .fest-when span { margin-left: 10px; font-size: 14px; font-weight: 600; letter-spacing: 0; vertical-align: 2px; }
 `;
@@ -221,7 +223,7 @@ ${rows
     h.frame({
       path: '/festivals/',
       title: 'Noosa festivals and big events: dates',
-      description: `${dated.slice(0, 4).map((e) => `${e.name}, ${h.dateSpan(e.starts_on, e.ends_on)}`).join('; ')}. Every big Noosa festival with its next dates.`,
+      description: `${dated.slice(0, 4).map((e) => `${e.name}, ${h.dateSpan(e.starts_on, e.ends_on)}`).join('; ')}. A guide to every big Noosa festival.`,
       name: 'Noosa festivals',
       crumbs: [["What's on", '/whats-on/']],
       type: 'CollectionPage',
@@ -230,7 +232,7 @@ ${rows
       css: CSS,
       hero: { photo: data.heroes.get('/festivals/'), pills: [h.backPill("What's on", '/whats-on/')], h1: 'Festivals in Noosa', sub: 'Surf, food, running shoes and a lot of longboards.' },
       intro: `${h.updatedLine(today)}
-  <p class="lead">Next up: ${list(names)}. Dates come from each festival’s own website, and we look again every month.</p>`,
+  <p class="lead">Next up: ${list(names)}. Each one has its own guide: what’s on, getting there, and what isn’t out yet. It all comes from the festival’s own website, and we read it again every week as it gets close.</p>`,
       content: `${h.block('coming', 'Coming up', '', cards(dated))}${others.length ? `\n\n${h.block('later', 'Dates still to come', '', `      <p class="text">These come round every year. Their next dates aren’t out yet.</p>\n${cards(others)}`)}` : ''}
 
 ${h.appCard('Never miss a good weekend', 'The Noosa App shows what’s on today, this week and all year, with each festival’s dates as soon as they’re out. Free, no account.', 'iPhone and iPad only for now.', 'events')}`,
@@ -266,6 +268,12 @@ ${h.appCard('Never miss a good weekend', 'The Noosa App shows what’s on today,
       e.where_text ? ['Where', esc(e.where_text)] : undefined,
       site ? ['Website', `<a href="${esc(h.venueLink(site, e.id, 'festival-page'))}" rel="noopener">${esc(new URL(site).hostname.replace(/^www\./, ''))}</a>`] : undefined,
     ].filter(Boolean);
+    const guide = shown(e, today);
+    // Nearly every answer is the organiser's own, so they're named once at the foot, with the oldest day we read them.
+    const sources = guide.filter((f) => f.source && f.url && f.read).map((f) => f.source);
+    const theirs = [...sources].sort((a, b) => sources.filter((s) => s === b).length - sources.filter((s) => s === a).length)[0];
+    const readAt = guide.filter((f) => f.source === theirs && f.read).map((f) => f.read).sort()[0];
+    const plain = guide.map((f) => (f.source === theirs ? { ...f, url: undefined, source: undefined } : f));
     const ics = coming ? `${e.id}.ics` : undefined;
     const href = venue && h.placeHref(venue);
 
@@ -301,6 +309,14 @@ ${facts.map(([k, v]) => `      <div><dt>${k}</dt><dd>${v}</dd></div>`).join('\n'
     </dl>
   </aside>
   <div class="pp-b">${
+    guide.length
+      ? `
+  <section class="guide" aria-labelledby="h-know">
+    <h2 id="h-know">${ran ? 'How the last one went' : 'What to know'}</h2>
+${data.big.answers(plain)}${theirs ? `\n    <p class="count">Details from ${site ? `<a href="${esc(h.venueLink(site, e.id, 'festival-page'))}" rel="noopener">${esc(theirs)}</a>` : esc(theirs)}, read ${esc(h.fullDate(readAt))}.</p>` : ''}
+  </section>`
+      : ''
+  }${
     ideas.length || href
       ? `
   <section aria-labelledby="h-with">
@@ -336,7 +352,7 @@ ${h.appCard(`Plan around it`, 'See what’s on that week, borrow a local’s day
         wide: true,
         css: CSS,
         main,
-        graph: coming ? [ldOf(e)] : [],
+        graph: [...(coming ? [ldOf(e)] : []), ...data.big.faq(guide)],
       }),
       today,
     );
