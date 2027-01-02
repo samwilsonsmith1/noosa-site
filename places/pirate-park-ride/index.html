@@ -839,6 +839,12 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* Queensland Parks' alerts (js/park-alerts.js). */
+  .note.al ul { margin: 2px 0 6px; padding: 0; list-style: none; }
+  .note.al li { padding: 7px 0; }
+  .note.al li a { color: var(--ink); font-weight: 500; }
+  .note.al small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .note.al button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   /* A place's own page: its words on the left, what you need to go there on the right. */
   .flow.wide { max-width: none; }
   .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -895,7 +901,8 @@
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
-  .pp-u a { color: inherit; }
+  .pp-u a { display: inline-block; padding: 12px 0; color: inherit; }
+  .pp-u.biz { margin-top: 0; }
   @media (max-width: 999px) {
     .pp { display: block; margin-top: 24px; }
     .pp-s { position: static; margin-top: 28px; }
@@ -963,7 +970,7 @@
     <figure><img src="/img/photos/400/own/biz-pirate-park-ride-2.jpg" alt="Pirate Park kids ride" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: Bike On</figcaption></figure>
     <figure><img src="/img/photos/400/own/biz-pirate-park-ride-3.jpg" alt="Pirate Park kids ride" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: Bike On</figcaption></figure>
   </div>
-  <div class="pp">
+  <div class="pp" data-parks="js/park-alerts.js?v=b40fdf22" data-place="pirate-park-ride">
   <div class="pp-a">
   <p class="chips"><span class="tag">Good with kids</span></p>
   <p class="about">Bike On&#39;s family ride: 16 km with about 100 m of climbing, on shared paths and quiet streets, with one bridge where they ask everyone to walk. From their shop at 12/20 Venture Drive, Noosaville, the path winds through the Lake Doonella wetlands, where herons and pelicans are usually close by, into Tewantin, joins the river at Noosa Marina (cafes and toilets) and follows it over the Doonella bridge and along Hilton Terrace to the pirate ship playground at Lions Park on Gympie Tce, the turnaround, with cafes and ice cream a few steps away. Kids can ride their own bike, a tag-along behind a parent, a trailer (one or two from about 1 to 6, 35 kg together) or a child seat (from about 1 year, up to 16 kg). Bike On says under 12s can&#39;t ride an eBike on roads or paths. They load the route onto your phone with spoken directions and supply helmets. Start from 8:30am and have the bikes back by 4pm.</p>
@@ -1031,7 +1038,8 @@
       </div>
       <div class="app-s" aria-hidden="true"><img src="/img/screen-today.jpg" srcset="/img/screen-today-440.jpg 440w, /img/screen-today.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>
-  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. Something not right? <a href="/business/?place=pirate-park-ride&amp;name=Pirate%20Park%20kids%20ride">Tell us</a>.</p>
+  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. <a href="mailto:noosaapp@gmail.com?subject=Something%20changed%20at%20Pirate%20Park%20kids%20ride&amp;body=%0A%0A%0APirate%20Park%20kids%20ride%20(pirate-park-ride)">Something changed?</a></p>
+  <p class="pp-u biz">Is this your business? <a href="/business/?place=pirate-park-ride&amp;name=Pirate%20Park%20kids%20ride">Suggest an edit</a></p>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1101,6 +1109,7 @@
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/day-trip/">A day trip</a>
       <a href="/long-weekend/">A long weekend</a>
       <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
@@ -1182,7 +1191,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=228284ca" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=73f72ca0" defer data-root="/" data-core="ee414110"></script>
 </body>
 </html>

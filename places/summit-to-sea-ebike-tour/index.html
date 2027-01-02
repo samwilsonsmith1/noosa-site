@@ -839,6 +839,12 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* Queensland Parks' alerts (js/park-alerts.js). */
+  .note.al ul { margin: 2px 0 6px; padding: 0; list-style: none; }
+  .note.al li { padding: 7px 0; }
+  .note.al li a { color: var(--ink); font-weight: 500; }
+  .note.al small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .note.al button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   /* A place's own page: its words on the left, what you need to go there on the right. */
   .flow.wide { max-width: none; }
   .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -895,7 +901,8 @@
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
-  .pp-u a { color: inherit; }
+  .pp-u a { display: inline-block; padding: 12px 0; color: inherit; }
+  .pp-u.biz { margin-top: 0; }
   @media (max-width: 999px) {
     .pp { display: block; margin-top: 24px; }
     .pp-s { position: static; margin-top: 28px; }
@@ -963,7 +970,7 @@
     <figure><img src="/img/photos/400/own/biz-summit-to-sea-ebike-tour-2.jpg" alt="Summit to Sea eBike tour" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: By Earth and Ocean</figcaption></figure>
     <figure><img src="/img/photos/400/own/biz-summit-to-sea-ebike-tour-3.jpg" alt="Summit to Sea eBike tour" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: By Earth and Ocean</figcaption></figure>
   </div>
-  <div class="pp">
+  <div class="pp" data-parks="js/park-alerts.js?v=b40fdf22" data-place="summit-to-sea-ebike-tour">
   <div class="pp-a">
   <p class="chips"><span class="tag">Good with kids</span></p>
   <p class="about">By Earth and Ocean meet you at their shop at 12/20 Venture Drive, Noosaville (free parking), and drive you to Mount Tinbeerwah, where a short walk climbs to the summit lookout. Then it&#39;s down through Tewantin National Park, past the Lake Doonella wetlands to the Noosa River, on sealed paths the whole way and mostly downhill. About three hours all up, with an hour and three quarters to two hours on the bike. The guided tour runs 9am to noon and 1pm to 4pm, $149 a rider in a group of three or more ($179 for one or two), with hotel transfers on most days; it goes ahead once two are booked. The self-guided ride leaves at 9am or 1pm with a GPS route on your phone, from $109, and the bikes are due back by 4pm. Sundays cost 15% more and public holidays 25%. Riders 12 and over ride their own eBike, younger kids ride free on a pillion seat (up to 40 kg), and there&#39;s a private tour for families. It&#39;s easy, but not for anyone learning to ride: the descents are long and the paths are shared with walkers. The company says every eBike rider needs a car licence or learner permit, overseas ones included. Bring water, sunscreen and enclosed shoes.</p>
@@ -1030,7 +1037,8 @@
       </div>
       <div class="app-s" aria-hidden="true"><img src="/img/screen-today.jpg" srcset="/img/screen-today-440.jpg 440w, /img/screen-today.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>
-  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. Something not right? <a href="/business/?place=summit-to-sea-ebike-tour&amp;name=Summit%20to%20Sea%20eBike%20tour">Tell us</a>.</p>
+  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. <a href="mailto:noosaapp@gmail.com?subject=Something%20changed%20at%20Summit%20to%20Sea%20eBike%20tour&amp;body=%0A%0A%0ASummit%20to%20Sea%20eBike%20tour%20(summit-to-sea-ebike-tour)">Something changed?</a></p>
+  <p class="pp-u biz">Is this your business? <a href="/business/?place=summit-to-sea-ebike-tour&amp;name=Summit%20to%20Sea%20eBike%20tour">Suggest an edit</a></p>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1100,6 +1108,7 @@
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/day-trip/">A day trip</a>
       <a href="/long-weekend/">A long weekend</a>
       <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
@@ -1181,7 +1190,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=228284ca" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=73f72ca0" defer data-root="/" data-core="ee414110"></script>
 </body>
 </html>

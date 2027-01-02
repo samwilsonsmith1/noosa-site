@@ -839,6 +839,12 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* Queensland Parks' alerts (js/park-alerts.js). */
+  .note.al ul { margin: 2px 0 6px; padding: 0; list-style: none; }
+  .note.al li { padding: 7px 0; }
+  .note.al li a { color: var(--ink); font-weight: 500; }
+  .note.al small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .note.al button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   /* A place's own page: its words on the left, what you need to go there on the right. */
   .flow.wide { max-width: none; }
   .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -895,7 +901,8 @@
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
-  .pp-u a { color: inherit; }
+  .pp-u a { display: inline-block; padding: 12px 0; color: inherit; }
+  .pp-u.biz { margin-top: 0; }
   @media (max-width: 999px) {
     .pp { display: block; margin-top: 24px; }
     .pp-s { position: static; margin-top: 28px; }
@@ -963,7 +970,7 @@
     <figure><img src="/img/photos/400/teq/full/teq-138354.jpg" alt="Cooloola Sandpatch on the Cooloola Great Walk, Great Sandy National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"><figcaption>Cooloola Sandpatch on the Cooloola Great Walk, Great Sandy National Park, Queensland · Photo courtesy of Tourism and Events Queensland</figcaption></figure>
     <figure><img src="/img/photos/400/teq/full/teq-138356.jpg" alt="Cooloola Sandpatch on the Cooloola Great Walk, Great Sandy National Park, Queensland" width="400" height="300" loading="lazy" decoding="async"><figcaption>Cooloola Sandpatch on the Cooloola Great Walk, Great Sandy National Park, Queensland · Photo courtesy of Tourism and Events Queensland</figcaption></figure>
   </div>
-  <div class="pp">
+  <div class="pp" data-parks="js/park-alerts.js?v=b40fdf22" data-place="cooloola-great-walk">
   <div class="pp-a">
   <p class="about">Queensland Parks&#39; great walk runs 88 km from Maximilian Road on the North Shore up to Carlo Sand Blow at Rainbow Beach, over five days. It climbs the Cooloola sand mass, crosses the Cooloola Sand Patch with views over the Upper Noosa River lakes, then follows the river to the walkers&#39; camps. A longer last day can take the beach to Double Island Point instead. It&#39;s a grade 4 track with very soft sand and steep sections, remote, with help hours away. Camps must be booked ahead (one night each, groups of up to six), and Parks advises walking in a small group, carrying a map and treating the tank water. Parks closes the walk over summer: this time from 1 December 2026 to 28 February 2027. Check park alerts before you go (Queensland Parks, 13 Nov 2026).</p>
   </div>
@@ -1033,7 +1040,7 @@
       </div>
       <div class="app-s" aria-hidden="true"><img src="/img/screen-today.jpg" srcset="/img/screen-today-440.jpg 440w, /img/screen-today.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>
-  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. Something not right? <a href="/business/?place=cooloola-great-walk&amp;name=Cooloola%20Great%20Walk">Tell us</a>.</p>
+  <p class="pp-u">Checked 13 November 2026. <a href="mailto:noosaapp@gmail.com?subject=Something%20changed%20at%20Cooloola%20Great%20Walk&amp;body=%0A%0A%0ACooloola%20Great%20Walk%20(cooloola-great-walk)">Something changed?</a></p>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1100,6 +1107,7 @@
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/day-trip/">A day trip</a>
       <a href="/long-weekend/">A long weekend</a>
       <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
@@ -1181,7 +1189,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=228284ca" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=73f72ca0" defer data-root="/" data-core="ee414110"></script>
 </body>
 </html>

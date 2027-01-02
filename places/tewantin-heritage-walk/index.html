@@ -839,6 +839,12 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* Queensland Parks' alerts (js/park-alerts.js). */
+  .note.al ul { margin: 2px 0 6px; padding: 0; list-style: none; }
+  .note.al li { padding: 7px 0; }
+  .note.al li a { color: var(--ink); font-weight: 500; }
+  .note.al small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .note.al button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   /* A place's own page: its words on the left, what you need to go there on the right. */
   .flow.wide { max-width: none; }
   .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -895,7 +901,8 @@
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
-  .pp-u a { color: inherit; }
+  .pp-u a { display: inline-block; padding: 12px 0; color: inherit; }
+  .pp-u.biz { margin-top: 0; }
   @media (max-width: 999px) {
     .pp { display: block; margin-top: 24px; }
     .pp-s { position: static; margin-top: 28px; }
@@ -961,7 +968,7 @@
   <div class="gallery one" id="top-photo" data-shots="js/photos.js?v=9c4be9bf" data-name="Tewantin Heritage Walk" data-all="[{&quot;u&quot;:&quot;img/photos/400/free/war-memorial.jpg&quot;,&quot;a&quot;:&quot;Tewantin War Memorial, Poinciana Avenue&quot;,&quot;c&quot;:&quot;Pictured: Tewantin War Memorial, Poinciana Avenue · Photo: Kgbo, CC BY-SA 4.0, cropped&quot;}]">
     <figure><img src="/img/photos/400/free/war-memorial.jpg" alt="Tewantin War Memorial, Poinciana Avenue" width="400" height="300" fetchpriority="high" decoding="async" style="object-position: 50% 20%"><figcaption>Pictured: Tewantin War Memorial, Poinciana Avenue · <a href="https://commons.wikimedia.org/wiki/File:Tewantin_War_Memorial%2C_Queensland%2C_2022%2C_02.jpg" rel="noopener">Photo: Kgbo</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a>, cropped</figcaption></figure>
   </div>
-  <div class="pp">
+  <div class="pp" data-parks="js/park-alerts.js?v=b40fdf22" data-place="tewantin-heritage-walk">
   <div class="pp-a">
   <p class="about">A free, self-guided heritage loop around old Tewantin, looked after by Noosa Council. It starts and finishes at Parkyn Hut, the visitor information centre at 120 Poinciana Avenue, where the trailhead sign has the map. The 18 sites tell of the river&#39;s timber days, with Tait&#39;s Jetty and the old mill and town wharf along the riverside path, a shell midden site, and Parkyn&#39;s Boat Shed at the marina, then back through town past Martin&#39;s Tewantin Hotel, the Soldiers Memorial Hall, the Mayfair Theatre, Read&#39;s General Store and the Royal Mail Hotel. It&#39;s an easy circuit of about an hour. Printed maps are at Noosa libraries and Council offices, or take a photo of the sign.</p>
   </div>
@@ -1016,7 +1023,7 @@
       </div>
       <div class="app-s" aria-hidden="true"><img src="/img/screen-today.jpg" srcset="/img/screen-today-440.jpg 440w, /img/screen-today.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>
-  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. Something not right? <a href="/business/?place=tewantin-heritage-walk&amp;name=Tewantin%20Heritage%20Walk">Tell us</a>.</p>
+  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. <a href="mailto:noosaapp@gmail.com?subject=Something%20changed%20at%20Tewantin%20Heritage%20Walk&amp;body=%0A%0A%0ATewantin%20Heritage%20Walk%20(tewantin-heritage-walk)">Something changed?</a></p>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1078,6 +1085,7 @@
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/day-trip/">A day trip</a>
       <a href="/long-weekend/">A long weekend</a>
       <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
@@ -1159,7 +1167,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=228284ca" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=73f72ca0" defer data-root="/" data-core="ee414110"></script>
 </body>
 </html>

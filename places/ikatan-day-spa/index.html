@@ -839,6 +839,12 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* Queensland Parks' alerts (js/park-alerts.js). */
+  .note.al ul { margin: 2px 0 6px; padding: 0; list-style: none; }
+  .note.al li { padding: 7px 0; }
+  .note.al li a { color: var(--ink); font-weight: 500; }
+  .note.al small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .note.al button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   /* A place's own page: its words on the left, what you need to go there on the right. */
   .flow.wide { max-width: none; }
   .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -895,7 +901,8 @@
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
-  .pp-u a { color: inherit; }
+  .pp-u a { display: inline-block; padding: 12px 0; color: inherit; }
+  .pp-u.biz { margin-top: 0; }
   @media (max-width: 999px) {
     .pp { display: block; margin-top: 24px; }
     .pp-s { position: static; margin-top: 28px; }
@@ -964,7 +971,7 @@
     <figure><img src="/img/photos/400/own/biz-ikatan-day-spa-2.jpg" alt="Ikatan Balinese Day Spa" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: Ikatan Balinese Day Spa</figcaption></figure>
     <figure><img src="/img/photos/400/own/biz-ikatan-day-spa-3.jpg" alt="Ikatan Balinese Day Spa" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: Ikatan Balinese Day Spa</figcaption></figure>
   </div>
-  <div class="pp">
+  <div class="pp" data-parks="js/park-alerts.js?v=b40fdf22" data-place="ikatan-day-spa">
   <div class="pp-a">
   <p class="about">A Balinese-style day spa at 46 Grays Road, Doonan, in the hinterland about 15 minutes from Noosaville, with private treatment villas and garden rooms set in tropical gardens. The treatments are about slowing down: Balinese and relaxation massages, facials, body treatments, pregnancy massage and full-day retreats, but no deep tissue or remedial massage. Phones go on flight mode, and babies, children and pets can&#39;t come in while you have a treatment; teens under 16 can have their own if an adult with them is having one too. Open Monday to Saturday, 9am to 6pm, closed Sundays and public holidays. Send a booking request on their site, or call if you&#39;d like to go within 24 hours.</p>
   </div>
@@ -1025,7 +1032,8 @@
       </div>
       <div class="app-s" aria-hidden="true"><img src="/img/screen-today.jpg" srcset="/img/screen-today-440.jpg 440w, /img/screen-today.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>
-  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. Something not right? <a href="/business/?place=ikatan-day-spa&amp;name=Ikatan%20Balinese%20Day%20Spa">Tell us</a>.</p>
+  <p class="pp-u">Checked 28 December 2026. <a href="mailto:noosaapp@gmail.com?subject=Something%20changed%20at%20Ikatan%20Balinese%20Day%20Spa&amp;body=%0A%0A%0AIkatan%20Balinese%20Day%20Spa%20(ikatan-day-spa)">Something changed?</a></p>
+  <p class="pp-u biz">Is this your business? <a href="/business/?place=ikatan-day-spa&amp;name=Ikatan%20Balinese%20Day%20Spa">Suggest an edit</a></p>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1110,6 +1118,7 @@
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/day-trip/">A day trip</a>
       <a href="/long-weekend/">A long weekend</a>
       <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
@@ -1191,7 +1200,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=228284ca" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=73f72ca0" defer data-root="/" data-core="ee414110"></script>
 </body>
 </html>

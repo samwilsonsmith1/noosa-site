@@ -839,6 +839,12 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* Queensland Parks' alerts (js/park-alerts.js). */
+  .note.al ul { margin: 2px 0 6px; padding: 0; list-style: none; }
+  .note.al li { padding: 7px 0; }
+  .note.al li a { color: var(--ink); font-weight: 500; }
+  .note.al small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .note.al button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   /* A place's own page: its words on the left, what you need to go there on the right. */
   .flow.wide { max-width: none; }
   .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -895,7 +901,8 @@
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
-  .pp-u a { color: inherit; }
+  .pp-u a { display: inline-block; padding: 12px 0; color: inherit; }
+  .pp-u.biz { margin-top: 0; }
   @media (max-width: 999px) {
     .pp { display: block; margin-top: 24px; }
     .pp-s { position: static; margin-top: 28px; }
@@ -961,7 +968,7 @@
   <div class="gallery one" id="top-photo" data-shots="js/photos.js?v=9c4be9bf" data-name="Sunny Jeeps" data-all="[{&quot;u&quot;:&quot;img/photos/400/teq/full/teq-133026.jpg&quot;,&quot;a&quot;:&quot;Noosa North Shore, Queensland&quot;,&quot;c&quot;:&quot;Pictured: Noosa North Shore, Queensland · Photo courtesy of Tourism and Events Queensland&quot;}]">
     <figure><img src="/img/photos/400/teq/full/teq-133026.jpg" alt="Noosa North Shore, Queensland" width="400" height="300" fetchpriority="high" decoding="async"><figcaption>Pictured: Noosa North Shore, Queensland · Photo courtesy of Tourism and Events Queensland</figcaption></figure>
   </div>
-  <div class="pp">
+  <div class="pp" data-parks="js/park-alerts.js?v=b40fdf22" data-place="sunny-jeeps">
   <div class="pp-a">
   <p class="about">Private 4WD tours in a Jeep with your own guide, for up to four people, so nobody in the group has to drive. The beach day runs up Teewah Beach on the North Shore to Double Island Point, with lookouts, wildlife and a walk to the lighthouse if you like; the full day carries on along the Great Beach Drive to Rainbow Beach and the Carlo Sand Blow. The rainforest day heads into Conondale National Park for Booloumba Falls and Booloumba Creek, on 4WD tracks a normal car can&#39;t take, with a stop at Kenilworth on the way, and there&#39;s a hinterland waterfalls day too. Half days are about four hours; full days are about eight and come with a picnic lunch. They pick you up from your Noosa accommodation, and beach permits and park fees are included. A car seat can be supplied for kids under seven. There are no lifeguards up the beach or at the creeks. Book online or call them.</p>
   </div>
@@ -1020,7 +1027,8 @@
       </div>
       <div class="app-s" aria-hidden="true"><img src="/img/screen-today.jpg" srcset="/img/screen-today-440.jpg 440w, /img/screen-today.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>
-  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. Something not right? <a href="/business/?place=sunny-jeeps&amp;name=Sunny%20Jeeps">Tell us</a>.</p>
+  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. <a href="mailto:noosaapp@gmail.com?subject=Something%20changed%20at%20Sunny%20Jeeps&amp;body=%0A%0A%0ASunny%20Jeeps%20(sunny-jeeps)">Something changed?</a></p>
+  <p class="pp-u biz">Is this your business? <a href="/business/?place=sunny-jeeps&amp;name=Sunny%20Jeeps">Suggest an edit</a></p>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1084,6 +1092,7 @@
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/day-trip/">A day trip</a>
       <a href="/long-weekend/">A long weekend</a>
       <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
@@ -1165,7 +1174,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=228284ca" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=73f72ca0" defer data-root="/" data-core="ee414110"></script>
 </body>
 </html>

@@ -839,6 +839,12 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* Queensland Parks' alerts (js/park-alerts.js). */
+  .note.al ul { margin: 2px 0 6px; padding: 0; list-style: none; }
+  .note.al li { padding: 7px 0; }
+  .note.al li a { color: var(--ink); font-weight: 500; }
+  .note.al small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .note.al button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   /* A place's own page: its words on the left, what you need to go there on the right. */
   .flow.wide { max-width: none; }
   .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -895,7 +901,8 @@
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
-  .pp-u a { color: inherit; }
+  .pp-u a { display: inline-block; padding: 12px 0; color: inherit; }
+  .pp-u.biz { margin-top: 0; }
   @media (max-width: 999px) {
     .pp { display: block; margin-top: 24px; }
     .pp-s { position: static; margin-top: 28px; }
@@ -963,7 +970,7 @@
     <figure><img src="/img/photos/400/own/biz-lake-weyba-forest-loop-2.jpg" alt="Lake Weyba and forest loop" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: Bike On</figcaption></figure>
     <figure><img src="/img/photos/400/own/biz-lake-weyba-forest-loop-3.jpg" alt="Lake Weyba and forest loop" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: Bike On</figcaption></figure>
   </div>
-  <div class="pp">
+  <div class="pp" data-parks="js/park-alerts.js?v=b40fdf22" data-place="lake-weyba-forest-loop">
   <div class="pp-a">
   <p class="about">Bike On&#39;s self-guided mountain bike loop: 41 km with about 360 m of climbing, nearly two thirds of it on dirt, and nothing technical. From their shop at 12/20 Venture Drive, Noosaville, the Powerline Track and Wooroi Forest Drive take you into Tewantin National Park, under blackbutt and flooded gum in koala country, then across the Eumundi Noosa Road onto Doonan&#39;s gravel back roads to Weyba Downs. A path follows the western shore of Lake Weyba, where pelicans, ospreys and sea eagles work the shallows and stingrays cross the sand flats in the warmer months, before the loop rounds the south of the lake and heads home through the national park and the Lake Doonella pathway. Two short sections, about 1 km in all, are on the Eumundi Noosa Road. They suggest a mountain bike, as a lot of the tracks are sandy, and say it&#39;s for confident riders. They load the route onto your phone with spoken directions; phone mounts don&#39;t come with their mountain bikes. Mountain bikes from $45 a day, back by 4pm.</p>
   </div>
@@ -1030,7 +1037,8 @@
       </div>
       <div class="app-s" aria-hidden="true"><img src="/img/screen-today.jpg" srcset="/img/screen-today-440.jpg 440w, /img/screen-today.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>
-  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. Something not right? <a href="/business/?place=lake-weyba-forest-loop&amp;name=Lake%20Weyba%20and%20forest%20loop">Tell us</a>.</p>
+  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. <a href="mailto:noosaapp@gmail.com?subject=Something%20changed%20at%20Lake%20Weyba%20and%20forest%20loop&amp;body=%0A%0A%0ALake%20Weyba%20and%20forest%20loop%20(lake-weyba-forest-loop)">Something changed?</a></p>
+  <p class="pp-u biz">Is this your business? <a href="/business/?place=lake-weyba-forest-loop&amp;name=Lake%20Weyba%20and%20forest%20loop">Suggest an edit</a></p>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1100,6 +1108,7 @@
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/day-trip/">A day trip</a>
       <a href="/long-weekend/">A long weekend</a>
       <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
@@ -1181,7 +1190,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=228284ca" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=73f72ca0" defer data-root="/" data-core="ee414110"></script>
 </body>
 </html>

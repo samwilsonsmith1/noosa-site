@@ -839,6 +839,12 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* Queensland Parks' alerts (js/park-alerts.js). */
+  .note.al ul { margin: 2px 0 6px; padding: 0; list-style: none; }
+  .note.al li { padding: 7px 0; }
+  .note.al li a { color: var(--ink); font-weight: 500; }
+  .note.al small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .note.al button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   /* A place's own page: its words on the left, what you need to go there on the right. */
   .flow.wide { max-width: none; }
   .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -895,7 +901,8 @@
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
-  .pp-u a { color: inherit; }
+  .pp-u a { display: inline-block; padding: 12px 0; color: inherit; }
+  .pp-u.biz { margin-top: 0; }
   @media (max-width: 999px) {
     .pp { display: block; margin-top: 24px; }
     .pp-s { position: static; margin-top: 28px; }
@@ -964,7 +971,7 @@
     <figure><img src="/img/photos/400/own/biz-o-boat-hire-2.jpg" alt="O Boat Hire" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: O Boat Hire</figcaption></figure>
     <figure><img src="/img/photos/400/own/biz-o-boat-hire-3.jpg" alt="O Boat Hire" width="400" height="300" loading="lazy" decoding="async"><figcaption>Photo: O Boat Hire</figcaption></figure>
   </div>
-  <div class="pp">
+  <div class="pp" data-parks="js/park-alerts.js?v=b40fdf22" data-place="o-boat-hire">
   <div class="pp-a">
   <p class="chips"><span class="tag">Water view</span><span class="tag">Dog friendly</span></p>
   <p class="about">O Boat Hire is at 222 Gympie Terrace, Noosaville, behind the tennis court, with all-day parking by the shop. The fleet runs from barbecue pontoons for 6 to 15 people to cuddy cabs, front runners, fishing and crabbing boats, kayaks, paddleboards and jet skis. Every pontoon has a barbecue, fuel is included, and kids&#39; life jackets are free. The company says no boat licence is needed for 12 people or fewer; 13 or more need one. Boats can go upriver as far as the entrance to Lake Cootharaba, and dogs are welcome. The shop sells bait, tackle, ice, snacks and coffee. Open weekdays 7:30am to 5:30pm and weekends from 7am, with starts up to 5pm and returns up to 6pm over the Christmas holidays. Book by phone or the enquiry form on their site.</p>
@@ -1024,7 +1031,8 @@
       </div>
       <div class="app-s" aria-hidden="true"><img src="/img/screen-today.jpg" srcset="/img/screen-today-440.jpg 440w, /img/screen-today.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>
-  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. Something not right? <a href="/business/?place=o-boat-hire&amp;name=O%20Boat%20Hire">Tell us</a>.</p>
+  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. <a href="mailto:noosaapp@gmail.com?subject=Something%20changed%20at%20O%20Boat%20Hire&amp;body=%0A%0A%0AO%20Boat%20Hire%20(o-boat-hire)">Something changed?</a></p>
+  <p class="pp-u biz">Is this your business? <a href="/business/?place=o-boat-hire&amp;name=O%20Boat%20Hire">Suggest an edit</a></p>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1117,6 +1125,7 @@
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/day-trip/">A day trip</a>
       <a href="/long-weekend/">A long weekend</a>
       <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
@@ -1198,7 +1207,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=228284ca" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=73f72ca0" defer data-root="/" data-core="ee414110"></script>
 </body>
 </html>

@@ -839,6 +839,12 @@
   .btn.line:hover { background: var(--ink); color: #fff; }
   .note { margin: 14px 0 0; padding: 16px 20px; background: var(--tint); border-radius: 16px; font-size: 15px; color: var(--ink-soft); }
   .note strong { display: block; color: var(--ink); }
+  /* Queensland Parks' alerts (js/park-alerts.js). */
+  .note.al ul { margin: 2px 0 6px; padding: 0; list-style: none; }
+  .note.al li { padding: 7px 0; }
+  .note.al li a { color: var(--ink); font-weight: 500; }
+  .note.al small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .note.al button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--laguna); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   /* A place's own page: its words on the left, what you need to go there on the right. */
   .flow.wide { max-width: none; }
   .pp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -895,7 +901,8 @@
   .pp .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .pp-n { margin: 22px 0 0; }
   .pp-u { margin: 32px 0 0; font-size: 13px; color: var(--muted); }
-  .pp-u a { color: inherit; }
+  .pp-u a { display: inline-block; padding: 12px 0; color: inherit; }
+  .pp-u.biz { margin-top: 0; }
   @media (max-width: 999px) {
     .pp { display: block; margin-top: 24px; }
     .pp-s { position: static; margin-top: 28px; }
@@ -961,7 +968,7 @@
   <div class="gallery one" id="top-photo" data-shots="js/photos.js?v=9c4be9bf" data-name="Charlie Moreland" data-all="[{&quot;u&quot;:&quot;img/photos/400/free/charlie-moreland.jpg&quot;,&quot;a&quot;:&quot;The creek near the camping area&quot;,&quot;c&quot;:&quot;The creek near the camping area · Photo: Kgbo, CC BY-SA 4.0, cropped&quot;}]">
     <figure><img src="/img/photos/400/free/charlie-moreland.jpg" alt="The creek near the camping area" width="400" height="300" fetchpriority="high" decoding="async"><figcaption>The creek near the camping area · <a href="https://commons.wikimedia.org/wiki/File:Conondale_National_Park%2C_Queensland%2C_2023%2C_01.jpg" rel="noopener">Photo: Kgbo</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a>, cropped</figcaption></figure>
   </div>
-  <div class="pp">
+  <div class="pp" data-parks="js/park-alerts.js?v=b40fdf22" data-place="charlie-moreland">
   <div class="pp-a">
   <p class="chips"><span class="tag">No lifeguards here</span></p>
   <p class="about">Queensland Parks&#39; camping and day-use area beside Little Yabba Creek in Imbil State Forest: 6.2 km from Kenilworth along the Maleny-Kenilworth Road, then 5 km on Sunday Creek Road. A normal two-wheel-drive car gets in coming from the east on Sunday Creek Road, which is unsealed with a concrete causeway over the creek; take care in the wet, as heavy rain floods crossings, and check park alerts before you go. The Fig tree walk is a 780 m circuit under 150-year-old Moreton Bay figs, the Little Yabba circuit follows the creek for 1.5 km, and carrying on around the Piccabeen circuit makes 3.3 km, about 2 hours. Flushing toilets; bring drinking water. There are no lifeguards: Parks warns never to dive into creeks or rock pools. No dogs and no phone coverage. Camping must be booked ahead (Queensland Parks, 4 Nov 2026).</p>
@@ -1019,7 +1026,7 @@
       </div>
       <div class="app-s" aria-hidden="true"><img src="/img/screen-today.jpg" srcset="/img/screen-today-440.jpg 440w, /img/screen-today.jpg 782w" sizes="232px" alt="" width="782" height="1700" loading="lazy" decoding="async"></div>
     </div>
-  <p class="pp-u">Updated <time datetime="2027-01-02">Saturday 2 January 2027</time>. Something not right? <a href="/business/?place=charlie-moreland&amp;name=Charlie%20Moreland">Tell us</a>.</p>
+  <p class="pp-u">Checked 4 November 2026. <a href="mailto:noosaapp@gmail.com?subject=Something%20changed%20at%20Charlie%20Moreland&amp;body=%0A%0A%0ACharlie%20Moreland%20(charlie-moreland)">Something changed?</a></p>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1084,6 +1091,7 @@
     </nav>
     <nav class="fl" aria-label="Plan a day">
       <p>Plan a day</p>
+      <a href="/day-trip/">A day trip</a>
       <a href="/long-weekend/">A long weekend</a>
       <a href="/plan/">Make a day of it</a>
       <a href="/ideas/">Ideas for a day</a>
@@ -1165,7 +1173,7 @@
   });
 })();
 </script>
-<script src="/js/noosa.js?v=f62e5e43" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
+<script src="/js/noosa.js?v=228284ca" defer data-root="/" data-trip="js/trip.js?v=cbc365c9" data-touch="js/touch.js?v=98bc9d78" data-google="js/google-photos.js?v=68e3fe99"></script>
 <script src="/js/lang.js?v=73f72ca0" defer data-root="/" data-core="ee414110"></script>
 </body>
 </html>
