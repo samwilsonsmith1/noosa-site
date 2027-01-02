@@ -657,6 +657,43 @@
   }, 5000);
 })();
 
+// ---------------------------------------------------------------- the next page, a moment early
+//
+// A pointer resting on a link, or a finger landing on one, means its page is likely next, so the page
+// is fetched then and not after the tap. Only the page itself is fetched: nothing in it runs or counts
+// until it's really opened. Never for someone saving data or on a slow connection.
+(() => {
+  const d = document;
+  const net = navigator.connection || {};
+  if (net.saveData || /2g$|^3g$/.test(net.effectiveType || '')) return;
+  if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+    const s = d.createElement('script');
+    s.type = 'speculationrules';
+    s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.*' } }, { not: { selector_matches: '[href^="#"], [target="_blank"], [download]' } }] }, eagerness: 'moderate' }] });
+    d.head.append(s);
+    return;
+  }
+  // Safari and Firefox: the same by hand, into the browser's own store of pages (they're kept ten minutes).
+  const got = new Set([location.pathname]);
+  let wait;
+  const ahead = (a) => {
+    if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || /\.\w+$/.test(u.pathname) || got.has(u.pathname + u.search)) return;
+    got.add(u.pathname + u.search);
+    fetch(u.pathname + u.search, { credentials: 'same-origin', priority: 'low' }).catch(() => {});
+  };
+  const soon = (ms) => (e) => {
+    clearTimeout(wait);
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (a) wait = setTimeout(ahead, ms, a);
+  };
+  const not = () => clearTimeout(wait);
+  d.addEventListener('mouseover', soon(80), { passive: true });
+  d.addEventListener('touchstart', soon(50), { passive: true });
+  d.addEventListener('touchmove', not, { passive: true }); // a scroll, not a tap
+})();
+
 // ---------------------------------------------------------------- counting visits
 //
 // One count for each page opened (Sam, 2 Jan 2027: "Add the counter"), so we can see everyone and

@@ -36,8 +36,7 @@
   const first = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
   const english = picked ? picked === 'en' : /^en\b/i.test(first);
 
-  const json = (path) => fetch(root + path).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${path} ${r.status}`))));
-  const list$ = () => json('lang/index.json');
+  const json = (path, asked) => (asked || fetch(root + path)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${path} ${r.status}`))));
 
   // ---------------------------------------------------------------- swapping the words
 
@@ -224,10 +223,13 @@
     });
 
   async function run() {
-    const list = await list$();
+    // The page's own script tag says which languages there are, so the words are asked for straight
+    // away, beside the list (which only the switch needs) and not after it.
+    const list$ = json('lang/index.json');
+    list$.catch(() => {});
     let lang = 'en';
     if (!english) {
-      const codes = Object.keys(list);
+      const codes = me && me.dataset.langs ? me.dataset.langs.split(' ') : Object.keys(await list$);
       for (const l of picked ? [picked] : navigator.languages || [first]) {
         const hit = match(l, codes);
         if (hit) {
@@ -238,10 +240,11 @@
     }
     if (lang !== 'en') {
       try {
-        const v = list[lang];
+        // Already on their way, where the top of the page could tell which they'd be (wordsHead in scripts/build-pages.mjs).
+        const early = w.noosaWords && w.noosaWords.lang === lang ? w.noosaWords : {};
         const [app, site] = await Promise.all([
-          json(`lang/${lang}.json?v=${v.v}`),
-          v.s ? json(`lang/site/${lang}.json?v=${v.s}`) : { words: {} },
+          json(`lang/${lang}.json`, early.app),
+          json(`lang/site/${lang}.json`, early.site).catch(() => ({ words: {} })),
           script(`js/lang-core.js?v=${me.dataset.core || ''}`),
         ]);
         start(lang, app, site);
@@ -250,6 +253,7 @@
         d.documentElement.lang = 'en-AU';
       }
     }
+    const list = await list$;
     css();
     const foot = d.querySelector('.foot-b');
     const nav = d.querySelector('#nav');
