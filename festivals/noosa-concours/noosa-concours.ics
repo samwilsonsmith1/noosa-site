@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Noosa App//Festivals//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:noosa-concours-2027-07-17@noosaapp.com.au
+DTSTAMP:20270717T000000Z
+DTSTART;VALUE=DATE:20270717
+DTEND;VALUE=DATE:20270718
+SUMMARY:Noosa Concours d’Elegance
+LOCATION:Hastings Street\, Noosa\, Queensland
+DESCRIPTION:Fine cars all down Hastings Street.\nhttps://noosaapp.com.au/fe
+ stivals/noosa-concours/
+URL:https://noosaapp.com.au/festivals/noosa-concours/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

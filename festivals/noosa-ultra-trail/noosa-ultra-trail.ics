@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Noosa App//Festivals//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:noosa-ultra-trail-2027-03-20@noosaapp.com.au
+DTSTAMP:20270320T000000Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:Noosa Ultra-Trail
+LOCATION:Noosa District Sports Complex\, Tewantin\, Noosa\, Queensland
+DESCRIPTION:Trail running\, 15 to 100 km.\nhttps://noosaapp.com.au/festival
+ s/noosa-ultra-trail/
+URL:https://noosaapp.com.au/festivals/noosa-ultra-trail/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -176,6 +176,35 @@
           "item": "https://noosaapp.com.au/festivals/christmas-on-hastings/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What was on in 2026?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Santa on Main Beach for four arvos, 16 to 19 December, and Sunset Carols on the sand on Friday 18 December. Photos with Santa could be booked ahead on Eventbrite."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When is it in 2027?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Dates aren’t out. In 2026 it was the week before Christmas."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What about Christmas Day itself?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "We keep a page on who’s open, lunch bookings and buses."
+          }
+        }
+      ]
     }
   ]
 }
@@ -948,7 +977,21 @@
     .about { font-size: 16px; }
     .cols { columns: 1; }
   }
+  .qa { margin: 0; padding: 4px 24px; list-style: none; background: var(--surface); border-radius: 20px; }
+  .qa > li { padding: 20px 0; border-top: 1px solid var(--hairline); }
+  .qa > li:first-child { border-top: 0; }
+  .qa h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+  .qa p { margin: 6px 0 0; max-width: 42em; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+  .qa .src { font-size: 14px; color: var(--muted); }
+  .qa .src a { color: inherit; }
+  .qa .times { margin: 12px 0 0; padding: 0; list-style: none; max-width: 34em; font-size: 15px; line-height: 1.5; }
+  .qa .times li { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 16px; padding: 8px 0; border-top: 1px solid var(--hairline); color: var(--ink-soft); }
+  .qa .times b { font-weight: 600; color: var(--ink); }
+  .qa .times .s { display: block; font-size: 14px; color: var(--muted); }
+  h3.sub { margin: 28px 0 12px; font-size: 17px; font-weight: 600; }
+  @media (max-width: 699px) { .qa { padding: 2px 18px; } }
 
+  .pp-b > .guide { margin-bottom: 40px; }
   .fest-when { margin: 14px 0 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
   .fest-when span { margin-left: 10px; font-size: 14px; font-weight: 600; letter-spacing: 0; vertical-align: 2px; }
 </style>
@@ -1004,6 +1047,24 @@
     </dl>
   </aside>
   <div class="pp-b">
+  <section class="guide" aria-labelledby="h-know">
+    <h2 id="h-know">How the last one went</h2>
+      <ul class="qa">
+        <li>
+          <h3>What was on in 2026?</h3>
+          <p>Santa on Main Beach for four arvos, 16 to 19 December, and Sunset Carols on the sand on Friday 18 December. Photos with Santa could be booked ahead on Eventbrite.</p>
+        </li>
+        <li>
+          <h3>When is it in 2027?</h3>
+          <p>Dates aren’t out. In 2026 it was the week before Christmas.</p>
+        </li>
+        <li>
+          <h3>What about Christmas Day itself?</h3>
+          <p>We keep a page on who’s open, lunch bookings and buses. <a href="/christmas-day/">Christmas Day in Noosa</a>.</p>
+        </li>
+      </ul>
+    <p class="count">Details from <a href="https://hastingsstnoosa.com.au/christmas-on-hastings-street/?utm_source=noosaapp&amp;utm_medium=referral&amp;utm_campaign=festival-page&amp;utm_content=christmas-on-hastings" rel="noopener">the Hastings Street Association</a>, read Saturday 2 January 2027.</p>
+  </section>
   <section aria-labelledby="h-with">
     <h2 id="h-with">While you’re there</h2>
     <ul class="plain">
@@ -1036,13 +1097,13 @@
             <div class="g-c">Photo: Globalsurfwiki, CC BY-SA 4.0</div>
           </div>
         </a></li>
-        <li><a class="g" href="/festivals/runaway-noosa-marathon/">
-          <div class="g-p"><img src="/img/photos/400/teq/full/teq-160484.jpg" alt="Main Beach, Noosa Heads, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
+        <li><a class="g" href="/festivals/noosa-ultra-trail/">
+          <div class="g-p"><img src="/img/photos/400/teq/full/teq-143236.jpg" alt="Mount Cooroora on the skyline, Noosa Hinterland, Queensland" width="400" height="300" loading="lazy" decoding="async"></div>
           <div class="g-b">
-            <div class="g-o">22 May 2027</div>
-            <h3 class="g-t">Runaway Noosa Marathon</h3>
-            <div class="g-s">Starts and finishes in Noosa Heads.</div>
-            <div class="g-m">Noosa Heads · In 5 months</div>
+            <div class="g-o">20 March 2027</div>
+            <h3 class="g-t">Noosa Ultra-Trail</h3>
+            <div class="g-s">Trail running, 15 to 100 km.</div>
+            <div class="g-m">Noosa District Sports Complex, Tewantin · In 3 months</div>
             <div class="g-c">Photo courtesy of Tourism and Events Queensland</div>
           </div>
         </a></li>
