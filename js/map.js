@@ -66,11 +66,11 @@
   const pad = () => {
     const wide = beside.matches;
     const card = $('.mp-card', box);
-    const line = ride || park;
-    const tall = !card.hidden && (!wide || (line && W <= 800)) ? card.offsetHeight + 24 : 0;
+    const line = ride || park || fleet;
+    const tall = !card.hidden && (!wide || (line && W <= 800)) ? card.offsetHeight + (fleet ? 48 : 24) : 0;
     // On a wide screen the card stands at the left, so a ferry or bus line goes beside it.
     const side = wide && line && !card.hidden && W > 800 ? card.offsetWidth + 60 : 40;
-    return { t: park ? 84 : wide ? 40 : 20, r: wide ? 70 : 40, b: Math.max(40, tall), l: side };
+    return { t: park ? 84 : wide || fleet ? 40 : 20, r: wide ? 70 : 40, b: Math.max(40, tall), l: side };
   };
   const minScale = () => Math.max(W / (G.w * 1.3), H / G.h);
   function hold() {
@@ -179,6 +179,7 @@
   let route; // the picked walk, or the ferry's or the bus's way: { path, stops, c, ways }
   let ride; // the ferry or the free bus, when it's up: { kind, at } and `at` the stop picked, if one is
   let park; // parking, when it's up: { id, stay, when, now, spots } (js/parking.js)
+  let fleet; // the live buses, when they're up: { id, trip, on, buses } and `id` the bus picked, `trip` a planned one
   let you; // where the visitor is, once they've asked
   const shown = new Map(); // a word on the map -> how far it has faded in
   let moving = false;
@@ -362,6 +363,7 @@
   function words(z) {
     const taken = pins.filter((p) => p.e.isConnected).map((p) => {
       const [x, y] = [toX(p.x), toY(p.y)];
+      if (p.bus) return [x - 25, y - 17, x + 25, y + 17];
       if (p.stop) return [x - 14, y - 14, x + 14, y + 14];
       if (p.lot) return [x - 21, y - 21, x + 21, y + 21];
       return p.of.length > 1 ? [x - 22, y - 22, x + 22, y + 22] : [x - 19, y - 42, x + 19, y + 3];
@@ -399,9 +401,10 @@
       return true;
     };
     // The ferry's and the bus's stops: under the stop, or wherever beside it has room.
-    if (ride) {
+    if (ride || fleet) {
       const font = '600 12.5px Manrope, sans-serif';
       for (const p of [...pins].sort((a, b) => !!b.on - !!a.on)) {
+        if (!p.name) continue;
         const [x, y] = [toX(p.x), toY(p.y)];
         if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue;
         const half = wideOf(p.name, font) / 2 + 3;
@@ -424,7 +427,7 @@
     if (z >= 14.6 || (picks && picks.size && z >= 12.8)) {
       const font = '600 12.5px Manrope, sans-serif';
       for (const p of pins) {
-        if (p.stop || p.lot || p.on || p.of.length > 1 || !p.e.isConnected) continue;
+        if (p.stop || p.lot || p.bus || p.on || p.of.length > 1 || !p.e.isConnected) continue;
         const [x, y] = [toX(p.x), toY(p.y) + 13];
         if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue;
         const half = wideOf(p.of[0].n, font) / 2 + 3;
@@ -666,6 +669,7 @@
       } else {
         tapAt = e.timeStamp;
         if (park) park.id && pickPark(undefined);
+        else if (fleet) fleet.id && pickBus(undefined);
         else if (picked || ride) pick(undefined);
       }
     }
@@ -711,7 +715,8 @@
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (park && park.id) pickPark(undefined);
-    else if (picked || park) pick(undefined);
+    else if (fleet && fleet.id) pickBus(undefined);
+    else if (picked || park || fleet) pick(undefined);
   });
 
   // ---------------------------------------------------------------- pins
@@ -903,16 +908,17 @@
     const now = performance.now();
     sliding = false;
     const step = Math.round(zoomOf(V.s) * 2) / 2;
-    const key = park ? `park|${park.id}|${park.stay}|${park.now.date}|${park.now.mins}|${park.now.surfUp}|${step}` : ride ? `${ride.kind}|${ride.at}` : `${step}|${picked ? picked.i : ''}|${mode}|${list.length}`;
+    const key = fleet ? `buses|${fleet.id}|${fleet.on}|${fleet.turn}` : park ? `park|${park.id}|${park.stay}|${park.now.date}|${park.now.mins}|${park.now.surfUp}|${step}` : ride ? `${ride.kind}|${ride.at}` : `${step}|${picked ? picked.i : ''}|${mode}|${list.length}`;
     if (force || key !== grouped) {
       grouped = key;
       const was = new Map(pins.map((p) => [p.key, p]));
       // Only the zoom has changed: they slide. A place picked or a new filter swaps them at once.
       const look = park ? key.slice(0, key.lastIndexOf('|')) : key.slice(key.indexOf('|'));
-      const zoomed = !force && !N.still && ready && !ride && look === lookOf;
+      const zoomed = !force && !N.still && ready && !ride && !fleet && look === lookOf;
       lookOf = look;
       // With the ferry or the bus up, its stops have the map to themselves.
-      if (park)
+      if (fleet) pins = fleetPins(was, now);
+      else if (park)
         pins = lots(step).map((g) => {
           if (!zoomed) return lotFor(g);
           const id = `lot:${g.of.map((p) => p.n.spot.id).join()}`;
@@ -941,7 +947,7 @@
     }
     for (const p of pins) {
       const [px, py] = spotOf(p, now);
-      const x = toX(px);
+      const x = toX(px) + (p.aside || 0);
       const y = toY(py);
       const off = x < -40 || x > W + 40 || y < -10 || y > H + 60;
       if (off) {
@@ -1087,6 +1093,7 @@
     if (!ride || ride.kind !== kind) drawRide(kind);
     picked = undefined;
     if (park) shutPark();
+    if (fleet) shutBuses();
     ride = { kind, at: one ? n : -1 };
     grouped = '';
     page.classList.add('has-pick');
@@ -1161,6 +1168,248 @@
     card.setAttribute('aria-label', s ? `${s[0]}, ${kind === 'ferry' ? 'ferry' : 'bus'} stop` : 'Free holiday bus');
     comeIn();
   }
+  // ---------------------------------------------------------------- the live buses (js/buses.js asks where they are)
+
+  const BUS = '#2C7A57';
+  const getBuses = () => N.need(page.dataset.buscore).then(() => N.need(page.dataset.buses)).then(() => N.buses.load());
+  /** Puts the buses up: all of them, or just the ones for a trip planned on /bus-times/. */
+  function openBuses(trip) {
+    picked = undefined;
+    route = undefined;
+    ride = undefined;
+    if (park) shutPark();
+    if (fleet) fleet.stop();
+    fleet = { trip, turn: 0, buses: [], on: undefined, stop: () => {} };
+    page.classList.add('has-pick');
+    card.hidden = false;
+    grouped = '';
+    seeBuses();
+    comeIn();
+    address();
+    // Most of them are between Tewantin and Sunrise Beach. The rest are down the coast.
+    const [x0, y0] = place(-26.372, 153.028);
+    const [x1, y1] = place(-26.43, 153.118);
+    show(fleet.trip && route ? route.b : { x0, y0, x1, y1 }, { most: 15.5 });
+    bringUp();
+    const mine = fleet;
+    let told = !!fleet.feed;
+    mine.stop = N.buses.watch(() => {
+      if (fleet !== mine) return;
+      const was = card.offsetHeight;
+      seeBuses();
+      // The first word on a trip's bus can make its card taller, so the way is fitted in again.
+      if (!told && fleet.trip && route && card.offsetHeight !== was) show(route.b, { most: 15.5 });
+      told = true;
+    });
+  }
+  function shutBuses() {
+    fleet.stop();
+    fleet = undefined;
+    page.classList.remove('has-pick');
+    card.replaceChildren();
+    delete card.dataset.was;
+    delete rows.dataset.key;
+  }
+  const roadsOf = (lines) => {
+    const path = new Path2D();
+    const b = fresh();
+    for (const line of lines)
+      line.forEach((at, i) => {
+        const [x, y] = place(...at);
+        if (i) path.lineTo(x, y);
+        else path.moveTo(x, y);
+        grow(b, x, y);
+      });
+    return { path, stops: [], c: BUS, b };
+  };
+  /** Another look at where they all are. */
+  function seeBuses() {
+    const B = window.NoosaBus;
+    const net = N.buses.net();
+    const feed = N.buses.feed();
+    const every = B.busesNow(net, feed);
+    fleet.feed = feed;
+    fleet.going = fleet.trip && B.busTripOf(net, fleet.trip, { today: N.now().date, now: N.buses.exact(), feed });
+    if (fleet.trip && !fleet.going) {
+      fleet.trip = undefined;
+      route = undefined;
+    }
+    fleet.buses = fleet.going ? every.filter((b) => fleet.going.legs.some((l) => l.run === b.key)) : every;
+    if (fleet.id && !fleet.buses.some((b) => b.key === fleet.id)) fleet.id = undefined;
+    const bus = fleet.buses.find((b) => b.key === fleet.id);
+    const line = fleet.going ? fleet.trip : bus && bus.line !== undefined ? String(bus.line) : undefined;
+    if (line !== fleet.on || (line && !route)) {
+      fleet.on = line;
+      route = fleet.going ? roadsOf(fleet.going.legs.map((l) => l.road)) : line ? roadsOf([net.patterns[bus.line].road]) : undefined;
+    }
+    fleet.turn++;
+    fillBuses(net, bus);
+    moving = true;
+    ask();
+    settle();
+  }
+  function pickBus(id, from) {
+    fleet.id = id;
+    seeBuses();
+    comeIn();
+    const bus = fleet.buses.find((b) => b.key === fleet.id);
+    if (!bus) return;
+    const [X, Y] = place(...bus.at);
+    const [x, y, m] = [toX(X), toY(Y), pad()];
+    const clear = from === 'pin' && x > m.l && x < W - 50 && y > 50 && y < H - m.b - 20;
+    if (!clear) show(around([{ X, Y }]), { most: Math.max(13.5, Math.min(15.5, zoomOf(V.s))) });
+    bringUp();
+  }
+  /** Each bus is its number on a green pill, which slides to where it is now. A trip's stops are under them. */
+  function fleetPins(was, now) {
+    const net = N.buses.net();
+    const B = window.NoosaBus;
+    const stops = [];
+    if (fleet.going) {
+      const legs = fleet.going.legs;
+      const at = (s, n, words) => {
+        const stop = net.stops[s];
+        const e = el('div', 'stop');
+        e.style.setProperty('--c', BUS);
+        e.append(el('b', '', String(n)));
+        e.setAttribute('aria-label', words);
+        const [x, y] = place(...stop.at);
+        stops.push({ key: `bs:${n}`, x, y, of: [], stop: true, name: B.busStopName(stop), e });
+      };
+      let n = 0;
+      legs.forEach((l, i) => {
+        // Changing at the one stop is one pin.
+        if (!i || legs[i - 1].to !== l.from) at(l.from, ++n, 'Get on here');
+        at(l.to, ++n, 'Get off here');
+      });
+    }
+    const seen = [];
+    return [
+      ...stops,
+      ...fleet.buses.map((b) => {
+        const key = `bus:${b.key}`;
+        const on = b.key === fleet.id;
+        const [x, y] = place(...b.at);
+        const old = was.get(key);
+        const from = old && spotOf(old, now);
+        const e = old ? old.e : el('button', 'bus-p');
+        if (!old) {
+          e.type = 'button';
+          e.tabIndex = -1;
+          const n = el('b', '', b.route);
+          n.translate = false;
+          e.append(n);
+          e.addEventListener('click', () => pickBus(b.key, 'pin'));
+        }
+        e.classList.toggle('picked', on);
+        e.classList.toggle('old', b.old);
+        e.style.zIndex = on ? 3000 : 2900;
+        e.setAttribute('aria-label', busSays(b));
+        // Two at the one stop sit side by side.
+        const beside = seen.filter((s) => Math.hypot(s[0] - x, s[1] - y) * G.unit < 45).length;
+        seen.push([x, y]);
+        const go = from && !N.still && Math.hypot(from[0] - x, from[1] - y) > 0.5 ? { x: from[0], y: from[1], at: now, ms: 1400 } : undefined;
+        return { key, x, y, of: [], bus: true, on, aside: beside * 48, go, e };
+      }),
+    ];
+  }
+  const busTo = (b) => (b.end ? `${b.route} to ${b.end}` : b.route);
+  const busSays = (b) => [busTo(b), ...window.NoosaBus.busNowWords(N.buses.net(), b)].join('. ');
+  const outNow = () => {
+    const n = fleet.buses.length;
+    if (fleet.going && fleet.feed) return n ? 'Out now for your trip' : 'Your bus isn’t being tracked yet';
+    return window.NoosaBus.busesOut(n, !!fleet.feed, N.buses.asked);
+  };
+  function fillBuses(net, bus) {
+    const B = window.NoosaBus;
+    const { said, exact } = N.buses;
+    const b = el('div', 'mp-b');
+    const acts = el('div', 'mp-a');
+    const plan = el('a', 'btn', 'Plan a bus trip');
+    plan.href = N.at('bus-times/#trip');
+    const everyBus = (words) => {
+      const back = el('button', 'btn line', words);
+      back.type = 'button';
+      back.addEventListener('click', () => {
+        if (fleet.id) return pickBus(undefined);
+        openBuses();
+      });
+      return back;
+    };
+    let name;
+    if (bus) {
+      name = busTo(bus);
+      const h = el('h2', 'bus-h');
+      const n = el('b', '', bus.route);
+      n.translate = false;
+      h.append(n, el('span', '', bus.end ? `To ${bus.end}` : 'On its way'));
+      b.append(h);
+      B.busNowWords(net, bus).forEach((line, i) => b.append(el('p', i && !bus.old ? 'now on bus-l' : 'mp-w', line)));
+      b.append(el('p', 'mp-m', bus.old ? 'We’ve lost sight of it for now.' : 'Live from Translink'));
+      acts.append(...(fleet.going ? [everyBus('The whole trip')] : [plan, everyBus('All buses')]));
+    } else if (fleet.going) {
+      const t = fleet.going;
+      name = 'Your bus trip';
+      b.append(el('h2', '', `${said.clock(Math.floor(t.setOff))} – ${said.clock(Math.floor(t.arrive))}`));
+      const ul = el('ul', 'mp-r bus-s');
+      B.busSteps(net, t, exact(), said)
+        .filter((s) => s.kind !== 'walk')
+        .forEach((s) => {
+          const li = el('li');
+          li.append(el('strong', '', s.head));
+          s.lines.filter((l) => l.live || s.kind === 'ride').forEach((l) => li.append(el('span', l.live ? 'on' : '', l.text)));
+          ul.append(li);
+        });
+      b.append(ul);
+      acts.append(everyBus('All buses'));
+    } else {
+      name = 'Live buses';
+      b.append(el('h2', '', name), el('p', 'mp-m', outNow()));
+      if (fleet.feed && fleet.buses.length) b.append(el('p', 'mp-w', 'Tap one to see where it’s going and how it’s running.'));
+      acts.append(plan);
+    }
+    b.append(acts);
+    const html = b.innerHTML;
+    if (card.dataset.was === html) return;
+    card.dataset.was = html;
+    const focus = card.contains(document.activeElement) && document.activeElement.textContent;
+    card.replaceChildren(b, shutter());
+    card.setAttribute('aria-label', name);
+    if (focus) [...card.querySelectorAll('a, button')].find((x) => x.textContent === focus)?.focus({ preventScroll: true });
+  }
+  /** The buses in the list beside the map. */
+  function settleBuses() {
+    said.textContent = outNow();
+    if (!beside.matches) return;
+    const key = `buses|${fleet.id}|${fleet.buses.map(busSays).join()}`;
+    if (key === rows.dataset.key) return;
+    const same = (rows.dataset.key || '').startsWith('buses|');
+    rows.dataset.key = key;
+    const was = rows.scrollTop;
+    const focus = document.activeElement && document.activeElement.dataset.bus;
+    rows.replaceChildren(
+      ...fleet.buses.map((b) => {
+        const li = el('li');
+        const go = el('button', 'bus-r');
+        go.type = 'button';
+        go.dataset.bus = b.key;
+        go.setAttribute('aria-pressed', String(b.key === fleet.id));
+        const n = el('b', b.old ? 'old' : '', b.route);
+        n.translate = false;
+        const t = el('span', 'mp-t');
+        const [where, how] = window.NoosaBus.busNowWords(N.buses.net(), b);
+        t.append(el('strong', '', b.end ? `To ${b.end}` : 'On its way'), el('span', 'mp-m', where || ''));
+        if (how) t.append(el('span', `now${b.old ? '' : ' on'}`, how));
+        go.append(n, t);
+        go.addEventListener('click', () => pickBus(b.key, 'list'));
+        li.append(go);
+        return li;
+      }),
+    );
+    rows.scrollTop = same ? was : 0;
+    if (focus) $(`[data-bus="${focus}"]`, rows)?.focus({ preventScroll: true });
+  }
+
   // ---------------------------------------------------------------- parking (js/parking.js has its rules and its card)
 
   const stays = $('.mp-stays', box);
@@ -1171,6 +1420,7 @@
   /** Puts parking up, with one car park picked if there is one, or takes a new look at it. */
   function openPark(id) {
     if (!park) {
+      if (fleet) shutBuses();
       picked = undefined;
       route = undefined;
       ride = undefined;
@@ -1262,6 +1512,7 @@
     route = undefined;
     ride = undefined;
     if (park) shutPark();
+    if (fleet) shutBuses();
     page.classList.toggle('has-pick', !!p);
     grouped = '';
     if (!p) {
@@ -1454,7 +1705,7 @@
     picks = typed.length ? new Set(typed) : undefined;
     const fits = FITS[mode] || ((p) => !mode || kindOf(p) === mode || p.c === mode);
     list = all.filter((p) => (only ? only.has(p.i) : fits(p)) && typed.every((t) => p.q.includes(` ${t}`)));
-    if ((picked && !list.includes(picked)) || ((ride || park) && move)) pick(undefined);
+    if ((picked && !list.includes(picked)) || ((ride || park || fleet) && move)) pick(undefined);
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.m === mode)));
     setPins(true);
     if (move && list.length && (mode || picks)) {
@@ -1470,6 +1721,7 @@
   function settle() {
     if (!rows) return;
     if (park) return settlePark();
+    if (fleet) return settleBuses();
     const inSight = list.filter((p) => toX(p.X) > -10 && toX(p.X) < W + 10 && toY(p.Y) > 0 && toY(p.Y) < H + 10);
     const from = you && toX(you.x) > 0 && toX(you.x) < W ? you : V;
     const near = inSight.sort((a, b) => Math.hypot(a.X - from.x, a.Y - from.y) - Math.hypot(b.X - from.x, b.Y - from.y));
@@ -1555,6 +1807,18 @@
         else getParks().then(() => openPark(), () => tell('Parking didn’t load. Check your connection and try again.'));
         return;
       }
+      if (m === 'buses') {
+        const up = fleet;
+        if (mode || find.value || only) {
+          mode = '';
+          find.value = '';
+          only = undefined;
+          filter();
+        }
+        if (up) pick(undefined);
+        else getBuses().then(() => openBuses(), () => tell('The buses didn’t load. Check your connection and try again.'));
+        return;
+      }
       if (RIDE[m]) {
         // The ferry and the bus aren't a filter: their chip puts them up, or takes them down again.
         const up = ride && ride.kind === m;
@@ -1591,11 +1855,14 @@
     if (park) {
       q.set('show', 'parking');
       if (park.id) q.set('spot', park.id);
+    } else if (fleet) {
+      q.set('show', 'buses');
+      if (fleet.trip) [['trip', fleet.trip], ['on', N.now().date]].forEach(([k, v]) => q.set(k, v));
     } else if (ride) {
       q.set('show', ride.kind);
       if (ride.at >= 0) q.set('stop', String(ride.at + 1));
     } else if (picked) q.set('place', picked.i);
-    chips.forEach((c) => c.setAttribute('aria-pressed', String(park ? c.dataset.m === 'parking' : ride ? c.dataset.m === ride.kind : c.dataset.m === mode)));
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(park ? c.dataset.m === 'parking' : fleet ? c.dataset.m === 'buses' : ride ? c.dataset.m === ride.kind : c.dataset.m === mode)));
     try {
       history.replaceState(null, '', location.pathname + (q.size || String(q) ? `?${q}` : ''));
     } catch { /* a page shown inside another can't change its address */ }
@@ -1609,6 +1876,7 @@
     setTonight(onDays);
     busChip();
     if (park) seePark();
+    else if (fleet) seeBuses();
     else if (mode === 'open' || mode === 'on') filter();
     else settle();
   });
@@ -1665,7 +1933,7 @@
       list = all;
       const asked = wanted.get('show');
       const stop = Number(wanted.get('stop')) - 1;
-      mode = !RIDE[asked] && asked !== 'parking' && chips.some((c) => c.dataset.m === asked) ? asked : '';
+      mode = !RIDE[asked] && asked !== 'parking' && asked !== 'buses' && chips.some((c) => c.dataset.m === asked) ? asked : '';
       size();
       // Opens on Tewantin to Sunshine Beach, like the app's.
       const [x0, y0] = place(-26.372, 153.028);
@@ -1683,6 +1951,9 @@
       if (first) pick(first, { from: 'list', quietly: true });
       if (asked === 'parking' && !first)
         getParks().then(() => openPark(parks.spotsOn(parks.whenOf().date).some((s) => s.id === wanted.get('spot')) ? wanted.get('spot') : undefined), () => tell('Parking didn’t load. Check your connection and try again.'));
+      // A planned trip's link is for the day it was made: after that, it's just the buses.
+      if (asked === 'buses' && !first)
+        getBuses().then(() => openBuses(wanted.get('on') === N.now().date ? wanted.get('trip') || undefined : undefined), () => tell('The buses didn’t load. Check your connection and try again.'));
       if (page.dataset.rides)
         getRides().then(() => {
           busChip();

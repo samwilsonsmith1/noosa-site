@@ -173,6 +173,20 @@ const CSS = `
   .boat b { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 2.5px solid #2F7488; border-radius: 34px; background: #fff; }
   .boat svg { width: 19px; height: 19px; fill: none; stroke: #2F7488; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .boat i { position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%); padding: 2px 9px; border-radius: 20px; background: #2F7488; color: #fff; font-size: 12px; font-style: normal; font-weight: 600; line-height: 17px; white-space: nowrap; }
+  .bus-p { position: absolute; left: -25px; top: -22px; width: 50px; height: 44px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; pointer-events: auto; will-change: transform; }
+  .bus-p b, .bus-h b, .bus-r b { display: flex; align-items: center; justify-content: center; border-radius: 9px; background: #2C7A57; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bus-p b { position: absolute; left: 0; top: 7px; width: 50px; height: 30px; box-sizing: border-box; border: 2px solid #fff; font-size: 14.5px; box-shadow: 0 2px 8px rgba(31,45,53,0.18); transition: transform 0.15s; }
+  .bus-p:hover b { transform: scale(1.06); }
+  .bus-p.picked b { transform: scale(1.2); background: var(--ink); }
+  .bus-p.old b, .bus-r b.old { background: var(--muted); }
+  .mp-b h2.bus-h { display: flex; align-items: center; gap: 10px; }
+  .bus-h b { flex: none; min-width: 42px; height: 27px; padding: 0 4px; font-size: 14.5px; letter-spacing: 0; }
+  .mp-r .on, .mp-b p.now.on.bus-l, .bus-r .now.on { color: #2C7A57; font-weight: 600; }
+  @media (max-width: 700px) { .bus-s span:not(.on) { display: none; } .bus-s strong { font-size: 14px; } }
+  .mp-r span { display: block; }
+  .mp-list .bus-r { grid-template-columns: 46px minmax(0, 1fr); }
+  .bus-r b { height: 29px; font-size: 14.5px; }
+  .mp-list .bus-r[aria-pressed="true"] { background: var(--surface); }
   .mp-f { margin: 10px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
   .mp-f strong { display: block; color: var(--ink); font-weight: 600; }
   .mp-f span { display: block; }
@@ -516,6 +530,7 @@ export function mapPages(ctx, h) {
     ...(rides.ferry ? [['ferry', 'Ferry', '#2F7488']] : []),
     // Hidden till the browser's own date says it's running (js/map.js), so it goes by itself.
     ...(rides.bus ? [['bus', 'Free bus', '#2C7A57']] : []),
+    ...(h.buses ? [['buses', 'Live buses', '#2C7A57']] : []),
     ['parking', 'Parking', '#44728A'],
     ['saved', 'Saved'],
   ];
@@ -525,7 +540,7 @@ export function mapPages(ctx, h) {
   const early = [`map/noosa.json?v=${h.version('map/noosa.json')}`, 'map/places.json'].map((src) => `<link rel="preload" href="/${src}" as="fetch" crossorigin>`).join('\n');
   const body = `<main>
 ${early}
-<div class="mp" data-ground="map/noosa.json?v=${h.version('map/noosa.json')}" data-walks="map/walks.json?v=${h.version('map/walks.json')}" data-rides="map/rides.json?v=${h.version('map/rides.json')}" data-ferryjs="js/ferry-core.js?v=${h.version('js/ferry-core.js')}" data-parking="map/parking.json?v=${h.version('map/parking.json')}" data-parkjs="js/parking.js?v=${h.version('js/parking.js')}" data-weather="js/weather.js?v=${h.version('js/weather.js')}">
+<div class="mp" data-ground="map/noosa.json?v=${h.version('map/noosa.json')}" data-walks="map/walks.json?v=${h.version('map/walks.json')}" data-rides="map/rides.json?v=${h.version('map/rides.json')}" data-ferryjs="js/ferry-core.js?v=${h.version('js/ferry-core.js')}" data-buscore="js/bus-core.js?v=${h.version('js/bus-core.js')}" data-buses="js/buses.js?v=${h.version('js/buses.js')}" data-parking="map/parking.json?v=${h.version('map/parking.json')}" data-parkjs="js/parking.js?v=${h.version('js/parking.js')}" data-weather="js/weather.js?v=${h.version('js/weather.js')}">
   <div class="mp-side">
     <h1>Map of Noosa</h1>
     <label class="find"><span class="vh">Find a place by name, street or town</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg><input id="map-find" type="search" placeholder="Find a place" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
@@ -563,7 +578,7 @@ ${chips.map(([id, name, c]) => `      <li${id === 'bus' ? ' hidden' : ''}><butto
 ${h.block(
   'about-map',
   'About this map',
-  `Every place in the Noosa App, ${places.length} of them, on a map we drew ourselves from OpenStreetMap's data. Tap a pin for its photo, its hours and the way there. Walks show their track, and the ferry${rides.bus ? ' and the free holiday bus show' : ' shows'} every stop. Parking shows how likely you are to get a spot at any hour, which is our estimate and not a live count, and how long you can stay: <a href="/parking/">where to park</a> says how we work it out. If you ask it where you are, that stays on your device.${rides.bus ? ' The bus stops are from Translink.' : ''}`,
+  `Every place in the Noosa App, ${places.length} of them, on a map we drew ourselves from OpenStreetMap's data. Tap a pin for its photo, its hours and the way there. Walks show their track, and the ferry${rides.bus ? ' and the free holiday bus show' : ' shows'} every stop. Parking shows how likely you are to get a spot at any hour, which is our estimate and not a live count, and how long you can stay: <a href="/parking/">where to park</a> says how we work it out. If you ask it where you are, that stays on your device.${h.buses ? ` Live buses shows where the local buses are and how late they're running, from <a href="https://translink.com.au/about-translink/open-data" rel="noopener">Translink's open data</a> (CC BY 4.0). We're not part of Translink, and it can be wrong. <a href="/bus-times/#trip">Plan a bus trip</a> says which one to catch.` : rides.bus ? ' The bus stops are from Translink.' : ''}`,
   `      <p class="text">Rather read a list? <a href="/where-to-eat/">Where to eat</a>, <a href="/things-to-do/">things to do</a>, <a href="/beaches/">beaches</a>, <a href="/walks/">walks and lookouts</a>, or <a href="/places/">every place</a>.</p>${
     off.length ? `\n      <p class="text">North of this map: ${h.list(off.map((p) => { const to = h.placeHref(p) ?? safeUrl(p.website); return to ? `<a href="${esc(to)}">${esc(p.name)}</a>` : esc(p.name); }))}.</p>` : ''
   }`,
