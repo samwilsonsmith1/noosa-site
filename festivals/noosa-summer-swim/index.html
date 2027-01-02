@@ -362,6 +362,7 @@
   .tag { padding: 4px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
   .count { margin: 0; font-size: 14px; color: var(--muted); }
   .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  html:not([lang^="en"]) .more { white-space: normal; }
   .more svg { width: 18px; height: 18px; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .more:hover svg { transform: translateX(3px); }
   .text { margin: 0 0 14px; max-width: 44em; font-size: 16px; line-height: 1.65; color: var(--ink-soft); text-wrap: pretty; }
@@ -501,6 +502,7 @@
   }
   @media (max-width: 389px) { .top .pill { padding: 0 13px; font-size: 14px; } }
   @media (max-width: 374px) { .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .top .pill { padding: 0 11px; font-size: 14px; } }
+  @media (min-width: 375px) and (max-width: 430px) { html:not([lang^="en"]) .top .pill { padding: 0 13px; } }
 
   @media (max-width: 800px) {
     :root { --gut: 20px; }
